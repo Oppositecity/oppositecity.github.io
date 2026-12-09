@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ALLUVIUM</title>
+<meta name="description" content="Endless ambient drift composed by small listening agents that pull sounds from the Freesound archive by timbre, tag, pitch and place.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src https://freesound.org https://*.freesound.org">
+<meta property="og:title" content="ALLUVIUM">
+<meta property="og:description" content="Endless ambient drift composed by four listening agents that never hear: they pick sounds from the Freesound archive by timbre, tag, pitch and place.">
+<meta property="og:image" content="https://opposite.city/og.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+/* words in space: each sounding sample is its own words, placed by what it measures.
+   x = brightness (spectral centroid), y = pitch as heard. opacity = its gain right now. */
+:root{--bg:#000;--ink:#fff;--a0:#8ff0ff;--a1:#c6ff8f;--a2:#ffb3e6;--a3:#fff27a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:16px/1.4 "Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--ink);padding:8px 12px;min-height:44px;cursor:pointer;border-radius:0}
+button.on{background:#fff;color:#000}
+input{font:16px "Courier Prime","Courier New",monospace;color:#fff;background:#000;border:1px solid #fff;padding:10px;min-height:44px;width:100%;border-radius:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#field{position:fixed;inset:0}
+.snd{position:absolute;transform:translate(-50%,-50%);max-width:min(62vw,360px);text-align:center;pointer-events:none;will-change:opacity}
+.snd b{display:block;font-weight:700;font-size:17px;line-height:1.15;overflow-wrap:anywhere}
+.snd i{display:block;font-style:normal;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.snd .ag{font-size:13px;display:block;margin-bottom:2px}
+
+#top{position:fixed;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 16px 0;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;pointer-events:none}
+#top h1{margin:0;font-size:17px;letter-spacing:0;font-weight:700}
+#status{font-size:14px;flex:1 1 220px}
+#axes{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));font-size:13px;text-align:right;pointer-events:none}
+
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(transparent,#000 30%)}
+#bar .sp{flex:1}
+.agbtn[data-a="0"]{border-color:var(--a0);color:var(--a0)}.agbtn[data-a="0"].on{background:var(--a0);color:#000}
+.agbtn[data-a="1"]{border-color:var(--a1);color:var(--a1)}.agbtn[data-a="1"].on{background:var(--a1);color:#000}
+.agbtn[data-a="2"]{border-color:var(--a2);color:var(--a2)}.agbtn[data-a="2"].on{background:var(--a2);color:#000}
+.agbtn[data-a="3"]{border-color:var(--a3);color:var(--a3)}.agbtn[data-a="3"].on{background:var(--a3);color:#000}
+
+#setup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#000;z-index:5}
+#setup .in{width:min(560px,100%)}
+#setup h2{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 18px}
+#setup p{margin:0 0 18px;max-width:62ch}
+#setup label{display:block;margin:18px 0 6px;font-weight:700}
+#setup .row{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+#err{min-height:1.4em;margin-top:12px}
+
+#heard{position:fixed;inset:0;background:#000;z-index:6;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 20px 40px;display:none}
+#heard.open{display:block}
+#heard h2{font-size:24px;margin:0 0 6px}
+#heard ol{padding-left:2.2em;margin:16px 0}
+#heard li{margin:0 0 12px}
+#heard .meta{display:block;font-size:14px}
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Agent buttons box and fill in their agent's colour. */
+:is(#go,#latbtn,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
+:is(#go,#latbtn,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
+</style>
+</head>
+<body>
+
+<div id="field" aria-live="off"></div>
+
+<div id="top"><h1>ALLUVIUM</h1><span id="status">silent</span></div>
+<div id="axes">higher on screen, higher pitch<br>further right, brighter</div>
+
+<div id="bar">
+  <button class="agbtn on" data-a="0" aria-pressed="true">timbre</button>
+  <button class="agbtn on" data-a="1" aria-pressed="true">tag</button>
+  <button class="agbtn on" data-a="2" aria-pressed="true">pitch</button>
+  <button class="agbtn on" data-a="3" aria-pressed="true">place</button>
+  <span class="sp"></span>
+  <button id="latbtn" title="tuning the pitch agent listens for">7-limit</button>
+  <button id="heardbtn">heard 0</button>
+  <button id="stopbtn">stop</button>
+</div>
+
+<div id="setup">
+  <div class="in">
+    <h2>ALLUVIUM</h2>
+    <p>Four listening agents drift through the Freesound archive. They never hear anything. They read descriptors, tags, pitches and coordinates, and choose the next sound from that paperwork alone. The drift does not end.</p>
+    <p>Timbre follows similarity from its last sound. Tag follows the archive's folksonomy. Pitch hunts for found sounds that sit on a microtonal lattice and retunes them onto it. Place wanders the globe and plays field recordings unprocessed.</p>
+    <label for="key">Freesound API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="paste key">
+    <p style="margin-top:8px;font-size:14px">Get one at <a href="https://freesound.org/apiv2/apply" target="_blank" rel="noopener">freesound.org/apiv2/apply</a>. It stays in this browser.</p>
+    <label for="seed">Start from</label>
+    <input id="seed" type="text" autocomplete="off" value="drone">
+    <div class="row"><button id="go">begin drift</button></div>
+    <div id="err" role="status"></div>
+  </div>
+</div>
+
+<div id="heard" role="dialog" aria-label="Sounds heard">
+  <button id="closeheard">close</button>
+  <h2>Heard</h2>
+  <p>Every sound this drift has used, with its author and licence. Each links to its Freesound page.</p>
+  <ol id="heardlist"></ol>
+</div>
+
+<script>
+{
+const API='https://freesound.org/apiv2';
+const FIELDS='id,name,username,license,url,geotag,previews,duration,tags,pitch,spectral_centroid';
+const FIELDS_MIN='id,name,username,license,url,geotag,previews,duration,tags';
+const DUR='duration:[3 TO 90]';
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const LATTICES=[
+  {name:'7-limit',period:2,r:[1,8/7,7/6,6/5,5/4,4/3,7/5,3/2,8/5,5/3,7/4,15/8]},
+  {name:'bohlen-pierce',period:3,r:Array.from({length:13},(_,k)=>Math.pow(3,k/13))},
+  {name:'otonal 8–16',period:2,r:[8,9,10,11,12,13,14,15].map(n=>n/8)}
+];
+const FUND=55;
+const DULL=new Set(['field-recording','fieldrecording','sound','sounds','recording','stereo','mono','wav','mp3','zoom','zoom-h4n','zoom-h5','zoom-h6','h4n','tascam','audio','sample','sfx','effect','fx','loop','multisample','free','noise','sound-effect','soundscape','ambience','ambient','atmosphere']);
+
+let key='',ctx=null,master=null,verb=null,running=false,lat=0;
+const played=new Set();const heard=[];const tagPool=[];
+
+/* ---------- API with spacing, backoff, graceful downgrade ---------- */
+let lastReq=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,params,fallback){
+  const wait=Math.max(0,lastReq+1300-performance.now());lastReq=performance.now()+wait;
+  if(wait)await sleep(wait);
+  const u=new URL(API+path);
+  for(const[k,v]of Object.entries(params))if(v!=null&&v!=='')u.searchParams.set(k,v);
+  u.searchParams.set('token',key);
+  const res=await fetch(u);
+  if(res.status===401)throw new Error('key refused');
+  if(res.status===429){status('archive asked us to slow down');await sleep(30000);return api(path,params,fallback)}
+  if(res.status===400&&fallback)return api(path,fallback,null);
+  if(!res.ok)throw new Error('archive '+res.status);
+  return res.json();
+}
+const usable=list=>(list||[]).filter(s=>s&&s.previews&&!played.has(s.id));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+async function search(query,filter,sort,extra,raw){
+  // a geofilt local-param must stand alone in its filter, so duration is checked here instead
+  const f=raw?filter:(filter?DUR+' '+filter:DUR);
+  const p={query,filter:f,sort,fields:FIELDS,page_size:40,...(extra||{})};
+  const fb={query,filter:f,fields:FIELDS_MIN,page_size:40};
+  const j=await api('/search/',p,fb);
+  return usable(j.results).filter(s=>!raw||(s.duration>=3&&s.duration<=90));
+}
+
+/* ---------- agents: four temperaments of not-listening ---------- */
+const AG=[
+ {name:'timbre',on:true,last:null,mode:'grain',grain:[.25,.9],dens:7,
+  async next(){
+    if(this.last){
+      try{const j=await api('/sounds/'+this.last.id+'/similar/',{fields:FIELDS,page_size:30},{fields:FIELDS_MIN,page_size:30});
+        const u=usable(j.results);if(u.length){status('timbre: neighbour of '+this.last.name);return pick(u.slice(0,10))}}catch(e){if(e.message==='key refused')throw e}
+    }
+    const q=this.last?pick(this.last.tags||[seed]):seed;
+    status('timbre: searching '+q);
+    const u=await search(q,'',null,{page:1+Math.floor(Math.random()*2)});
+    return u.length?pick(u):null;
+  }},
+ {name:'tag',on:true,last:null,mode:'grain',grain:[.08,.35],dens:11,
+  async next(){
+    const pool=tagPool.length?tagPool.slice(-60):[seed];
+    for(let tries=0;tries<3;tries++){
+      const t=pick(pool);
+      status('tag: following “'+t+'”');
+      const u=await search('','tag:"'+t.replace(/"/g,'')+'"',null,{page:1+Math.floor(Math.random()*3)}).catch(e=>{if(e.message==='key refused')throw e;return[]});
+      if(u.length)return pick(u);
+    }
+    return null;
+  }},
+ {name:'pitch',on:true,last:null,mode:'grain',grain:[.4,1.4],dens:4,deg:0,oct:2,target:0,
+  async next(){
+    const L=LATTICES[lat];
+    this.deg+=pick([-2,-1,-1,1,1,2,3,-3]);
+    while(this.deg<0){this.deg+=L.r.length;this.oct--}
+    while(this.deg>=L.r.length){this.deg-=L.r.length;this.oct++}
+    if(this.oct<1)this.oct=1;if(this.oct>L.period+2)this.oct=L.period;
+    const f=FUND*L.r[this.deg]*Math.pow(L.period,this.oct-1);
+    this.target=f;
+    status('pitch: listening for '+f.toFixed(1)+' Hz ('+L.name+')');
+    const lo=(f*.97).toFixed(2),hi=(f*1.03).toFixed(2);
+    let u=await search('','pitch:['+lo+' TO '+hi+']','pitch:'+f.toFixed(2)+',pitch_var:0',null);
+    if(!u.length)u=await search('','pitch:['+(f*.9).toFixed(2)+' TO '+(f*1.1).toFixed(2)+']',null,null);
+    return u.length?pick(u.slice(0,12)):null;
+  }},
+ {name:'place',on:true,last:null,mode:'plain',lat:0,lon:0,
+  async next(){
+    if(!this.lat&&!this.lon){const p=pick([[48.85,2.35],[35.68,139.69],[-33.92,18.42],[64.14,-21.94],[19.43,-99.13],[1.29,103.85],[-36.85,174.76],[41.39,2.17],[60.17,24.94],[-22.9,-43.2]]);this.lat=p[0];this.lon=p[1]}
+    for(const d of [150,600,2000]){
+      status('place: within '+d+' km of '+this.lat.toFixed(1)+', '+this.lon.toFixed(1));
+      const u=await search('','{!geofilt sfield=geotag pt='+this.lat.toFixed(3)+','+this.lon.toFixed(3)+' d='+d+'}',null,null,true).catch(e=>{if(e.message==='key refused')throw e;return[]});
+      if(u.length){const s=pick(u);this.wander(s);return s}
+    }
+    this.lat=(Math.random()*120)-55;this.lon=(Math.random()*360)-180;return null;
+  },
+  wander(s){ // drift onward from where the sound was actually recorded
+    if(s.geotag){const g=s.geotag.split(/\s+/).map(Number);if(isFinite(g[0])){this.lat=g[0];this.lon=g[1]}}
+    this.lat=Math.max(-60,Math.min(72,this.lat+(Math.random()-.5)*8));
+    this.lon=((this.lon+(Math.random()-.3)*14+540)%360)-180;
+  }}
+];
+
+/* ---------- audio ---------- */
+function initAudio(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
+  master=ctx.createGain();master.gain.value=.9;master.connect(comp);comp.connect(ctx.destination);
+  verb=ctx.createConvolver();
+  const len=ctx.sampleRate*7,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  verb.buffer=ir;const vg=ctx.createGain();vg.gain.value=.55;verb.connect(vg);vg.connect(master);
+}
+async function load(s){
+  const url=s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3'];
+  try{
+    const r=await fetch(url,{mode:'cors'});if(!r.ok)throw 0;
+    const buf=await ctx.decodeAudioData(await r.arrayBuffer());
+    return{buf,url};
+  }catch(e){return{buf:null,url}}
+}
+function rms(buf){const d=buf.getChannelData(0);let s=0,n=0;for(let i=0;i<d.length;i+=37){s+=d[i]*d[i];n++}return Math.sqrt(s/Math.max(1,n))||.01}
+
+class Voice{
+  constructor(agent,s,buf,url){
+    this.a=agent;this.s=s;this.buf=buf;this.url=url;this.alive=true;
+    this.env={t0:0,v0:0,t1:0,v1:0};
+    this.rate=1;
+    if(agent.name==='pitch'&&s.pitch>20&&agent.target)this.rate=Math.max(.35,Math.min(2.8,agent.target/s.pitch));
+    else if(agent.mode==='grain')this.rate=pick([.5,.5,.75,1,1]);
+    this.heardPitch=(s.pitch>20?s.pitch:0)*this.rate;
+    if(buf){
+      this.out=ctx.createGain();this.out.gain.value=0;
+      const pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+      const norm=ctx.createGain();norm.gain.value=Math.min(4,.09/rms(buf))*(agent.mode==='plain'?.8:.55);
+      const send=ctx.createGain();send.gain.value=agent.mode==='plain'?.25:.7;
+      this.norm=norm;
+      if(pan){pan.pan.value=(Math.random()-.5)*1.4;this.out.connect(pan);pan.connect(norm)}else this.out.connect(norm);
+      norm.connect(master);norm.connect(send);send.connect(verb);
+      this.head=Math.random()*buf.duration;
+    }else{
+      this.el=new Audio(url);this.el.loop=true;this.el.volume=0;
+    }
+  }
+  ramp(to,sec){
+    const now=ctx.currentTime;const v=this.level();
+    this.env={t0:now,v0:v,t1:now+sec,v1:to};
+    if(this.out){this.out.gain.cancelScheduledValues(now);this.out.gain.setValueAtTime(v,now);this.out.gain.linearRampToValueAtTime(to,now+sec)}
+  }
+  level(){const e=this.env,t=ctx.currentTime;if(t>=e.t1)return e.v1;if(t<=e.t0)return e.v0;return e.v0+(e.v1-e.v0)*(t-e.t0)/(e.t1-e.t0)}
+  start(fade){
+    if(this.buf){
+      if(this.a.mode==='plain'){
+        const src=ctx.createBufferSource();src.buffer=this.buf;src.loop=true;src.connect(this.out);src.start(0,Math.random()*this.buf.duration);this.src=src;
+      }else{this.nextGrain=ctx.currentTime+.05;this.tick=setInterval(()=>this.grains(),60)}
+    }else{this.el.play().catch(()=>{})}
+    this.ramp(1,fade);
+  }
+  grains(){ // spray short windows from a slowly moving read head
+    const ahead=ctx.currentTime+.25,b=this.buf,a=this.a;
+    while(this.nextGrain<ahead){
+      const g=a.grain[0]+Math.random()*(a.grain[1]-a.grain[0]);
+      const len=Math.min(g,b.duration*.9);
+      this.head+=(Math.random()*.6+.05)/a.dens;
+      if(this.head>b.duration-len)this.head=Math.random()*b.duration*.2;
+      const pos=Math.max(0,this.head+(Math.random()-.5)*.3);
+      const src=ctx.createBufferSource();src.buffer=b;
+      const cents=a.name==='pitch'?0:(Math.random()-.5)*14;
+      src.playbackRate.value=this.rate*Math.pow(2,cents/1200);
+      const w=ctx.createGain();const t=this.nextGrain;
+      w.gain.setValueAtTime(0,t);w.gain.linearRampToValueAtTime(.7,t+len*.45);w.gain.linearRampToValueAtTime(0,t+len);
+      src.connect(w);w.connect(this.out);
+      src.start(t,Math.min(pos,b.duration-.01),len*this.rate+.05);src.stop(t+len+.05);
+      this.nextGrain+=len/(a.dens/4)*(.4+Math.random()*.8);
+    }
+  }
+  stop(fade){
+    this.ramp(0,fade);
+    setTimeout(()=>{this.alive=false;clearInterval(this.tick);try{this.src&&this.src.stop()}catch(e){}
+      if(this.el){this.el.pause();this.el.src=''}
+      try{this.norm&&this.norm.disconnect()}catch(e){}
+      this.node&&this.node.remove()},fade*1000+300);
+  }
+}
+const voices=[];
+
+/* ---------- each agent's endless loop ---------- */
+async function run(i){
+  const a=AG[i];let cur=null;const gen=a.gen=(a.gen||0)+1;
+  const live=()=>running&&a.on&&a.gen===gen;
+  while(live()){
+    let s=null;
+    try{s=await a.next()}catch(e){if(e.message==='key refused'){halt('the archive refused that key');return}status(a.name+': '+e.message);await sleep(8000)}
+    if(!live())break;
+    if(!s){await sleep(4000);continue}
+    played.add(s.id);a.last=s;
+    for(const t of (s.tags||[]))if(!DULL.has(t)&&!/^\d+$/.test(t)&&t.length<24)tagPool.push(t);
+    if(tagPool.length>400)tagPool.splice(0,tagPool.length-400);
+    const{buf,url}=await load(s);
+    if(!live())break;
+    const v=new Voice(a,s,buf,url);
+    const fade=a.mode==='plain'?10:8+Math.random()*10;
+    v.start(fade);voices.push(v);draw(v);credit(s,a);
+    if(cur)cur.stop(fade+4);
+    cur=v;
+    await sleep((a.mode==='plain'?40:22+Math.random()*40)*1000);
+  }
+  if(cur)cur.stop(6);
+}
+
+/* ---------- words in space ---------- */
+const field=$('#field');
+function place(v){
+  const W=innerWidth,H=innerHeight;
+  const c=v.s.spectral_centroid>0?v.s.spectral_centroid:400+((v.s.id*7919)%6000);
+  const x=Math.log(Math.max(80,Math.min(9000,c))/80)/Math.log(9000/80);
+  const p=v.heardPitch>0?v.heardPitch:110*Math.pow(2,((v.s.id*104729)%500)/100);
+  const y=1-Math.log(Math.max(40,Math.min(2500,p))/40)/Math.log(2500/40);
+  const jx=((v.s.id*31)%100-50)/2500,jy=((v.s.id*17)%100-50)/2500;
+  return[(.14+(x+jx)*.72)*W,(.16+(y+jy)*.62)*H];
+}
+function draw(v){
+  const d=document.createElement('div');d.className='snd';
+  const ag=document.createElement('span');ag.className='ag';ag.style.color='var(--a'+AG.indexOf(v.a)+')';
+  ag.textContent=v.a.name+(v.a.name==='pitch'&&v.a.target?' '+v.a.target.toFixed(1)+' Hz':'')+(v.buf?'':' (unprocessed)');
+  const b=document.createElement('b');b.textContent=v.s.name;
+  const i=document.createElement('i');
+  const lic={'Creative Commons 0':'CC0','Attribution':'CC BY','Attribution NonCommercial':'CC BY-NC'}[v.s.license]||v.s.license||'';
+  i.textContent=v.s.username+' · '+lic+(v.s.geotag?' · '+v.s.geotag.split(/\s+/).map(n=>(+n).toFixed(1)).join(', '):'');
+  d.append(ag,b,i);d.style.opacity=0;field.append(d);v.node=d;
+  const[x,y]=place(v);d.style.left=x+'px';d.style.top=y+'px';
+  settle(v);
+}
+// a new sound's words step aside from words already standing, once, when they appear
+function settle(v){
+  const d=v.node,H=innerHeight;let y=parseFloat(d.style.top),dir=y<H/2?1:-1;
+  for(let n=0;n<24;n++){
+    const r=d.getBoundingClientRect();let hit=null;
+    for(const o of voices)if(o!==v&&o.node&&o.alive){const q=o.node.getBoundingClientRect();
+      if(r.left<q.right+8&&r.right>q.left-8&&r.top<q.bottom+8&&r.bottom>q.top-8){hit=q;break}}
+    if(!hit)return;
+    y=dir>0?y+(hit.bottom+10-r.top):y-(r.bottom+10-hit.top);
+    if(y<H*.12||y>H*.8){dir=-dir;y=Math.max(H*.12,Math.min(H*.8,y))}
+    d.style.top=y+'px';
+  }
+}
+function frame(){
+  for(let k=voices.length-1;k>=0;k--){
+    const v=voices[k];
+    if(!v.alive){voices.splice(k,1);continue}
+    const L=v.level();
+    if(v.el)v.el.volume=Math.max(0,Math.min(1,L*.8));
+    if(v.node)v.node.style.opacity=Math.min(1,L*1.15).toFixed(3);
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>{for(const v of voices)if(v.node){const[x,y]=place(v);v.node.style.left=x+'px';v.node.style.top=y+'px';settle(v)}});
+
+/* ---------- credits ---------- */
+function credit(s,a){
+  heard.push({s,a:a.name});$('#heardbtn').textContent='heard '+heard.length;
+  const li=document.createElement('li');
+  const link=document.createElement('a');link.href=s.url||('https://freesound.org/s/'+s.id+'/');link.target='_blank';link.rel='noopener';link.textContent=s.name;
+  const m=document.createElement('span');m.className='meta';m.textContent='by '+s.username+' · '+(s.license||'')+' · chosen by '+a.name;
+  li.append(link,m);$('#heardlist').append(li);
+}
+
+/* ---------- controls ---------- */
+const statusEl=$('#status');function status(t){statusEl.textContent=t}
+let seed='drone';
+function halt(msg){running=false;AG.forEach(a=>a.gen=(a.gen||0)+1);for(const v of voices)v.stop(3);$('#setup').style.display='flex';$('#err').textContent=msg||''}
+$('#key').value=store.get('alluvium.key')||'';
+$('#seed').value=store.get('alluvium.seed')||'drone';
+$('#go').onclick=async()=>{
+  key=$('#key').value.trim();seed=($('#seed').value.trim()||'drone').toLowerCase();
+  if(!key){$('#err').textContent='paste a Freesound API key first';return}
+  store.set('alluvium.key',key);store.set('alluvium.seed',seed);
+  try{if(!ctx)initAudio();await ctx.resume()}catch(e){$('#err').textContent='this browser would not start audio';return}
+  $('#err').textContent='';$('#setup').style.display='none';
+  running=true;tagPool.push(seed);
+  AG.forEach((a,i)=>{if(a.on)setTimeout(()=>run(i),i*4500)});
+};
+document.querySelectorAll('.agbtn').forEach(btn=>btn.onclick=()=>{
+  const i=+btn.dataset.a,a=AG[i];a.on=!a.on;btn.classList.toggle('on',a.on);btn.setAttribute('aria-pressed',a.on);
+  if(a.on&&running)run(i);
+});
+$('#latbtn').onclick=()=>{lat=(lat+1)%LATTICES.length;$('#latbtn').textContent=LATTICES[lat].name;AG[2].deg=0};
+$('#heardbtn').onclick=()=>$('#heard').classList.add('open');
+$('#closeheard').onclick=()=>$('#heard').classList.remove('open');
+$('#stopbtn').onclick=()=>{halt('');status('silent')};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
