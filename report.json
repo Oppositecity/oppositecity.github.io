@@ -1,0 +1,59 @@
+{
+ "sha": "effae1d3126d68e0d058139ab64b7a97f704165f",
+ "pages": {
+  "concrete-to-code": {
+   "url": "https://opposite.city/concrete-to-code/?v=effae1d",
+   "phone": {
+    "status": 200,
+    "drawn": 0.543,
+    "hscroll": 0,
+    "title": "FROM CONCR\u00c8TE TO CODE",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.526,
+    "hscroll": 0,
+    "title": "FROM CONCR\u00c8TE TO CODE",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.571,
+    "hscroll": 0,
+    "title": "FROM CONCR\u00c8TE TO CODE",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "yard": {
+   "url": "https://opposite.city/yard/?v=effae1d",
+   "phone": {
+    "status": 200,
+    "drawn": 0.464,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.216,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.192,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   }
+  }
+ }
+}
