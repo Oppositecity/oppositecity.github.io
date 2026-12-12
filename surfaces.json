@@ -501,6 +501,26 @@
    "url": "https://opposite.city/clef/"
   },
   {
+   "slug": "concrete-to-code",
+   "name": "FROM CONCRÈTE TO CODE",
+   "district": "atlas",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "network map",
+    "lombardi",
+    "musique concrète",
+    "grain",
+    "sign theory",
+    "language models"
+   ],
+   "blurb": "A zoomable network in the manner of Lombardi: 260 names, from recorded sound and signal engineering to generated signs. Seven versions from one set of data: everything, and six facets (Schaeffer / Cage, grain, signal to language, control, the sign, counter-history), each laid out on its own. Every line names its relation in words on the map; dashed lines are proposals, not documented links.",
+   "url": "https://opposite.city/concrete-to-code/",
+   "also": [
+    "words"
+   ]
+  },
+  {
    "slug": "ephemeris",
    "name": "EPHEMERIS",
    "district": "atlas",
