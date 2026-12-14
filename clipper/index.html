@@ -160,6 +160,18 @@ function loadVideo(id){
 }
 function onVid(){try{const d=player.getVideoData();if(d&&d.title)title=slug(d.title)}catch(e){}}
 $('url').addEventListener('input',()=>{const v=vidFrom($('url').value);if(!v)return;if(isFinite(v.ts))$('tin').value=fmt(v.ts);loadVideo(v.id)});
+/* preload from the address: ?v=<video id or link>&in=0:12&out=0:20 */
+(()=>{
+  const q=new URLSearchParams(location.search),v=q.get('v');if(!v)return;
+  const link=/^[\w-]{11}$/.test(v)?'https://www.youtube.com/watch?v='+v:v;
+  const p=vidFrom(link);if(!p)return msg('The video in this address could not be read. Paste the link instead.');
+  $('url').value=link;
+  const a=parseT(q.get('in')||''),b=parseT(q.get('out')||'');
+  if(isFinite(a))$('tin').value=fmt(a);else if(isFinite(p.ts))$('tin').value=fmt(p.ts);
+  if(isFinite(b))$('tout').value=fmt(b);
+  loadVideo(p.id);
+  msg('Video and range are set from the address. Press capture range, then choose this tab and turn on "Also share tab audio".');
+})();
 const vt=()=>player&&player.getCurrentTime?player.getCurrentTime():0;
 $('setin').onclick=()=>{if(player)$('tin').value=fmt(vt())};
 $('setout').onclick=()=>{if(player)$('tout').value=fmt(vt())};
