@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>opposite city</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;padding:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
+  body{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:15px}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
+  #pic{flex:1;min-height:0;position:relative}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+  #info{background:#000;padding:6px 10px 0}
+  #hud{font-size:13px;letter-spacing:.14em;line-height:1.5;height:3em;white-space:pre;overflow:hidden}
+  #note{font-size:13px;letter-spacing:.14em;line-height:1.5;height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #note a{color:#fff;text-decoration:underline}
+  #panel{padding:4px 6px calc(6px + env(safe-area-inset-bottom));background:#000}
+  .wr{display:flex;flex-wrap:wrap;align-items:center}
+  .w{font:inherit;font-size:14px;letter-spacing:.14em;color:#fff;background:#000;border:0;padding:9px 10px;cursor:pointer}
+  .w.on{background:#fff;color:#000}
+  .w.on.lp{background:#4ddcff}
+  .w.on.dw{background:#ff6ad5}
+  .row{display:flex;align-items:center;gap:10px;height:30px;padding:0 4px}
+  .l{width:78px;letter-spacing:.1em;padding:2px 0}
+  .v{width:74px;text-align:right;cursor:pointer;padding:2px 0}
+  .row:focus-within .l{background:#fff;color:#000}
+  .bar:focus{outline:none}
+  .bar{flex:1;height:20px;position:relative;touch-action:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='white'/%3E%3C/svg%3E");
+    background-size:4px 4px;image-rendering:pixelated}
+  .fill{position:absolute;top:0;bottom:0;background:#fff}
+  #cat{position:absolute;inset:0;background:#000;z-index:5;display:none;flex-direction:column;overflow:hidden}
+  #cat.open{display:flex}
+  #cathead{padding:12px 10px 4px;font-size:13px;letter-spacing:.2em;line-height:1.7}
+  #catlist{flex:1;overflow-y:auto;padding:0 4px;-webkit-overflow-scrolling:touch}
+  .item{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#fff;background:#000;border:0;
+    padding:10px 10px;cursor:pointer;line-height:1.45}
+  .item .d{letter-spacing:.14em}
+  .item.cur{background:#fff;color:#000}
+  #sheet{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;overflow-y:auto;
+    padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
+  #sheet.open{display:flex}
+  #sheet .h{font-size:13px;letter-spacing:.2em;line-height:1.7;margin-bottom:10px}
+  #sheet input,#sheet textarea{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;padding:9px 10px;
+    margin:4px 0 8px;width:100%;-webkit-user-select:text;user-select:text;border-radius:0}
+  #sheet textarea{height:90px;resize:none}
+/* a blinking block marks an empty field you can type into; it steps aside once you're typing */
+@keyframes cur{0%,49%{background-size:1ch 1.1em}50%,100%{background-size:0 0}}
+#sheet input,#sheet textarea{caret-color:#fff;caret-shape:block}
+#sheet input:placeholder-shown:not(:focus),#sheet textarea:placeholder-shown:not(:focus){background-image:linear-gradient(#fff,#fff);background-repeat:no-repeat;background-size:1ch 1.1em;background-position:10px 12px;padding-left:calc(10px + 1.6ch);animation:cur 1.06s steps(1) infinite}
+#sheet ::placeholder{color:#fff;opacity:1}
+@media (prefers-reduced-motion:reduce){#sheet input:placeholder-shown:not(:focus),#sheet textarea:placeholder-shown:not(:focus){animation:none}}
+  #sheet label{font-size:13px;letter-spacing:.14em;margin-top:6px}
+  #sheet a{color:#fff;text-decoration:underline;letter-spacing:.1em}
+  #sheet .st{font-size:13px;letter-spacing:.14em;line-height:1.6;min-height:1.6em;margin:8px 0}
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.w){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.w):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="pic">
+    <canvas id="cv"></canvas>
+    <div id="cat">
+      <div id="cathead"></div>
+      <div class="wr" id="catwords"></div>
+      <div id="catlist"></div>
+    </div>
+  </div>
+  <div id="info">
+    <div id="hud"></div>
+    <div id="note"></div>
+  </div>
+  <div id="panel">
+    <div class="wr" id="w1"></div>
+    <div class="wr" id="w2"></div>
+    <div id="sl"></div>
+    <div class="wr" id="w3"></div>
+  </div>
+</div>
+<div id="sheet">
+  <div class="h" id="shhead"></div>
+  <div id="shin">
+    <div class="wr" id="shinw"></div>
+    <div>once per device: bluesky asks you to approve, then this device posts as opposite city. no password comes here.</div>
+  </div>
+  <div id="shout" hidden>
+    <div class="wr" id="shwho"></div>
+    <label for="shwords">a few words, if you want</label>
+    <textarea id="shwords" maxlength="240" placeholder=" "></textarea>
+    <div class="wr" id="shoutw"></div>
+  </div>
+  <div class="st" id="shst"></div>
+  <div class="wr" id="shclose"></div>
+</div>
+<input type="file" id="file" accept="audio/*,video/*" style="display:none">
+
+<script src="/shared/oauth.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   REMIX. A take is a picture: time runs left to right, pitch runs bottom
+   to top (bass below, treble above), and lit means loud. Under it, a
+   granular sampler reads the take.
+
+     a grain       a short window cut from the take and played back.
+                   on screen it is a box that inverts the picture where
+                   it is reading. left to right is the stretch of take
+                   it covers; how high it sits is how far it was
+                   transposed (up an octave, up a seventh of the screen);
+                   the box thickens toward the way it is travelling, so
+                   a grain running backwards leans the other way.
+     the head      one column of dither, where the take is being read.
+     the loop      the stretch of take being worked is drawn inverted
+                   in blue; while you drag it out it is pink. a grain
+                   reading inside it inverts back, so it shows as the
+                   picture moving through the block. a loop that is
+                   kept but switched off stays blue on the lit picture
+                   only. the colour of each is the colour of its word.
+     ticks (chop)  along the top edge, one for every attack the take
+                   was found to contain, taller when struck harder.
+     a freeze      a bar rising from the bottom edge where a moment was
+                   caught and is being held, as tall as it is loud.
+     strings       short runs from the left edge at the height of each
+                   pitch the sympathetic strings are tuned to, as long
+                   as they are being driven.
+     age           where the tape has flaked away the picture goes dark,
+                   in the same places every pass, more of it each pass.
+
+   Nothing here is decoration: if a mark is lit it is telling you where
+   something is, how fast, or which way.
+
+   A take opened from a post opens on the whole instrument, but the take
+   plays clean, once, as itself: the original, untouched. The first touch on
+   the picture or any control hands it to the instrument at the point you
+   had reached, and the remix begins. A link that carries settings skips
+   the clean play and opens the remix as it was left.
+
+   There is no start screen. The take is fetched and drawn straight away;
+   a phone will not make sound until it is touched, so the first touch
+   anywhere wakes the sound, and "play" is there for that first touch.
+
+   "undo" steps back through changes to the settings, one at a time.
+
+   The link is the remix. Every setting lives in the address after the
+   take's own id, so whatever you leave on screen is what whoever opens
+   that link gets. The audio itself is never copied: it is fetched from
+   the band's own repo.
+ ==================================================================== */
+
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if(c) e.className = c; if(txt != null) e.textContent = txt; return e; };
+const cv = $("#cv"), ctx = cv.getContext("2d", { alpha:false });
+
+const BAYER = (() => {
+  const m = [
+    [ 0,32, 8,40, 2,34,10,42],[48,16,56,24,50,18,58,26],
+    [12,44, 4,36,14,46, 6,38],[60,28,52,20,62,30,54,22],
+    [ 3,35,11,43, 1,33, 9,41],[51,19,59,27,49,17,57,25],
+    [15,47, 7,39,13,45, 5,37],[63,31,55,23,61,29,53,21]];
+  const f = new Float32Array(64);
+  for(let y=0;y<8;y++) for(let x=0;x<8;x++) f[y*8+x] = (m[y][x] + 0.5)/64;
+  return f;
+})();
+
+const AN = { N:1024, LO:60, HI:8000, BANDS:28,
+             K:6.0,        // robust deviations above the local median
+             REL:2.0,      // and at least this multiple of that median
+             MIN:6.0,      // and an absolute rise, in nepers summed over bands:
+                           // a real attack is 20-70, a flutter in a drone is under 1
+             QUIET:0.01,   // log floor, as a fraction of the take's loudest band
+             LOCAL:3,      // frames either side that a peak must beat
+             WIN:1.2,      // seconds either side for the local median
+             SPACING:0.08, // seconds between peaks, at the closest
+             FLOOR:0.2,    // of the take's 95th-percentile onset
+             GATE:0.03 };  // of the take's 95th-percentile loudness
+
+function makeFFT(n){
+  const levels = Math.round(Math.log2(n));
+  const rev = new Uint16Array(n);
+  for(let i=0;i<n;i++){ let r=0, x=i; for(let b=0;b<levels;b++){ r=(r<<1)|(x&1); x>>=1; } rev[i]=r; }
+  const cs = new Float32Array(n/2), sn = new Float32Array(n/2);
+  for(let i=0;i<n/2;i++){ cs[i]=Math.cos(2*Math.PI*i/n); sn[i]=-Math.sin(2*Math.PI*i/n); }
+  return (re, im) => {
+    for(let i=0;i<n;i++){ const j=rev[i]; if(j>i){
+      let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+    for(let size=2; size<=n; size<<=1){
+      const half=size>>1, step=n/size;
+      for(let i=0;i<n;i+=size) for(let j=i,k=0;j<i+half;j++,k+=step){
+        const l=j+half;
+        const tr=re[l]*cs[k]-im[l]*sn[k], ti=re[l]*sn[k]+im[l]*cs[k];
+        re[l]=re[j]-tr; im[l]=im[j]-ti; re[j]+=tr; im[j]+=ti;
+      }
+    }
+  };
+}
+
+function pct(a, q){
+  const c = Float32Array.from(a).sort();
+  return c.length ? c[Math.min(c.length-1, Math.floor(q*c.length))] : 0;
+}
+
+async function analyse(pcm, rate, yieldFn){
+  const N = AN.N, hop = Math.max(256, Math.round(rate*0.016/64)*64);
+  const nF = Math.max(0, Math.floor((pcm.length - N)/hop));
+  const fft = makeFFT(N), re = new Float32Array(N), im = new Float32Array(N);
+  const mag = new Float32Array(N/2 + 1);
+  const win = new Float32Array(N);
+  for(let i=0;i<N;i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1));
+  const hz = rate/N, hi = Math.min(AN.HI, rate/2*0.95);
+  const edges = [];
+  for(let b=0;b<=AN.BANDS;b++){
+    let e = Math.round(AN.LO*Math.pow(hi/AN.LO, b/AN.BANDS)/hz);
+    if(b > 0 && e <= edges[b-1]) e = edges[b-1] + 1;
+    edges.push(e);
+  }
+  const spec = start => {
+    for(let i=0;i<N;i++){ const v = start+i < pcm.length ? pcm[start+i] : 0; re[i]=v*win[i]; im[i]=0; }
+    fft(re, im);
+    for(let i=0;i<=N/2;i++) mag[i] = Math.hypot(re[i], im[i])/N;
+  };
+  const B = AN.BANDS, bm = new Float32Array(nF*B), rms = new Float32Array(nF);
+  for(let t=0;t<nF;t++){
+    const s0 = t*hop;
+    let e = 0; for(let i=0;i<N;i++){ const v = pcm[s0+i]; e += v*v; }
+    rms[t] = Math.sqrt(e/N);
+    spec(s0);
+    for(let b=0;b<B;b++){
+      let m = 0; for(let i=edges[b];i<edges[b+1];i++) m += mag[i]*mag[i];
+      bm[t*B + b] = Math.sqrt(m);
+    }
+    if(yieldFn && (t % 150) === 149) await yieldFn(t + 1, nF, bm, hop);
+  }
+  // log-compress above a floor taken from this take, so the hiss under a
+  // quiet passage can't swing the log wildly; then the rise in each band is
+  // measured against the loudest of it and its neighbours a frame earlier,
+  // so vibrato and a drifting partial are not mistaken for attacks
+  const eps = Math.max(1e-7, AN.QUIET*pct(bm, 0.99));
+  const o = new Float32Array(nF), prev = new Float32Array(B).fill(Math.log(eps));
+  const cur = new Float32Array(B);
+  for(let t=0;t<nF;t++){
+    let flux = 0;
+    for(let b=0;b<B;b++) cur[b] = Math.log(eps + bm[t*B + b]);
+    for(let b=0;b<B;b++){
+      let ref = prev[b];
+      if(b > 0 && prev[b-1] > ref) ref = prev[b-1];
+      if(b < B-1 && prev[b+1] > ref) ref = prev[b+1];
+      const dl = cur[b] - ref; if(t > 0 && dl > 0) flux += dl;
+    }
+    o[t] = flux;
+    prev.set(cur);
+  }
+  const p95r = pct(rms, 0.95), p95o = pct(o, 0.95);
+  const gate = Math.max(0.0015, AN.GATE*p95r), floor = AN.FLOOR*p95o;
+  const w = Math.max(8, Math.round(AN.WIN*rate/hop));
+  const tmp = new Float32Array(2*w + 1), dev = new Float32Array(2*w + 1);
+  const found = [];
+  for(let t=AN.LOCAL; t<nF-AN.LOCAL; t++){
+    const v = o[t];
+    if(v <= floor || v < AN.MIN || rms[Math.min(nF-1, t+1)] < gate) continue;
+    let top = true;
+    for(let j=1;j<=AN.LOCAL && top;j++) if(o[t-j] >= v || o[t+j] > v) top = false;
+    if(!top) continue;
+    const a = Math.max(0, t-w), b = Math.min(nF, t+w+1), len = b - a;
+    const ts = tmp.subarray(0, len); ts.set(o.subarray(a, b)); ts.sort();
+    const med = ts[len>>1];
+    const ds = dev.subarray(0, len);
+    for(let i=0;i<len;i++) ds[i] = Math.abs(ts[i] - med);
+    ds.sort();
+    const sigma = 1.4826*ds[len>>1];
+    const z = (v - med)/(sigma + 1e-4);
+    if(z < AN.K || v < AN.REL*med) continue;
+    found.push({ f:t, z, v });
+  }
+  // keep peaks apart; between two that are too close, the larger stays
+  const gap = AN.SPACING*rate/hop, kept = [];
+  for(const c of found){
+    const last = kept[kept.length-1];
+    if(last && c.f - last.f < gap){ if(c.z > last.z) kept[kept.length-1] = c; }
+    else kept.push(c);
+  }
+  // where in the take's own pitch range each one sat: the spectral centroid
+  // just after the attack, placed between the 5th and 95th percentile
+  const ev = kept.map(c => {
+    spec(Math.min(c.f + 1, nF - 1)*hop);
+    let sw = 0, s = 0;
+    for(let i=Math.floor(AN.LO/hz); i<=Math.floor(hi/hz); i++){ sw += mag[i]; s += mag[i]*i*hz; }
+    return { t:(c.f*hop + N*0.5)/rate, v:c.v, s:Math.max(0.15, Math.min(1, c.z/10)),
+             lc:Math.log2((sw > 0 ? s/sw : 1000) + 1) };
+  });
+  if(ev.length){
+    const lcs = ev.map(e => e.lc);
+    let lo = pct(lcs, 0.05), up = pct(lcs, 0.95);
+    if(up - lo < 1.5){ const m = (up+lo)/2; lo = m - 0.75; up = m + 0.75; }
+    for(const e of ev) e.pos = Math.max(0.04, Math.min(0.96, (e.lc - lo)/(up - lo)));
+  }
+  // loudness against the take's own loud, lightly smoothed
+  const lv = new Float32Array(nF); let sm = 0;
+  for(let t=0;t<nF;t++){ sm += (Math.min(1, rms[t]/(p95r + 1e-9)) - sm)*0.12; lv[t] = sm; }
+  // what is still ringing: in each band, the energy that was already there
+  // about 100 ms earlier. a click has none; a held string has nearly all of
+  // it. each band against its own loud, so treble shows as well as bass.
+  const SUSF = 6, rg = new Float32Array(nF*B), sl = new Float32Array(nF);
+  const gref = pct(bm, 0.99);
+  for(let b=0;b<B;b++){
+    const col = new Float32Array(nF);
+    for(let t=0;t<nF;t++) col[t] = bm[t*B + b];
+    const ref = Math.max(pct(col, 0.98), 0.1*gref) + 1e-9;
+    for(let t=0;t<nF;t++){
+      const m = t >= SUSF ? Math.min(col[t], col[t-SUSF]) : 0;
+      rg[t*B + b] = Math.min(1, Math.sqrt(m/ref));
+    }
+  }
+  let sv = 0;
+  for(let t=0;t<nF;t++){
+    let a = 0; for(let b=0;b<B;b++) a += rg[t*B + b];
+    sv += (a/B - sv)*0.05; sl[t] = sv;
+  }
+  return { rate, hop, events:ev, lv, rg, sl, bm, nb:B, dur:pcm.length/rate };
+}
+
+
+
+/* the recorder streams IMA ADPCM behind a four-byte marker "OCA1".
+   anything without it is decoded by the browser, whatever it is.        */
+
+const ADPCM_STEP = new Int32Array([
+  7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,
+  80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,
+  494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,
+  2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,
+  8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,
+  27086,29794,32767]);
+const ADPCM_INDEX = new Int32Array([-1,-1,-1,-1,2,4,6,8]);
+
+function decodeADPCM(bytes){
+  const b = new Uint8Array(bytes);
+  if(b[0]!==79 || b[1]!==67 || b[2]!==65 || b[3]!==49) return null;
+  const rate = new DataView(bytes).getUint32(4, true);
+  const n = (b.length - 12) * 2;
+  const out = new Float32Array(n);
+  let pred = 0, index = 0;
+  for(let i=0;i<n;i++){
+    const byte = b[12 + (i>>1)];
+    const code = (i & 1) ? (byte >> 4) : (byte & 15);
+    const step = ADPCM_STEP[index];
+    let q = step >> 3;
+    if(code & 4) q += step;
+    if(code & 2) q += step >> 1;
+    if(code & 1) q += step >> 2;
+    pred += (code & 8) ? -q : q;
+    if(pred > 32767) pred = 32767;
+    if(pred < -32768) pred = -32768;
+    index += ADPCM_INDEX[code & 7];
+    if(index < 0) index = 0;
+    if(index > 88) index = 88;
+    out[i] = pred / 32768;
+  }
+  return { rate, pcm: out };
+}
+
+/* the same format the recorder and the give page write, so a take posted from here
+   sounds and loads like every other take */
+function encodeADPCM(pcm, rate){
+  const n = pcm.length, out = new Uint8Array(12 + ((n + 1) >> 1));
+  out.set([79, 67, 65, 49]);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(4, rate, true); dv.setUint32(8, n, true);
+  let pred = 0, index = 0;
+  for(let i=0;i<n;i++){
+    const s = Math.round(Math.max(-1, Math.min(1, pcm[i]))*32767);
+    const step = ADPCM_STEP[index];
+    let diff = s - pred, code = 0, q = step >> 3;
+    if(diff < 0){ code = 8; diff = -diff; }
+    if(diff >= step){ code |= 4; diff -= step; q += step; }
+    if(diff >= (step >> 1)){ code |= 2; diff -= step >> 1; q += step >> 1; }
+    if(diff >= (step >> 2)){ code |= 1; q += step >> 2; }
+    pred += (code & 8) ? -q : q;
+    if(pred > 32767) pred = 32767;
+    if(pred < -32768) pred = -32768;
+    index += ADPCM_INDEX[code & 7];
+    if(index < 0) index = 0;
+    if(index > 88) index = 88;
+    const k = 12 + (i >> 1);
+    if(i & 1) out[k] |= code << 4; else out[k] = code;
+  }
+  return out;
+}
+
+async function decodeBytes(bytes){
+  const coded = decodeADPCM(bytes);
+  if(coded){
+    const buf = ac.createBuffer(1, coded.pcm.length, coded.rate);
+    buf.getChannelData(0).set(coded.pcm);
+    return buf;
+  }
+  return await ac.decodeAudioData(bytes);
+}
+
+function mono(buf){
+  const a = buf.getChannelData(0);
+  if(buf.numberOfChannels < 2) return a;
+  const b = buf.getChannelData(1), m = new Float32Array(a.length);
+  for(let i=0;i<m.length;i++) m[i] = (a[i] + b[i])*0.5;
+  return m;
+}
+
+
+
+function mono(buf){
+  const a = buf.getChannelData(0);
+  if(buf.numberOfChannels < 2) return a;
+  const b = buf.getChannelData(1), m = new Float32Array(a.length);
+  for(let i=0;i<m.length;i++) m[i] = (a[i] + b[i])*0.5;
+  return m;
+}
+function reverseBuf(b){
+  const r = ac.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+  for(let c=0;c<b.numberOfChannels;c++){
+    const s = b.getChannelData(c), d = r.getChannelData(c), n = b.length;
+    for(let i=0;i<n;i++) d[i] = s[n-1-i];
+  }
+  return r;
+}
+
+/* ---------- the settings ---------------------------------------------------- */
+
+const P = { sp:1, pt:0, rv:0, lk:1, tn:0,     // tape: speed (negative = backwards), pitch, flip chance, pitch follows speed, tone
+            gs:0.16, dn:12.5, sc:0, sw:0,     // grain: size, density, scatter, spread. at these, the grains add back up to the take exactly
+            md:0, cs:4, cl:1, co:0,           // engine (0 grains, 1 slices); slices: steps/s, length, order
+            gp:1, th:0, tm:0,                 // slices: rests kept (x1 = as played), thinning, timing (0 grid, 1 the take's own spacing)
+            ec:0, et:0.375, rm:0, dr:1, wt:1,   // space: echo, echo time, room, dry, wet (wet is the echo, room and inside)
+            st:1,                             // tape: stretch (the take slowed without lowering it)
+            fz:0, ss:0, sr:0.6, fs:0,         // hold: freeze level, sympathetic strings, how long they ring, frequency shift (Hz)
+            ag:0, ai:0,                       // hold: age (passes the tape has made), aging on its own
+            si:0 };                           // space: the take inside itself
+const DEF = Object.assign({}, P);
+
+const pc = v => Math.round(v*100) + "%";
+const DEFS = [
+  { k:"sp", tab:"tape",  label:"speed",   lo:-4,   hi:4,   c:"speed", fmt:v => "×" + v.toFixed(2).replace("-","−") },
+  { k:"pt", tab:"tape",  label:"pitch",   lo:-24,  hi:24,  c:"lin", step:1, fmt:v => (v>0?"+":v<0?"−":"") + Math.abs(v) + " st" },
+  { k:"rv", tab:"tape",  label:"flip",    lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"tn", tab:"tape",  label:"tone",    lo:-1,   hi:1,   c:"lin", fmt:v => Math.abs(v) < 0.03 ? "open" : (v < 0 ? "dark " : "thin ") + pc(Math.abs(v)) },
+  { k:"st", tab:"tape",  label:"stretch", lo:1,    hi:64,  c:"log", fmt:v => v < 1.005 ? "none" : "×" + v.toFixed(v < 10 ? 1 : 0) },
+  { k:"gs", tab:"grain", label:"size",    lo:.02,  hi:.8,  c:"log", fmt:v => Math.round(v*1000) + "ms" },
+  { k:"dn", tab:"grain", label:"density", lo:1,    hi:80,  c:"log", fmt:v => v.toFixed(v<10?1:0) + "/s" },
+  { k:"sc", tab:"grain", label:"scatter", lo:0,    hi:1.5, c:"sq",  fmt:v => v.toFixed(2) + "s" },
+  { k:"sw", tab:"grain", label:"spread",  lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"cs", tab:"chop",  label:"steps",   lo:.5,   hi:16,  c:"log", fmt:v => v.toFixed(1) + "/s" },
+  { k:"cl", tab:"chop",  label:"length",  lo:.1,   hi:2,   c:"log", fmt:v => "×" + v.toFixed(2) },
+  { k:"gp", tab:"chop",  label:"gap",     lo:0,    hi:2,   c:"lin", fmt:v => "×" + v.toFixed(2) },
+  { k:"th", tab:"chop",  label:"thin",    lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"fz", tab:"hold",  label:"freeze",  lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"ss", tab:"hold",  label:"strings", lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"sr", tab:"hold",  label:"ring",    lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"fs", tab:"hold",  label:"shift",   lo:-800, hi:800, c:"bip", fmt:v => Math.abs(v) < 0.05 ? "none" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + " Hz" },
+  { k:"ag", tab:"hold",  label:"age",     lo:0,    hi:300, c:"sq",  fmt:v => v < 0.5 ? "new" : "pass " + Math.round(v) },
+  { k:"ec", tab:"space", label:"echo",    lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"et", tab:"space", label:"time",    lo:.03,  hi:1.4, c:"log", fmt:v => Math.round(v*1000) + "ms" },
+  { k:"rm", tab:"space", label:"room",    lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"dr", tab:"space", label:"dry",     lo:0,    hi:1.2, c:"lin", fmt:pc },
+  { k:"si", tab:"space", label:"inside",  lo:0,    hi:1,   c:"lin", fmt:pc },
+  { k:"wt", tab:"space", label:"wet",     lo:0,    hi:1.5, c:"lin", fmt:pc }
+];
+const ORDERS = ["in sequence","shuffled","backwards","drunk","stuck"];
+
+function fromF(d, f, raw){
+  let v;
+  if(d.c === "lin") v = d.lo + f*(d.hi - d.lo);
+  else if(d.c === "log") v = d.lo*Math.pow(d.hi/d.lo, f);
+  else if(d.c === "sq") v = d.lo + (d.hi - d.lo)*f*f;
+  else if(d.c === "bip"){ const x = f*2 - 1; v = Math.abs(x) < 0.02 ? 0 : Math.sign(x)*d.hi*Math.pow((Math.abs(x) - 0.02)/0.98, 3); }
+  else {
+    const x = f*2 - 1, a = Math.abs(x);
+    v = Math.sign(x)*4*(Math.pow(4, a) - 1)/3;
+    if(!raw) for(const s of [0, .25, .5, 1, 2, 3, 4]) if(Math.abs(Math.abs(v) - s) < 0.035*Math.max(1, s)){ v = Math.sign(v)*s; break; }
+  }
+  if(d.step) v = Math.round(v/d.step)*d.step;
+  return v;
+}
+function toF(d, v){
+  if(d.c === "lin") return (v - d.lo)/(d.hi - d.lo);
+  if(d.c === "log") return Math.log(v/d.lo)/Math.log(d.hi/d.lo);
+  if(d.c === "sq") return Math.sqrt(Math.max(0, (v - d.lo)/(d.hi - d.lo)));
+  if(d.c === "bip"){ if(Math.abs(v) < 1e-9) return 0.5; const a = 0.02 + 0.98*Math.cbrt(Math.min(1, Math.abs(v)/d.hi)); return (Math.sign(v)*a + 1)/2; }
+  const a = Math.log(1 + 3*Math.abs(v)/4)/Math.log(4);
+  return (Math.sign(v)*a + 1)/2;
+}
+
+/* ---------- audio ------------------------------------------------------------ */
+
+let ac = null, bus, dry, echoSend, dly, dlp, fbg, roomSend, conv, master, comp, recDest, wet, tlp, thp;
+let pre, fzBus, strIn, strOut, combs = [], shiftNode = null, agDly, agLfoG, agFlG, agWs, agLP, siSend, selfConv, wsA = -1;
+let sbuf = null, srev = null, sk = 1, stretchJob = 0, stretchTimer = 0, stretchPend = 0;
+let fzp = [], fzLayers = [], strF = [], flake = null, lastAgeT = 0, ageHash = 0;
+let buf = null, revBuf = null, TL = null, base = null;
+let pos = 0, playing = false, holding = false, loopOn = false, reg = { a:0, b:1 };
+let regionMode = false, nextT = 0, nextS = 0, ci = 0, ciHere = false, slices = [];
+/* the sequence picks up at the slice under the head, not back at the first one */
+function chopFromHead(){ if(!buf || !slices.length) return; const sl = activeSlices(); let i = 0; for(let k=0;k<sl.length;k++) if(sl[k].s <= pos + 1e-6) i = k; ci = i; ciHere = true; }
+const grains = [];
+let shownPos = 0, take = null, takeLabel = "", job = 0, started = false;
+let rigOpen = false, clean = false, listenEnded = false, lnode = null, lstart = 0, loff = 0;
+let curHead = 0;          // where the head was when a grain was cut: the playhead draws this, not the scattered read point
+
+const CUR_H = new Float32Array(128), CUR_T = new Float32Array(128);
+for(let i=0;i<128;i++){
+  const u = i/127;
+  CUR_H[i] = Math.pow(Math.sin(Math.PI*u), 2);
+  CUR_T[i] = Math.min(1, u/0.08, (1-u)/0.08);
+}
+
+function buildGraph(){
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+  bus = ac.createGain();
+  dry = ac.createGain();
+  echoSend = ac.createGain(); dly = ac.createDelay(1.5); dly.delayTime.value = 0.375;
+  dlp = ac.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 2800;
+  fbg = ac.createGain();
+  roomSend = ac.createGain(); conv = ac.createConvolver();
+  master = ac.createGain(); comp = ac.createDynamicsCompressor();
+  recDest = ac.createMediaStreamDestination();
+  const n = Math.floor(ac.sampleRate*2.4), ir = ac.createBuffer(2, n, ac.sampleRate);
+  for(let c=0;c<2;c++){ const d = ir.getChannelData(c); for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1 - i/n, 3); }
+  conv.buffer = ir;
+  wet = ac.createGain();
+  tlp = ac.createBiquadFilter(); tlp.type = "lowpass";  tlp.frequency.value = 20000; tlp.Q.value = 1.1;
+  thp = ac.createBiquadFilter(); thp.type = "highpass"; thp.frequency.value = 10;    thp.Q.value = 1.1;
+  /* after the engine and before tone: freezes join the grains, then shift, then
+     the tape's age; sympathetic strings listen there and ring back into tone */
+  pre = ac.createGain(); fzBus = ac.createGain(); fzBus.gain.value = 0;
+  agDly = ac.createDelay(0.1); agDly.delayTime.value = 0.006;
+  const lfo = ac.createOscillator(), fl = ac.createOscillator();
+  lfo.frequency.value = 0.31; fl.frequency.value = 5.7;
+  agLfoG = ac.createGain(); agFlG = ac.createGain(); agLfoG.gain.value = 0; agFlG.gain.value = 0;
+  lfo.connect(agLfoG); agLfoG.connect(agDly.delayTime); fl.connect(agFlG); agFlG.connect(agDly.delayTime);
+  lfo.start(); fl.start();
+  agWs = ac.createWaveShaper();
+  agLP = ac.createBiquadFilter(); agLP.type = "lowpass"; agLP.Q.value = -3; agLP.frequency.value = Math.min(22000, ac.sampleRate*0.49);
+  strIn = ac.createGain(); strIn.gain.value = 0; strOut = ac.createGain(); strOut.gain.value = 0.6;
+  for(let i=0;i<6;i++){
+    const d = ac.createDelay(0.05), lp = ac.createBiquadFilter(), fb = ac.createGain();
+    lp.type = "lowpass"; lp.Q.value = -20; lp.frequency.value = 3000; fb.gain.value = 0;   // Q is in dB here: well under 0 so the loop never gains
+    d.delayTime.value = 1/(110 + 30*i);
+    strIn.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(strOut);
+    combs.push({ d, lp, fb });
+  }
+  bus.connect(pre); fzBus.connect(pre);
+  pre.connect(agDly); agDly.connect(agWs); agWs.connect(agLP); agLP.connect(tlp);
+  agLP.connect(strIn); strOut.connect(tlp);
+  tlp.connect(thp);
+  loadShifter();
+  thp.connect(dry); dry.connect(master);
+  thp.connect(echoSend); echoSend.connect(dly); dly.connect(dlp); dlp.connect(fbg); fbg.connect(dly); dlp.connect(wet);
+  thp.connect(roomSend); roomSend.connect(conv); conv.connect(wet);
+  siSend = ac.createGain(); siSend.gain.value = 0; selfConv = ac.createConvolver();
+  thp.connect(siSend); siSend.connect(selfConv); selfConv.connect(wet);
+  wet.connect(master); master.gain.value = 0.9;
+  master.connect(comp); comp.connect(ac.destination); comp.connect(recDest);
+  sync();
+}
+
+function sync(){
+  if(!ac) return;
+  const t = ac.currentTime;
+  echoSend.gain.setTargetAtTime(P.ec*0.9, t, 0.03);
+  fbg.gain.setTargetAtTime(0.25 + 0.55*P.ec, t, 0.03);
+  roomSend.gain.setTargetAtTime(P.rm*0.8, t, 0.03);
+  dry.gain.setTargetAtTime(P.dr, t, 0.03);
+  wet.gain.setTargetAtTime(P.wt, t, 0.03);
+  dly.delayTime.setTargetAtTime(P.et, t, 0.06);          // moving it while it rings bends the repeats, like tape
+  const x = P.tn;
+  tlp.frequency.setTargetAtTime(x < -0.03 ? 18000*Math.pow(180/18000, -x) : 20000, t, 0.03);
+  thp.frequency.setTargetAtTime(x >  0.03 ? 20*Math.pow(3500/20, x)        : 10,    t, 0.03);
+  const g = P.md ? 0.9 : 1/Math.pow(Math.max(1, 0.5*P.dn*P.gs), 0.75);
+  bus.gain.setTargetAtTime(g, t, 0.05);
+  // hold
+  if(P.fz > 0.001 && !fzp.length && buf && !clean){ fzp.push(Math.round(headNow()*100)/100); }
+  syncFreeze();
+  fzBus.gain.setTargetAtTime(P.fz*P.fz*1.4, t, 0.08);
+  const fr = Math.pow(2, P.pt/12);
+  for(const l of fzLayers) if(l.s) l.s.playbackRate.setTargetAtTime(fr, t, 0.05);
+  const fb = P.ss > 0.001 ? 0.88 + 0.115*P.sr : 0;
+  strIn.gain.setTargetAtTime(P.ss*1.1*Math.sqrt(1 - fb*fb + 0.0001), t, 0.05);
+  for(const c of combs){ c.fb.gain.setTargetAtTime(fb, t, 0.05); c.lp.frequency.setTargetAtTime(1600 + 4200*P.sr, t, 0.05); }
+  if(shiftNode) shiftNode.parameters.get("shift").setValueAtTime(P.fs, t);
+  syncAge(t);
+  siSend.gain.setTargetAtTime(P.si*0.2, t, 0.05);
+  wantStretch();
+}
+function syncAge(t){
+  const A = ageA();
+  agLfoG.gain.setTargetAtTime(A*0.0035, t, 0.2);
+  agFlG.gain.setTargetAtTime(A*0.0005, t, 0.2);
+  agLP.frequency.setTargetAtTime(Math.min(22000, ac.sampleRate*0.49)*Math.pow(650/20000, A), t, 0.2);
+  if(Math.abs(A - wsA) > 0.02 || (A < 0.001) !== (wsA < 0.001)){
+    wsA = A;
+    if(A < 0.001) agWs.curve = null;
+    else { const n = 1024, c = new Float32Array(n), k = 1 + 3*A; for(let i=0;i<n;i++){ const x = i/(n-1)*2 - 1; c[i] = Math.tanh(k*x)/Math.tanh(k); } agWs.curve = c; }
+  }
+}
+
+/* a loop is one continuous tape: the stretch a..b laid end to end several times,
+   so a grain that runs off the end of the loop carries on at its start instead of
+   thinning out and leaving a hole. the cycle is exactly b - a long, so a loop cut
+   to bars keeps its tempo. a loop inside the take eases its first few ms in from
+   the sound that followed b, so the join is the take carrying on, not a splice. */
+let LT = null;
+function loopTape(need){
+  const S = sbuf || buf, k = sbuf ? sk : 1, sr = S.sampleRate;
+  const A = Math.max(0, Math.round(reg.a*k*sr)), B = Math.min(S.length, Math.round(reg.b*k*sr)), L = B - A;
+  if(L < sr*0.02) return null;
+  if(LT && LT.src === S && LT.A === A && LT.B === B && (LT.n - 2)*L >= need) return LT;
+  const n = Math.max(3, Math.ceil(need/L) + 2);
+  if(n*L > sr*90) return null;
+  const nc = S.numberOfChannels, X = Math.min(Math.round(sr*0.012), L >> 2);
+  const fwd = new AudioBuffer({ length:n*L, numberOfChannels:nc, sampleRate:sr });
+  const rv  = new AudioBuffer({ length:n*L, numberOfChannels:nc, sampleRate:sr });
+  for(let c=0;c<nc;c++){
+    const s = S.getChannelData(c), cyc = s.slice(A, B);
+    if(B + X <= s.length) for(let i=0;i<X;i++){ const u = (i + 0.5)/X*Math.PI/2; cyc[i] = s[A+i]*Math.sin(u) + s[B+i]*Math.cos(u); }
+    const d = fwd.getChannelData(c), r = rv.getChannelData(c);
+    for(let m=0;m<n;m++) d.set(cyc, m*L);
+    for(let i=0, N=n*L; i<N; i++) r[i] = d[N-1-i];
+  }
+  LT = { src:S, A, B, L, n, sr, fwd, rv };
+  return LT;
+}
+
+/* one grain: play `dur` seconds of output, reading the take at rate `rate`
+   from p (forwards) or back from p (rev). */
+function fire(t, p, dur, rate, rev, kind){
+  const D = buf.duration, k = sbuf ? sk : 1;       // p is a place in the take; the stretched take is k times as long
+  let off, avail, p0, tape = null;
+  if(loopOn && kind === "grain") tape = loopTape(Math.ceil(dur*rate*(sbuf || buf).sampleRate));
+  if(tape){
+    const { L, n, sr } = tape, La = reg.b - reg.a;
+    const ph = ((Math.round((p - reg.a)*k*sr) % L) + L) % L;
+    p0 = reg.a + ph/(k*sr);
+    if(p0 > reg.a + La) p0 = reg.a + La;
+    if(rev){ const e = ph + L*(n-1); off = (n*L - e)/sr; avail = e/sr; }
+    else   { const st = ph + L;      off = st/sr;         avail = (n*L - st)/sr; }
+  }
+  else if(rev){ const end = Math.min(D, Math.max(0, p)); off = (D - end)*k; avail = end*k; p0 = end; }
+  else   { const st  = Math.min(D, Math.max(0, p)); off = st*k;       avail = (D - st)*k; p0 = st; }
+  const dd = Math.min(dur, avail/rate);
+  if(!(dd >= 0.012)) return;
+  let curve = kind === "slice" ? CUR_T : CUR_H;
+  const A = ageA();
+  if(A > 0.001 && flake){
+    const c = new Float32Array(64), len = dd*rate/k; let mx = 0;
+    for(let i=0;i<64;i++){ const u = i/63; c[i] = curve[Math.round(u*127)]*live(rev ? p0 - u*len : p0 + u*len); if(c[i] > mx) mx = c[i]; }
+    if(mx < 0.01) return;                      // this stretch of tape is gone
+    curve = c;
+  }
+  t = Math.max(t, ac.currentTime + 0.005);
+  const s = ac.createBufferSource(); s.buffer = tape ? (rev ? tape.rv : tape.fwd) : rev ? (sbuf ? srev : revBuf) : (sbuf || buf); s.playbackRate.value = rate;
+  const e = ac.createGain(); e.gain.value = 0;
+  s.connect(e);
+  let out = e;
+  if(ac.createStereoPanner && P.sw > 0){
+    const pn = ac.createStereoPanner(); pn.pan.value = (Math.random()*2-1)*P.sw; e.connect(pn); out = pn;
+  }
+  out.connect(bus);
+  e.gain.setValueCurveAtTime(curve, t, dd);
+  s.start(t, off); s.stop(t + dd + 0.02);
+  s.onended = () => { try{ s.disconnect(); e.disconnect(); if(out !== e) out.disconnect(); }catch(_){} };
+  grains.push({ t, dur:dd, p, len:dd*rate/k, rev, rate, kind, hd:curHead });
+}
+
+function advance(dp){
+  pos += dp;
+  const D = buf.duration;
+  if(loopOn){
+    const a = reg.a, b = reg.b, L = b - a;
+    if(L > 0.02){
+      if(pos > b) pos = a + ((pos - a) % L);
+      else if(pos < a) pos = b - ((a - pos) % L);
+    }
+  } else if(pos >= D){ pos = D; playing = false; words(); }
+  else if(pos <= 0){ pos = 0; playing = false; words(); }
+}
+
+function grainStep(t, iv){
+  const sp = P.sp;
+  let rate = Math.pow(2, P.pt/12);
+  if(P.lk) rate *= Math.abs(sp);
+  if(!(P.lk && Math.abs(sp) < 0.02)){
+    rate = Math.max(0.02, Math.min(16, rate));
+    const rev = (sp < 0) !== (Math.random() < P.rv);
+    curHead = pos;
+    fire(t, pos + (Math.random()*2-1)*P.sc, P.gs, rate, rev, "grain");
+  }
+  if(!holding) advance(sp*iv/(sbuf ? sk : 1));
+}
+
+function activeSlices(){
+  if(!loopOn || (reg.a <= 0.001 && reg.b >= buf.duration - 0.001)) return slices;
+  const s = slices.filter(x => x.s >= reg.a - 0.01 && x.s < reg.b);
+  return s.length ? s : slices;
+}
+/* an event is its body (the attack and the ring, until it has sunk back toward the
+   floor) and then its rest (the silence, and the hiss, until the next attack). gap
+   scales the rest: x1 is as played, 0 packs the attacks together, 2 doubles the
+   silences. thin drops events, the quietest first: an event goes once thin has
+   passed its rank among the take's attacks. the loudest tenth always stays, so
+   thin all the way up leaves the strongest hits, never silence. */
+const thinP = q => P.th < 0.005 ? 0 : Math.max(0, Math.min(1, (P.th*0.9 - q)/0.08 + 0.5));
+function sliceRate(){
+  let rate = Math.pow(2, P.pt/12);
+  if(P.lk) rate *= Math.abs(P.sp);
+  return rate;
+}
+function chopStep(t, ivGrid){
+  const sl = activeSlices(), n = sl.length;
+  if(!n) return ivGrid;
+  ci = Math.min(ci, n-1);
+  if(ciHere){ ciHere = false; }
+  else switch(P.co){
+    case 0: ci = (ci + 1) % n; break;
+    case 1: ci = (Math.random()*n)|0; break;
+    case 2: ci = (ci - 1 + n) % n; break;
+    case 3: ci = (ci + (Math.random() < 0.5 ? -1 : 1)*(Math.random() < 0.3 ? 2 : 1) + n*3) % n; break;
+    default: break;
+  }
+  const s = sl[ci];
+  if(P.lk && Math.abs(P.sp) < 0.02) return ivGrid;
+  const rate = Math.max(0.02, Math.min(16, sliceRate()));
+  const body = s.eb - s.s, rest = Math.max(0, s.e - s.eb);
+  const span = body + Math.min(P.gp, 1)*rest;
+  const own = P.tm === 1, k = sbuf ? sk : 1;
+  const iv = own ? Math.max(0.03, (body + P.gp*rest)*k/rate) : ivGrid;
+  pos = s.s;
+  if(Math.random() >= thinP(s.q)){
+    /* on the grid a hit rings until the next step, reading on past its own
+       slice the way a pad does, so slices shorter than a step do not leave
+       a hole after each one. length shortens it. */
+    const dur = own ? span*k/rate*Math.min(P.cl, 1) : ivGrid*P.cl;
+    const rev = (P.sp < 0) !== (Math.random() < P.rv);
+    curHead = s.s;
+    fire(t, rev ? s.s + dur*rate/k : s.s, dur, rate, rev, "slice");
+  }
+  return iv;
+}
+
+/* tap an attack to play it. the slices tile the take, so the one under your finger
+   is the one that plays; drag across the take to strum through them. */
+function sliceAt(t){
+  let lo = 0, hi = slices.length - 1;
+  while(lo < hi){ const m = (lo + hi + 1) >> 1; if(slices[m].s <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+function tapFire(i){
+  if(!buf || !slices.length) return;
+  if(ac.state === "suspended") ac.resume();
+  const s = slices[i];
+  if(P.lk && Math.abs(P.sp) < 0.02) return;
+  const rate = Math.max(0.02, Math.min(16, sliceRate()));
+  const span = (s.eb - s.s) + Math.min(P.gp, 1)*Math.max(0, s.e - s.eb), k = sbuf ? sk : 1;
+  const dur = span*k/rate*Math.min(P.cl, 1);
+  const rev = (P.sp < 0) !== (Math.random() < P.rv);
+  curHead = s.s;
+  fire(ac.currentTime + 0.005, rev ? s.s + dur*rate/k : s.s, dur, rate, rev, "slice");
+  pos = s.s;
+}
+
+function tick(){
+  if(!buf || !ac) return;
+  const now = ac.currentTime;
+  const dt = lastAgeT ? Math.min(0.5, now - lastAgeT) : 0; lastAgeT = now;
+  if(P.ai && playing && !clean && dt > 0){
+    /* a pass is once through what is being played: the loop, or the whole take, at this speed and stretch */
+    const span = (loopOn ? Math.max(0.05, reg.b - reg.a) : buf.duration)*(sbuf ? sk : 1)/Math.max(0.05, Math.abs(P.sp));
+    P.ag = Math.min(300, P.ag + dt/span);
+    syncAge(now);
+    const d = DEFS.find(x => x.k === "ag"); if(d && d.upd && tab === "hold") d.upd();
+    if(now - ageHash > 2){ ageHash = now; clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 50); }
+  }
+  if(!(playing || holding)){ nextT = 0; nextS = 0; return; }
+  const horizon = now + 0.25;
+  if(!P.md){
+    if(nextT < now) nextT = now + 0.02;
+    while(nextT < horizon){
+      const j = Math.min(0.2, P.sc*2);       // timing wobbles only once scatter is up
+      const iv = (1/P.dn)*(1 + j*(2*Math.random() - 1));
+      grainStep(nextT, iv);
+      nextT += iv;
+    }
+  } else {
+    if(nextS < now) nextS = now + 0.02;
+    while(nextS < horizon) nextS += chopStep(nextS, 1/P.cs);
+  }
+}
+setInterval(tick, 30);
+
+/* ---------- hold: stretch, freeze, strings, shift, age, inside ----------------------- */
+
+const FFTS = {};
+const fftN = n => FFTS[n] || (FFTS[n] = makeFFT(n));
+function pow2(x){ let n = 1024; while(n < x) n <<= 1; return n; }
+function hannW(n){ const w = new Float32Array(n); for(let i=0;i<n;i++) w[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/n); return w; }
+function rng(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+/* keep a window's magnitudes, draw its phases at random, and turn it back into sound (left in re) */
+function smear(mag, N, re, im, fft, rnd){
+  re[0] = mag[0]; im[0] = 0; re[N/2] = mag[N/2]; im[N/2] = 0;
+  for(let k=1;k<N/2;k++){ const ph = rnd()*2*Math.PI; re[k] = mag[k]*Math.cos(ph); im[k] = mag[k]*Math.sin(ph); re[N-k] = re[k]; im[N-k] = -im[k]; }
+  for(let k=0;k<N;k++) im[k] = -im[k];
+  fft(re, im);
+  for(let k=0;k<N;k++) re[k] /= N;
+}
+function magAt(src, start, N, win, re, im, fft, mag, w){
+  for(let i=0;i<N;i++){ const j = start + i; re[i] = (j >= 0 && j < src.length ? src[j] : 0)*win[i]; im[i] = 0; }
+  fft(re, im);
+  for(let k=0;k<=N/2;k++) mag[k] = (w == null ? 0 : mag[k]) + Math.hypot(re[k], im[k])*(w == null ? 1 : w);
+}
+function fitLevel(out, n, target){
+  let e = 0, pk = 0; for(let i=0;i<n;i++){ e += out[i]*out[i]; const a = Math.abs(out[i]); if(a > pk) pk = a; }
+  const r = Math.sqrt(e/Math.max(1, n)) + 1e-12, g = Math.min(target/r, 0.98/(pk + 1e-12));
+  for(let i=0;i<n;i++) out[i] *= g;
+}
+function rmsOf(a, i0, i1){ let e = 0, n = 0; for(let i=Math.max(0,i0); i<Math.min(a.length,i1); i++){ e += a[i]*a[i]; n++; } return Math.sqrt(e/Math.max(1, n)); }
+
+/* stretch: the take slowed down without going down in pitch. every window of it is
+   kept as its colour and smeared out in time (paulstretch); at the top a few
+   seconds become minutes. the head walks the take that many times slower. */
+const STRETCH_MAX = 180;
+function stretchWanted(){ return buf ? Math.max(1, Math.min(P.st, STRETCH_MAX/buf.duration)) : 1; }
+function wantStretch(){
+  if(!buf || !ac) return;
+  const k = stretchWanted();
+  if(k < 1.005){ if(sbuf || stretchPend){ stretchJob++; stretchPend = 0; sbuf = srev = null; sk = 1; } return; }
+  if(sbuf && Math.abs(k - sk) < 0.01*sk) { if(stretchPend){ stretchJob++; stretchPend = 0; } return; }
+  if(stretchPend && Math.abs(k - stretchPend) < 0.01*stretchPend) return;
+  stretchPend = k; stretchJob++;
+  clearTimeout(stretchTimer);
+  stretchTimer = setTimeout(() => renderStretch(k), 350);
+  if(P.st > k + 0.01) say("stretch stops at three minutes for a take this long");
+}
+async function renderStretch(k){
+  const mine = ++stretchJob, b0 = buf;
+  const src = mono(buf), sr = buf.sampleRate;
+  const N = pow2(sr*(k < 1.6 ? 0.07 : k < 4 ? 0.14 : 0.25)), H = N/2;
+  const outLen = Math.round(src.length*k), out = new Float32Array(outLen), nrm = new Float32Array(outLen);
+  const win = hannW(N), re = new Float32Array(N), im = new Float32Array(N), mag = new Float32Array(N/2 + 1), fft = fftN(N), rnd = rng(src.length + Math.round(k*1000));
+  const frames = Math.ceil(outLen/H) + 2;
+  for(let f=0; f<frames; f++){
+    const os = f*H - N/2;
+    magAt(src, Math.round(f*H/k) - N/2, N, win, re, im, fft, mag);
+    smear(mag, N, re, im, fft, rnd);
+    for(let i=0;i<N;i++){ const j = os + i; if(j < 0 || j >= outLen) continue; out[j] += re[i]*win[i]; nrm[j] += win[i]*win[i]; }
+    if(f % 24 === 23){
+      say("stretching " + Math.round(f/frames*100) + "%");
+      await new Promise(r => setTimeout(r, 0));
+      if(mine !== stretchJob || buf !== b0) return;
+    }
+  }
+  for(let j=0;j<outLen;j++) out[j] = nrm[j] > 1e-4 ? out[j]/Math.sqrt(nrm[j]) : 0;
+  fitLevel(out, outLen, rmsOf(src, 0, src.length));
+  const b = ac.createBuffer(1, outLen, sr); b.getChannelData(0).set(out);
+  if(mine !== stretchJob || buf !== b0) return;
+  sbuf = b; srev = reverseBuf(b); sk = k; stretchPend = 0;
+  say("stretched ×" + k.toFixed(k < 10 ? 1 : 0));
+}
+
+/* freeze: one moment of the take held for as long as you like. its colour is kept
+   and its phases redrawn over and over, looped so the join is not heard. up to
+   three can be held at once; catching a fourth lets the oldest go. */
+const FZ_LEN = 8, FZ_MAX = 3;
+function headNow(){ return playing ? shownPos : pos; }
+async function freezeBuffer(p){
+  const b0 = buf, src = mono(buf), sr = buf.sampleRate, N = pow2(sr*0.25), H = N/2;
+  const L = Math.round(FZ_LEN*sr/H)*H, out = new Float32Array(L);
+  const win = hannW(N), re = new Float32Array(N), im = new Float32Array(N), mag = new Float32Array(N/2 + 1), fft = fftN(N), rnd = rng(Math.round(p*1000) + src.length);
+  const c = Math.round(p*sr);
+  magAt(src, c - N/2 - N/4, N, win, re, im, fft, mag);
+  for(let k=0;k<=N/2;k++) mag[k] /= 3;
+  magAt(src, c - N/2, N, win, re, im, fft, mag, 1/3);
+  magAt(src, c - N/2 + N/4, N, win, re, im, fft, mag, 1/3);
+  for(let f=0; f<L/H; f++){
+    smear(mag, N, re, im, fft, rnd);
+    for(let i=0;i<N;i++) out[(f*H + i) % L] += re[i]*win[i];
+    if(f % 12 === 11){ await new Promise(r => setTimeout(r, 0)); if(buf !== b0) return null; }
+  }
+  fitLevel(out, L, rmsOf(src, c - N/2, c + N/2));
+  const b = ac.createBuffer(1, L, sr); b.getChannelData(0).set(out);
+  return b;
+}
+function syncFreeze(){
+  if(!ac) return;
+  const now = ac.currentTime;
+  for(const l of fzLayers) if(!l.dead && (!buf || l.b0 !== buf || !fzp.includes(l.p))){
+    l.dead = true;
+    if(!l.g) continue;
+    l.g.gain.cancelScheduledValues(now); l.g.gain.setValueAtTime(l.g.gain.value, now); l.g.gain.setTargetAtTime(0, now, 0.8);
+    try{ l.s.stop(now + 5); }catch(_){}
+  }
+  if(!buf) return;
+  for(const p of fzp) if(!fzLayers.some(l => !l.dead && l.p === p)){
+    const l = { p, s:null, g:null, b0:buf, dead:false };
+    fzLayers.push(l);
+    freezeBuffer(p).then(b => {
+      if(!b || l.dead || l.b0 !== buf){ fzLayers = fzLayers.filter(x => x !== l); return; }
+      const t0 = ac.currentTime;
+      const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = Math.pow(2, P.pt/12);
+      const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, t0, 0.8);
+      s.connect(g); g.connect(fzBus); s.start(t0, Math.random()*b.duration);
+      s.onended = () => { try{ g.disconnect(); }catch(_){} fzLayers = fzLayers.filter(x => x !== l); };
+      l.s = s; l.g = g;
+    });
+  }
+}
+function catchHere(){
+  if(!buf) return;
+  handoff(); remember();
+  const p = Math.round(headNow()*100)/100;
+  fzp = fzp.filter(x => x !== p); fzp.push(p);
+  while(fzp.length > FZ_MAX) fzp.shift();
+  if(P.fz < 0.01){ P.fz = 0.6; syncSliders(); }
+  changed(); words();
+  say("held at " + fmtT(p) + (fzp.length > 1 ? ". " + fzp.length + " held" : ""));
+}
+function letGo(){ if(!fzp.length) return; remember(); fzp = []; changed(); words(); say("let go"); }
+
+/* sympathetic strings: six resonators tuned to the strongest pitches in the take,
+   folded down into the low strings' range. whatever is playing sets them ringing. */
+function tuneStrings(){
+  if(!buf || !ac) return;
+  const src = mono(buf), sr = buf.sampleRate, N = pow2(sr*0.2);
+  const win = hannW(N), re = new Float32Array(N), im = new Float32Array(N), mag = new Float32Array(N/2 + 1), fft = fftN(N);
+  const nF = Math.max(1, Math.min(60, Math.floor(src.length/(N/2))));
+  for(let f=0; f<nF; f++) magAt(src, Math.round((src.length - N)*f/Math.max(1, nF - 1)), N, win, re, im, fft, mag, f ? 1 : null);
+  const hz = sr/N, peaks = [];
+  for(let k=Math.ceil(70/hz); k<Math.min(N/2 - 1, 1500/hz); k++) if(mag[k] > mag[k-1] && mag[k] >= mag[k+1]) peaks.push([k*hz, mag[k]]);
+  peaks.sort((a,b) => b[1] - a[1]);
+  const top = Math.min(330, ac.sampleRate/128*0.92), fold = f => { while(f >= top) f /= 2; while(f < 55) f *= 2; return f; };
+  const out = [];
+  for(const [f] of peaks){
+    const g = fold(f);
+    if(out.every(x => Math.abs(1200*Math.log2(g/x)) > 30)) out.push(g);
+    if(out.length === 6) break;
+  }
+  const root = out[0] || 110;
+  for(const r of [1.5, 2, 1.25, 3, 1.875]) if(out.length < 6){ const g = fold(root*r); if(out.every(x => Math.abs(1200*Math.log2(g/x)) > 30)) out.push(g); }
+  while(out.length < 6) out.push(fold(root*(out.length + 1)));
+  strF = out;
+  out.forEach((f, i) => combs[i].d.delayTime.setValueAtTime(1/f, ac.currentTime));
+}
+
+/* the take inside itself: its own first seconds used as the room it plays in */
+function selfRoom(){
+  if(!buf || !ac) return;
+  const src = mono(buf), sr = buf.sampleRate, R = ac.sampleRate;
+  const n = Math.max(64, Math.round(Math.min(buf.duration, 5)*R)), d = new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x = i*sr/R, j = Math.floor(x), fr = x - j;
+    d[i] = (src[j] || 0)*(1 - fr) + (src[j+1] || 0)*fr;
+  }
+  for(let i=0;i<n;i++){ const u = i/n; d[i] *= Math.min(1, i/(0.005*R))*(u > 0.7 ? Math.pow((1 - u)/0.3, 2) : 1); }
+  const b = ac.createBuffer(1, n, R); b.getChannelData(0).set(d);
+  try{ selfConv.buffer = b; }catch(_){}
+}
+
+/* frequency shift: every partial moved by the same number of hertz, so a string
+   turns to bell metal. a few hertz is a slow phasing; a pair of allpass chains
+   splits the sound into two copies a quarter turn apart and spins them. */
+const SHIFT_SRC = `
+const A=[0.6923878,0.9360654322959,0.9882295226860,0.9987488452737], B=[0.4021921162426,0.8561710882420,0.9722909545651,0.9952884791278];
+function mk(c){ return c.map(() => new Float64Array(4)); }
+function run(st, co, x){ for(let k=0;k<co.length;k++){ const s = st[k], a2 = co[k]*co[k]; const y = a2*(x + s[3]) - s[1]; s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = y; x = y; } return x; }
+class Shift extends AudioWorkletProcessor{
+  static get parameterDescriptors(){ return [{ name:"shift", defaultValue:0, automationRate:"k-rate" }]; }
+  constructor(){ super(); this.ch = []; this.ph = 0; this.m = 0; }
+  process(ins, outs, params){
+    const i = ins[0], o = outs[0], f = params.shift[0];
+    if(!i || !i.length){ for(const c of o) c.fill(0); return true; }
+    while(this.ch.length < i.length) this.ch.push({ a:mk(A), b:mk(B), pa:0 });
+    const n = i[0].length, dp = 2*Math.PI*f/sampleRate, tgt = Math.abs(f) > 0.04 ? 1 : 0;
+    for(let s=0;s<n;s++){
+      this.ph += dp; if(this.ph > Math.PI) this.ph -= 2*Math.PI; else if(this.ph < -Math.PI) this.ph += 2*Math.PI;
+      this.m += (tgt - this.m)*0.002;
+      const cs = Math.cos(this.ph), sn = Math.sin(this.ph);
+      for(let c=0;c<i.length;c++){
+        const st = this.ch[c], x = i[c][s];
+        const ia = run(st.a, A, x), I = st.pa; st.pa = ia;
+        const Q = run(st.b, B, x);
+        o[c][s] = x*(1 - this.m) + (I*cs + Q*sn)*this.m;
+      }
+    }
+    for(let c=i.length;c<o.length;c++) o[c].set(o[0]);
+    return true;
+  }
+}
+registerProcessor("oc-shift", Shift);`;
+async function loadShifter(){
+  try{
+    if(!ac.audioWorklet) throw 0;
+    const url = URL.createObjectURL(new Blob([SHIFT_SRC], { type:"application/javascript" }));
+    await ac.audioWorklet.addModule(url);
+    const n = new AudioWorkletNode(ac, "oc-shift", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2] });
+    pre.disconnect(agDly); pre.connect(n); n.connect(agDly);
+    shiftNode = n; sync();
+  }catch(err){ console.warn("shift unavailable", err); const d = DEFS.find(x => x.k === "fs"); if(d && d.row) d.row.style.opacity = "0.5"; }
+}
+
+/* age: the tape played over and over until it flakes. the same places go first
+   every time, as on a real loop, and the rest wows, saturates and dulls. */
+const ageA = () => 1 - Math.exp(-P.ag/40);
+function makeFlakes(){
+  if(!buf) return;
+  const n = Math.ceil(buf.duration/0.01) + 2, v = new Float32Array(n), rnd = rng(buf.length*7 + 3);
+  for(const [cell, w] of [[5, 0.3], [30, 0.4], [150, 0.3]]){
+    const m = Math.ceil(n/cell) + 2, pts = new Float32Array(m);
+    for(let i=0;i<m;i++) pts[i] = rnd();
+    for(let i=0;i<n;i++){ const x = i/cell, j = Math.floor(x), u = x - j, s = u*u*(3 - 2*u); v[i] += w*(pts[j]*(1 - s) + pts[j+1]*s); }
+  }
+  const idx = Array.from(v.keys()).sort((a,b) => v[a] - v[b]);
+  flake = new Float32Array(n);
+  idx.forEach((i, r) => { flake[i] = r/(n - 1); });
+}
+function live(t){
+  const A = ageA();
+  if(A <= 0.001 || !flake) return 1;
+  const f = flake[Math.max(0, Math.min(flake.length - 1, Math.round(t/0.01)))];
+  return Math.max(0, Math.min(1, (f - (A*0.97 - 0.05))/0.05));
+}
+
+/* ---------- the take, as a picture --------------------------------------------- */
+
+let PX = 3, W = 0, H = 0, img, gridCv, gridCtx, lit, ov;
+
+function build(){
+  const r = cv.getBoundingClientRect(), vw = Math.max(1, r.width), vh = Math.max(1, r.height);
+  PX = Math.max(3, Math.ceil(Math.max(innerWidth, innerHeight)/300));
+  cv.width = Math.max(PX*8, Math.floor(vw/PX)*PX);
+  cv.height = Math.max(PX*8, Math.floor(vh/PX)*PX);
+  W = cv.width/PX; H = cv.height/PX;
+  gridCv = document.createElement("canvas"); gridCv.width = W; gridCv.height = H;
+  gridCtx = gridCv.getContext("2d", { alpha:false });
+  img = gridCtx.createImageData(W, H);
+  for(let i=3;i<img.data.length;i+=4) img.data[i] = 255;
+  lit = new Uint8Array(W*H); ov = new Float32Array(W*H);
+  ctx.imageSmoothingEnabled = false;
+  computeBase();
+}
+
+function computeBase(){
+  base = null;
+  if(!TL || !W) return;
+  baseFrom(TL.bm, TL.nb, TL.bm.length/TL.nb, TL.hop, TL.rate, TL.dur);
+}
+/* the dots arrive left to right while the take is being read */
+function baseFrom(bm, B, nF, hop, rate, dur){
+  if(!W) return;
+  const cell = new Float32Array(W*B);
+  for(let f=0;f<nF;f++){
+    const tt = (f*hop + AN.N/2)/rate;
+    const x = Math.min(W-1, Math.floor(tt/dur*W));
+    for(let b=0;b<B;b++){ const v = bm[f*B + b]; if(v > cell[x*B + b]) cell[x*B + b] = v; }
+  }
+  const ref = pct(cell, 0.995) + 1e-9;
+  base = new Float32Array(W*H);
+  for(let y=0;y<H;y++){
+    const bf = (H-1-y)/(H-1)*(B-1), b0 = Math.floor(bf), b1 = Math.min(B-1, b0+1), fr = bf - b0;
+    for(let x=0;x<W;x++){
+      const m = cell[x*B + b0]*(1-fr) + cell[x*B + b1]*fr;
+      base[y*W + x] = Math.pow(Math.min(1, Math.log(1 + 30*m/ref)/Math.log(31)), 1.6);
+    }
+  }
+}
+
+function draw(){
+  if(!img) return;
+  const now = ac ? ac.currentTime : 0, D = buf ? buf.duration : 1;
+  while(grains.length && grains[0].t + grains[0].dur + 0.1 < now) grains.shift();
+  ov.fill(0);
+  let latest = null;
+  for(const g of grains){
+    if(g.t > now) continue;
+    latest = g;
+    const age = (now - g.t)/g.dur; if(age > 1) continue;
+    const env = Math.pow(Math.sin(Math.PI*age), 2);
+    const x0s = g.rev ? g.p - g.len : g.p;
+    const cx0 = Math.max(0, Math.floor(x0s/D*W));
+    const cx1 = Math.min(W-1, Math.max(cx0 + 1, Math.ceil((x0s + g.len)/D*W)));
+    /* a grain carries every pitch in the stretch it reads, so it is drawn the
+       full height of the picture, as that stretch of picture moved to where
+       it now sounds: up for higher, down for lower. faint where the take is
+       quiet, so the grain's extent still shows. */
+    const shift = Math.round(Math.log2(g.rate)*(H/7.06));
+    const span = Math.max(1, cx1 - cx0);
+    for(let x=cx0; x<=cx1; x++){
+      let u = (x - cx0)/span; if(g.rev) u = 1 - u;
+      const k = env*(0.4 + 0.6*u);
+      for(let y=0; y<H; y++){
+        const sy = y + shift;
+        const c = (base && sy >= 0 && sy < H) ? base[sy*W + x] : 0;
+        const d = k*(0.12 + 0.88*c);
+        const i = y*W + x; if(d > ov[i]) ov[i] = d;
+      }
+    }
+  }
+  if(latest) shownPos = latest.hd;
+  if(holding || !(playing)) shownPos = pos;
+  if(clean) shownPos = listenPos();
+  const ra = Math.min(reg.a, reg.b), rb = Math.max(reg.a, reg.b);
+  const a = ra/D*W, b = rb/D*W;
+  const whole = ra <= 0.001 && rb >= D - 0.001;
+  const drawing = regionMode && dragging;
+  const inside = buf && !clean && !whole && (loopOn || drawing);
+  const zoned = buf && !clean && !whole;
+  const zc = drawing ? ZDRAW : ZLOOP;
+  let lx = null;
+  if(buf && !clean && ageA() > 0.001 && flake){ lx = new Float32Array(W); for(let x=0;x<W;x++) lx[x] = live((x + 0.5)/W*D); }
+  for(let y=0;y<H;y++){
+    const row = (y&7)*8, row2 = ((y+3)&7)*8;
+    for(let x=0;x<W;x++){
+      const i = y*W + x;
+      let v = base ? base[i]*(lx ? lx[x] : 1) > BAYER[row + (x&7)] : false;
+      if(ov[i] > BAYER[row2 + ((x+5)&7)]) v = !v;
+      if(inside && x >= a && x <= b) v = !v;
+      lit[i] = v ? 1 : 0;
+    }
+  }
+  if(buf){
+    if(P.md && TL){
+      for(const sl of slices){
+        if(sl.a == null) continue;
+        const x0 = Math.min(W-1, Math.floor(sl.a/D*W)) + 1, x1 = Math.min(W-1, Math.floor(sl.eb/D*W));
+        for(let x=x0; x<=x1; x++) lit[x] ^= 1;
+      }
+      for(const e of TL.events){
+        const x = Math.min(W-1, Math.floor(e.t/D*W)), hh = Math.max(2, Math.round(e.s*H*0.12));
+        for(let y=0;y<hh;y++) lit[y*W + x] ^= 1;
+      }
+    }
+    if(!clean){
+      for(const l of fzLayers){
+        if(l.b0 !== buf || !l.g) continue;
+        const x = Math.min(W-1, Math.floor(l.p/D*W)), hh = Math.round(Math.min(1, l.g.gain.value*P.fz)*H*0.3);
+        for(let y=H-1; y>=H-hh; y--){ lit[y*W + x] ^= 1; if(x + 1 < W) lit[y*W + x + 1] ^= 1; }
+      }
+      if(P.ss > 0.001 && strF.length){
+        const hiF = Math.min(AN.HI, buf.sampleRate/2*0.95), wl = Math.max(2, Math.round(P.ss*W*0.08));
+        for(const f of strF){
+          const y = Math.round((H-1) - Math.log(f/AN.LO)/Math.log(hiF/AN.LO)*(H-1));
+          if(y >= 0 && y < H) for(let x=0; x<wl; x++) lit[y*W + x] ^= 1;
+        }
+      }
+    }
+    const hx = Math.min(W-1, Math.max(0, Math.floor(shownPos/D*W)));
+    for(let y=0;y<H;y+=2) lit[y*W + hx] ^= 1;
+  }
+  const dd = img.data;
+  for(let i=0, o=0;i<lit.length;i++, o+=4){
+    let c = lit[i] ? WHITE : BLACK;
+    if(lit[i] && zoned){ const x = i % W; if(x >= a && x <= b) c = zc; }
+    dd[o] = c[0]; dd[o+1] = c[1]; dd[o+2] = c[2];
+  }
+  gridCtx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(gridCv, 0, 0, cv.width, cv.height);
+}
+
+const WHITE = [255,255,255], BLACK = [0,0,0], ZLOOP = [77,220,255], ZDRAW = [255,106,213];
+const fmtT = s => Math.floor(s/60) + ":" + (s%60 < 10 ? "0" : "") + (s%60).toFixed(1);
+let hudLast = "";
+function hud(){
+  let s;
+  if(!buf) s = takeLabel || "";
+  else if(clean) s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   as played";
+  else s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   ×" +
+           P.sp.toFixed(2).replace("-","−") + "   " + (P.md ? "slices" : "grains") +
+           (playing ? "" : "   stopped") + (loopOn ? "   loop" : "") +
+           (sbuf ? "   stretched ×" + sk.toFixed(sk < 10 ? 1 : 0) : "") + (P.ag >= 0.5 ? "   pass " + Math.round(P.ag) : "");
+  if(s !== hudLast){ $("#hud").textContent = s; hudLast = s; }
+}
+
+function frame(){ draw(); hud(); requestAnimationFrame(frame); }
+
+/* ---------- clean: the take, played as itself, before anyone touches it ------------------------------------ */
+
+function listenStart(from){
+  stopListen();
+  const D = buf.duration;
+  from = Math.max(0, Math.min(D - 0.05, from));
+  const t0 = ac.currentTime + 0.02, rem = D - from;
+  const s = ac.createBufferSource(); s.buffer = buf;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(1, t0 + 0.012);
+  g.gain.setValueAtTime(1, t0 + Math.max(0.013, rem - 0.02));
+  g.gain.linearRampToValueAtTime(0, t0 + rem);
+  s.connect(g); g.connect(master);
+  s.start(t0, from);
+  lstart = t0; loff = from; listenEnded = false;
+  const n = { s, g };
+  s.onended = () => {
+    try{ g.disconnect(); }catch(_){}
+    if(lnode === n){ lnode = null; listenEnded = true; words(); }
+  };
+  lnode = n; words();
+}
+function listenPos(){
+  if(!buf) return 0;
+  if(lnode) return Math.min(buf.duration, loff + Math.max(0, ac.currentTime - lstart));
+  return listenEnded ? buf.duration : loff;
+}
+function stopListen(fade){
+  if(!lnode) return;
+  const { s, g } = lnode, now = ac.currentTime, f = fade || 0.012;
+  loff = listenPos(); lnode = null;
+  s.onended = () => { try{ g.disconnect(); }catch(_){} };
+  try{
+    g.gain.cancelScheduledValues(now);
+    g.gain.setValueAtTime(g.gain.value, now);
+    g.gain.linearRampToValueAtTime(0, now + f);
+    s.stop(now + f + 0.01);
+  }catch(_){}
+}
+function showRig(){
+  $("#pic").classList.remove("listen");
+  $("#panel").style.display = "";
+  build();
+}
+/* the take, as played, on the open instrument. the line under it says what to do */
+function startClean(){
+  clean = true; listenEnded = false; loff = 0; playing = false;
+  showRig();
+  if(ac.state === "running") listenStart(0);
+  cleanNote();
+}
+function cleanNote(){ if(clean){ clearTimeout(noteTimer); $("#note").textContent = "take it apart and repost"; } }
+/* the first touch: the clean take stops where it was and the instrument carries on from there */
+function handoff(){
+  if(!clean || !buf) return;
+  const D = buf.duration, p = listenPos();
+  stopListen(0.1); clean = false; listenEnded = false; rigOpen = true;
+  pos = p >= D - 0.05 ? reg.a : p;
+  playing = true; nextT = 0; nextS = 0; chopFromHead();
+  $("#note").textContent = "";
+  words();
+}
+$("#panel").addEventListener("pointerdown", e => {
+  if(!clean) return;
+  if(W1.play && e.target === W1.play) return;          // play and stop work on the clean take
+  wake(); handoff();
+}, true);
+
+/* ---------- pointer: hold to freeze, drag to scrub, or draw a loop ---------------- */
+
+let dragging = false, moved = false, lastTap = 0, tapIdx = -1;
+function fx(e){ const r = cv.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left)/r.width)); }
+cv.addEventListener("pointerdown", e => {
+  if(!buf) return;
+  if(clean){
+    wake();
+    if(!lnode && !listenEnded && loff === 0){ listenStart(fx(e)*buf.duration); return; }   // nothing heard yet: this touch plays the take from here
+    handoff(); return;     // the first touch only hands over. it does not move the head or hold it: the take carries on as it was
+  }
+  cv.setPointerCapture(e.pointerId);
+  dragging = true; moved = false;
+  const D = buf.duration, t = fx(e)*D;
+  if(regionMode){ remember(); reg = { a:t, b:t }; }
+  else if(P.md){ tapIdx = sliceAt(t); tapFire(tapIdx); }
+  else { holding = true; pos = t; }
+});
+cv.addEventListener("pointermove", e => {
+  if(!dragging || !buf) return;
+  moved = true;
+  const D = buf.duration, t = fx(e)*D;
+  if(regionMode) reg.b = t;
+  else if(P.md){ const i = sliceAt(t); if(i !== tapIdx){ tapIdx = i; tapFire(i); } }
+  else pos = t;
+});
+function release(){
+  if(!dragging) return;
+  dragging = false;
+  if(regionMode){
+    let a = Math.min(reg.a, reg.b), b = Math.max(reg.a, reg.b);
+    if(b - a < 0.05){ a = 0; b = buf.duration; say("whole take"); } else { loopOn = true; say("loop"); }
+    reg = { a, b }; regionMode = false; words(); changed();
+    return;
+  }
+  holding = false;
+  const now = performance.now();
+  if(!P.md && !moved && now - lastTap < 350){ remember(); reg = { a:0, b:buf.duration }; say("whole take"); changed(); }
+  lastTap = now;
+}
+cv.addEventListener("pointerup", release);
+cv.addEventListener("pointercancel", release);
+
+/* ---------- undo: every change to the settings can be stepped back ------------------- */
+
+const undoStack = [];
+function remember(){
+  undoStack.push(JSON.stringify({ P, loopOn, reg, fzp }));
+  if(undoStack.length > 60) undoStack.shift();
+}
+function undo(){
+  const s = undoStack.pop();
+  if(!s){ say("nothing to undo"); return; }
+  const o = JSON.parse(s);
+  Object.assign(P, o.P); loopOn = o.loopOn; reg = o.reg; fzp = o.fzp || [];
+  if(P.md && tab === "grain") tab = "chop";
+  if(!P.md && tab === "chop") tab = "grain";
+  syncSliders(); showTab(); words(); changed();
+  say("undone");
+}
+
+/* ---------- the panel ---------------------------------------------------------------- */
+
+let tab = "tape", lastNudge = 0;
+const sliders = [];
+function mkSlider(d){
+  const row = el("div","row"), l = el("span","l",d.label), v = el("span","v"), bar = el("div","bar"), fill = el("div","fill");
+  bar.append(fill); row.append(l, v, bar);
+  d.upd = () => {
+    const f = Math.min(1, Math.max(0, toF(d, P[d.k])));
+    if(d.c === "speed" || d.c === "bip"){ const a = Math.min(f, .5), b = Math.max(f, .5); fill.style.left = a*100 + "%"; fill.style.width = (b-a)*100 + "%"; }
+    else { fill.style.left = "0"; fill.style.width = f*100 + "%"; }
+    v.textContent = d.fmt(P[d.k]);
+  };
+  const set = e => {
+    const r = bar.getBoundingClientRect();
+    P[d.k] = fromF(d, Math.min(1, Math.max(0, (e.clientX - r.left)/r.width)));
+    d.upd(); changed();
+  };
+  bar.tabIndex = 0;
+  bar.addEventListener("pointerdown", e => { remember(); bar.setPointerCapture(e.pointerId); bar.focus(); set(e); });
+  bar.addEventListener("pointermove", e => { if(e.buttons) set(e); });
+  /* arrows nudge the slider that has focus; shift for bigger steps. a run of nudges is one undo */
+  bar.addEventListener("keydown", e => {
+    const dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
+    if(!dir) return;
+    e.preventDefault(); handoff();
+    const now = performance.now(); if(now - lastNudge > 800) remember(); lastNudge = now;
+    if(d.step) P[d.k] = Math.max(d.lo, Math.min(d.hi, P[d.k] + dir*d.step*(e.shiftKey ? 12 : 1)));
+    else P[d.k] = fromF(d, Math.min(1, Math.max(0, toF(d, P[d.k]) + dir*(e.shiftKey ? 0.1 : 0.01))), true);
+    d.upd(); changed(); words();
+  });
+  /* the value itself puts this one setting back as the take had it */
+  v.addEventListener("click", () => {
+    if(Math.abs(P[d.k] - DEF[d.k]) < 1e-9) return;
+    remember(); P[d.k] = DEF[d.k]; d.upd(); changed(); words();
+    say(d.label + " back to the original");
+  });
+  d.upd(); d.row = row;
+  return row;
+}
+
+function word(parent, txt, fn){
+  const b = el("button","w",txt); b.onclick = fn; parent.append(b); return b;
+}
+
+const W1 = {}, W2 = {}, W3 = {};
+function panel(){
+  const w1 = $("#w1"), w2 = $("#w2"), sl = $("#sl"), w3 = $("#w3");
+  W1.play = word(w1, "play", () => toggle());
+  W1.rev  = word(w1, "reverse", () => { remember(); P.sp = -P.sp || -1; syncSliders(); changed(); words(); });
+  W1.loop = word(w1, "loop", () => {
+    remember(); loopOn = !loopOn; words(); changed();
+    if(loopOn && buf && reg.a <= 0.001 && reg.b >= buf.duration - 0.001) say("looping the whole take. region to choose a stretch");
+  });
+  W1.reg  = word(w1, "region", () => { regionMode = !regionMode; say(regionMode ? "drag across the take to draw the loop" : ""); words(); });
+  W1.loop.classList.add("lp"); W1.reg.classList.add("dw");
+  W1.undo = word(w1, "undo", () => undo());
+  W1.orig = word(w1, "original", () => original());
+  for(const t of ["tape","grain","chop","hold","space"]){
+    W2[t] = word(w2, t, () => {
+      tab = t;
+      if(t === "grain" && P.md){ remember(); P.md = 0; sync(); changed(); }
+      if(t === "chop" && !P.md){ remember(); P.md = 1; sync(); changed(); say("tap an attack. drag across to strum. stop the sequence to play by hand"); }
+      showTab(); words();
+    });
+  }
+  for(const d of DEFS) sl.append(mkSlider(d));
+  /* quick speeds and options inside the tabs */
+  const q = el("div","wr"); q.id = "quick";
+  for(const [lab, val] of [["−2",-2],["−1",-1],["−½",-.5],["0",0],["½",.5],["1",1],["2",2]]){
+    const b = word(q, lab, () => { remember(); P.sp = val; syncSliders(); changed(); words(); });
+    b.dataset.v = val;
+  }
+  sl.append(q);
+  W3.lock = word(el("div","wr"), "", () => { remember(); P.lk = P.lk ? 0 : 1; words(); changed(); });
+  W3.lock.parentNode.id = "lockwrap"; sl.append(W3.lock.parentNode);
+  const ow = el("div","wr"); ow.id = "orderwrap";
+  W3.order  = word(ow, "", () => { remember(); P.co = (P.co + 1) % ORDERS.length; words(); changed(); });
+  W3.timing = word(ow, "", () => { remember(); P.tm = P.tm ? 0 : 1; words(); changed(); });
+  sl.append(ow);
+  const hw = el("div","wr"); hw.id = "holdwrap";
+  W3.catch = word(hw, "catch", () => catchHere());
+  W3.letgo = word(hw, "let go", () => letGo());
+  W3.aging = word(hw, "", () => { handoff(); remember(); P.ai = P.ai ? 0 : 1; words(); changed(); if(P.ai) say("it ages a pass each time through"); });
+  sl.append(hw);
+  W3.bounce = word(w3, "bounce", () => bounce());
+  W3.share  = word(w3, "share", () => share());
+  W3.post   = word(w3, "post", () => openSheet());
+  W3.takes  = word(w3, "sounds", () => openCat());
+  showTab(); words();
+}
+function showTab(){
+  for(const d of DEFS) d.row.style.display = d.tab === tab ? "flex" : "none";
+  $("#quick").style.display = tab === "tape" ? "flex" : "none";
+  $("#lockwrap").style.display = tab === "tape" ? "flex" : "none";
+  $("#orderwrap").style.display = tab === "chop" ? "flex" : "none";
+  $("#holdwrap").style.display = tab === "hold" ? "flex" : "none";
+}
+function syncSliders(){ for(const d of DEFS) d.upd(); }
+function words(){
+  W1.play.textContent = (clean ? !!lnode : playing) ? "stop" : "play";
+  W1.rev.classList.toggle("on", P.sp < 0);
+  W1.loop.classList.toggle("on", loopOn);
+  W1.reg.classList.toggle("on", regionMode);
+  for(const t in W2) W2[t].classList.toggle("on", t === tab);
+  W3.lock.textContent = "pitch follows speed: " + (P.lk ? "yes" : "no");
+  W3.order.textContent = "order: " + ORDERS[P.co];
+  W3.timing.textContent = "timing: " + (P.tm ? "own spacing" : "grid");
+  W3.aging.textContent = "aging: " + (P.ai ? "on its own" : "by hand");
+  W3.aging.classList.toggle("on", !!P.ai);
+  W3.catch.textContent = fzp.length ? "catch another" : "catch";
+  W3.letgo.style.display = fzp.length ? "" : "none";
+  for(const b of $("#quick").children) b.classList.toggle("on", Math.abs(P.sp - parseFloat(b.dataset.v)) < 0.001);
+  W3.bounce.textContent = rec ? "stop bounce" : "bounce";
+  W3.bounce.classList.toggle("on", !!rec);
+}
+
+function toggle(){
+  if(!buf) return;
+  if(ac.state === "suspended") ac.resume();
+  if(clean){ if(lnode) stopListen(); else listenStart(listenEnded ? 0 : loff); words(); cleanNote(); return; }
+  if(!playing && !loopOn){
+    if(P.sp >= 0 && pos >= buf.duration - 0.01) pos = 0;
+    if(P.sp < 0 && pos <= 0.01) pos = buf.duration;
+  }
+  playing = !playing; nextT = 0; nextS = 0;
+  if(playing) chopFromHead();
+  words();
+}
+addEventListener("keydown", e => {
+  if(e.target && e.target.closest && e.target.closest("input,textarea")) return;
+  if(e.code === "Space"){ e.preventDefault(); toggle(); }
+  if(e.key === "r"){ handoff(); remember(); P.sp = -P.sp || -1; syncSliders(); changed(); words(); }
+  if((e.ctrlKey || e.metaKey) && e.key === "z"){ e.preventDefault(); undo(); }
+});
+
+let noteTimer = 0;
+function say(s, html){
+  const n = $("#note");
+  if(html) n.innerHTML = s; else n.textContent = s;
+  clearTimeout(noteTimer);
+  if(s) noteTimer = setTimeout(() => { if(!n.querySelector("a")) n.textContent = ""; }, 4500);
+}
+
+/* ---------- the link is the remix ------------------------------------------------------ */
+
+const KEYS = ["sp","pt","rv","lk","tn","gs","dn","sc","sw","md","cs","cl","co","gp","th","tm","ec","et","rm","dr","wt","st","fz","ss","sr","fs","ag","ai","si"];
+let hashTimer = 0;
+function paramString(){
+  const q = new URLSearchParams();
+  for(const k of KEYS) if(Math.abs(P[k] - DEF[k]) > 1e-6) q.set(k, String(Math.round(P[k]*1000)/1000));
+  if(buf && (reg.a > 0.001 || reg.b < buf.duration - 0.001)){
+    q.set("la", (Math.round(reg.a*100)/100).toString()); q.set("lb", (Math.round(reg.b*100)/100).toString());
+  }
+  if(loopOn) q.set("lo", "1");
+  if(fzp.length) q.set("fp", fzp.join("_"));
+  return q.toString();
+}
+function writeHash(){
+  if(!take) return;
+  const q = paramString();
+  history.replaceState(null, "", "#" + take.did + "/" + take.cid + (q ? "?" + q : ""));
+}
+function changed(){
+  sync(); clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 400);
+}
+/* every setting back to the take as it was. undo brings the remix back */
+function original(){
+  if(!buf) return;
+  if(!paramString()){ say("this is the original"); return; }
+  remember();
+  Object.assign(P, DEF);
+  loopOn = false; reg = { a:0, b:buf.duration }; regionMode = false; fzp = [];
+  if(tab === "chop") tab = "grain";
+  syncSliders(); showTab(); words(); changed();
+  say("the original. undo for the remix");
+}
+
+let pending = null;      // region from the address, applied once the take is loaded
+function parseHash(){
+  const h = (location.hash || "").replace(/^#/, "").trim();
+  const m = h.match(/^(did:[a-z0-9:%._-]+)\/([a-z0-9]+)(?:\?(.*))?$/i);
+  if(!m) return null;
+  return { did:m[1], cid:m[2], q:new URLSearchParams(m[3] || "") };
+}
+/* a take starts from the plain settings. the only settings that arrive with a
+   take are the ones written into its link. */
+function resetSettings(){
+  Object.assign(P, DEF); fzp = [];
+  undoStack.length = 0;
+  tab = "tape";
+  syncSliders(); showTab(); sync(); words();
+}
+function applyParams(q){
+  Object.assign(P, DEF);
+  undoStack.length = 0;
+  for(const k of KEYS) if(q.has(k)){ const v = parseFloat(q.get(k)); if(isFinite(v)) P[k] = v; }
+  P.md = P.md ? 1 : 0; P.lk = P.lk ? 1 : 0; P.tm = P.tm ? 1 : 0; P.ai = P.ai ? 1 : 0;
+  fzp = (q.get("fp") || "").split("_").map(parseFloat).filter(x => isFinite(x) && x >= 0).slice(-FZ_MAX);
+  pending = { la:q.has("la") ? parseFloat(q.get("la")) : null, lb:q.has("lb") ? parseFloat(q.get("lb")) : null, lo:q.has("lo") ? q.get("lo") !== "0" : (q.has("la") && q.has("lb")) };
+  syncSliders();
+  tab = P.md ? "chop" : "tape"; showTab();
+}
+
+async function share(){
+  if(!take){ say("this take is only on this device. pick one from the repo to get a link"); return; }
+  clearTimeout(hashTimer); writeHash();
+  const url = location.href;
+  if(navigator.share){ try{ await navigator.share({ title:"ximeremix", url }); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+  let ok = false;
+  try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
+  const a = '<a href="' + url.replace(/"/g, "&quot;") + '">' + (ok ? "link copied" : "this is the link") + "</a>";
+  say(a, true);
+}
+
+/* ---------- post: everything goes up on the band's own account ------------------------------ */
+
+/* a private tool: there is no account to choose. posting always goes to opposite city
+   (atproto OAuth, /shared/oauth.js). a device approves it once and stays connected;
+   signed in as anyone else, the post word asks to connect opposite city instead */
+const POST_AS = "oppositecity.bsky.social";
+const isBand = w => !!w && (DIDS.includes(w.did) || w.handle === POST_AS);
+let S = null, sheetBusy = false;
+try{ localStorage.removeItem("remix.give.session"); }catch(e){}   // an old app-password session
+atpOAuth.ready.then(w => { S = w; if(SH.post) sheetShow(); });
+async function oaCall(nsid, init, what){
+  const r = await atpOAuth.oauthSession.fetchHandler("/xrpc/" + nsid, init);
+  if(r.ok) return r.json();
+  const j = await r.json().catch(() => ({}));
+  if(r.status === 401){ S = null; sheetShow(); }
+  throw new Error(j.message || j.error || (what + " (" + r.status + ")"));
+}
+const callS = (nsid, body) => oaCall(nsid, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) }, "posting failed");
+async function signInS(){
+  sheetSay("bluesky will ask you to approve");
+  try{
+    const who = await atpOAuth.signIn(POST_AS);
+    if(!who) return;
+    S = who; sheetShow();
+    sheetSay(isBand(S) ? "" : "that approved @" + S.handle + ", not opposite city. connect again and approve as opposite city");
+  }catch(e){ sheetSay(e.message || String(e)); }
+}
+/* the take's own post: the oldest post on the take's account that carries its id */
+async function findAnchor(t){
+  if(t.anchor !== undefined) return t.anchor;
+  const pds = await pdsFor(t.did);
+  let cursor = "", hit = null;
+  for(let page=0; page<6; page++){
+    const r = await fetch(pds + "/xrpc/com.atproto.repo.listRecords?repo=" + encodeURIComponent(t.did) +
+      "&collection=app.bsky.feed.post&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""));
+    if(!r.ok) break;
+    const j = await r.json();
+    for(const rec of (j.records || [])){
+      if(JSON.stringify(rec.value || {}).includes(t.cid)) hit = { uri:rec.uri, cid:rec.cid, reply:(rec.value || {}).reply || null };
+    }
+    cursor = j.cursor; if(!cursor) break;
+  }
+  t.anchor = hit;
+  return hit;
+}
+const postLink = uri => { const p = uri.split("/"); return "https://bsky.app/profile/" + encodeURIComponent(p[2]) + "/post/" + encodeURIComponent(p[4]); };
+function sheetSay(s, html){ const n = $("#shst"); if(html) n.innerHTML = s; else n.textContent = s || ""; }
+function sheetShow(){
+  const ok = isBand(S);
+  $("#shin").hidden = ok; $("#shout").hidden = !ok;
+  $("#shwho").textContent = ok ? "as @" + S.handle : "";
+  SH.post.textContent = sheetBusy ? "posting..." : "post to opposite city";
+}
+const SH = {};
+function sheetChrome(){
+  SH.sign = word($("#shinw"), "connect opposite city", () => signInS());
+  SH.post = word($("#shoutw"), "post to opposite city", () => postRemix());
+  word($("#shclose"), "close", () => closeSheet());
+}
+let sheetMode = "remix";
+function openSheet(){
+  if(!buf){ say("nothing loaded yet. record, open a file or pick a take"); return; }
+  if(!take){
+    if(buf.duration > TAKE_MAX){ say("longer than ten minutes. give a take posts long sounds in parts"); return; }
+    sheetMode = "take";
+  } else {
+    if(!paramString()){ say("nothing changed yet. this is still the take as it was"); return; }
+    sheetMode = "remix";
+  }
+  if(!SH.post) sheetChrome();
+  $("#shhead").textContent = (sheetMode === "take"
+    ? "post " + (takeLabel || "this sound") + " to opposite city as a new take, the way the recorders do."
+    : "post this remix to opposite city, as a reply under " + (takeLabel || "the take") + ".")
+    + (takeSource === "clip" ? " it came from the clipper: post it only if the recording is yours to post." : "");
+  sheetSay(""); sheetShow();
+  $("#sheet").classList.add("open");
+}
+function closeSheet(){ $("#sheet").classList.remove("open"); }
+const TAKE_RATE = 22050, TAKE_MAX = 10*60;
+const callBin = (nsid, bytes) => oaCall(nsid, { method:"POST", headers:{ "Content-Type":"application/octet-stream" }, body:bytes }, "sending the audio failed");
+/* the three things the give page writes: the audio as a blob, a city.opposite.take
+   record holding it so the server keeps it, and a post linking the take here */
+async function postTake(){
+  if(sheetBusy || !isBand(S) || !buf || take) return;
+  sheetBusy = true; sheetShow(); sheetSay("making the take");
+  try{
+    const n = Math.ceil(buf.duration*TAKE_RATE);
+    const off = new OfflineAudioContext(1, n, TAKE_RATE);
+    const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+    const pcm = (await off.startRendering()).getChannelData(0);
+    const bytes = encodeADPCM(pcm, TAKE_RATE);
+    sheetSay("sending the audio");
+    const up = await callBin("com.atproto.repo.uploadBlob", bytes);
+    const blob = up.blob, cid = blob.ref.$link, now = new Date().toISOString();
+    sheetSay("writing the take");
+    await callS("com.atproto.repo.createRecord", { repo:S.did, collection:"city.opposite.take", record:{
+      $type:"city.opposite.take", audio:blob, codec:"oca1", sampleRate:TAKE_RATE,
+      durationMs:Math.round(pcm.length/TAKE_RATE*1000), source:takeSource || "ximeremix", createdAt:now } });
+    sheetSay("posting");
+    const url = "https://opposite.city/ximeremix/#" + S.did + "/" + cid;
+    const words = $("#shwords").value.trim(), label = "take it apart";
+    const lead = words ? words + "\n\n" : "", te = new TextEncoder();
+    const byteStart = te.encode(lead).length, byteEnd = byteStart + te.encode(label).length;
+    const p = await callS("com.atproto.repo.createRecord", { repo:S.did, collection:"app.bsky.feed.post", record:{
+      $type:"app.bsky.feed.post", text:lead + label, createdAt:now,
+      facets:[{ index:{ byteStart, byteEnd }, features:[{ $type:"app.bsky.richtext.facet#link", uri:url }] }] } });
+    /* from now on this sound is a take: its link works anywhere, and remixes of it reply under it */
+    take = { did:S.did, cid, anchor:{ uri:p.uri, cid:p.cid, reply:null } };
+    takeLabel = takeLabel || "your take"; catItems = null;
+    $("#shwords").value = "";
+    writeHash();
+    sheetSay('posted. <a href="' + postLink(p.uri) + '" target="_blank" rel="noopener">see the post</a>. remix it and post again to reply under it', true);
+  }catch(e){ sheetSay((e.message || String(e)) + ". the sound is still here; post again when you can"); }
+  sheetBusy = false; sheetShow();
+}
+async function postRemix(){
+  if(sheetMode === "take") return postTake();
+  if(sheetBusy || !isBand(S) || !take) return;
+  sheetBusy = true; sheetShow(); sheetSay("finding the take's post");
+  try{
+    clearTimeout(hashTimer); writeHash();
+    const url = location.href;
+    const a = await findAnchor(take);
+    if(!a) throw new Error("couldn't find the post this take came from");
+    const parent = { uri:a.uri, cid:a.cid }, root = a.reply && a.reply.root ? a.reply.root : parent;
+    const words = $("#shwords").value.trim(), label = "ximeremix";
+    const lead = words ? words + "\n\n" : "", te = new TextEncoder();
+    const byteStart = te.encode(lead).length, byteEnd = byteStart + te.encode(label).length;
+    sheetSay("posting");
+    const p = await callS("com.atproto.repo.createRecord", { repo:S.did, collection:"app.bsky.feed.post", record:{
+      $type:"app.bsky.feed.post", text:lead + label, createdAt:new Date().toISOString(),
+      reply:{ root, parent },
+      facets:[{ index:{ byteStart, byteEnd }, features:[{ $type:"app.bsky.richtext.facet#link", uri:url }] }],
+      embed:{ $type:"app.bsky.embed.external", external:{ uri:url, title:"ximeremix of " + (takeLabel || "a take"), description:BAND } } } });
+    $("#shwords").value = "";
+    sheetSay('posted. <a href="' + postLink(p.uri) + '" target="_blank" rel="noopener">see it under the take</a>', true);
+  }catch(e){ sheetSay((e.message || String(e)) + ". the remix is still here; post again when you can"); }
+  sheetBusy = false; sheetShow();
+}
+
+/* ---------- bounce: record what you hear ------------------------------------------------ */
+
+let rec = null, recChunks = [];
+function bounce(){
+  if(!ac) return;
+  if(rec){ rec.stop(); return; }
+  const types = ["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"];
+  const mt = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null;
+  if(!window.MediaRecorder){ say("this browser can't record the output"); return; }
+  rec = new MediaRecorder(recDest.stream, mt ? { mimeType:mt } : undefined);
+  recChunks = [];
+  rec.ondataavailable = e => { if(e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    const type = (rec && rec.mimeType) || mt || "audio/webm";
+    const blob = new Blob(recChunks, { type });
+    const url = URL.createObjectURL(blob);
+    const ext = /ogg/.test(type) ? "ogg" : /mp4/.test(type) ? "m4a" : "webm";
+    rec = null; words();
+    toShelf("bounce-" + (takeLabel || "ximeremix").replace(/\s+/g, "-"), blob);
+    say('<a href="' + url + '" download="ximeremix.' + ext + '">save ximeremix.' + ext + "</a>. also on the shelf", true);
+  };
+  rec.start(); words();
+  if(!playing && buf) toggle();
+  say("recording what you hear");
+}
+
+/* ---------- loading a take ------------------------------------------------------------------ */
+
+async function decodeBytes(bytes){
+  const coded = decodeADPCM(bytes);
+  if(coded){
+    const b = ac.createBuffer(1, coded.pcm.length, coded.rate);
+    b.getChannelData(0).set(coded.pcm);
+    return b;
+  }
+  return await ac.decodeAudioData(bytes);
+}
+async function pdsFor(did){
+  const r = await fetch("https://plc.directory/" + did);
+  if(!r.ok) throw new Error("could not resolve " + did);
+  const doc = await r.json();
+  const svc = (doc.service || []).find(s => String(s.id).endsWith("atproto_pds"));
+  if(!svc) throw new Error("no pds in that did document");
+  return svc.serviceEndpoint.replace(/\/$/, "");
+}
+
+function makeSlices(){
+  const D = buf.duration, ev = TL.events, out = [];
+  const lv = TL.lv, hop = TL.hop, r = TL.rate, N = AN.N, floor = pct(lv, 0.1);
+  const bodyEnd = (a, s, e) => {
+    const f0 = Math.max(0, Math.round((a*r - N*0.5)/hop));
+    let peak = 0;
+    for(let f=f0; f<Math.min(lv.length, f0 + 8); f++) if(lv[f] > peak) peak = lv[f];
+    const thr = Math.max(0.3*peak, floor*1.3);
+    let eb = e;
+    for(let f=f0 + 6; f<lv.length; f++){
+      const tt = (f*hop + N*0.5)/r;
+      if(tt >= e){ break; }
+      if(lv[f] < thr){ eb = tt; break; }
+    }
+    return Math.min(e, Math.max(s + 0.06, eb));
+  };
+  if(ev.length >= 2){
+    for(let i=0;i<ev.length;i++){
+      const s = Math.max(0, ev[i].t - 0.04), e = i+1 < ev.length ? Math.max(s + 0.05, ev[i+1].t - 0.04) : D;
+      if(e - s > 0.03) out.push({ s, e, eb:bodyEnd(ev[i].t, s, e), a:ev[i].t, str:ev[i].s });
+    }
+    const vs = out.map(x => ev.find(v => v.t === x.a).v).sort((a,b) => a-b);
+    for(const x of out){ const v = ev.find(y => y.t === x.a).v; let k = 0; while(k < vs.length && vs[k] < v) k++; x.q = vs.length > 1 ? k/(vs.length - 1) : 1; }
+    if(ev[0].t > 0.3){ const e = Math.max(0.05, ev[0].t - 0.04); out.unshift({ s:0, e, eb:e, str:0.1, q:0 }); }
+  } else {
+    const n = Math.max(2, Math.min(16, Math.round(D/0.5)));
+    for(let i=0;i<n;i++){ const s = D*i/n, e = D*(i+1)/n; out.push({ s, e, eb:e, str:0.5 }); }
+    const pk = out.map(x => { let m = 0; for(let f=Math.floor(x.s*r/hop); f<Math.min(lv.length, Math.ceil(x.e*r/hop)); f++) if(lv[f] > m) m = lv[f]; return m; });
+    const so = pk.slice().sort((a,b) => a-b);
+    out.forEach((x, i) => { x.q = so.indexOf(pk[i])/(n - 1); });
+  }
+  return out;
+}
+
+let takeSource = "";
+async function loadBuffer(abuf, label, t, from){
+  const mine = ++job;
+  takeSource = t ? "" : (from || "file");
+  stopListen(); clean = false; listenEnded = false;
+  playing = false; holding = false; grains.length = 0;
+  buf = null; TL = null; base = null; take = t || null; takeLabel = label || "";
+  flake = null; syncFreeze();
+  words();
+  say("listening");
+  const rb = reverseBuf(abuf);
+  const tl = await analyse(mono(abuf), abuf.sampleRate, (done, total, bm, hop) => {
+    if(mine === job){
+      baseFrom(bm, AN.BANDS, done, hop, abuf.sampleRate, abuf.duration);
+      say("listening " + Math.round(done/total*100) + "%");
+    }
+    return new Promise(r => setTimeout(r, 0));
+  });
+  if(mine !== job) return;
+  buf = abuf; revBuf = rb; TL = tl;
+  slices = makeSlices(); ci = 0;
+  stretchJob++; stretchPend = 0; sbuf = srev = null; sk = 1;
+  makeFlakes(); tuneStrings(); selfRoom();
+  if(fzp.length && P.fz < 0.001) fzp = [];
+  fzp = fzp.filter(x => x <= abuf.duration);
+  sync();
+  const D = buf.duration;
+  reg = { a:0, b:D }; loopOn = false;
+  if(pending){
+    if(pending.la != null && pending.lb != null && pending.lb > pending.la){ reg = { a:Math.max(0, pending.la), b:Math.min(D, pending.lb) }; }
+    loopOn = pending.lo; pending = null;
+  }
+  pos = P.sp < 0 ? reg.b : reg.a;
+  /* never wait on the sound waking here: before a touch, a phone holds that promise
+     open, and waiting would keep the picture from ever showing */
+  say("");
+  if(rigOpen){ showRig(); playing = true; nextT = 0; nextS = 0; }
+  else startClean();
+  words();
+  if(take) writeHash();
+}
+
+async function playTake(t, label){
+  say("fetching");
+  const pds = await pdsFor(t.did);
+  const r = await fetch(pds + "/xrpc/com.atproto.sync.getBlob?did=" + encodeURIComponent(t.did) + "&cid=" + encodeURIComponent(t.cid));
+  if(!r.ok) throw new Error("take not found (" + r.status + ")");
+  const total = +((r.headers && r.headers.get("content-length")) || 0);
+  let bytes;
+  if(total && r.body && r.body.getReader){
+    const rd = r.body.getReader(), parts = [];
+    let got = 0;
+    for(;;){
+      const { done, value } = await rd.read();
+      if(done) break;
+      parts.push(value); got += value.length;
+      say("fetching " + Math.min(99, Math.round(got/total*100)) + "%");
+    }
+    const all = new Uint8Array(got); let o = 0;
+    for(const p of parts){ all.set(p, o); o += p.length; }
+    bytes = all.buffer;
+  } else bytes = await r.arrayBuffer();
+  const ab = await decodeBytes(bytes);
+  await loadBuffer(ab, label || "", { did:t.did, cid:t.cid });
+}
+async function playFile(f){
+  resetSettings(); pending = null;
+  say("reading");
+  const ab = await decodeBytes(await f.arrayBuffer());
+  rigOpen = true;
+  await loadBuffer(ab, (f.name || "").replace(/\.[^.]+$/, "").toLowerCase(), null, "file");
+}
+
+/* ---------- the band's takes ------------------------------------------------------------------ */
+
+const BAND = "OPPOSITE CITY";
+/* takes are read by account id, which never changes when a handle does.
+   the first account's id is fixed; handles the project has gone by are
+   looked up too, so a take is found whichever of them it was posted under. */
+const DIDS = ["did:plc:srqsjbfm2sfyhqvzfyl3as2t"];
+const HANDLES = ["oppositecity.bsky.social", "opposite.city"];
+let catItems = null, catBusy = false;
+
+function findBlobs(o, out){
+  if(!o || typeof o !== "object") return;
+  if(o.$type === "blob" && o.ref && o.ref.$link) out.push({ cid:o.ref.$link, mime:o.mimeType || "" });
+  for(const k in o) findBlobs(o[k], out);
+}
+async function loadCatalogue(){
+  const dids = new Set(DIDS);
+  await Promise.all(HANDLES.map(async h => {
+    try{
+      const r = await fetch("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + h);
+      if(r.ok){ const d = (await r.json()).did; if(d) dids.add(d); }
+    }catch(e){}
+  }));
+  const seen = new Set(), items = [];
+  for(const did of dids){
+    try{ await readTakes(did, seen, items); }catch(e){}
+  }
+  items.sort((a, b) => a.when < b.when ? 1 : -1);
+  items.forEach((it, i) => { it.n = items.length - i; });   // 1 is the first take ever made
+  return items;
+}
+async function readTakes(did, seen, items){
+  const pds = await pdsFor(did);
+  let cursor = "";
+  for(let page=0; page<3; page++){
+    const r = await fetch(pds + "/xrpc/com.atproto.repo.listRecords?repo=" + encodeURIComponent(did) +
+      "&collection=app.bsky.feed.post&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""));
+    if(!r.ok) break;
+    const j = await r.json();
+    for(const rec of (j.records || [])){
+      const v = rec.value || {}, raw = JSON.stringify(v);
+      const add = (cid) => { if(seen.has(cid)) return; seen.add(cid); items.push({ did, cid, when:v.createdAt || "", text:v.text || "" }); };
+      for(const m of raw.matchAll(/(?:take|remix)\/#(did:[a-z0-9:%._-]+)\/([a-z0-9]+)/gi)) if(m[1] === did) add(m[2]);
+      const bl = []; findBlobs(v, bl);
+      for(const b of bl) if(/^(audio|video)\//.test(b.mime) || b.mime === "application/octet-stream") add(b.cid);
+    }
+    cursor = j.cursor; if(!cursor) break;
+  }
+}
+/* the rig's shelf: clips kept on this device by the rig, chip and this page */
+function shelfDB(){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("rig", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("shelf");
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+async function shelfList(){
+  const db = await shelfDB();
+  return new Promise((ok, no) => {
+    const out = [], c = db.transaction("shelf").objectStore("shelf").openCursor();
+    c.onsuccess = () => { const x = c.result; if(x){ out.push({ key:x.key, name:x.value.name || "clip", wav:x.value.wav }); x.continue(); } else ok(out.reverse()); };
+    c.onerror = () => no(c.error);
+  });
+}
+async function toShelf(name, blob){
+  try{
+    const db = await shelfDB();
+    await new Promise((ok, no) => { const t = db.transaction("shelf", "readwrite");
+      t.objectStore("shelf").put({ name, wav:blob, at:Date.now() }, Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+      t.oncomplete = ok; t.onerror = () => no(t.error); });
+    try{ new BroadcastChannel("rig").postMessage({ t:"shelf" }); }catch(e){}
+  }catch(e){}
+}
+let catMode = "takes", shelfItems = null;
+function renderShelf(){
+  const list = $("#catlist"); list.textContent = "";
+  if(!shelfItems || !shelfItems.length){ list.append(el("div","item", "the shelf is empty. clips land here from the rig, chip, shellac and bounce.")); return; }
+  for(const it of shelfItems){
+    const b = el("button","item"); b.append(el("div","d", it.name));
+    b.onclick = async () => {
+      closeCat(); resetSettings(); pending = null; rigOpen = true;
+      try{ say("reading"); await loadBuffer(await decodeBytes(await it.wav.arrayBuffer()), it.name, null, "shelf"); }
+      catch(e){ say("could not read that clip"); }
+    };
+    list.append(b);
+  }
+}
+function renderCat(){
+  if(catMode === "shelf") return renderShelf();
+  const list = $("#catlist"); list.textContent = "";
+  if(!catItems || !catItems.length){
+    const p = el("div","item", catBusy ? "looking for takes..." : "no takes found there. pick a file instead.");
+    list.append(p); return;
+  }
+  for(const it of catItems){
+    const b = el("button","item" + (take && take.cid === it.cid ? " cur" : ""));
+    const t = (it.text || "").replace(/\S*(?:https?:\/\/|opposite\.city|did:)\S*/g, "").replace(/\s+/g, " ").trim().slice(0, 70);
+    b.append(el("div","d", "take " + it.n));
+    if(t) b.append(el("div","t", t));
+    b.onclick = async () => {
+      closeCat(); resetSettings(); pending = null; rigOpen = false;
+      try{ await playTake({ did:it.did, cid:it.cid }, "take " + it.n); }
+      catch(e){ say(String(e.message || e)); }
+    };
+    list.append(b);
+  }
+}
+async function openCat(){
+  $("#cat").classList.add("open");
+  catWords();
+  renderCat();
+  if(catItems == null && !catBusy){
+    catBusy = true; renderCat();
+    try{ catItems = await loadCatalogue(); }catch(e){ catItems = []; $("#cathead").lastChild.textContent = String(e.message || e); }
+    catBusy = false; renderCat();
+  }
+}
+function closeCat(){ $("#cat").classList.remove("open"); }
+/* the front door: any sound in, from anywhere. the band's takes are one source of several */
+const SHELLAC = /-next\//.test(location.pathname) ? "/shellac-next/" : "/shellac/";
+const CLIPPER = /-next\//.test(location.pathname) ? "/clipper-next/" : "/clipper/";
+const CW = {};
+function catChrome(){
+  const h = $("#cathead"); h.textContent = "";
+  h.append(el("div","", "XIMEREMIX"), el("div","", "bring any sound and take it apart."));
+  const w = $("#catwords");
+  CW.rec = word(w, "record", () => micToggle());
+  CW.file = word(w, "file", () => $("#file").click());
+  CW.shelf = word(w, "shelf", async () => { catMode = "shelf"; catWords(); shelfItems = null; renderCat(); try{ shelfItems = await shelfList(); }catch(e){ shelfItems = []; } renderCat(); });
+  CW.takes = word(w, "takes", () => { catMode = "takes"; catWords(); openCat(); });
+  CW.records = word(w, "records", () => { const x = window.open(SHELLAC, "_blank"); if(!x) location.href = SHELLAC; });
+  CW.clipper = word(w, "clipper", () => { const x = window.open(CLIPPER, "clipper"); if(!x) location.href = CLIPPER; });
+  CW.close = word(w, "close", () => closeCat());
+  catWords();
+}
+function catWords(){
+  if(!CW.rec) return;
+  CW.rec.textContent = mic ? "stop " + fmtClock((performance.now() - micT0)/1000) : "record";
+  CW.rec.classList.toggle("on", !!mic);
+  CW.shelf.classList.toggle("on", catMode === "shelf");
+  CW.takes.classList.toggle("on", catMode === "takes");
+  CW.close.style.display = buf ? "" : "none";
+  const h = $("#cathead").lastChild;
+  if(h) h.textContent = catMode === "shelf" ? "the shelf: clips kept on this device." : BAND + " takes, or bring any sound and take it apart.";
+}
+
+/* ---------- record straight in: a microphone, or a line in through a usb interface ---------- */
+let mic = null, micStream = null, micChunks = [], micT0 = 0, micTick = 0, micLock = null;
+const fmtClock = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2, "0");
+async function micToggle(){
+  if(mic){ if(mic.state !== "inactive") mic.stop(); return; }
+  start(); wake();
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+  }catch(e){ say("no microphone: " + (e.message || e.name)); return; }
+  if(!window.MediaRecorder){ say("this browser can't record"); micStream.getTracks().forEach(t => t.stop()); return; }
+  const types = ["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"];
+  const mt = types.find(t => MediaRecorder.isTypeSupported(t));
+  mic = new MediaRecorder(micStream, mt ? { mimeType:mt } : undefined);
+  micChunks = [];
+  mic.ondataavailable = e => { if(e.data && e.data.size) micChunks.push(e.data); };
+  mic.onstop = async () => {
+    const type = mic.mimeType || mt || "audio/webm";
+    micStream.getTracks().forEach(t => t.stop());
+    clearInterval(micTick); mic = null; catWords();
+    try{ if(micLock) await micLock.release(); }catch(e){} micLock = null;
+    const blob = new Blob(micChunks, { type });
+    try{
+      say("reading");
+      const ab = await decodeBytes(await blob.arrayBuffer());
+      if(ab.duration < 0.3){ say("too short to keep"); return; }
+      const d = new Date(), name = "recording " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+      toShelf(name.replace(/[ :]/g, "-"), blob);
+      closeCat(); resetSettings(); pending = null; rigOpen = true;
+      await loadBuffer(ab, name, null, "record");
+      say("recorded and on the shelf. post to make it a take");
+    }catch(e){ say("could not read the recording"); }
+  };
+  mic.start(1000); micT0 = performance.now();
+  try{ if(navigator.wakeLock) micLock = await navigator.wakeLock.request("screen"); }catch(e){}
+  micTick = setInterval(catWords, 250); catWords();
+  say("recording. stop when you're done");
+}
+$("#file").onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  closeCat();
+  try{ await playFile(f); }catch(err){ say("could not decode that"); }
+};
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => {
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(!f) return;
+  start(); closeCat();
+  try{ await playFile(f); }catch(err){ say("could not decode that"); }
+});
+
+/* ---------- boot ----------------------------------------------------------------------------------- */
+
+function wake(){ if(ac && ac.state !== "running") ac.resume(); }
+addEventListener("pointerdown", wake, true);
+addEventListener("keydown", wake, true);
+function start(){
+  if(started) return;
+  started = true;
+  buildGraph();
+  panel(); catChrome(); build();
+  requestAnimationFrame(frame);
+}
+/* a clip handed over from the clipper: read once from this device's storage, never posted */
+function clipDB(){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("ximeremix", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("clips");
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+async function takeClip(key){
+  const db = await clipDB();
+  const rec = await new Promise((ok, no) => {
+    const q = db.transaction("clips").objectStore("clips").get(key);
+    q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+  });
+  if(!rec) return null;
+  return { buf:await decodeBytes(await rec.wav.arrayBuffer()), name:rec.name || "" };
+}
+/* the clipper and this page talk over a channel on this device: while this page is
+   open, a clip sent from the clipper lands here at once, looping, with no new tab */
+const xch = window.BroadcastChannel ? new BroadcastChannel("ximeremix") : null;
+if(xch){
+  xch.onmessage = async e => {
+    const m = e.data || {};
+    if(m.type === "who") xch.postMessage({ type:"here" });
+    if(m.type === "clip" && m.key){
+      xch.postMessage({ type:"got", key:m.key });
+      rigOpen = true; start(); closeCat(); closeSheet();
+      try{
+        const c = await takeClip(m.key);
+        if(!c){ say("that clip isn't on this device any more"); return; }
+        resetSettings(); pending = { lo:true };
+        await loadBuffer(c.buf, c.name, null, "clip");
+        history.replaceState(null, "", location.pathname);
+        say("from the clipper: " + (c.name || "a clip"));
+      }catch(err){ say("couldn't open the clip: " + (err.message || err)); }
+    }
+  };
+  xch.postMessage({ type:"here" });
+  addEventListener("pagehide", () => xch.postMessage({ type:"bye" }));
+}
+async function begin(){
+  const clip = new URLSearchParams(location.search).get("clip");
+  if(clip){
+    rigOpen = true; start();
+    try{
+      const c = await takeClip(clip);
+      if(c){ resetSettings(); pending = { lo:true }; await loadBuffer(c.buf, c.name, null, "clip"); return; }
+    }catch(e){}
+    say("that clip isn't on this device any more. drop a file, or pick a take");
+    openCat(); return;
+  }
+  const t = parseHash();
+  rigOpen = !!t && [...t.q.keys()].length > 0;
+  start();
+  if(t){
+    applyParams(t.q);
+    try{ await playTake({ did:t.did, cid:t.cid }, ""); }
+    catch(e){ say(String(e.message || e)); openCat(); }
+  } else openCat();
+}
+begin();
+addEventListener("hashchange", async () => {
+  if(!started) return;
+  const t = parseHash();
+  if(t && (!take || take.cid !== t.cid)){
+    rigOpen = [...t.q.keys()].length > 0;
+    applyParams(t.q);
+    try{ await playTake({ did:t.did, cid:t.cid }, ""); }catch(e){ say(String(e.message || e)); }
+  }
+});
+let rebuild = null;
+addEventListener("resize", () => { clearTimeout(rebuild); rebuild = setTimeout(() => { if(started) build(); }, 250); });
+</script>
+</body>
+</html>
