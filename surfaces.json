@@ -150,6 +150,22 @@
    "url": "https://opposite.city/nimbus/"
   },
   {
+   "slug": "palimpsest",
+   "name": "PALIMPSEST",
+   "district": "words",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "wikipedia",
+    "revision history",
+    "edit history",
+    "erasure",
+    "time"
+   ],
+   "blurb": "The opening sentence of a Wikipedia article, with every word that ever stood in it kept in its place. Drag through the years: white words stand, struck ones were scraped off, a gap is a word not yet written.",
+   "url": "https://opposite.city/palimpsest/"
+  },
+  {
    "slug": "quick",
    "name": "QUICK",
    "district": "words",
