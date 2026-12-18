@@ -346,7 +346,9 @@ Still open
 - [ ] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
 - [ ] Merged remote branches can be deleted.
-- [ ] `venn/` fails `scripts/check.sh` (no CSP tag). It is marked leave alone.
+- [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
+  failed check. Given the same tag as other pages that fetch their own origin
+  (`connect-src 'self'`), 2026-12-18. Nothing else in the page changed.
 
 Not found anywhere on this machine or in the account's repositories
 
