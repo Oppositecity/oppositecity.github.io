@@ -133,7 +133,6 @@ overwriting the other's work.
   splices the new words in where the old ones were; it refuses if the page's
   code would stop parsing. Its commits then read `words in <slug> edited in
   the editor`. Pull before touching any page for the same reason.
-- `venn/`: an unlisted experiment. Leave it alone unless asked.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 
@@ -346,7 +345,8 @@ Still open
 - [ ] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
 - [ ] Merged remote branches can be deleted.
-- [ ] `venn/` fails `scripts/check.sh` (no CSP tag). It is marked leave alone.
+- [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
+  failed check. The owner dropped the page, 2026-12-18; it is in git history.
 
 Not found anywhere on this machine or in the account's repositories
 
@@ -467,6 +467,5 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
 - Answered 2026-11-16: `rig/` and `chip/` are not wanted on the band page or
   the hub. They stay in the repo as unlisted tools and are off `/yard/`.
 
-- The Venn view did not match what was pictured. What should it look like?
 - `somesets/` and `bz/`: rework, fold into Vision, or retire? bz now also
   lives inside WAKE (every other variation); its own page is still up.
