@@ -33,6 +33,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 #top{position:fixed;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 16px 0;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;pointer-events:none}
 #top h1{margin:0;font-size:17px;letter-spacing:0;font-weight:700}
 #status{font-size:14px;flex:1 1 220px}
+/* the ear: the one agent that hears. one line, what it hears and what it wants */
+#ear{flex:1 1 100%;font-size:15px;line-height:1.35;margin-top:2px}
+#ear .w{font-weight:700}
 #axes{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));font-size:13px;text-align:right;pointer-events:none}
 
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(transparent,#000 30%)}
@@ -60,15 +63,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
    filled means it is on. Agent buttons box and fill in their agent's colour. */
-:is(#go,#latbtn,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
-:is(#go,#latbtn,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
+:is(#go,#earbtn,#latbtn,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
+:is(#go,#earbtn,#latbtn,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
 </style>
 </head>
 <body>
 
 <div id="field" aria-live="off"></div>
 
-<div id="top"><h1>ALLUVIUM</h1><span id="status">silent</span></div>
+<div id="top"><h1>ALLUVIUM</h1><span id="status">silent</span><div id="ear" aria-live="off">the ear is not listening yet</div></div>
 <div id="axes">higher on screen, higher pitch<br>further right, brighter</div>
 
 <div id="bar">
@@ -76,6 +79,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
   <button class="agbtn on" data-a="1" aria-pressed="true">tag</button>
   <button class="agbtn on" data-a="2" aria-pressed="true">pitch</button>
   <button class="agbtn on" data-a="3" aria-pressed="true">place</button>
+  <button id="earbtn" class="on" aria-pressed="true" title="when on, the four answer what the ear wants">ear</button>
   <span class="sp"></span>
   <button id="latbtn" title="tuning the pitch agent listens for">7-limit</button>
   <button id="heardbtn">heard 0</button>
@@ -87,6 +91,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
     <h2>ALLUVIUM</h2>
     <p>Four listening agents drift through the Freesound archive. They never hear anything. They read descriptors, tags, pitches and coordinates, and choose the next sound from that paperwork alone. The drift does not end.</p>
     <p>Timbre follows similarity from its last sound. Tag follows the archive's folksonomy. Pitch hunts for found sounds that sit on a microtonal lattice and retunes them onto it. Place wanders the globe and plays field recordings unprocessed.</p>
+    <p>A fifth agent, the ear, only listens. Every two seconds it names what the mix sounds like, low or high, tonic or noise, held or struck, and says what is missing. The four read its want as one more line of paperwork.</p>
     <label for="key">Freesound API key</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="paste key">
     <p style="margin-top:8px;font-size:14px">Get one at <a href="https://freesound.org/apiv2/apply" target="_blank" rel="noopener">freesound.org/apiv2/apply</a>. It stays in this browser.</p>
@@ -107,7 +112,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 <script>
 {
 const API='https://freesound.org/apiv2';
-const FIELDS='id,name,username,license,url,geotag,previews,duration,tags,pitch,spectral_centroid';
+const FIELDS_BASE='id,name,username,license,url,geotag,previews,duration,tags,pitch,spectral_centroid';
+const FIELDS=FIELDS_BASE+',pitch_salience,single_event,onset_count';
 const FIELDS_MIN='id,name,username,license,url,geotag,previews,duration,tags';
 const DUR='duration:[3 TO 90]';
 const $=s=>document.querySelector(s);
@@ -125,9 +131,51 @@ let key='',ctx=null,master=null,verb=null,running=false,lat=0;
 const played=new Set();const heard=[];const tagPool=[];
 
 /* ---------- API with spacing, backoff, graceful downgrade ---------- */
+/* ---------- stand-in archive, for testing without a key: ?standin ----------
+   Made-up paperwork and synthesised sounds that roughly agree with it. Not the archive. */
+const STANDIN=/[?&]standin/.test(location.search);
+let sid=0;
+const SWORDS=['rain','bell','glass','wind','motor','hum','birds','metal','water','voice','bowed','gravel','drone','harbour','choir'];
+function standinSound(filter){
+  const rng=(a,b)=>a+Math.random()*(b-a);
+  const s={id:++sid,name:'standin '+sid,username:'standin',license:'Creative Commons 0',url:'',
+    duration:rng(4,30),tags:[pick(SWORDS),pick(SWORDS),pick(SWORDS)],
+    geotag:Math.random()<.6?rng(-50,65).toFixed(3)+' '+rng(-170,170).toFixed(3):null,
+    pitch:rng(40,1200),spectral_centroid:rng(150,6000),pitch_salience:Math.random(),
+    single_event:Math.random()<.3,onset_count:Math.floor(rng(0,30)),previews:{'preview-hq-mp3':'standin:'+sid}};
+  // where the filter asks for a range, honour it, as the archive would
+  const r=(k)=>{const m=(filter||'').match(new RegExp(k+':\\[([\\d.]+|\\*) TO ([\\d.]+|\\*)\\]'));
+    if(m)s[k]=rng(m[1]==='*'?0:+m[1],m[2]==='*'?(+m[1])*3:+m[2])};
+  r('pitch');r('spectral_centroid');r('pitch_salience');r('onset_count');
+  if(/single_event:true/.test(filter||''))s.single_event=true;
+  if(/single_event:false/.test(filter||''))s.single_event=false;
+  if(/single_event:false onset_count/.test(filter||''))s.onset_count=Math.floor(rng(0,4));
+  const t=(filter||'').match(/tag:"([^"]+)"/);if(t)s.tags[0]=t[1];
+  if(/geofilt/.test(filter||'')){const m=filter.match(/pt=([-\d.]+),([-\d.]+)/);s.geotag=(+m[1]+rng(-1,1)).toFixed(3)+' '+(+m[2]+rng(-1,1)).toFixed(3)}
+  return s;
+}
+async function standinApi(path,params){
+  await sleep(250);
+  const n=Math.floor(Math.random()*20)+10,results=[];
+  for(let i=0;i<n;i++)results.push(standinSound(params.filter));
+  return {results};
+}
+function standinBuffer(s){ // pitch_salience sets tone against noise, centroid sets brightness, onsets set strikes
+  const sr=ctx.sampleRate,len=Math.floor(sr*Math.min(s.duration,8)),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);
+  const f=Math.max(40,s.pitch),tone=s.pitch_salience,cut=Math.min(.95,s.spectral_centroid/sr*4);
+  const hits=s.single_event?1:Math.max(1,s.onset_count);let lp=0,ph=0;
+  for(let i=0;i<len;i++){
+    ph+=2*Math.PI*f/sr;const n=Math.random()*2-1;lp+=cut*(n-lp);
+    const k=(i/len*hits)%1,env=hits>4||s.single_event?Math.exp(-k*6):Math.min(1,i/(sr*.5),(len-i)/(sr*.5));
+    d[i]=(tone*(Math.sin(ph)+.3*Math.sin(2*ph+cut))+(1-tone)*lp*2)*env*.3}
+  return b;
+}
 let lastReq=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function api(path,params,fallback){
+// fallbacks: a list of lighter params to try in turn if the archive refuses a request as malformed
+async function api(path,params,fallbacks){
+  fallbacks=fallbacks?[].concat(fallbacks):[];
+  if(STANDIN)return standinApi(path,params);
   const wait=Math.max(0,lastReq+1300-performance.now());lastReq=performance.now()+wait;
   if(wait)await sleep(wait);
   const u=new URL(API+path);
@@ -135,8 +183,8 @@ async function api(path,params,fallback){
   u.searchParams.set('token',key);
   const res=await fetch(u);
   if(res.status===401)throw new Error('key refused');
-  if(res.status===429){status('archive asked us to slow down');await sleep(30000);return api(path,params,fallback)}
-  if(res.status===400&&fallback)return api(path,fallback,null);
+  if(res.status===429){status('archive asked us to slow down');await sleep(30000);return api(path,params,fallbacks)}
+  if(res.status===400&&fallbacks.length)return api(path,fallbacks[0],fallbacks.slice(1));
   if(!res.ok)throw new Error('archive '+res.status);
   return res.json();
 }
@@ -147,9 +195,100 @@ async function search(query,filter,sort,extra,raw){
   // a geofilt local-param must stand alone in its filter, so duration is checked here instead
   const f=raw?filter:(filter?DUR+' '+filter:DUR);
   const p={query,filter:f,sort,fields:FIELDS,page_size:40,...(extra||{})};
-  const fb={query,filter:f,fields:FIELDS_MIN,page_size:40};
+  const fb=[{...p,fields:FIELDS_BASE},{query,filter:f,fields:FIELDS_MIN,page_size:40}];
   const j=await api('/search/',p,fb);
   return usable(j.results).filter(s=>!raw||(s.duration>=3&&s.duration<=90));
+}
+
+/* ---------- the ear: the one agent that hears ----------
+   It measures the mix, names it in rough Schaefferian terms, and keeps a slowly drifting
+   idea of what the mix should be. Where the two differ, that is its want.
+   The four never hear; they read the want as one more line of paperwork. */
+const DIMS={register:['low','mid','high'],mass:['tonic','complex','noise'],facture:['held','struck','swarm'],density:['sparse','full']};
+// each want, as an archive filter (what the descriptor says) and as a test on a sound already fetched
+const WANT={
+  register:{low:['spectral_centroid:[0 TO 600]',s=>s.spectral_centroid<600],
+            mid:['spectral_centroid:[600 TO 2200]',s=>s.spectral_centroid>=600&&s.spectral_centroid<2200],
+            high:['spectral_centroid:[2200 TO 12000]',s=>s.spectral_centroid>=2200]},
+  mass:{tonic:['pitch_salience:[0.6 TO 1]',s=>s.pitch_salience>=.6],
+        complex:['pitch_salience:[0.3 TO 0.6]',s=>s.pitch_salience>=.3&&s.pitch_salience<.6],
+        noise:['pitch_salience:[0 TO 0.3]',s=>s.pitch_salience<.3]},
+  facture:{held:['single_event:false onset_count:[0 TO 4]',s=>s.single_event===false&&s.onset_count<=4],
+           struck:['single_event:true',s=>s.single_event===true],
+           swarm:['onset_count:[12 TO *]',s=>s.onset_count>=12]}
+};
+const EAR={on:true,an:null,env:[],onsets:[],lastOnset:0,heard:null,want:[],hold:false,since:{},tick:null,poll:null,
+  target:{register:pick(DIMS.register),mass:pick(DIMS.mass),facture:pick(DIMS.facture),density:'sparse'},
+  attach(an){this.an=an;this.td=new Float32Array(an.fftSize);this.fd=new Float32Array(an.frequencyBinCount)},
+  start(){this.stop();this.env=[];this.onsets=[];
+    this.poll=setInterval(()=>this.sample(),100);
+    this.tick=setInterval(()=>this.listen(),2000)},
+  stop(){clearInterval(this.poll);clearInterval(this.tick)},
+  sample(){ // loudness every 100 ms, and attacks: a sudden rise over the last half second
+    if(!this.an)return;this.an.getFloatTimeDomainData(this.td);
+    let s=0;for(let i=0;i<this.td.length;i+=2)s+=this.td[i]*this.td[i];
+    const r=Math.sqrt(s/(this.td.length/2)),t=performance.now();
+    const prev=this.env.slice(-5),mean=prev.length?prev.reduce((a,b)=>a+b,0)/prev.length:r;
+    if(r>.004&&r>mean*1.45&&t-this.lastOnset>180){this.onsets.push(t);this.lastOnset=t}
+    this.env.push(r);if(this.env.length>20)this.env.shift();
+    while(this.onsets.length&&t-this.onsets[0]>8000)this.onsets.shift();
+  },
+  listen(){
+    if(!this.an||!running)return;
+    this.an.getFloatFrequencyData(this.fd);
+    const nyq=ctx.sampleRate/2,n=this.fd.length;
+    let P=0,C=0,L=0,G=0,m=0;
+    for(let i=1;i<n;i++){const f=i*nyq/n;if(f<40||f>12000)continue;
+      const p=Math.pow(10,this.fd[i]/10);if(!isFinite(p))continue;
+      P+=p;C+=f*p;if(f>=100&&f<=8000){L+=Math.log(p+1e-20);G+=p;m++}}
+    const rms=this.env.length?this.env.reduce((a,b)=>a+b,0)/this.env.length:0;
+    const sounding=voices.filter(v=>v.alive&&v.level()>.3).length;
+    if(rms<.002||!P){this.heard=null;this.want=[];this.hold=false;this.show();return}
+    const centroid=C/P,flat=m?Math.exp(L/m)/(G/m):0,rate=this.onsets.length/8;
+    // the thresholds are rough and set by ear; the words are what the four read
+    this.heard={register:centroid<450?'low':centroid>1800?'high':'mid',
+      mass:flat<.04?'tonic':flat>.2?'noise':'complex',
+      facture:rate<.35?'held':rate<1.5?'struck':'swarm',
+      density:(sounding>=4||rms>.1)?'full':'sparse',
+      centroid,flat,rate};
+    // the idea of what the mix should be wanders, about once a minute and a half per word
+    for(const d in DIMS)if(Math.random()<1/45){const o=DIMS[d].filter(x=>x!==this.target[d]);this.target[d]=pick(o)}
+    const t=performance.now(),miss=[];
+    for(const d of ['register','mass','facture']){
+      if(this.heard[d]!==this.target[d]){if(!this.since[d])this.since[d]=t;miss.push(d)}else delete this.since[d];
+    }
+    miss.sort((a,b)=>this.since[a]-this.since[b]); // longest unanswered first
+    this.want=miss.slice(0,2).map(d=>({d,v:this.target[d]}));
+    this.hold=this.heard.density==='full'&&this.target.density==='sparse';
+    this.show();
+  },
+  wants(){return this.on?this.want:[]},
+  show(){
+    const el=$('#ear');
+    if(!this.on){el.textContent='the ear is off. the four choose by paperwork alone';return}
+    if(!this.heard){el.textContent=running?'the ear hears nothing yet':'the ear is not listening yet';return}
+    const h=this.heard;
+    el.textContent='';
+    const a=document.createElement('span');a.textContent='the ear hears '+[h.register,h.mass,h.facture,h.density].join(', ')+'. ';
+    const b=document.createElement('span');b.className='w';
+    b.textContent=this.want.length?'wants '+this.want.map(w=>w.v).join(', ')+'.':'wants nothing more for now.';
+    el.append(a,b);
+    if(this.hold){const c=document.createElement('span');c.textContent=' waits for room.';el.append(c)}
+  }
+};
+// which of the ear's wants a fetched sound meets, judged from its own descriptors
+function meets(s,wants){return wants.filter(w=>{try{return!!WANT[w.d][w.v][1](s)}catch(e){return false}})}
+// search toward the ear's first want; if that finds nothing, search as before
+async function searchWant(query,filter,sort,extra,wants,top=40){
+  if(wants.length){
+    const w=wants[0],wf=WANT[w.d][w.v][0];
+    try{
+      const u=await search(query,(filter?filter+' ':'')+wf,sort,extra);
+      if(u.length){const s=pick(u.slice(0,top));s._for=meets(s,wants).map(x=>x.v);if(!s._for.length)s._for=[w.v];return s}
+    }catch(e){if(e.message==='key refused')throw e}
+  }
+  const u=await search(query,filter,sort,extra);
+  return u.length?pick(u.slice(0,top)):null;
 }
 
 /* ---------- agents: four temperaments of not-listening ---------- */
@@ -157,13 +296,18 @@ const AG=[
  {name:'timbre',on:true,last:null,mode:'grain',grain:[.25,.9],dens:7,
   async next(){
     if(this.last){
-      try{const j=await api('/sounds/'+this.last.id+'/similar/',{fields:FIELDS,page_size:30},{fields:FIELDS_MIN,page_size:30});
-        const u=usable(j.results);if(u.length){status('timbre: neighbour of '+this.last.name);return pick(u.slice(0,10))}}catch(e){if(e.message==='key refused')throw e}
+      try{const j=await api('/sounds/'+this.last.id+'/similar/',{fields:FIELDS,page_size:30},[{fields:FIELDS_BASE,page_size:30},{fields:FIELDS_MIN,page_size:30}]);
+        const u=usable(j.results).slice(0,10);
+        if(u.length){
+          status('timbre: neighbour of '+this.last.name);
+          // of the ten nearest, the one that meets most of what the ear wants; no extra request
+          const w=EAR.wants();if(!w.length)return pick(u);
+          let best=-1,bag=[];for(const s of u){const k=meets(s,w).length;if(k>best){best=k;bag=[s]}else if(k===best)bag.push(s)}
+          const s=pick(bag);s._for=meets(s,w).map(x=>x.v);return s}}catch(e){if(e.message==='key refused')throw e}
     }
     const q=this.last?pick(this.last.tags||[seed]):seed;
     status('timbre: searching '+q);
-    const u=await search(q,'',null,{page:1+Math.floor(Math.random()*2)});
-    return u.length?pick(u):null;
+    return searchWant(q,'',null,{page:1+Math.floor(Math.random()*2)},EAR.wants());
   }},
  {name:'tag',on:true,last:null,mode:'grain',grain:[.08,.35],dens:11,
   async next(){
@@ -171,8 +315,8 @@ const AG=[
     for(let tries=0;tries<3;tries++){
       const t=pick(pool);
       status('tag: following “'+t+'”');
-      const u=await search('','tag:"'+t.replace(/"/g,'')+'"',null,{page:1+Math.floor(Math.random()*3)}).catch(e=>{if(e.message==='key refused')throw e;return[]});
-      if(u.length)return pick(u);
+      const s=await searchWant('','tag:"'+t.replace(/"/g,'')+'"',null,{page:1+Math.floor(Math.random()*3)},EAR.wants()).catch(e=>{if(e.message==='key refused')throw e;return null});
+      if(s)return s;
     }
     return null;
   }},
@@ -187,8 +331,11 @@ const AG=[
     this.target=f;
     status('pitch: listening for '+f.toFixed(1)+' Hz ('+L.name+')');
     const lo=(f*.97).toFixed(2),hi=(f*1.03).toFixed(2);
-    let u=await search('','pitch:['+lo+' TO '+hi+']','pitch:'+f.toFixed(2)+',pitch_var:0',null);
-    if(!u.length)u=await search('','pitch:['+(f*.9).toFixed(2)+' TO '+(f*1.1).toFixed(2)+']',null,null);
+    // pitch keeps its own register; it hears the ear only on mass and facture
+    const w=EAR.wants().filter(x=>x.d!=='register');
+    const s=await searchWant('','pitch:['+lo+' TO '+hi+']','pitch:'+f.toFixed(2)+',pitch_var:0',null,w,12);
+    if(s)return s;
+    const u=await search('','pitch:['+(f*.9).toFixed(2)+' TO '+(f*1.1).toFixed(2)+']',null,null);
     return u.length?pick(u.slice(0,12)):null;
   }},
  {name:'place',on:true,last:null,mode:'plain',lat:0,lon:0,
@@ -213,6 +360,10 @@ function initAudio(){
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
   master=ctx.createGain();master.gain.value=.9;master.connect(comp);comp.connect(ctx.destination);
+  // the ear listens after the compressor, to what actually comes out
+  const an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.7;comp.connect(an);
+  const sink=ctx.createGain();sink.gain.value=0;an.connect(sink);sink.connect(ctx.destination);
+  EAR.attach(an);
   verb=ctx.createConvolver();
   const len=ctx.sampleRate*7,ir=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
@@ -220,6 +371,7 @@ function initAudio(){
 }
 async function load(s){
   const url=s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3'];
+  if(STANDIN)return{buf:standinBuffer(s),url};
   try{
     const r=await fetch(url,{mode:'cors'});if(!r.ok)throw 0;
     const buf=await ctx.decodeAudioData(await r.arrayBuffer());
@@ -296,6 +448,9 @@ async function run(i){
   const a=AG[i];let cur=null;const gen=a.gen=(a.gen||0)+1;
   const live=()=>running&&a.on&&a.gen===gen;
   while(live()){
+    // when the ear says the mix is fuller than it should be, the others wait (place never does)
+    for(let w=0;w<10&&EAR.on&&EAR.hold&&a.mode!=='plain'&&live();w++)await sleep(2000);
+    if(!live())break;
     let s=null;
     try{s=await a.next()}catch(e){if(e.message==='key refused'){halt('the archive refused that key');return}status(a.name+': '+e.message);await sleep(8000)}
     if(!live())break;
@@ -329,7 +484,7 @@ function place(v){
 function draw(v){
   const d=document.createElement('div');d.className='snd';
   const ag=document.createElement('span');ag.className='ag';ag.style.color='var(--a'+AG.indexOf(v.a)+')';
-  ag.textContent=v.a.name+(v.a.name==='pitch'&&v.a.target?' '+v.a.target.toFixed(1)+' Hz':'')+(v.buf?'':' (unprocessed)');
+  ag.textContent=v.a.name+(v.a.name==='pitch'&&v.a.target?' '+v.a.target.toFixed(1)+' Hz':'')+(v.buf?'':' (unprocessed)')+(v.s._for&&v.s._for.length?', for '+v.s._for.join(', '):'');
   const b=document.createElement('b');b.textContent=v.s.name;
   const i=document.createElement('i');
   const lic={'Creative Commons 0':'CC0','Attribution':'CC BY','Attribution NonCommercial':'CC BY-NC'}[v.s.license]||v.s.license||'';
@@ -368,23 +523,23 @@ function credit(s,a){
   heard.push({s,a:a.name});$('#heardbtn').textContent='heard '+heard.length;
   const li=document.createElement('li');
   const link=document.createElement('a');link.href=s.url||('https://freesound.org/s/'+s.id+'/');link.target='_blank';link.rel='noopener';link.textContent=s.name;
-  const m=document.createElement('span');m.className='meta';m.textContent='by '+s.username+' · '+(s.license||'')+' · chosen by '+a.name;
+  const m=document.createElement('span');m.className='meta';m.textContent='by '+s.username+' · '+(s.license||'')+' · chosen by '+a.name+(s._for&&s._for.length?', for the ear’s want: '+s._for.join(', '):'');
   li.append(link,m);$('#heardlist').append(li);
 }
 
 /* ---------- controls ---------- */
 const statusEl=$('#status');function status(t){statusEl.textContent=t}
 let seed='drone';
-function halt(msg){running=false;AG.forEach(a=>a.gen=(a.gen||0)+1);for(const v of voices)v.stop(3);$('#setup').style.display='flex';$('#err').textContent=msg||''}
+function halt(msg){running=false;EAR.stop();EAR.heard=null;EAR.want=[];EAR.hold=false;EAR.show();AG.forEach(a=>a.gen=(a.gen||0)+1);for(const v of voices)v.stop(3);$('#setup').style.display='flex';$('#err').textContent=msg||''}
 $('#key').value=store.get('alluvium.key')||'';
 $('#seed').value=store.get('alluvium.seed')||'drone';
 $('#go').onclick=async()=>{
   key=$('#key').value.trim();seed=($('#seed').value.trim()||'drone').toLowerCase();
-  if(!key){$('#err').textContent='paste a Freesound API key first';return}
+  if(!key&&!STANDIN){$('#err').textContent='paste a Freesound API key first';return}
   store.set('alluvium.key',key);store.set('alluvium.seed',seed);
   try{if(!ctx)initAudio();await ctx.resume()}catch(e){$('#err').textContent='this browser would not start audio';return}
   $('#err').textContent='';$('#setup').style.display='none';
-  running=true;tagPool.push(seed);
+  running=true;tagPool.push(seed);EAR.start();EAR.show();
   AG.forEach((a,i)=>{if(a.on)setTimeout(()=>run(i),i*4500)});
 };
 document.querySelectorAll('.agbtn').forEach(btn=>btn.onclick=()=>{
@@ -394,6 +549,8 @@ document.querySelectorAll('.agbtn').forEach(btn=>btn.onclick=()=>{
 $('#latbtn').onclick=()=>{lat=(lat+1)%LATTICES.length;$('#latbtn').textContent=LATTICES[lat].name;AG[2].deg=0};
 $('#heardbtn').onclick=()=>$('#heard').classList.add('open');
 $('#closeheard').onclick=()=>$('#heard').classList.remove('open');
+$('#earbtn').onclick=()=>{EAR.on=!EAR.on;$('#earbtn').classList.toggle('on',EAR.on);$('#earbtn').setAttribute('aria-pressed',EAR.on);if(!EAR.on)EAR.hold=false;EAR.show()};
+if(STANDIN){status('stand-in archive, not Freesound');window.addEventListener('error',e=>status('error: '+e.message));window.addEventListener('unhandledrejection',e=>status('error: '+(e.reason&&e.reason.message||e.reason)))}
 $('#stopbtn').onclick=()=>{halt('');status('silent')};
 requestAnimationFrame(frame);
 }
