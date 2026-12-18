@@ -584,6 +584,25 @@
    ]
   },
   {
+   "slug": "stories",
+   "name": "THE STORIES INSIDE THE INDEX",
+   "district": "atlas",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "atu tale types",
+    "thompson motif index",
+    "tellings",
+    "public domain",
+    "folklore"
+   ],
+   "blurb": "Every tale type of the Aarne–Thompson–Uther index told as the moments it is made of, in Thompson's words: Cinderella as cruel stepmother, helpful birds, glass shoes, slipper test. Follow a moment to every story it happens in, with what comes just before and after; follow a story to the tales it is told together with, its other names, and tellings from public-domain books and open archives. 2,251 tale types, 3,861 motifs in use, all 46,242 reachable.",
+   "url": "https://opposite.city/stories/",
+   "also": [
+    "words"
+   ]
+  },
+  {
    "slug": "ximeremix",
    "name": "XIMEREMIX",
    "district": "band",
