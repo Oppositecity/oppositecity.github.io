@@ -445,10 +445,11 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   (five modes found at the right pitches, ring times within about 20%) and
   the bell file. Not tried in a real room or on a phone. Waiting on the
   owner's look.
-- [~] `palimpsest/`: new piece, unlisted, on `/yard/` (2026-11-16). A
-  Wikipedia article's opening sentence on about two dozen dates, every word
-  that ever stood in it kept in a fixed place. Waiting on the owner's look,
-  a section and a blurb.
+- [x] `palimpsest/`: new piece (2026-11-16). A Wikipedia article's opening
+  sentence on about two dozen dates, every word that ever stood in it kept in
+  a fixed place. Published under Words at the owner's word, 2026-12-18 (from
+  chat), with the yard's blurb; off `/yard/`. Share image is the site's
+  default until `scripts/share-images.py` makes `og/palimpsest.png`.
 - [ ] XIMEREMIX phase 1. The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
   carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.
