@@ -493,6 +493,14 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
 - [~] XIMEREMIX phase 1 (built in the preview 2026-12-24, see part 5). The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
   carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.
+- [~] `feelhose-next/` and `scripts/feelhose-reader/` (2026-12-18, from chat):
+  an always-on reader on the Mac mini keeps FEELHOSE's history and publishes
+  per-minute and per-hour lens levels to the public repo
+  `Oppositecity/feelhose-data`; the preview reads them from
+  raw.githubusercontent.com on open and adds 24h and 7d spans. Setup in
+  `scripts/feelhose-reader/README.md`. On promotion, the About copy ("only word
+  counts, in this browser, until you close it") needs the owner's sentence about
+  the stored levels.
 - [ ] Yard pieces the owner says yes to: add to `surfaces.json` with a blurb
   the owner approves, resync the hub, the fallback list and the sitemap, and
   take them off `/yard/`. `scripts/check.sh` confirms the sync.
