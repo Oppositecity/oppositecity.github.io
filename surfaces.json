@@ -166,6 +166,21 @@
    "url": "https://opposite.city/palimpsest/"
   },
   {
+   "slug": "sator",
+   "name": "SATOR",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "sator square",
+    "palindrome",
+    "census",
+    "eleven languages"
+   ],
+   "blurb": "Rows read as columns, and the whole grid reads as its own half-turn. A census of the squares eleven languages hold.",
+   "url": "https://opposite.city/sator/"
+  },
+  {
    "slug": "quick",
    "name": "QUICK",
    "district": "words",
