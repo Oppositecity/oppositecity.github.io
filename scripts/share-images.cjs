@@ -51,6 +51,7 @@ const DEF = [{wait: 2500}, {tap: [0.5, 0.52]}, {wait: 3000}];
         if (st.type) await pg.keyboard.type(st.type, {delay: 40});
         if (st.press) await pg.keyboard.press(st.press);
         if (st.file) await pg.locator(st.file[0]).first().setInputFiles(st.file[1]);
+        if (st.until) await pg.waitForFunction(st.until, null, {timeout: st.timeout || 20000, polling: 1000});
         if (st.waitFor) await pg.locator(st.waitFor).first().waitFor({timeout: st.timeout || 20000});
         if (st.eval) await pg.evaluate(st.eval);
         if (st.scroll) await pg.mouse.wheel(0, st.scroll);
@@ -64,7 +65,7 @@ const DEF = [{wait: 2500}, {tap: [0.5, 0.52]}, {wait: 3000}];
   }
   await b.close();
   // Squeeze: 256-colour PNG when that keeps it small, else leave it full colour.
-  if (made.length) execFileSync('python3', ['-I', '-c', `
+  if (made.length) execFileSync('python3', ['-P', '-E', '-c', `
 import sys, os
 from PIL import Image
 for f in sys.argv[1:]:
