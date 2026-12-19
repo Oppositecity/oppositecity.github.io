@@ -1,0 +1,23 @@
+{
+  "lexicon": 1,
+  "id": "city.opposite.exitramp.walkout",
+  "description": "The author walked out of Meta through Exit ramp.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "createdAt"],
+        "properties": {
+          "subject": { "type": "string", "format": "uri", "description": "Always https://opposite.city/exit-ramp/ so walkouts can be counted." },
+          "pied": { "type": "integer", "minimum": 0 },
+          "freed": { "type": "integer", "minimum": 0 },
+          "followed": { "type": "integer", "minimum": 0 },
+          "posts": { "type": "integer", "minimum": 0 },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}
