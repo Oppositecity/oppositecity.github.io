@@ -1,0 +1,44 @@
+{
+ "sha": "dd099b3577918c62a5d6bd6db1eefb728c4433dc",
+ "pages": {
+  "stories-next": {
+   "url": "https://opposite.city/stories-next/?v=dd099b3",
+   "phone": {
+    "status": 200,
+    "drawn": 0.449,
+    "hscroll": 0,
+    "title": "THE STORIES INSIDE THE INDEX",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/stories-next/duchas.json"
+    ]
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.221,
+    "hscroll": 0,
+    "title": "THE STORIES INSIDE THE INDEX",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/stories-next/duchas.json"
+    ]
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.17,
+    "hscroll": 0,
+    "title": "THE STORIES INSIDE THE INDEX",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/stories-next/duchas.json"
+    ]
+   }
+  }
+ }
+}
