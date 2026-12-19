@@ -94,6 +94,13 @@ overwriting the other's work.
   server, feed it a test file, read the console, and measure the output
   level. A page that throws an error or goes silent is not merged.
 - Commits that come from chat end their message with `(from chat)`.
+- Link previews (2026-12-19): each piece's `og:image` is `og/<slug>.png`, a
+  picture of the piece at work. `scripts/share-images.cjs` takes them, using
+  the steps for each piece in `scripts/share-recipes.json`. On any branch but
+  `main`, `.github/workflows/share-images.yml` runs it on GitHub and commits
+  the pictures back to the branch; put `[share: slug slug]` in the commit
+  message to remake only those. A new piece gets a recipe and its share tags
+  when it is published.
 - Since 2026-11-21 chat can also attach this repo and work in a git clone
   (the owner calls it "the conduit"): edit on disk, serve locally, check
   headless, push a branch, open a pull request through `gh api`. That is now
@@ -446,8 +453,8 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
 - [x] `palimpsest/`: new piece (2026-11-16). A Wikipedia article's opening
   sentence on about two dozen dates, every word that ever stood in it kept in
   a fixed place. Published under Words at the owner's word, 2026-12-18 (from
-  chat), with the yard's blurb; off `/yard/`. Share image is the site's
-  default until `scripts/share-images.py` makes `og/palimpsest.png`.
+  chat), with the yard's blurb; off `/yard/`. Its share image is
+  `og/palimpsest.png` (2026-12-19).
 - [ ] XIMEREMIX phase 1. The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
   carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.

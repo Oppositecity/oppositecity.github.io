@@ -1,0 +1,57 @@
+name: share images
+# Remakes the link-preview pictures (og/<slug>.png) on a branch other than
+# main whenever the capture script or its recipes change there, and commits
+# them back to that branch for a look before merging. Never writes to main.
+# A commit message containing "[share: slug slug]" remakes only those pieces.
+on:
+  push:
+    branches-ignore: [main, checks]
+    paths:
+      - scripts/share-images.cjs
+      - scripts/share-recipes.json
+      - .github/workflows/share-images.yml
+permissions:
+  contents: write
+concurrency:
+  group: share-images-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up browser
+        run: |
+          npm i -g playwright@1.63.0 > /dev/null
+          npx -y playwright@1.63.0 install --with-deps chromium > /dev/null
+          pip install -q pillow
+      - name: a test recording for pieces that take one
+        run: |
+          python3 - <<'PY'
+          import wave, struct, math
+          sr = 44100; n = sr * 8; out = [0.0] * n
+          for k, (t, f) in enumerate([(0, 220), (1, 330), (2, 277), (3, 440), (4.5, 196), (5.5, 293), (6.5, 370)]):
+              s = int(t * sr)
+              for i in range(min(sr * 2, n - s)):
+                  e = math.exp(-i / (sr * 0.5))
+                  out[s + i] += e * (0.5 * math.sin(2 * math.pi * f * i / sr) + 0.2 * math.sin(2 * math.pi * f * 2.76 * i / sr))
+          w = wave.open('/tmp/share-test.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+          w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x * 0.6)) * 32767)) for x in out)); w.close()
+          PY
+      - name: photograph the pieces
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          slugs=$(printf '%s' "$MSG" | grep -oP '\[share:\s*\K[^\]]+' || true)
+          python3 -m http.server 8000 > /dev/null 2>&1 &
+          sleep 2
+          NODE_PATH=$(npm root -g) node scripts/share-images.cjs $slugs
+      - name: commit the pictures to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add og
+          git diff --cached --quiet && { echo "no picture changed"; exit 0; }
+          git commit -q -m "share images: remade by the share images workflow"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
