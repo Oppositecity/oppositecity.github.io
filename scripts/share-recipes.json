@@ -29,12 +29,8 @@
      "click": "button:has-text('begin')"
     },
     {
-     "until": "window.ready===true||/error|fail|could not/i.test(document.body.innerText)",
+     "until": "/words still in play/.test(document.body.innerText)",
      "timeout": 420000
-    },
-    {
-     "until": "window.ready===true",
-     "timeout": 2000
     },
     {
      "wait": 6000
@@ -46,7 +42,7 @@
      ]
     },
     {
-     "wait": 3000
+     "wait": 4000
     }
    ]
   },
@@ -73,6 +69,12 @@
     },
     {
      "wait": 14000
+    },
+    {
+     "scroll": 220
+    },
+    {
+     "wait": 1500
     }
    ]
   },
@@ -91,13 +93,13 @@
      "click": "button:has-text('Measure')"
     },
     {
-     "wait": 4000
+     "wait": 3000
     },
     {
-     "scroll": 250
+     "click": "button:has-text('List view')"
     },
     {
-     "wait": 1000
+     "wait": 1500
     }
    ]
   },
@@ -186,19 +188,16 @@
      "wait": 1500
     },
     {
-     "fill": [
-      "#line",
-      "kith and kin"
-     ]
+     "click": "button:has-text('soup')"
     },
     {
-     "click": "button:has-text('plant')"
+     "wait": 800
     },
     {
      "click": "button:has-text('run on its own')"
     },
     {
-     "wait": 7000
+     "wait": 3500
     }
    ]
   },
@@ -300,23 +299,8 @@
    ]
   },
   "shellac": {
-   "steps": [
-    {
-     "wait": 2000
-    },
-    {
-     "fill": [
-      "#search-input",
-      "blues"
-     ]
-    },
-    {
-     "click": "#search-btn"
-    },
-    {
-     "wait": 8000
-    }
-   ]
+   "skip": true,
+   "why": "the picture from before shows a record playing; the search box does not take a click headless"
   },
   "descent": {
    "steps": [
@@ -334,7 +318,7 @@
   "margin-walker": {
    "steps": [
     {
-     "wait": 1500
+     "wait": 2500
     },
     {
      "fill": [
@@ -355,13 +339,10 @@
      ]
     },
     {
-     "press": "Enter"
+     "wait": 3500
     },
     {
-     "wait": 3000
-    },
-    {
-     "eval": "document.getElementById('out')&&document.getElementById('out').scrollIntoView()"
+     "eval": "(()=>{const o=document.getElementById('out');if(o&&!o.classList.contains('hidden'))window.scrollTo(0,o.getBoundingClientRect().top+scrollY-40)})()"
     },
     {
      "wait": 800
@@ -504,17 +485,8 @@
    ]
   },
   "slopflag": {
-   "steps": [
-    {
-     "wait": 2500
-    },
-    {
-     "scroll": 350
-    },
-    {
-     "wait": 1500
-    }
-   ]
+   "skip": true,
+   "why": "the picture from before shows the lanes playing; the page's own scroll hides them from a fresh load"
   },
   "ximeremix": {
    "steps": [
