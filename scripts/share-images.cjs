@@ -60,7 +60,10 @@ const DEF = [{wait: 2500}, {tap: [0.5, 0.52]}, {wait: 3000}];
       await pg.screenshot({path: out, clip: r.clip ? {x: r.clip[0], y: r.clip[1], width: w, height: h} : undefined});
       made.push(out);
       console.log(slug, 'ok', errs.length ? 'page errors: ' + errs.slice(0, 2).join(' | ').slice(0, 160) : '');
-    } catch (e) { console.log(slug, 'FAILED', String(e.message).split('\n')[0].slice(0, 160)); }
+    } catch (e) {
+      const said = await pg.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200)).catch(() => '');
+      console.log(slug, 'FAILED', String(e.message).split('\n')[0].slice(0, 160), '| page says:', said, errs.length ? '| errors: ' + errs.slice(0, 2).join(' | ').slice(0, 200) : '');
+    }
     await ctx.close();
   }
   await b.close();

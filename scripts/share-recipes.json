@@ -23,17 +23,21 @@
   "pentimento": {
    "steps": [
     {
-     "wait": 1500
+     "wait": 3000
     },
     {
      "click": "button:has-text('begin')"
     },
     {
-     "until": "window.ready===true",
+     "until": "window.ready===true||/error|fail|could not/i.test(document.body.innerText)",
      "timeout": 420000
     },
     {
-     "wait": 5000
+     "until": "window.ready===true",
+     "timeout": 2000
+    },
+    {
+     "wait": 6000
     },
     {
      "tap": [
@@ -55,13 +59,7 @@
      "click": "button:has-text('Reconstruct')"
     },
     {
-     "wait": 2500
-    },
-    {
-     "click": "button:has-text('Play')"
-    },
-    {
-     "wait": 5000
+     "wait": 14000
     }
    ]
   },
@@ -74,7 +72,7 @@
      "click": "button:has-text('demo')"
     },
     {
-     "wait": 6000
+     "wait": 14000
     }
    ]
   },
@@ -94,6 +92,12 @@
     },
     {
      "wait": 4000
+    },
+    {
+     "scroll": 250
+    },
+    {
+     "wait": 1000
     }
    ]
   },
@@ -144,7 +148,13 @@
      "click": "#b-pomp"
     },
     {
-     "wait": 2500
+     "wait": 2000
+    },
+    {
+     "scroll": 160
+    },
+    {
+     "wait": 800
     }
    ]
   },
@@ -176,10 +186,19 @@
      "wait": 1500
     },
     {
+     "fill": [
+      "#line",
+      "kith and kin"
+     ]
+    },
+    {
+     "click": "button:has-text('plant')"
+    },
+    {
      "click": "button:has-text('run on its own')"
     },
     {
-     "wait": 6000
+     "wait": 7000
     }
    ]
   },
@@ -187,6 +206,18 @@
    "steps": [
     {
      "wait": 1500
+    },
+    {
+     "fill": [
+      "#seed",
+      "opposite city"
+     ]
+    },
+    {
+     "click": "button:has-text('begin a new page')"
+    },
+    {
+     "wait": 800
     },
     {
      "click": "button:has-text('ten lines')"
@@ -228,16 +259,13 @@
   "syllababbler": {
    "steps": [
     {
-     "wait": 1500
-    },
-    {
-     "tap": [
-      0.5,
-      0.6
-     ]
-    },
-    {
      "wait": 2000
+    },
+    {
+     "scroll": 260
+    },
+    {
+     "wait": 1000
     }
    ]
   },
@@ -255,6 +283,10 @@
    ]
   },
   "polyrhythm": {
+   "viewport": [
+    1200,
+    630
+   ],
    "steps": [
     {
      "wait": 1500
@@ -323,10 +355,16 @@
      ]
     },
     {
-     "click": "button:has-text('scan')"
+     "press": "Enter"
     },
     {
-     "wait": 4000
+     "wait": 3000
+    },
+    {
+     "eval": "document.getElementById('out')&&document.getElementById('out').scrollIntoView()"
+    },
+    {
+     "wait": 800
     }
    ]
   },
@@ -361,7 +399,13 @@
      ]
     },
     {
-     "wait": 6000
+     "wait": 3000
+    },
+    {
+     "click": "button:has-text('play')"
+    },
+    {
+     "wait": 7000
     }
    ]
   },
@@ -387,13 +431,10 @@
      "wait": 1500
     },
     {
-     "file": [
-      "#file",
-      "/tmp/share-test.wav"
-     ]
+     "click": "button:has-text('ARM')"
     },
     {
-     "wait": 5000
+     "wait": 9000
     }
    ]
   },
@@ -459,6 +500,41 @@
     },
     {
      "wait": 2500
+    }
+   ]
+  },
+  "slopflag": {
+   "steps": [
+    {
+     "wait": 2500
+    },
+    {
+     "scroll": 350
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  "ximeremix": {
+   "steps": [
+    {
+     "wait": 2500
+    },
+    {
+     "file": [
+      "#file",
+      "/tmp/share-test.wav"
+     ]
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "click": "button:has-text('play')"
+    },
+    {
+     "wait": 4000
     }
    ]
   }
