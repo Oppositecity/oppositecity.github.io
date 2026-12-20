@@ -94,7 +94,7 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
   </select>
   <span class="lab">trail</span>
   <select class="w" id="trail" aria-label="number under each word">
-    <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="drift">SEME-PRISM drift</option>
+    <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
   </select>
 </div>
 <div class="row">
@@ -175,6 +175,13 @@ function trailOf(i){
   if(trail==='rank') return f.takenRank>0?compact(f.takenRank):'\u00a0';
   if(trail==='bits') return f.takenP>0?bits(f.takenP).toFixed(1):'\u00a0';
   if(trail==='inplay') return compact(Math.pow(2,f.entropy));
+  if(trail==='contrast'){
+    // the word that stood here against the model's first pick at this slot (0 where they are the same word)
+    if(!lexReady) return '\u00a0';
+    var tw=(nameOf(doc.ids[i])||'').trim(), top=(nameOf(f.top[0])||'').trim(); if(!letters(tw)||!letters(top)) return '\u00a0';
+    if(tw.toLowerCase()===top.toLowerCase()) return '0';
+    var gc=sp.read(tw,top,[]).contrast; return gc?gc.mean.toFixed(0):'\u00a0';
+  }
   if(trail==='drift'){
     if(!lexReady) return '\u00a0';
     var w=(nameOf(doc.ids[i])||'').trim(); if(!letters(w)) return '\u00a0';
@@ -351,9 +358,31 @@ function arcAt(slot,k,sub){
   }
   return n?s/n:null;
 }
+/* The six emotional-arc shapes of Reagan et al. (2016), who read stories through the labMT happiness
+   scores. Here the happiness line of the arc rung (trailing 12-word means) is set against each shape
+   by Pearson correlation over the slots that have a value. A fit to a template, not a reading. */
+var SHAPES=[['rags to riches','a rise',function(x){return x;}],['riches to rags','a fall',function(x){return -x;}],
+  ['man in a hole','a fall then a rise',function(x){return -Math.sin(Math.PI*x);}],['Icarus','a rise then a fall',function(x){return Math.sin(Math.PI*x);}],
+  ['Cinderella','rise, fall, rise',function(x){return -Math.cos(3*Math.PI*x);}],['Oedipus','fall, rise, fall',function(x){return Math.cos(3*Math.PI*x);}]];
+function arcShape(){
+  if(!lexReady||!doc||!lenses.axis('happiness')) return null;
+  var n=doc.ids.length-1, xs=[], ys=[];
+  for(var i=1;i<=n;i++){ var v=arcAt(i,'happiness',null); if(v!=null){ xs.push(n>1?(i-1)/(n-1):0); ys.push(v); } }
+  if(ys.length<16) return {short:ys.length};
+  function r(a,b){ var k=a.length,ma=0,mb=0,i; for(i=0;i<k;i++){ma+=a[i];mb+=b[i];} ma/=k; mb/=k; var sab=0,saa=0,sbb=0;
+    for(i=0;i<k;i++){ var da=a[i]-ma, db=b[i]-mb; sab+=da*db; saa+=da*da; sbb+=db*db; } return saa&&sbb?sab/Math.sqrt(saa*sbb):0; }
+  var fits=SHAPES.map(function(sh){ return {name:sh[0],how:sh[1],r:r(ys,xs.map(sh[2]))}; }).sort(function(a,b){return b.r-a.r;});
+  return {fits:fits,n:ys.length};
+}
+function shapeLine(){
+  var a=arcShape(); if(!a) return '';
+  if(a.short!=null) return 'Shape: too few rated slots ('+a.short+') to set the happiness line against the six arc shapes';
+  var b=a.fits[0], c=a.fits[1];
+  return 'Shape of the happiness line (labMT), set against Reagan et al.\u2019s six arcs over '+a.n+' slots: '+(b.r<0.3?'none fits well (best '+b.name+', r '+b.r.toFixed(2)+')':'nearest '+b.name+', '+b.how+' (r '+b.r.toFixed(2)+'), then '+c.name+' (r '+c.r.toFixed(2)+')');
+}
 function needLex(){
   if(lexReady) return Promise.resolve();
-  if(!lexLoading){ say('loading the lexicon (2.7 MB)\u2026'); lexLoading=lenses.load('/prism/lex.txt').then(function(){ lexReady=true; sp=semePrism.create(lenses,lensScore); fillLens(); say(''); if(doc&&trail==='drift') paintStrip(); }).catch(function(e){ lexLoading=null; say('The lexicon would not load: '+e.message); throw e; }); }
+  if(!lexLoading){ say('loading the lexicon (2.7 MB)\u2026'); lexLoading=lenses.load('/prism/lex.txt').then(function(){ lexReady=true; sp=semePrism.create(lenses,lensScore); fillLens(); say(''); if(doc&&(trail==='drift'||trail==='contrast')) paintStrip(); }).catch(function(e){ lexLoading=null; say('The lexicon would not load: '+e.message); throw e; }); }
   return lexLoading;
 }
 function needFolk(){
@@ -379,6 +408,19 @@ function fillLens(){
 $('lens').addEventListener('change',function(){ lens=this.value; needLex().then(refresh,function(){}); });
 function famColour(k){ var a=lenses.axis(k); return a?lenses.FAMILY_COLOUR[a.family]:'#fff'; }
 
+/* SEME-PRISM on the folklore rungs: a motif reads through the words of its gloss, a tale type through
+   its title. Contrast is against the motifs matched so far (motif) or the top-ranked type (tale);
+   drift is against the last words of the text. Null where no word of the gloss is rated. */
+function folkSeme(e,f){
+  if(!sp||!e) return null;
+  var me=sp.phrase(rung==='motif'?folk.MOTIFS[e.ref]:e.text.replace(/^ATU \S+ /,'')); if(!me) return {rated:false};
+  var ref=null;
+  if(rung==='motif') ref=sp.meanProfile(((f||field).active||[]).map(function(c){ return folk.MOTIFS[c]||''; }).join(' ').toLowerCase().match(/[a-z']{3,}/g)||[]);
+  else { var top=(f||field).entries[0]; ref=top&&top!==e?sp.phrase(top.text.replace(/^ATU \S+ /,'')):null; }
+  return {rated:true,contrast:ref?sp.gap(me,ref):null,drift:sp.gap(me,meanProfile(contextWords(cur)))};
+}
+function semeLine(g,what){ return g?'SEME-PRISM '+what+': '+g.mean.toFixed(1)+' over '+g.n+' lenses, most on '+lenses.axis(g.top.key).label+(g.family?'; family most apart: '+g.family:''):''; }
+
 /* ---------- rungs, modes, trail ---------- */
 function paintRungs(){
   var row=$('rungs'); row.querySelectorAll('button').forEach(function(b){b.remove();});
@@ -389,7 +431,7 @@ function setRung(r){
   // the slot and the picked word stay as they are: only the scale changes
   rung=r; sel=null; paintRungs();
   var loads=[];
-  if(r==='meaning'||r==='arc'||focus) loads.push(needLex());
+  if(r==='meaning'||r==='arc'||focus||by!=='lens') loads.push(needLex());
   if(r==='motif'||r==='tale') loads.push(needFolk());
   refresh();
   return Promise.all(loads).then(refresh,function(){ refresh(); });
@@ -398,7 +440,7 @@ function setMode(m){ mode=m; $('mRead').classList.toggle('on',m==='read'); $('mW
   $('mRead').setAttribute('aria-pressed',m==='read'); $('mWrite').setAttribute('aria-pressed',m==='write'); detail(); }
 $('mRead').onclick=function(){ setMode('read'); };
 $('mWrite').onclick=function(){ setMode('write'); };
-$('trail').addEventListener('change',function(){ trail=this.value; if(trail==='drift') needLex().then(function(){ if(doc) paintStrip(); },function(){}); if(doc) paintStrip(); });
+$('trail').addEventListener('change',function(){ trail=this.value; if(trail==='drift'||trail==='contrast') needLex().then(function(){ if(doc) paintStrip(); },function(){}); if(doc) paintStrip(); });
 $('by').addEventListener('change',function(){ by=this.value; needLex().then(refresh,function(){}); });
 $('back').onclick=function(){ if(cur&&cur.parent) stand(cur.parent); };
 $('trunk').onclick=function(){ var m=cur; while(m&&m.trunk<0)m=m.parent; if(m) stand(m); };
@@ -445,6 +487,8 @@ function layoutDisk(){
     es.forEach(function(e){ var r=sp.read(e.word,stood&&letters(stood)?stood:null,ctxp), g=seme==='contrast'?r.contrast:r.drift; sv.set(e.key,g); if(g&&g.mean>vmax) vmax=g.mean; });
     if(!(vmax>0)) vmax=1;
   }
+  var semeFolk=(rung==='motif'||rung==='tale')&&lexReady&&by!=='lens'?by:null, fv=null;
+  if(semeFolk){ fv=new Map(); es.forEach(function(e){ var r=folkSeme(e,field); fv.set(e.key,r&&r.rated?r[semeFolk]:null); }); }
   var maxLabel=prob?W-8:(small?W*0.8:Math.min(560,W*0.6));
   var boxes=[], cell=24, grid=new Map();
   function hits(b){
@@ -495,7 +539,9 @@ function layoutDisk(){
     if(!ok) continue;
     ok.text=label; ok.f=f; ok.bold=bold; ok.e=e; ok.kind='word';
     ok.under=!!(e.ids&&e.ids.some(function(id){return seen.has(id);}));
-    ok.colour=lensOn&&score!=null?famColour(lensOn):seme&&score!=null&&sv.get(e.key).family?lenses.FAMILY_COLOUR[sv.get(e.key).family]:'#fff'; ok.score=score;
+    if(semeFolk){ var gf=fv.get(e.key); score=gf?gf.mean:null; }
+    var gfam=seme&&score!=null?sv.get(e.key).family:semeFolk&&score!=null?fv.get(e.key).family:null;
+    ok.colour=lensOn&&score!=null?famColour(lensOn):gfam?lenses.FAMILY_COLOUR[gfam]:'#fff'; ok.score=score;
     add(ok); drawnW+=e.w; drawnN++; drawnT+=e.ids?e.ids.length:1;
     if(picked(e)) focusI=boxes.length-1;
   }
@@ -586,8 +632,10 @@ function line(){
   } else if(rung==='motif'){
     b.push(field.note); if(field.entries.length){ var nm=field.entries.length===1?' motif':' motifs'; b.push(field.entries.length+(field.how==='follows'?nm+' follow them in the type entries of three-indexes and stories':nm+' share a tale type with them (no entry lists one after them)')+' ('+compact(field.inPlay)+' in play)'); }
     b.push('counts from the index, not the model');
+    if(by!=='lens') b.push('colour: SEME-PRISM '+by+' of each motif\u2019s gloss, by the lens family most apart; white where no word of it is rated');
   } else if(rung==='tale'){
     b.push(field.entries.length+' '+field.note); b.push('scores from the matcher, not the model');
+    if(by!=='lens') b.push('colour: SEME-PRISM '+by+' of each title, by the lens family most apart; white where no word of it is rated');
   } else if(rung==='arc'){
     b.push('each line is a lens\u2019s mean over the last '+CTX_WORDS+' words, unrated words left out'); b.push(compact(field.inPlay)+' in play at this slot (model)');
   }
@@ -602,16 +650,20 @@ function detail(){
     var act=(field.active||[]).slice(0,6).map(function(c){return c+' '+folk.MOTIFS[c];}), e1=sel&&field.entries?field.entries.find(function(x){return x.key===sel;}):null;
     var s1=(swap?swap+', ':'')+(act.length?'matched so far: '+act.join('; ')+((field.active||[]).length>6?'; \u2026':''):'');
     if(e1){ s1+='\n'+e1.ref+' '+folk.MOTIFS[e1.ref]+(field.how==='follows'?': follows them ':': shares a tale type with them ')+e1.count+' time'+(e1.count===1?'':'s')+', '+pct(e1.w)+' of the counts';
-      if(e1.src) s1+=' ('+e1.src.map(function(v,i){return v+' in '+folk.nextSources[i];}).filter(function(x){return !/^0 /.test(x);}).join(', ')+')'; }
+      if(e1.src) s1+=' ('+e1.src.map(function(v,i){return v+' in '+folk.nextSources[i];}).filter(function(x){return !/^0 /.test(x);}).join(', ')+')';
+      if(lexReady){ var q1=folkSeme(e1); if(q1&&!q1.rated) s1+='\nSEME-PRISM: no word of this gloss is rated';
+        else if(q1){ if(q1.contrast) s1+='\n'+semeLine(q1.contrast,'contrast with the motifs matched so far'); if(q1.drift) s1+='\n'+semeLine(q1.drift,'drift from the last '+CTX_WORDS+' words'); } } }
     D.textContent=s1; return;
   }
   if(rung==='tale'){
     var e2=sel&&field.entries?field.entries.find(function(x){return x.key===sel;}):null, s2=swap;
     if(e2){ var mv=e2.was==null?'':e2.was===0?'; it appears only with the swap':e2.was!==e2.rank?'; rank '+e2.was+' without the swap':'; the swap leaves it where it was';
-      s2=(s2?s2+'\n':'')+e2.text+': rank '+e2.rank+', score '+e2.w.toFixed(2)+mv+'\n'+e2.why; }
+      s2=(s2?s2+'\n':'')+e2.text+': rank '+e2.rank+', score '+e2.w.toFixed(2)+mv+'\n'+e2.why;
+      if(lexReady){ var q2=folkSeme(e2); if(q2&&!q2.rated) s2+='\nSEME-PRISM: no word of this title is rated';
+        else if(q2){ if(q2.contrast) s2+='\n'+semeLine(q2.contrast,'contrast with the top-ranked type\u2019s title'); if(q2.drift) s2+='\n'+semeLine(q2.drift,'drift of the title from the last '+CTX_WORDS+' words'); } } }
     D.textContent=s2||'Tap a tale type for why the matcher ranks it.'; return;
   }
-  if(rung==='arc'){ D.textContent=swap?'the ring marks '+lenses.axis(lens).label+' '+swap:'Tap the chart to move along the text.'; return; }
+  if(rung==='arc'){ var sl=shapeLine(); D.textContent=(swap?'the ring marks '+lenses.axis(lens).label+' '+swap:'Tap the chart to move along the text.')+(sl?'\n'+sl:''); return; }
   var e=focus&&field.entries?field.entries.find(isFocus):null;
   if(!e){ D.textContent=mode==='read'?'Tap a word to look at it. It stays picked on every scale until you move along the text.':'A tap on a word branches the text there.'; return; }
   var s='\u201c'+e.text+'\u201d rank '+e.rank.toLocaleString('en-US')+(e.deep?' of all tokens':'')+' \u00b7 '+pct(e.w)+' \u00b7 '+bits(e.w).toFixed(1)+' bits';
@@ -715,6 +767,10 @@ function treeOf(){
     map[n.id]={id:n.id,text:n===rootN?'':(nameOf(n.tok)||''),author:'user',modelId:'User',createdTime:n.time,
       parentId:n.parent?n.parent.id:null,childrenIds:n.kids.map(function(k){return k.id;}),rememberedChildId:last?last.id:null,
       isBookmarked:!!n.mark,bookmarkTitle:n.mark||null};
+    // extra, outside OpenLoom's own fields: how this token stood in its parent's field, when that field was computed
+    var pf=n.parent?modelField(n.parent):null;
+    if(pf){ var ix=Array.prototype.indexOf.call(pf.top,n.tok), took=takenAt(n.parent)===n.tok;
+      map[n.id].loom={scale:'token',at:n.trunk>=0?n.trunk:null,rank:ix>=0?ix+1:(took?pf.takenRank:null),p:ix>=0?pf.ps[ix]:(took?pf.takenP:null),onText:n.trunk>=0}; }
     if(n.mark) book[n.id]=map[n.id];
   });
   return {id:'loom-'+Date.now().toString(36),title:doc.title||'LOOM tree',

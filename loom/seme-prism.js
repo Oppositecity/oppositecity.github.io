@@ -13,6 +13,8 @@
                          lens family whose own mean gap is largest (null when
                          every gap is 0)
      families(p)         {family: mean score over its rated lenses, or null}
+     phrase(text)        meanProfile of the words of a phrase (a motif's gloss,
+                         a tale type's title), or null when none is rated
      read(word, stood, context)
                          {rated, contrast, drift}: contrast is the gap to the
                          word that stood there, drift the gap to the mean
@@ -66,13 +68,17 @@
       Object.keys(o).forEach(function (f) { o[f] = o[f].n ? o[f].s / o[f].n : null; });
       return o;
     }
+    function phrase(text) {
+      var ws = String(text || '').toLowerCase().match(/[a-z\u00e0-\u024f']{3,}/g) || [];
+      return meanProfile(ws);
+    }
     function read(word, stood, context) {
       var p = profile(word);
       if (!p) return { rated: false, contrast: null, drift: null };
       var ctx = Array.isArray(context) ? meanProfile(context) : context;
       return { rated: true, contrast: stood ? gap(p, profile(stood)) : null, drift: gap(p, ctx) };
     }
-    return { profile: profile, meanProfile: meanProfile, gap: gap, families: families, read: read, famOf: famOf, clear: function () { cache.clear(); } };
+    return { profile: profile, meanProfile: meanProfile, phrase: phrase, gap: gap, families: families, read: read, famOf: famOf, clear: function () { cache.clear(); } };
   }
   function surprisal(p) { return p > 0 ? -Math.log2(p) : null; }
   root.semePrism = { create: create, surprisal: surprisal, name: 'SEME-PRISM' };
