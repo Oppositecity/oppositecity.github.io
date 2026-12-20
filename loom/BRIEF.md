@@ -391,3 +391,46 @@ preset text, read).
 12. "Opens already doing something" and "a 548 MB begin button" conflicted.
     Presets are computed offline so the page opens with real fields drawn.
 13. The meaning rung moves into the first stop, with the renderer.
+
+## Second round (2026-12-20, from the owner's upgrade notes)
+
+The owner asked for a multi-scale workbench: the rungs joined up, re-centring
+only on the viewer's own move, surprise and meaning readable at a glance.
+What was built, and the decisions taken on the way:
+
+- **All six rungs exist.** Token, word and meaning on the disk; motif and tale
+  type on the same disk, from the three-indexes matcher (copied verbatim into
+  `shared/match.js` by `scripts/loom-folk.py`, which also writes
+  `loom/folk.json`); arc as one line per lens of the chosen lens's family
+  along the text.
+- **One contract, one guard.** Every rung builds `{scale, at, entries,
+  entropy, inPlay = 2^entropy, total, unit}`. Before drawing, the page
+  refuses a field that is empty, has an impossible weight, chances adding to
+  more than one, or no proper entropy, and a model field that is flat or
+  broken. A refused field shows why and draws nothing.
+- **Units are kept apart.** Each field names its unit: model probability,
+  share of counts from the folklore index, matcher score, or lens mean. The
+  line under the strip says which ("counts from the index, not the model").
+- **Reading and writing are back as two modes, at the owner's word** (this
+  overrides "one gesture" above). "A tap on a word reads it": the word is
+  picked, boxed, and stays picked on every rung until the viewer moves along
+  the text. "Writes it": the tap branches, as before.
+- **The picked word carries up the ladder.** On meaning it shows its lens
+  rows; on motif and tale the matcher reads the text with the picked word in
+  the slot (the tale rung says how each type's rank moved); on arc a ring
+  marks the lens mean with the swap.
+- **Surprise and meaning at a glance.** For a picked word: rank, chance and
+  surprisal (−log2 p); contrast (mean gap across the lenses both it and the
+  word that stood there have, and the lens with the largest gap); drift (the
+  same against the mean of the last 12 words). The owner's notes called this
+  "SEME-PRISM"; no piece of that name exists in the repo, so the page uses the
+  plain words and the owner can name it. Unrated words say "unrated" and get
+  no contrast or drift.
+- **Trail.** Under each word of the text: its rank, its surprisal, or its
+  in-play count.
+- **Bookmarks** go into the OpenLoom export (`isBookmarked`,
+  `bookmarkTitle`, `bookmarkedNodes`).
+- **Motif "next" is thin in the index**: only 1,259 of 45,518 motifs have a
+  listed successor across 1,553 type entries. Where none follows the matched
+  motifs, the rung counts motifs that share a tale type with them instead,
+  and says so. No model invents a motif.
