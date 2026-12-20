@@ -472,12 +472,43 @@ headless tests). It was read as data; nothing in it was run. What came in:
   contrast and drift at both sizes and after the real model run, failing if
   an unrated word takes a colour or a rated one takes a non-family colour.
 
+Then, at the owner's word to make it comprehensive, every remaining idea
+in the zip was weighed:
+
+- **SEME-PRISM on the folklore rungs.** The zip gave motif, tale and arc
+  entries lens profiles (made-up numbers in its fixture). Here a motif reads
+  through the words of its gloss and a tale type through its title, from the
+  lexicon. With "meaning by" set to contrast or drift, each entry takes the
+  colour of the lens family most apart (white where no word is rated), and
+  its detail gives the numbers: contrast against the motifs matched so far,
+  or against the top-ranked type's title; drift against the last 12 words.
+- **Contrast trail.** Under each word of the text: its SEME-PRISM contrast
+  with the model's first pick at that slot (0 where the text took it).
+- **Arc shape.** The zip labelled arc quarters "Rise, Descent, Turn, Rest"
+  and cited Reagan et al. (2016). Here the happiness line (labMT, the
+  lexicon that paper used) is set against its six shapes (rags to riches,
+  riches to rags, man in a hole, Icarus, Cinderella, Oedipus) by Pearson
+  correlation over the slots that have a value; the arc rung names the
+  nearest two with their r, says when none fits (best r under 0.3), and says
+  when the text is too short (under 16 rated slots). A fit to a template,
+  and the page says so.
+- **Where each branch stood.** The zip's tree nodes carried scale and slot.
+  Each node of the saved tree now carries an extra `loom` object (outside
+  OpenLoom's own fields, which stay as published): its slot, its rank and
+  chance in its parent's field, and whether it is on the text.
+- **PHASE0.md** is taken as a draft, with its measurement table left blank
+  rather than filled with guesses, and the owner's stop kept.
+
 Left out of the zip, and why: its page and layout (fixed-size cards and demo
 numbers, where ours places every label from the real field); its OpenLoom
 writer (its own "openloom-v1" shape, where ours uses OpenLoom's published
 field names); its `shared/lm.js` (no model; entropy only over the entries it
-was handed). Its idea of a remote engine that answers a context with a field
-is worth keeping for the Mac mini, behind the same contract and guard. Its
-`PHASE0.md` names the two image routes but has no measurements; the image
-step still starts by measuring, as step 5 says.
-
+was handed, so its "flat" test, entropy near log2 of the entry count, would
+refuse honest even fields such as four motifs counted once each; ours tests
+the model's full-vocabulary entropy instead); its `residualMass` (the word
+rung here keeps punctuation and spaces as entries and the line already says
+what share the undrawn tokens hold); its tests and deploy notes (they drive
+its own DOM; the checks here cover the same ground on the real page). Its
+idea of a remote engine that answers a context with a field is worth keeping
+for the Mac mini, behind the same contract and guard, once there is a server
+to test it against.

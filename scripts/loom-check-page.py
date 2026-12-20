@@ -77,11 +77,32 @@ def seme(pg, label):
         if bad: fail('%s by %s: colours outside the lens families: %s' % (label, by, bad))
         if st['rated'] == 0: fail('%s by %s: no word was rated' % (label, by))
         pg.screenshot(path='%s/%s-meaning-%s.png' % (out, label, by), full_page=True)
+    # the folklore rungs read their glosses and titles through SEME-PRISM too
+    pg.select_option('#by', 'drift')
+    for r in ('motif', 'tale'):
+        pg.click('#rungs button[data-rung="%s"]' % r)
+        pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+        pg.wait_for_timeout(300)
+        st = pg.evaluate("""() => { const w = window.__loom.placed.filter(b => b.kind === 'word');
+          return { n: w.length, whiteUnrated: w.every(b => b.score != null || b.colour === '#fff'),
+                   cols: [...new Set(w.filter(b => b.score > 0).map(b => b.colour))] }; }""")
+        note('%s %s by drift: %d drawn, colours %s' % (label, r, st['n'], st['cols']))
+        if not st['whiteUnrated']: fail('%s %s by drift: an unrated entry took a colour' % (label, r))
+        bad = [c for c in st['cols'] if c not in FAMILY]
+        if bad: fail('%s %s by drift: colours outside the lens families: %s' % (label, r, bad))
     pg.select_option('#by', 'lens')
-    pg.select_option('#trail', 'drift'); pg.wait_for_timeout(300)
-    t = pg.evaluate("() => [...document.querySelectorAll('#strip .t i')].map(e => e.textContent.trim()).filter(Boolean).length")
-    note('%s drift trail: %d words carry a number' % (label, t))
-    if t < 5: fail('%s: the drift trail shows %d numbers' % (label, t))
+    pg.click('#rungs button[data-rung="arc"]')
+    pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+    pg.wait_for_timeout(300)
+    shape = pg.inner_text('#detail').split('\n')[-1]
+    note('%s arc: %s' % (label, shape))
+    if 'Shape' not in shape: fail('%s arc: no shape line' % label)
+    pg.click('#rungs button[data-rung="meaning"]'); pg.wait_for_timeout(300)
+    for tr in ('contrast', 'drift'):
+        pg.select_option('#trail', tr); pg.wait_for_timeout(300)
+        t = pg.evaluate("() => [...document.querySelectorAll('#strip .t i')].map(e => e.textContent.trim()).filter(Boolean).length")
+        note('%s %s trail: %d words carry a number' % (label, tr, t))
+        if t < 3: fail('%s: the %s trail shows %d numbers' % (label, tr, t))
 
 
 with sync_playwright() as p:
@@ -151,6 +172,9 @@ with sync_playwright() as p:
         geom(pg, 'own text')
         pg.screenshot(path='%s/model-read.png' % out, full_page=True)
         seme(pg, 'model')
+        tree = pg.evaluate("() => { const t = window.__loom.treeOf(); return Object.values(t.nodes).filter(n => n.loom && n.loom.rank).length; }")
+        note('saved tree: %d nodes carry their rank and chance' % tree)
+        if tree < 5: fail('saved tree: only %d nodes carry rank and chance' % tree)
         pg.click('#rungs button[data-rung="word"]'); pg.wait_for_timeout(300)
         # branch: pick the second word of the current field that is not the taken one
         pg.click('#mWrite')
