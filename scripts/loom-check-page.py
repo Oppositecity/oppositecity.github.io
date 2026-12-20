@@ -64,15 +64,28 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         geom(pg, name + ' open')
         pg.screenshot(path='%s/%s-open.png' % (out, name), full_page=True)
-        pg.select_option('#order', 'lens')
-        pg.wait_for_function("document.getElementById('order').value !== 'lens' && document.getElementById('order').value !== 'p'", timeout=20000)
-        pg.wait_for_timeout(300)
-        g = geom(pg, name + ' ordered by ' + pg.eval_on_selector('#order', 'e => e.value'))
-        if len(g['colours']) < 2: fail(name + ' lens: no words took the lens colour')
-        pg.screenshot(path='%s/%s-lens.png' % (out, name), full_page=True)
-        pg.select_option('#order', 'p'); pg.wait_for_timeout(200)
-        pg.click('#asTokens'); pg.wait_for_timeout(200); geom(pg, name + ' as tokens')
-        pg.click('#asWords'); pg.click('#inplay'); pg.wait_for_timeout(200)
+        # read mode: pick a word that was not taken; it must stay picked on every rung
+        pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken && /^[a-z]{3,}$/.test(b.e.word || '')); window.__loom.pick(w[0].e); }")
+        pg.wait_for_function("document.getElementById('detail').textContent.includes('bits') && !document.getElementById('detail').textContent.includes('loading')", timeout=20000)
+        note(name + ' picked: ' + pg.inner_text('#detail').replace('\n', ' | ')[:200])
+        word = pg.evaluate('window.__loom.focus.word')
+        for r in ('token', 'meaning', 'motif', 'tale', 'arc', 'word'):
+            pg.click('#rungs button[data-rung="%s"]' % r)
+            pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+            pg.wait_for_timeout(300)
+            st = pg.evaluate("() => { const f = window.__loom.field; return { refused: f.refused || null, why: f.why || null, contract: !!(f.entries && f.scale && f.at != null && Math.abs(f.inPlay - 2 ** f.entropy) < 1e-9), focus: window.__loom.focus && window.__loom.focus.word }; }")
+            if st['refused']: fail('%s %s: refused: %s' % (name, r, st['refused']))
+            if not st['why'] and not st['contract']: fail('%s %s: the field breaks the contract' % (name, r))
+            if st['focus'] != word: fail('%s %s: the picked word was lost' % (name, r))
+            if r == 'arc':
+                note('%s arc: drawn' % name)
+            elif st['why']:
+                note('%s %s: %s' % (name, r, st['why']))
+            else:
+                geom(pg, '%s %s' % (name, r), want_taken=r in ('token', 'meaning'))
+            if r in ('meaning', 'tale', 'arc'):
+                pg.screenshot(path='%s/%s-%s.png' % (out, name, r), full_page=True)
+        pg.select_option('#trail', 'bits'); pg.wait_for_timeout(100)
         if errs: fail(name + ': console errors: ' + ' | '.join(errs[:4]))
         c.close()
 
@@ -105,6 +118,7 @@ with sync_playwright() as p:
         geom(pg, 'own text')
         pg.screenshot(path='%s/model-read.png' % out, full_page=True)
         # branch: pick the second word of the current field that is not the taken one
+        pg.click('#mWrite')
         pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken); window.__loom.pick(w[0].e); }")
         pg.wait_for_function("document.getElementById('path').textContent.length > 0 && document.getElementById('status').textContent === ''", timeout=600000, polling=1000)
         pg.wait_for_timeout(300)
