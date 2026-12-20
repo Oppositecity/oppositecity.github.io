@@ -88,9 +88,13 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 <div class="row">
   <span class="lab">lens</span>
   <select class="w" id="lens" aria-label="lens for meaning and arc"></select>
+  <span class="lab">meaning by</span>
+  <select class="w" id="by" aria-label="what sets the angle on the meaning disk">
+    <option value="lens">lens score</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
+  </select>
   <span class="lab">trail</span>
   <select class="w" id="trail" aria-label="number under each word">
-    <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option>
+    <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="drift">SEME-PRISM drift</option>
   </select>
 </div>
 <div class="row">
@@ -109,6 +113,7 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 <script src="/shared/lm.js"></script>
 <script src="/shared/lenses.js"></script>
 <script src="/shared/match.js"></script>
+<script src="/loom/seme-prism.js"></script>
 <script>
 (function(){
 'use strict';
@@ -118,7 +123,7 @@ var BOS=50256, VOCAB=50257, CTX_WORDS=12;
 var RUNGS=['token','word','meaning','motif','tale','arc'];
 var engine=lm.create(), info=null, names=null, presetNames=null;
 var presets=[], doc=null, nodes=[], cur=null, rootN=null;
-var rung='word', mode='read', lens='concreteness', trail='none';
+var rung='word', mode='read', lens='concreteness', trail='none', by='lens', sp=null;
 var focus=null;   // a word picked at this slot: {ids, word, text}. Carried across every rung.
 var sel=null;     // an entry picked on the motif or tale rung, for its detail
 var lexReady=false, lexLoading=null, folk=null, folkLoading=null, matcher=null;
@@ -170,6 +175,12 @@ function trailOf(i){
   if(trail==='rank') return f.takenRank>0?compact(f.takenRank):'\u00a0';
   if(trail==='bits') return f.takenP>0?bits(f.takenP).toFixed(1):'\u00a0';
   if(trail==='inplay') return compact(Math.pow(2,f.entropy));
+  if(trail==='drift'){
+    if(!lexReady) return '\u00a0';
+    var w=(nameOf(doc.ids[i])||'').trim(); if(!letters(w)) return '\u00a0';
+    var ctx=[]; for(var j=i-1;j>=1&&ctx.length<CTX_WORDS;j--){ var cw=(nameOf(doc.ids[j])||'').trim(); if(letters(cw)) ctx.push(cw); }
+    var g=sp.read(w,null,ctx).drift; return g?g.mean.toFixed(0):'\u00a0';
+  }
   return '';
 }
 function paintStrip(){
@@ -289,11 +300,13 @@ function buildField(){
     var text=textAt(cur,sub);
     if(rung==='motif'){
       var r=matcher.mechanical(text,{maxMotifs:40}), act=r.motifs.map(function(x){return x.code;});
-      var cnt=new Map(); act.forEach(function(c){ (folk.next[c]||[]).forEach(function(q){ if(act.indexOf(q[0])<0) cnt.set(q[0],(cnt.get(q[0])||0)+q[1]); }); });
+      // q = [motif, total, count per source]; sources are kept apart so the detail can say where a count came from
+      var cnt=new Map(), bySrc=new Map(); act.forEach(function(c){ (folk.next[c]||[]).forEach(function(q){ if(act.indexOf(q[0])>=0) return; cnt.set(q[0],(cnt.get(q[0])||0)+q[1]);
+        var bs=bySrc.get(q[0])||folk.nextSources.map(function(){return 0;}); q.slice(2).forEach(function(v,i){ bs[i]+=v; }); bySrc.set(q[0],bs); }); });
       // where no type entry lists a motif after these, count the motifs that share a tale type with them instead, and say so
       var how='follows';
-      if(!cnt.size){ how='shares'; act.forEach(function(c){ (folk.byMotif[c]||[]).forEach(function(t){ t.m.forEach(function(q){ if(act.indexOf(q)<0&&folk.MOTIFS[q]) cnt.set(q,(cnt.get(q)||0)+1); }); }); }); }
-      var ent=[], tot=0; cnt.forEach(function(v,k){ ent.push({key:'m'+k,ref:k,text:k+' '+folk.MOTIFS[k],w:v,count:v}); tot+=v; });
+      if(!cnt.size){ how='shares'; act.forEach(function(c){ (folk.byMotif[c]||[]).forEach(function(l){ l.forEach(function(q){ if(act.indexOf(q)<0&&folk.MOTIFS[q]) cnt.set(q,(cnt.get(q)||0)+1); }); }); }); }
+      var ent=[], tot=0; cnt.forEach(function(v,k){ ent.push({key:'m'+k,ref:k,text:k+' '+folk.MOTIFS[k],w:v,count:v,src:bySrc.get(k)||null}); tot+=v; });
       ent.sort(function(a,b){return b.w-a.w||(a.ref<b.ref?-1:1);});
       ent.forEach(function(e,i){ e.rank=i+1; e.w=e.count/tot; });
       var f=makeField('motif',at,ent,null,ent.length,'share of index counts',act.length+' motif'+(act.length===1?'':'s')+' matched in the text so far');
@@ -320,14 +333,15 @@ function buildField(){
 
 /* ---------- lenses: scores, contrast, drift, arcs ---------- */
 function lensScore(word,k){ if(!lexReady||!word||!letters(word)) return null; return lenses.score(lenses.look(word),k); }
-function profile(word){ var o={}; lenses.axes.forEach(function(a){ o[a.key]=lensScore(word,a.key); }); return o; }
+// SEME-PRISM (loom/seme-prism.js) holds profiles, contrast and drift; these wrappers keep the old names
+function profile(word){ return sp?sp.profile(word):null; }
 function contextWords(n){
   var ids=pathIds(n).slice(1), ws=[];
   for(var i=ids.length-1;i>=0&&ws.length<CTX_WORDS;i--){ var w=(nameOf(ids[i])||'').trim(); if(letters(w)) ws.push(w); }
   return ws;
 }
-function meanProfile(ws){ var o={}; lenses.axes.forEach(function(a){ var s=0,k=0; ws.forEach(function(w){ var v=lensScore(w,a.key); if(v!=null){s+=v;k++;} }); o[a.key]=k?s/k:null; }); return o; }
-function gap(p,q){ var s=0,k=0,top=null; lenses.axes.forEach(function(a){ var x=p[a.key],y=q[a.key]; if(x==null||y==null)return; var d=x-y; s+=Math.abs(d); k++; if(!top||Math.abs(d)>Math.abs(top.d)) top={key:a.key,d:d}; }); return k?{mean:s/k,n:k,top:top}:null; }
+function meanProfile(ws){ return sp?sp.meanProfile(ws):null; }
+function gap(p,q){ return sp?sp.gap(p,q):null; }
 function arcAt(slot,k,sub){
   // lens mean over the trailing window of words ending at slot; unrated words are left out
   var s=0,n=0,seen=0;
@@ -339,13 +353,17 @@ function arcAt(slot,k,sub){
 }
 function needLex(){
   if(lexReady) return Promise.resolve();
-  if(!lexLoading){ say('loading the lexicon (2.7 MB)\u2026'); lexLoading=lenses.load('/prism/lex.txt').then(function(){ lexReady=true; fillLens(); say(''); }).catch(function(e){ lexLoading=null; say('The lexicon would not load: '+e.message); throw e; }); }
+  if(!lexLoading){ say('loading the lexicon (2.7 MB)\u2026'); lexLoading=lenses.load('/prism/lex.txt').then(function(){ lexReady=true; sp=semePrism.create(lenses,lensScore); fillLens(); say(''); if(doc&&trail==='drift') paintStrip(); }).catch(function(e){ lexLoading=null; say('The lexicon would not load: '+e.message); throw e; }); }
   return lexLoading;
 }
 function needFolk(){
   if(matcher) return Promise.resolve();
-  if(!folkLoading){ say('loading the folklore index (2.6 MB)\u2026'); folkLoading=fetch('/loom/folk.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(d){ folk=d; d.byMotif={}; d.TYPES.forEach(function(t){ (t.m||[]).forEach(function(c){ (d.byMotif[c]=d.byMotif[c]||[]).push(t); }); });
+  function get(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
+  if(!folkLoading){ say('loading the folklore index (2.7 MB)\u2026'); folkLoading=Promise.all([get('/loom/folk.json'),get('/loom/motif-transitions.json')])
+    .then(function(two){ var d=two[0], mt=two[1]; folk=d; d.next=mt.next; d.nextSources=mt.sources.map(function(x){return x.name;});
+      // motifs that share a tale type, for the fallback: the type lists of both indexes
+      d.byMotif={}; function put(list){ list.forEach(function(c){ (d.byMotif[c]=d.byMotif[c]||[]).push(list); }); }
+      d.TYPES.forEach(function(t){ put(t.m||[]); }); Object.keys(mt.lists.stories).forEach(function(n){ put(mt.lists.stories[n]); });
       matcher=Matcher.createMatcher({MOTIFS:d.MOTIFS,ALT:d.ALT,TYPES:d.TYPES}); say(''); })
     .catch(function(e){ folkLoading=null; say('The folklore index would not load: '+e.message); throw e; }); }
   return folkLoading;
@@ -380,7 +398,8 @@ function setMode(m){ mode=m; $('mRead').classList.toggle('on',m==='read'); $('mW
   $('mRead').setAttribute('aria-pressed',m==='read'); $('mWrite').setAttribute('aria-pressed',m==='write'); detail(); }
 $('mRead').onclick=function(){ setMode('read'); };
 $('mWrite').onclick=function(){ setMode('write'); };
-$('trail').addEventListener('change',function(){ trail=this.value; if(doc) paintStrip(); });
+$('trail').addEventListener('change',function(){ trail=this.value; if(trail==='drift') needLex().then(function(){ if(doc) paintStrip(); },function(){}); if(doc) paintStrip(); });
+$('by').addEventListener('change',function(){ by=this.value; needLex().then(refresh,function(){}); });
 $('back').onclick=function(){ if(cur&&cur.parent) stand(cur.parent); };
 $('trunk').onclick=function(){ var m=cur; while(m&&m.trunk<0)m=m.parent; if(m) stand(m); };
 $('mark').onclick=function(){ if(!cur) return; cur.mark=cur.mark?null:(textAt(cur).replace(/\s+/g,' ').slice(-40).trim()||'the start'); paintMark(); say(cur.mark?'bookmarked; the saved tree keeps it':'bookmark removed'); };
@@ -418,6 +437,14 @@ function layoutDisk(){
   var prob=field.unit==='probability', few=!prob;
   var small=W<600, fmin=small?11:12, fmax=prob?(small?28:38):(small?16:21);
   var lensOn=rung==='meaning'&&lexReady?lens:null;
+  // SEME-PRISM ordering: the angle is the word's contrast (with the word that stood here) or drift (from the
+  // last words), scaled to the largest in this field; colour is the lens family most apart; unrated at the bottom
+  var seme=lensOn&&by!=='lens'?by:null, sv=null, vmax=0;
+  if(seme){ lensOn=null; sv=new Map();
+    var tk0=takenAt(cur), stood=tk0>=0?(nameOf(tk0)||'').trim():null, ctxp=meanProfile(contextWords(cur));
+    es.forEach(function(e){ var r=sp.read(e.word,stood&&letters(stood)?stood:null,ctxp), g=seme==='contrast'?r.contrast:r.drift; sv.set(e.key,g); if(g&&g.mean>vmax) vmax=g.mean; });
+    if(!(vmax>0)) vmax=1;
+  }
   var maxLabel=prob?W-8:(small?W*0.8:Math.min(560,W*0.6));
   var boxes=[], cell=24, grid=new Map();
   function hits(b){
@@ -437,9 +464,9 @@ function layoutDisk(){
   add({x:Math.round(cxp-cw/2),y:Math.round(cyp-cf*0.75),w:cw,h:Math.round(cf*1.5),text:ct,f:cf,kind:'centre'});
   if(prob) [10,100,1000,10000].forEach(function(m){ var r=rad(m,R), t=m.toLocaleString('en-US'), w=measure(t,10,false);
     var b={x:Math.round(cxp-w/2),y:Math.round(cyp-r-6),w:w,h:12,text:t,f:10,kind:'mark'}; if(inside(b)&&!hits(b))add(b); });
-  if(lensOn){
-    var lab=lenses.axis(lensOn).label, rr=R*0.97;
-    [['less '+lab,210*Math.PI/180],['more '+lab,150*Math.PI/180],['unrated',Math.PI]].forEach(function(q){
+  if(lensOn||seme){
+    var lab=seme?seme:lenses.axis(lensOn).label, rr=R*0.97;
+    [['less '+lab,210*Math.PI/180],['more '+lab+(seme?' ('+vmax.toFixed(0)+')':''),150*Math.PI/180],['unrated',Math.PI]].forEach(function(q){
       var w=measure(q[0],11,false), x=cxp+rr*Math.sin(q[1]), y=cyp-rr*Math.cos(q[1]);
       var b={x:Math.round(Math.max(2,Math.min(W-w-2,x-w/2))),y:Math.round(Math.max(2,Math.min(H-16,y-7))),w:w,h:14,text:q[0],f:11,kind:'mark'};
       if(!hits(b))add(b);
@@ -455,6 +482,7 @@ function layoutDisk(){
     var bold=!!e.taken, label=clampText(e.text,f,maxLabel), w=measure(label,f,bold), h=Math.round(f*1.15);
     var r=rad(e.rank,R,few), ang, score=null;
     if(lensOn){ score=lensScore(e.word,lensOn); ang=score==null?Math.PI+(hash(e.key)-0.5)*0.9:(210+300*score/100)*Math.PI/180; }
+    else if(seme){ var g=sv.get(e.key); score=g?g.mean:null; ang=g?(210+300*Math.min(1,g.mean/vmax))*Math.PI/180:Math.PI+(hash(e.key)-0.5)*0.9; }
     else ang=few?e.rank*2.39996:hash(e.key)*Math.PI*2;   // few entries: spread by the golden angle so none crowd
     var tx=cxp+r*Math.sin(ang), ty=cyp-r*Math.cos(ang), ok=null;
     for(var d=0;d<=(few?120:64)&&!ok;d+=4){
@@ -467,7 +495,7 @@ function layoutDisk(){
     if(!ok) continue;
     ok.text=label; ok.f=f; ok.bold=bold; ok.e=e; ok.kind='word';
     ok.under=!!(e.ids&&e.ids.some(function(id){return seen.has(id);}));
-    ok.colour=lensOn&&score!=null?famColour(lensOn):'#fff'; ok.score=score;
+    ok.colour=lensOn&&score!=null?famColour(lensOn):seme&&score!=null&&sv.get(e.key).family?lenses.FAMILY_COLOUR[sv.get(e.key).family]:'#fff'; ok.score=score;
     add(ok); drawnW+=e.w; drawnN++; drawnT+=e.ids?e.ids.length:1;
     if(picked(e)) focusI=boxes.length-1;
   }
@@ -554,8 +582,9 @@ function line(){
     else b.push(slotOf(cur)!=null?'the open slot after the text':'what could come next on this branch');
     b.push(compact(field.inPlay)+' in play');
     if(view) b.push('drawn: '+view.drawnN+(rung==='token'?' tokens':' words')+' holding '+pct(view.drawnW)+'; the other '+((m.total||VOCAB)-view.drawnT).toLocaleString('en-US')+' tokens hold '+pct(Math.max(0,1-view.drawnW)));
+    if(rung==='meaning'&&by!=='lens') b.push('angle: SEME-PRISM '+by+(by==='contrast'?(tk>=0?' with the word that stood here':', but no word stood here, so every word sits unrated'):' from the last '+CTX_WORDS+' words')+'; colour: the lens family most apart');
   } else if(rung==='motif'){
-    b.push(field.note); if(field.entries.length){ var nm=field.entries.length===1?' motif':' motifs'; b.push(field.entries.length+(field.how==='follows'?nm+' follow them in the index\u2019s type entries':nm+' share a tale type with them (no entry lists one after them)')+' ('+compact(field.inPlay)+' in play)'); }
+    b.push(field.note); if(field.entries.length){ var nm=field.entries.length===1?' motif':' motifs'; b.push(field.entries.length+(field.how==='follows'?nm+' follow them in the type entries of three-indexes and stories':nm+' share a tale type with them (no entry lists one after them)')+' ('+compact(field.inPlay)+' in play)'); }
     b.push('counts from the index, not the model');
   } else if(rung==='tale'){
     b.push(field.entries.length+' '+field.note); b.push('scores from the matcher, not the model');
@@ -572,7 +601,8 @@ function detail(){
   if(rung==='motif'){
     var act=(field.active||[]).slice(0,6).map(function(c){return c+' '+folk.MOTIFS[c];}), e1=sel&&field.entries?field.entries.find(function(x){return x.key===sel;}):null;
     var s1=(swap?swap+', ':'')+(act.length?'matched so far: '+act.join('; ')+((field.active||[]).length>6?'; \u2026':''):'');
-    if(e1) s1+='\n'+e1.ref+' '+folk.MOTIFS[e1.ref]+(field.how==='follows'?': follows them ':': shares a tale type with them ')+e1.count+' time'+(e1.count===1?'':'s')+', '+pct(e1.w)+' of the counts';
+    if(e1){ s1+='\n'+e1.ref+' '+folk.MOTIFS[e1.ref]+(field.how==='follows'?': follows them ':': shares a tale type with them ')+e1.count+' time'+(e1.count===1?'':'s')+', '+pct(e1.w)+' of the counts';
+      if(e1.src) s1+=' ('+e1.src.map(function(v,i){return v+' in '+folk.nextSources[i];}).filter(function(x){return !/^0 /.test(x);}).join(', ')+')'; }
     D.textContent=s1; return;
   }
   if(rung==='tale'){
@@ -587,11 +617,11 @@ function detail(){
   var s='\u201c'+e.text+'\u201d rank '+e.rank.toLocaleString('en-US')+(e.deep?' of all tokens':'')+' \u00b7 '+pct(e.w)+' \u00b7 '+bits(e.w).toFixed(1)+' bits';
   if(!lexReady){ D.textContent=s+'\nloading the lexicon for contrast and drift\u2026'; needLex().then(detail,function(){}); return; }
   var pe=profile(e.word), tk=takenAt(cur), tw=tk>=0?(nameOf(tk)||'').trim():null;
-  if(!lenses.axes.some(function(a){return pe[a.key]!=null;})){ D.textContent=s+'\nunrated: no study rated \u201c'+(e.word||e.text)+'\u201d, so it has no contrast or drift'; return; }
+  if(!pe){ D.textContent=s+'\nunrated: no study rated \u201c'+(e.word||e.text)+'\u201d, so it has no contrast or drift'; return; }
   var pt=tw&&letters(tw)?profile(tw):null, c=pt?gap(pe,pt):null, d=gap(pe,meanProfile(contextWords(cur)));
-  if(c) s+='\ncontrast with \u201c'+tw+'\u201d: '+c.mean.toFixed(1)+' over '+c.n+' lenses, most on '+lenses.axis(c.top.key).label+' ('+(c.top.d>0?'+':'')+Math.round(c.top.d)+')';
-  else if(tw) s+='\ncontrast: \u201c'+tw+'\u201d is unrated';
-  if(d) s+='\ndrift from the last '+CTX_WORDS+' words: '+d.mean.toFixed(1)+', most on '+lenses.axis(d.top.key).label+' ('+(d.top.d>0?'+':'')+Math.round(d.top.d)+')';
+  if(c) s+='\nSEME-PRISM contrast with \u201c'+tw+'\u201d: '+c.mean.toFixed(1)+' over '+c.n+' lenses, most on '+lenses.axis(c.top.key).label+' ('+(c.top.d>0?'+':'')+Math.round(c.top.d)+')'+(c.family?'; family most apart: '+c.family:'');
+  else if(tw) s+='\nSEME-PRISM contrast: \u201c'+tw+'\u201d is unrated';
+  if(d) s+='\nSEME-PRISM drift from the last '+CTX_WORDS+' words: '+d.mean.toFixed(1)+', most on '+lenses.axis(d.top.key).label+' ('+(d.top.d>0?'+':'')+Math.round(d.top.d)+')'+(d.family?'; family most apart: '+d.family:'');
   D.textContent=s;
   var rows=lenses.axes.map(function(a){ var v=pe[a.key], t2=pt?pt[a.key]:null; return {a:a,v:v,t:t2,d:v!=null&&t2!=null?v-t2:null}; });
   rows.sort(function(x,y){ return (y.d==null?-1:Math.abs(y.d))-(x.d==null?-1:Math.abs(x.d)); });
