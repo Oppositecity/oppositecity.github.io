@@ -415,10 +415,10 @@ function clampText(t,f,maxW){ if(measure(t,f,false)<=maxW) return t; var s=t; wh
 
 function layoutDisk(){
   var es=field.entries, R=Math.min(W,H)/2-6, cxp=W/2, cyp=H/2;
-  var small=W<600, fmin=small?11:12, fmax=small?28:38;
   var prob=field.unit==='probability', few=!prob;
+  var small=W<600, fmin=small?11:12, fmax=prob?(small?28:38):(small?16:21);
   var lensOn=rung==='meaning'&&lexReady?lens:null;
-  var maxLabel=prob?W-8:(small?W*0.62:Math.min(420,W*0.42));
+  var maxLabel=prob?W-8:(small?W*0.8:Math.min(560,W*0.6));
   var boxes=[], cell=24, grid=new Map();
   function hits(b){
     var x0=Math.floor(b.x/cell),x1=Math.floor((b.x+b.w)/cell),y0=Math.floor(b.y/cell),y1=Math.floor((b.y+b.h)/cell);
@@ -455,7 +455,7 @@ function layoutDisk(){
     var bold=!!e.taken, label=clampText(e.text,f,maxLabel), w=measure(label,f,bold), h=Math.round(f*1.15);
     var r=rad(e.rank,R,few), ang, score=null;
     if(lensOn){ score=lensScore(e.word,lensOn); ang=score==null?Math.PI+(hash(e.key)-0.5)*0.9:(210+300*score/100)*Math.PI/180; }
-    else ang=hash(e.key)*Math.PI*2;
+    else ang=few?e.rank*2.39996:hash(e.key)*Math.PI*2;   // few entries: spread by the golden angle so none crowd
     var tx=cxp+r*Math.sin(ang), ty=cyp-r*Math.cos(ang), ok=null;
     for(var d=0;d<=(few?120:64)&&!ok;d+=4){
       var steps=d===0?1:Math.max(8,Math.round(d/2.5));
@@ -477,13 +477,19 @@ function layoutDisk(){
 
 function layoutArc(){
   // one line per lens in the chosen lens's family; x is position in the text
-  var n=doc.ids.length-1, padL=34, padR=10, padT=26, padB=22, fam=lenses.axis(lens).family;
+  var n=doc.ids.length-1, padL=34, padT=26, padB=22, fam=lenses.axis(lens).family;
   var keys=lenses.axes.filter(function(a){return a.family===fam;}).map(function(a){return a.key;});
+  var lw=0; keys.forEach(function(k){ lw=Math.max(lw,measure(lenses.axis(k).label,11,false)); });
+  var padR=Math.min(lw+12,Math.round(W*0.32));
   var slot=slotOf(cur)!=null?slotOf(cur):n, sub=focus&&focus.word&&letters(focus.word)?focus.word:null;
   var X=function(i){ return padL+(W-padL-padR)*(n<=1?0.5:(Math.min(i,n)-1)/(n-1)); }, Y=function(v){ return padT+(H-padT-padB)*(1-v/100); };
   var lines=keys.map(function(k){ var pts=[]; for(var i=1;i<=n;i++){ var v=arcAt(i,k,null); pts.push(v==null?null:[X(i),Y(v)]); } return {key:k,pts:pts,colour:famColour(k),main:k===lens}; });
   var ghost=null; if(sub&&slotOf(cur)!=null){ var gv=arcAt(slot,lens,sub); if(gv!=null) ghost=[X(slot),Y(gv)]; }
-  view={arc:true,lines:lines,slotX:X(slot),ghost:ghost,n:n,padL:padL,padR:padR,padT:padT,padB:padB,Y:Y};
+  // each line named at its right end, pushed apart so no two names touch
+  var labs=lines.map(function(L){ var last=null; L.pts.forEach(function(p){ if(p) last=p; }); return last?{t:clampText(lenses.axis(L.key).label,11,padR-8),y:last[1],c:L.colour,b:L.main}:null; }).filter(Boolean);
+  labs.sort(function(a,b){return a.y-b.y;}); for(var i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<13) labs[i].y=labs[i-1].y+13;
+  for(var j=labs.length-1;j>=0;j--){ var lim=j===labs.length-1?H-padB:labs[j+1].y-13; if(labs[j].y>lim) labs[j].y=lim; }
+  view={arc:true,lines:lines,labs:labs,slotX:X(slot),ghost:ghost,n:n,padL:padL,padR:padR,padT:padT,padB:padB,Y:Y};
   placed=[];
 }
 
@@ -527,6 +533,7 @@ function drawArc(){
     L.pts.forEach(function(p){ if(!p){ on=false; return; } if(on) cx.lineTo(p[0],p[1]); else { cx.moveTo(p[0],p[1]); on=true; } });
     cx.stroke();
   });
+  v.labs.forEach(function(l){ cx.font=(l.b?'700 ':'400 ')+'11px '+FONT; cx.fillStyle=l.c; cx.fillText(l.t,W-v.padR+6,l.y); });
   // where you stand: a marker carrying the lens and the slot's word
   cx.fillStyle='#fff'; cx.fillRect(Math.round(v.slotX),v.padT,1,H-v.padT-v.padB);
   var word=slotOf(cur)!=null&&cur.trunk+1<doc.ids.length?(nameOf(doc.ids[cur.trunk+1])||'').trim():'the end';
@@ -548,7 +555,7 @@ function line(){
     b.push(compact(field.inPlay)+' in play');
     if(view) b.push('drawn: '+view.drawnN+(rung==='token'?' tokens':' words')+' holding '+pct(view.drawnW)+'; the other '+((m.total||VOCAB)-view.drawnT).toLocaleString('en-US')+' tokens hold '+pct(Math.max(0,1-view.drawnW)));
   } else if(rung==='motif'){
-    b.push(field.note); if(field.entries.length) var nm=field.entries.length===1?' motif':' motifs'; b.push(field.entries.length+(field.how==='follows'?nm+' follow them in the index\u2019s type entries':nm+' share a tale type with them (no entry lists one after them)')+' ('+compact(field.inPlay)+' in play)');
+    b.push(field.note); if(field.entries.length){ var nm=field.entries.length===1?' motif':' motifs'; b.push(field.entries.length+(field.how==='follows'?nm+' follow them in the index\u2019s type entries':nm+' share a tale type with them (no entry lists one after them)')+' ('+compact(field.inPlay)+' in play)'); }
     b.push('counts from the index, not the model');
   } else if(rung==='tale'){
     b.push(field.entries.length+' '+field.note); b.push('scores from the matcher, not the model');
