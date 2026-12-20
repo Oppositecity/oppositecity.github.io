@@ -1,14 +1,16 @@
 # Loom ladder: brief for a fresh Claude
 
-Written in chat on 2026-12-19, from a conversation about "loom" as a word for
-the total field of what could stand at any point in a text. Read `CLAUDE.md`
-at the repo root first; every rule there applies here. This file only adds
-what is specific to this job.
+First written in chat on 2026-12-19, from a conversation about "loom" as a
+word for the total field of what could stand at any point in a text.
+Critiqued and rewritten in chat on 2026-12-20 against the code it relies on;
+what changed and why is at the end. Read `CLAUDE.md` at the repo root first;
+every rule there applies here. This file only adds what is specific to this
+job.
 
-Working title in this brief: LOOM. It is the owner's term in progress, not a
-settled name. "Loom" is also the name of an existing family of AI writing
-tools (see Prior art), so the owner may rename it. The folder is `loom/`
-until then.
+Working title: LOOM. It is the owner's term in progress, not a settled name.
+"Loom" is also the name of an existing family of AI writing tools (see Prior
+art), and `registry-master.json` already holds an old concept called
+LoomStream, so the owner may rename it. The folder is `loom/` until then.
 
 ## What this is
 
@@ -23,25 +25,39 @@ scales without leaving the page.
 
 The rungs, smallest to largest:
 
-1. **Token.** The model's full next-token distribution (all 50,257 for
-   GPT-2), not a top-k.
-2. **Word.** Tokens merged into whole words, so the field reads as language.
-3. **Meaning.** The same field re-sorted by any of the 31 PRISM lenses
-   (concreteness, danger, touch, smell, age learned, and so on). Likelihood
-   stays visible beside the lens score.
+1. **Token.** The model's next-token distribution over the whole vocabulary
+   (50,257 for GPT-2). Every number the page states (entropy, the taken
+   word's rank, how much chance is drawn) is computed over all of it.
+2. **Word.** The token field read as words: case and leading-space variants
+   of one word merged and their chances added (" Sea", " sea" and "sea" are
+   one entry, "sea"); pieces that would attach to the word before shown with
+   a leading hyphen ("-ing"). This is a re-grouping of the token field, not
+   a new distribution, and the page says so. It does not look ahead to
+   finish words that take several tokens; that would cost a forward pass per
+   candidate and is a later question.
+3. **Meaning.** The same field arranged by any of the 31 PRISM lenses.
+   Likelihood stays visible beside the lens score.
 4. **Motif.** Which Thompson motifs are active at this point in a story, and
    which tend to come next.
 5. **Tale type.** Which ATU tale types the story so far could be, ranked.
 6. **Arc.** All 31 lenses charted across the length of the text, the way
    `feelhose/` charts them across the Bluesky firehose.
 
-Two directions over the same data:
+### Reading and writing are one gesture
 
-- **Writing.** You stand at the cursor; the field ahead of you is open.
-  Choosing differently branches the text instead of overwriting it.
-- **Reading.** A finished text (a poem, a tale, a press release). At every
-  position the field it declined is kept, as in `apophasis/`. How far down
-  the field each word sits is the text's surprisal map.
+The first draft had two modes. They are one:
+
+- The page always holds a **text** (a preset, or whatever the viewer pastes
+  or types). One pass over it keeps the field at every slot, as in
+  `apophasis/`. How far down its field each word sits is the text's
+  surprisal map. That is reading.
+- Tapping any declined word in a slot's field **branches** the text there:
+  the context becomes the text up to that slot plus the tapped word, and the
+  field that opens is what could follow it. Tapping again goes on down the
+  branch. That is writing. The text is the trunk; nothing is overwritten.
+
+So there is no mode switch, only "where you stand": a slot on the trunk, or
+a node on a branch.
 
 The owner's framing, kept for whoever builds this: a word processor aid and a
 reading lens for literary culture, showing possible words from anything
@@ -50,11 +66,24 @@ cloud over a picture: a whole ladder.
 
 ## What already exists (reuse it, do not rebuild it)
 
-- `pentimento/index.html`: GPT-2 small running entirely in the tab, weights
-  streamed from Hugging Face and stored as bf16, with a logit lens over the
-  12 layers. Its forward pass and lens were checked against an independent
-  numpy reference (max error about 1e-6), prefill against incremental, and
-  its tokenizer against gpt-3-encoder. This is the engine to extract.
+- `pentimento/index.html`: GPT-2 small running entirely in the tab. The
+  fp32 safetensors file is streamed from Hugging Face (548 MB, not 523) and
+  held as bf16, with a KV cache and a logit lens over the 12 layers. Its
+  forward pass and lens were checked against an independent numpy reference
+  (max error about 1e-6), prefill against incremental, and its tokenizer
+  against gpt-3-encoder. This is the engine to extract. Three things in it
+  do not fit LOOM as it stands, and the extraction must change them:
+  - `forward()` returns the residual stream at the **last position only**.
+    Reading needs the field at every position, so the shared engine returns
+    the final hidden state for every position and unembeds each.
+  - Every step runs the logit lens over all 13 stages, which is 13
+    unembeddings (each 50,257 by 768). LOOM needs the final layer only;
+    the lens stays out of the shared engine.
+  - It saves the converted weights in the Cache API as `pentimento-gpt2-v1`,
+    keys `/bf16-index` and `/bf16-arena`. Same origin, same conversion: the
+    shared engine reads and writes that same cache, so anyone who has opened
+    PENTIMENTO never downloads the model again for LOOM, and the other way
+    round.
 - `apophasis/index.html`: one forward pass over a finished sentence gives the
   field at every position at once; replayed with log rank across the page.
   Uses transformers.js with distilgpt2 in a module worker. Two lessons paid
@@ -64,23 +93,56 @@ cloud over a picture: a whole ladder.
 - `shared/lenses.js` and `prism/lex.txt`: 65,360 words by 31 lenses, with
   everyday-English baselines. Already shared by `prism/`, `feelhose/` and
   `copywriter/`. Words no study rated are shown as unrated, never guessed.
-- `dof/`: how pinned each slot in a sentence is. Useful as a per-slot
-  overview before a field is opened.
-- `stories/` (`data.json`, `motifs_all.json`, `tropes.json`, `duchas.json`)
-  and `three-indexes/`: the merged folklore index and its deterministic
-  matcher. Read their formats from the files; do not assume them.
-- `copywriter/`: the draft-steering page. LOOM should become a lens inside it
-  (tap a word, see its field) rather than a rival writing tool.
+- `dof/`: how pinned each slot in a sentence is, measured from Datamuse
+  synonyms. LOOM does not call it. The model's own entropy at each slot is
+  the same overview from the same field ("in play", below), with no second
+  source to disagree with it.
+- `stories/` (`data.json`, `motifs_all.json`, `tropes.json`, `duchas.json`,
+  `tellings/`, `mdetail/`) and `three-indexes/`: the merged folklore index
+  and its matcher. What the data actually holds matters for the motif rung:
+  `data.json` `t` is 2,251 ATU tale types, each with an **ordered list of
+  motif indexes** into `m` (3,861 motifs); `tellings/` is 400 files of plain
+  tale texts by type, with **no motif tagging**.
+- `copywriter/`: the draft-steering page. Later, LOOM becomes a lens inside
+  it (tap a word, see its field). The standalone `loom/` page comes first,
+  because the renderer has to exist before it can be embedded.
 
 `CLAUDE.md` says shared code waits for evidence. A language-model engine now
 lives in two pages and LOOM would be the third, so extract it to
-`shared/lm.js`, from pentimento's verified engine. Do not move `pentimento/`
-or `apophasis/` onto it in this job unless the owner asks; if that is done
-later, one commit per surface, checked headless, behaviour unchanged.
+`shared/lm.js` (and its worker, `shared/lm-worker.js`), from pentimento's
+verified engine. Do not move `pentimento/` or `apophasis/` onto it in this
+job unless the owner asks; if that is done later, one commit per surface,
+checked headless, behaviour unchanged.
 
-## The field renderer
+## The engine contract
 
-This is the heart of the piece. Every rung hands it the same shape:
+One call, context in, field out, so a remote engine can replace the local
+one without touching the renderer:
+
+```
+lm.field(ids)        -> Field at the end of ids
+lm.fields(ids, from) -> Field at every position from `from` to the end,
+                        delivered in chunks as they are computed
+```
+
+The worker keeps one KV cache. A call finds the longest common prefix with
+what is already in the cache, rewinds to it (setting the position back is
+enough: the keys and values before it are unchanged), and runs only the
+rest. So moving between sibling branches costs only the branch tokens, and
+no cache snapshots are needed (one would be about 75 MB).
+
+The text is prefixed with `<|endoftext|>` (id 50256) so the first word has a
+field too. Context is capped at 1,024 tokens; the page says so rather than
+truncating silently.
+
+Inference is plain JavaScript. A whole poem (about 100 tokens) is roughly
+25 GFLOP of prefill; expect tens of seconds on a laptop and more on a phone.
+`fields` therefore runs in chunks and the page fills slot by slot as they
+arrive.
+
+## The field
+
+Every rung hands the renderer the same shape:
 
 ```
 Field = {
@@ -88,47 +150,99 @@ Field = {
   at:       position in the source (token index, beat, character offset),
   entries:  [{ text, p, rank, taken, lens?: {...}, ref?: id }],
   entropy:  bits over the whole distribution,
-  inPlay:   2 ** entropy  (how many entries are effectively still possible)
+  inPlay:   2 ** entropy  (how many entries are effectively still possible),
+  total:    how many entries the full distribution has,
+  drawnP:   how much of the chance the entries passed to the renderer hold
 }
 ```
 
 `p` is a real probability or a real score from a named method, never an
-invented one. Each rung says in the page what its numbers are.
+invented one. Each rung says in the page what its numbers are. The worker
+passes the top 512 entries of a token field plus the taken entry's own rank
+and chance; entropy and rank are computed over the whole vocabulary before
+it cuts.
 
-How it behaves:
+## The renderer
 
-- The field is the largest thing on the page and is directly actionable: tap
-  an entry to descend into its own field (each word opens onto what could
-  follow it), tap the source text to move along it.
-- **Depth is rank.** Rank 1 is nearest; the long tail recedes. Surprisal is
-  felt as how far down the taken entry sits. (Proposed in `apophasis/`'s
-  notes; not yet built anywhere.)
-- **Wherever you stand is the centre.** The owner rejects the idea that a
-  branching field becomes unreadable a few steps out; the trouble is drawing
-  it from a fixed root. Re-centre on the entry the viewer is at, every time,
-  so each step opens equally in all directions. Hyperbolic layout (Poincaré
-  disk, after Lamping and Rao's hyperbolic browser) is the known way to fit
-  exponential branching without crowding; try it before inventing another.
-- Placement: greedy, in probability order, into the nearest free slot,
-  spatial-grid accelerated. Pairwise overlap relaxation oscillates at
-  density; that was paid for in `pentimento/`. Every word wholly on screen,
-  level, clear of its neighbours.
-- No automatic camera motion. Things move only when the viewer moved them,
-  and the viewer can tell what moved and why.
-- Sorting: likelihood by default; any lens, or a lens family, on one tap.
-  Every control shows its current value.
-- The page opens already doing something: a preset text is loaded and its
-  field is drawn before anyone touches anything.
+This is the heart of the piece.
+
+**One disk.** The first draft asked for depth as rank, re-centring, a
+hyperbolic layout and greedy placement without saying how they fit. They are
+one picture:
+
+- **Where you stand is the centre.** The centre is the slot itself: the
+  words just before it, and an open gap.
+- **Radius is rank, on a hyperbolic scale.** Rank 1 sits nearest the
+  centre; radius grows with log rank and approaches the rim without reaching
+  it (Poincaré-disk radial map, r = tanh(k · log2(1 + rank))). An
+  exponentially long tail fits in a finite disk without crowding the head.
+  A few rank marks ("10", "100", "1,000", "10,000") above the centre read
+  the scale. This is "depth is rank".
+- **Size is chance.** A likelier word is set larger.
+- **Angle is free in likelihood order, and meaning in lens order.** Sorted
+  by likelihood, each word's bearing comes from its token id, so a word
+  tends to sit at the same bearing in every field and the eye can follow
+  it. Sorted by a lens, bearing is the lens score: low at seven o'clock,
+  sweeping clockwise over the top to high at five o'clock; the wedge at the
+  bottom holds the words no study rated, labelled as unrated. Rank still
+  sets the radius, so likelihood stays visible beside the lens.
+- **Re-centring.** Tapping a word makes it part of the context and puts you
+  at the next slot, with the new field around you. Each step opens equally
+  in all directions; the tree is never drawn from a fixed root, which is
+  where the "too messy after ten steps" problem came from.
+- **Placement.** Greedy, in probability order, each word into the nearest
+  free spot to its target, on a spatial grid. Pairwise overlap relaxation
+  oscillates at density; that was paid for in `pentimento/`. Every word
+  wholly on screen, level, clear of its neighbours. The taken word is placed
+  first, wherever it ranks. Whatever does not fit is not drawn and is
+  counted: "+49,812 more, holding 3% of the chance".
+- **Marks.** The taken word is bold. A word already explored as a branch
+  from here is underlined. Colour means a lens family and nothing else: in
+  likelihood order every word is white.
+- No automatic camera motion. Things move only when the viewer moved them.
+- Every control shows its current value. The page opens already doing
+  something (see Opening).
+
+**The text strip** above the disk holds the text, tappable word by word
+(unboxed: these are words inside a reading). The slot you stand on is filled
+white with black type. Under the strip, one line states the slot: which word
+stood there, its rank out of 50,257, its chance, how many entries are in
+play, and how much of the chance is drawn.
+
+**In play.** A switch writes each slot's in-play count under its word in the
+strip: the per-slot overview of where the text was pinned and where it was
+free. This replaces calling `dof/`.
+
+## Opening
+
+The first draft said both "the page opens already doing something" and
+"show the download size on the begin button" (548 MB). Those conflict unless
+the opening does not need the model. So:
+
+- `scripts/loom-fixture.py` computes, once, with numpy and the real weights,
+  the fields of each preset text (top 512 entries per slot, entropy, taken
+  rank and chance) into `loom/presets.json`. The page opens on the first
+  preset with its fields drawn and nothing downloading.
+- The model loads only when the viewer goes somewhere the presets do not
+  cover: their own text, or a branch. The begin button names the size, and
+  says "already saved" when the PENTIMENTO cache holds it.
+- The same script is the numpy reference: it doubles as the check that the
+  browser engine's numbers are right.
 
 ## The rungs in detail
 
-- **Token and word** come from `shared/lm.js`. Show the download size on the
-  begin button (pentimento's is about 523 MB).
-- **Meaning** joins the word field to `lex.txt` through `shared/lenses.js`.
+- **Token and word** come from `shared/lm.js`.
+- **Meaning** joins each word to `lex.txt` through `shared/lenses.js`, with
+  its suffix trimming, unchanged.
 - **Motif.** "Active here" comes from the three-indexes matcher, unchanged.
-  "Likely next" is a statistic computed offline by a script in `scripts/`
-  from the tellings in the index: for each motif, which motifs follow it in
-  the same tale, and how often. The page reads the script's output file. No
+  "Likely next" cannot come "from the tellings", as the first draft said:
+  the tellings carry no motif tags. Two honest sources, in this order:
+  1. The ordered motif lists of the 2,251 ATU type entries: for each motif,
+     which motifs follow it within the same type, and how often. Label it
+     as "order in the type descriptions".
+  2. Later, the matcher run over the 400 tellings to place motifs by
+     position in real texts. Noisier; label it as matched, not annotated.
+  A script in `scripts/` computes it offline; the page reads the file. No
   model invents a motif sequence.
 - **Tale type.** The matcher's ranked ATU candidates for the text so far, at
   each beat, so the viewer sees the story narrow toward its type.
@@ -139,10 +253,23 @@ How it behaves:
 
 ## Branches and export
 
-Writing mode keeps every branch. Save trees in the OpenLoom shape (one root,
-nodes by id, bookmarked nodes at the tree level) so they open in other loom
-tools, and offer an export button. Publishing trees as atproto records is a
-later question for the owner, not v1.
+Every branch is kept for the session. Export writes the tree as an OpenLoom
+file (`.openloom.json`), using the published field names
+(https://rocketbro.github.io/projects/openloom/loom-trees and
+https://rocketbro.github.io/projects/openloom/nodes):
+
+```
+LoomTree: id, title, description, lastModified, systemMessage, rootNodeId,
+          currentNodeId, nodes {id: Node}, bookmarkedNodes {id: Node}
+Node:     id, text, author ("user"|"assistant"|"system"), modelId,
+          createdTime, parentId, childrenIds, rememberedChildId,
+          isBookmarked, bookmarkTitle
+```
+
+One node per token. Every node is `author: "user"`, `modelId: "User"`: the
+viewer wrote the trunk and chose every branch word. The tree's description
+records that the words were offered by GPT-2 small. Publishing trees as
+atproto records is a later question for the owner, not v1.
 
 ## Later inputs and engines
 
@@ -154,10 +281,12 @@ later question for the owner, not v1.
   for `ximeremix/`: what runs in a phone browser, at what size and speed.
   The image then enters the same ladder: its words read through PRISM,
   matched to motifs, placed on an arc.
+- **Smaller engine for phones.** distilgpt2 (6 layers) has the same
+  vocabulary and file layout; the engine counts layers itself. Offer it
+  only after the same reference check passes for it.
 - **Bigger models.** The owner's always-on Mac mini can later serve full
-  logits from an open-weight model. `shared/lm.js` should expose one call
-  (context in, Field out) with the local GPT-2 behind it, so a remote engine
-  can be swapped in without touching the renderer. V1 must not depend on it.
+  logits from an open-weight model behind the same `field` call. V1 must
+  not depend on it.
 - **Base against tuned.** With two engines, the same prompt can be shown
   through a base model and its instruction-tuned version side by side, so
   the field visibly narrows. This is the piece's link to current research on
@@ -173,6 +302,8 @@ later question for the owner, not v1.
   tokens in RL training: Wang et al., arXiv 2506.01939.
 - Mode collapse: Verbalized Sampling, arXiv 2510.01171; Artificial Hivemind,
   arXiv 2510.22954 (contested by arXiv 2609.33936).
+- Hyperbolic layout: Lamping and Rao's hyperbolic browser (1995); Nickel and
+  Kiela, Poincaré embeddings (2017).
 - Story arcs: Reagan et al., "The emotional arcs of stories are dominated by
   six basic shapes" (2016); Jockers' Syuzhet. Reading environments: Voyant
   Tools.
@@ -194,19 +325,26 @@ means a lens family and nothing else.
 
 ## How to work, in order
 
-One branch and pull request per step, `(from chat)` on chat's commits. Stop
-for the owner where marked.
+One branch and pull request per step where practical, `(from chat)` on
+chat's commits. Stop for the owner where marked.
 
-1. `shared/lm.js` from pentimento's engine, with the same numpy-reference
-   check committed as a test.
-2. `loom/`: text input, token and word rungs, the field renderer, depth as
-   rank, re-centring. Unlisted, on `/yard/`. **Stop for the owner.**
-3. Meaning rung and lens sorting; per-slot DOF overview.
-4. Branching and OpenLoom export.
-5. The motif-sequence script, then motif, tale-type and arc rungs.
+1. `shared/lm.js` and `shared/lm-worker.js` from pentimento's engine, with
+   the changes above. Checks: a tiny random GPT-2-shaped model run through
+   both the worker's code and a numpy forward (no download, runs anywhere);
+   the full GPT-2 against numpy on a machine that can reach Hugging Face.
+2. `loom/`: text strip, token and word rungs, the disk, re-centring,
+   lens order (the meaning rung), the in-play overview, branches and
+   OpenLoom export. Unlisted, on `/yard/`. Meaning is in this step, not the
+   next: likelihood and meaning together are the owner's framing, and
+   without the lens the page is a token tree like others already made.
    **Stop for the owner.**
-6. Image `PHASE0.md`. **Stop for the owner.**
-7. The remote-engine call, once the Mac mini serves logits.
+3. `scripts/loom-fixture.py` run on real weights, `loom/presets.json`
+   committed, page opens on it. (Can land with step 2 if the machine can
+   reach Hugging Face.)
+4. The motif-sequence script, then motif, tale-type and arc rungs.
+   **Stop for the owner.**
+5. Image `PHASE0.md`. **Stop for the owner.**
+6. The remote-engine call, once the Mac mini serves logits.
 
 Headless checks on every step at 390 and 1280 wide with no console errors: a
 fixture text whose field numbers are computed once by reference; a check that
@@ -215,8 +353,41 @@ word over another or off the screen.
 
 ## Questions for the owner (do not decide them)
 
-- The name.
-- Which direction leads on first open: writing or reading.
+- The name (and whether LoomStream in the master registry is the same idea).
 - The preset texts it opens with.
-- Whether the image route or the story rungs come first after step 4.
+- Whether the image route or the story rungs come first after step 3.
 - Whether trees should ever publish to atproto.
+
+Settled by this rewrite, the owner may overrule: which direction leads on
+first open (there is one gesture, so nothing to choose; the page opens on a
+preset text, read).
+
+## What changed from the first draft (2026-12-20)
+
+1. Reading needs the field at every position; pentimento's `forward()`
+   returns only the last. The engine contract now says so.
+2. The logit lens is out of the shared engine: LOOM needs one unembedding
+   per position, not 13.
+3. The shared engine uses pentimento's existing model cache, so the 548 MB
+   download happens once across both pieces. The size was given as 523 MB.
+4. "All 50,257" and "every word on screen, clear of its neighbours" cannot
+   both hold. Numbers are computed over the whole vocabulary; drawing stops
+   where space does, and the remainder is counted on screen.
+5. The word rung was undefined. It is now a stated re-grouping of the token
+   field, with no hidden lookahead.
+6. Depth as rank, re-centring, hyperbolic layout and greedy placement are
+   now one disk with one meaning per axis.
+7. Reading and writing are one gesture (branch from any declined word), so
+   the open question "which leads" goes away.
+8. Branches cost only their own tokens: the KV cache rewinds to the shared
+   prefix. Branching moves into the first build, because it is what
+   descending is.
+9. OpenLoom export now names the published fields instead of a paraphrase.
+10. "Likely next motif from the tellings" was not possible: the tellings
+    carry no motif tags. The ordered motif lists in the ATU type entries are
+    the source, labelled as such.
+11. `dof/` uses Datamuse; the per-slot overview now comes from the model's
+    own entropy at each slot.
+12. "Opens already doing something" and "a 548 MB begin button" conflicted.
+    Presets are computed offline so the page opens with real fields drawn.
+13. The meaning rung moves into the first stop, with the renderer.

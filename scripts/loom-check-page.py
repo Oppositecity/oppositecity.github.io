@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Headless check of loom/ (loom/BRIEF.md, "How to work"). Serves the repo,
+opens the page at phone and laptop sizes, and checks: no console errors; the
+field is drawn with no word over another and none off the screen; the taken
+word is drawn; a lens orders the field. With --model it also presses begin
+(GPT-2 small from Hugging Face), reads a short text in the browser, and
+compares the browser's fields with the numpy reference (scripts/lm_ref.py),
+then branches once.
+
+  python3 scripts/loom-check-page.py OUT_DIR [--model]
+
+Writes OUT_DIR/report.md and screenshots. Exit 1 on any failure."""
+import functools, http.server, json, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:8765/loom/'
+lines, fails = [], 0
+
+
+def note(s):
+    print(s); lines.append(s)
+
+
+def fail(s):
+    global fails
+    fails += 1; note('FAIL: ' + s)
+
+
+GEOM = """() => { const L = window.__loom, P = L.placed, bad = [];
+  for (const b of P) if (b.x < 0 || b.y < 0 || b.x + b.w > L.W || b.y + b.h > L.H) bad.push('off screen: ' + b.text);
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j];
+    if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push('overlap: ' + a.text + ' / ' + b.text); }
+  const words = P.filter(b => b.kind === 'word');
+  return { bad, n: words.length, taken: words.some(b => b.e.taken), line: document.getElementById('line').textContent,
+           colours: [...new Set(words.map(b => b.colour))], hscroll: document.documentElement.scrollWidth - innerWidth }; }"""
+
+
+def geom(pg, label, want_taken=True):
+    g = pg.evaluate(GEOM)
+    note('%s: %d words drawn; %s' % (label, g['n'], g['line']))
+    if g['bad']: fail('%s: %s' % (label, '; '.join(g['bad'][:5])))
+    if g['n'] < 10: fail('%s: only %d words drawn' % (label, g['n']))
+    if want_taken and not g['taken']: fail('%s: the taken word is not drawn' % label)
+    if g['hscroll'] > 0: fail('%s: the page scrolls sideways by %dpx' % (label, g['hscroll']))
+    return g
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for name, kw in (('phone', dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)),
+                     ('laptop', dict(viewport={'width': 1280, 'height': 800}))):
+        c = b.new_context(**kw); pg = c.new_page(); errs = []
+        pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' else None)
+        pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)[:200]))
+        pg.goto(URL, wait_until='load')
+        pg.wait_for_function('window.__loom && window.__loom.placed.length > 5', timeout=20000)
+        pg.wait_for_timeout(500)
+        geom(pg, name + ' open')
+        pg.screenshot(path='%s/%s-open.png' % (out, name), full_page=True)
+        pg.select_option('#order', 'lens')
+        pg.wait_for_function("document.getElementById('order').value !== 'lens' && document.getElementById('order').value !== 'p'", timeout=20000)
+        pg.wait_for_timeout(300)
+        g = geom(pg, name + ' ordered by ' + pg.eval_on_selector('#order', 'e => e.value'))
+        if len(g['colours']) < 2: fail(name + ' lens: no words took the lens colour')
+        pg.screenshot(path='%s/%s-lens.png' % (out, name), full_page=True)
+        pg.select_option('#order', 'p'); pg.wait_for_timeout(200)
+        pg.click('#asTokens'); pg.wait_for_timeout(200); geom(pg, name + ' as tokens')
+        pg.click('#asWords'); pg.click('#inplay'); pg.wait_for_timeout(200)
+        if errs: fail(name + ': console errors: ' + ' | '.join(errs[:4]))
+        c.close()
+
+    if '--model' in sys.argv:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import lm_ref, tiktoken
+        text = 'The old man looked out at the sea.'
+        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); errs = []
+        pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' else None)
+        pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)[:200]))
+        pg.goto(URL, wait_until='load')
+        pg.wait_for_function('window.__loom && window.__loom.placed.length > 5', timeout=20000)
+        pg.click('#ownB'); pg.fill('#ownText', text); pg.click('#readOwn')
+        pg.wait_for_selector('#begin.need', timeout=10000)
+        note('begin button: ' + pg.inner_text('#begin'))
+        pg.click('#begin')
+        pg.wait_for_function("document.getElementById('status').textContent === '' && window.__loom.doc && window.__loom.doc.fields.every(f => f)", timeout=1800000, polling=2000)
+        got = pg.evaluate("() => window.__loom.doc.fields.map(f => ({top: Array.from(f.top.slice(0, 10)), ps: Array.from(f.ps.slice(0, 10)), entropy: f.entropy, takenRank: f.takenRank}))")
+        ids = [50256] + tiktoken.get_encoding('gpt2').encode(text)
+        d = os.environ.get('LM_CACHE')
+        ref = lm_ref.fields(lm_ref.GPT2(os.path.join(d, 'model.safetensors'), 12), ids, 10)
+        worst = 0
+        for t, (a, r) in enumerate(zip(got, ref)):
+            if a['top'] != r['top']: fail('browser field %d: top ids %s vs numpy %s' % (t, a['top'][:5], r['top'][:5]))
+            worst = max([worst] + [abs(x - y) for x, y in zip(a['ps'], r['ps'])])
+            if r.get('takenRank') and a['takenRank'] != r['takenRank']: fail('browser field %d: taken rank %s vs %s' % (t, a['takenRank'], r['takenRank']))
+        if len(got) != len(ref): fail('browser gave %d fields, numpy %d' % (len(got), len(ref)))
+        note('browser fields against numpy: %d slots, chances agree to %.1e' % (len(got), worst))
+        if worst > 1e-4: fail('browser chances differ by %.2g' % worst)
+        geom(pg, 'own text')
+        pg.screenshot(path='%s/model-read.png' % out, full_page=True)
+        # branch: pick the second word of the current field that is not the taken one
+        pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken); window.__loom.pick(w[0].e); }")
+        pg.wait_for_function("document.getElementById('path').textContent.length > 0 && document.getElementById('status').textContent === ''", timeout=600000, polling=1000)
+        pg.wait_for_timeout(300)
+        note('branch: ' + pg.inner_text('#path'))
+        geom(pg, 'branch', want_taken=False)
+        pg.screenshot(path='%s/model-branch.png' % out, full_page=True)
+        if errs: fail('model run: console errors: ' + ' | '.join(errs[:4]))
+        c.close()
+    b.close()
+
+note('loom page check: ' + ('FAILED' if fails else 'passed'))
+open(os.path.join(out, 'report.md'), 'w').write('\n'.join('- ' + l for l in lines) + '\n')
+srv.shutdown()
+sys.exit(1 if fails else 0)
