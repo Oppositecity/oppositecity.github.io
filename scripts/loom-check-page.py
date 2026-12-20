@@ -38,7 +38,7 @@ GEOM = """() => { const L = window.__loom, P = L.placed, bad = [];
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j];
     if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push('overlap: ' + a.text + ' / ' + b.text); }
   const words = P.filter(b => b.kind === 'word');
-  return { bad, n: words.length, taken: words.some(b => b.e.taken), line: document.getElementById('line').textContent,
+  return { bad, n: words.length, entries: L.field && L.field.entries ? L.field.entries.length : 0, unit: L.field && L.field.unit, taken: words.some(b => b.e.taken), line: document.getElementById('line').textContent,
            colours: [...new Set(words.map(b => b.colour))], hscroll: document.documentElement.scrollWidth - innerWidth }; }"""
 
 
@@ -46,10 +46,63 @@ def geom(pg, label, want_taken=True):
     g = pg.evaluate(GEOM)
     note('%s: %d words drawn; %s' % (label, g['n'], g['line']))
     if g['bad']: fail('%s: %s' % (label, '; '.join(g['bad'][:5])))
-    if g['n'] < 10: fail('%s: only %d words drawn' % (label, g['n']))
+    if g['unit'] == 'probability' or g['unit'] is None:
+        if g['n'] < 10: fail('%s: only %d words drawn' % (label, g['n']))
+    elif g['n'] < g['entries']:
+        fail('%s: %d of %d entries drawn' % (label, g['n'], g['entries']))  # few entries: every one must fit
     if want_taken and not g['taken']: fail('%s: the taken word is not drawn' % label)
     if g['hscroll'] > 0: fail('%s: the page scrolls sideways by %dpx' % (label, g['hscroll']))
     return g
+
+
+FAMILY = {'#ff8a65', '#ffe14d', '#4dd9ff', '#8cff6a', '#c99bff', '#ff7ad1'}
+
+
+def seme(pg, label):
+    """SEME-PRISM: the meaning disk ordered by contrast and by drift, and the drift trail.
+    Unrated words must stay white; rated ones take a lens-family colour and nothing else."""
+    pg.click('#rungs button[data-rung="meaning"]')
+    for by in ('contrast', 'drift'):
+        pg.select_option('#by', by)
+        pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+        pg.wait_for_timeout(300)
+        g = geom(pg, '%s meaning by %s' % (label, by), want_taken=True)
+        st = pg.evaluate("""() => { const w = window.__loom.placed.filter(b => b.kind === 'word');
+          return { rated: w.filter(b => b.score != null).length, unrated: w.filter(b => b.score == null).length,
+                   whiteUnrated: w.every(b => b.score != null || b.colour === '#fff'),
+                   cols: [...new Set(w.filter(b => b.score > 0).map(b => b.colour))] }; }""")
+        note('%s meaning by %s: %d rated, %d unrated' % (label, by, st['rated'], st['unrated']))
+        if not st['whiteUnrated']: fail('%s by %s: an unrated word took a colour' % (label, by))
+        bad = [c for c in st['cols'] if c not in FAMILY]
+        if bad: fail('%s by %s: colours outside the lens families: %s' % (label, by, bad))
+        if st['rated'] == 0: fail('%s by %s: no word was rated' % (label, by))
+        pg.screenshot(path='%s/%s-meaning-%s.png' % (out, label, by), full_page=True)
+    # the folklore rungs read their glosses and titles through SEME-PRISM too
+    pg.select_option('#by', 'drift')
+    for r in ('motif', 'tale'):
+        pg.click('#rungs button[data-rung="%s"]' % r)
+        pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+        pg.wait_for_timeout(300)
+        st = pg.evaluate("""() => { const w = window.__loom.placed.filter(b => b.kind === 'word');
+          return { n: w.length, whiteUnrated: w.every(b => b.score != null || b.colour === '#fff'),
+                   cols: [...new Set(w.filter(b => b.score > 0).map(b => b.colour))] }; }""")
+        note('%s %s by drift: %d drawn, colours %s' % (label, r, st['n'], st['cols']))
+        if not st['whiteUnrated']: fail('%s %s by drift: an unrated entry took a colour' % (label, r))
+        bad = [c for c in st['cols'] if c not in FAMILY]
+        if bad: fail('%s %s by drift: colours outside the lens families: %s' % (label, r, bad))
+    pg.select_option('#by', 'lens')
+    pg.click('#rungs button[data-rung="arc"]')
+    pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+    pg.wait_for_timeout(300)
+    shape = pg.inner_text('#detail').split('\n')[-1]
+    note('%s arc: %s' % (label, shape))
+    if 'Shape' not in shape: fail('%s arc: no shape line' % label)
+    pg.click('#rungs button[data-rung="meaning"]'); pg.wait_for_timeout(300)
+    for tr in ('contrast', 'drift'):
+        pg.select_option('#trail', tr); pg.wait_for_timeout(300)
+        t = pg.evaluate("() => [...document.querySelectorAll('#strip .t i')].map(e => e.textContent.trim()).filter(Boolean).length")
+        note('%s %s trail: %d words carry a number' % (label, tr, t))
+        if t < 3: fail('%s: the %s trail shows %d numbers' % (label, tr, t))
 
 
 with sync_playwright() as p:
@@ -64,15 +117,29 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         geom(pg, name + ' open')
         pg.screenshot(path='%s/%s-open.png' % (out, name), full_page=True)
-        pg.select_option('#order', 'lens')
-        pg.wait_for_function("document.getElementById('order').value !== 'lens' && document.getElementById('order').value !== 'p'", timeout=20000)
-        pg.wait_for_timeout(300)
-        g = geom(pg, name + ' ordered by ' + pg.eval_on_selector('#order', 'e => e.value'))
-        if len(g['colours']) < 2: fail(name + ' lens: no words took the lens colour')
-        pg.screenshot(path='%s/%s-lens.png' % (out, name), full_page=True)
-        pg.select_option('#order', 'p'); pg.wait_for_timeout(200)
-        pg.click('#asTokens'); pg.wait_for_timeout(200); geom(pg, name + ' as tokens')
-        pg.click('#asWords'); pg.click('#inplay'); pg.wait_for_timeout(200)
+        # read mode: pick a word that was not taken; it must stay picked on every rung
+        pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken && /^[a-z]{3,}$/.test(b.e.word || '')); window.__loom.pick(w[0].e); }")
+        pg.wait_for_function("document.getElementById('detail').textContent.includes('bits') && !document.getElementById('detail').textContent.includes('loading')", timeout=20000)
+        note(name + ' picked: ' + pg.inner_text('#detail').replace('\n', ' | ')[:200])
+        word = pg.evaluate('window.__loom.focus.word')
+        for r in ('token', 'meaning', 'motif', 'tale', 'arc', 'word'):
+            pg.click('#rungs button[data-rung="%s"]' % r)
+            pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+            pg.wait_for_timeout(300)
+            st = pg.evaluate("() => { const f = window.__loom.field; return { refused: f.refused || null, why: f.why || null, contract: !!(f.entries && f.scale && f.at != null && Math.abs(f.inPlay - 2 ** f.entropy) < 1e-9), focus: window.__loom.focus && window.__loom.focus.word }; }")
+            if st['refused']: fail('%s %s: refused: %s' % (name, r, st['refused']))
+            if not st['why'] and not st['contract']: fail('%s %s: the field breaks the contract' % (name, r))
+            if st['focus'] != word: fail('%s %s: the picked word was lost' % (name, r))
+            if r == 'arc':
+                note('%s arc: drawn' % name)
+            elif st['why']:
+                note('%s %s: %s' % (name, r, st['why']))
+            else:
+                geom(pg, '%s %s' % (name, r), want_taken=r in ('token', 'meaning'))
+            if r in ('meaning', 'tale', 'arc'):
+                pg.screenshot(path='%s/%s-%s.png' % (out, name, r), full_page=True)
+        seme(pg, name)
+        pg.select_option('#trail', 'bits'); pg.wait_for_timeout(100)
         if errs: fail(name + ': console errors: ' + ' | '.join(errs[:4]))
         c.close()
 
@@ -104,7 +171,13 @@ with sync_playwright() as p:
         if worst > 1e-4: fail('browser chances differ by %.2g' % worst)
         geom(pg, 'own text')
         pg.screenshot(path='%s/model-read.png' % out, full_page=True)
+        seme(pg, 'model')
+        tree = pg.evaluate("() => { const t = window.__loom.treeOf(); return Object.values(t.nodes).filter(n => n.loom && n.loom.rank).length; }")
+        note('saved tree: %d nodes carry their rank and chance' % tree)
+        if tree < 5: fail('saved tree: only %d nodes carry rank and chance' % tree)
+        pg.click('#rungs button[data-rung="word"]'); pg.wait_for_timeout(300)
         # branch: pick the second word of the current field that is not the taken one
+        pg.click('#mWrite')
         pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken); window.__loom.pick(w[0].e); }")
         pg.wait_for_function("document.getElementById('path').textContent.length > 0 && document.getElementById('status').textContent === ''", timeout=600000, polling=1000)
         pg.wait_for_timeout(300)

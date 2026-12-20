@@ -391,3 +391,124 @@ preset text, read).
 12. "Opens already doing something" and "a 548 MB begin button" conflicted.
     Presets are computed offline so the page opens with real fields drawn.
 13. The meaning rung moves into the first stop, with the renderer.
+
+## Second round (2026-12-20, from the owner's upgrade notes)
+
+The owner asked for a multi-scale workbench: the rungs joined up, re-centring
+only on the viewer's own move, surprise and meaning readable at a glance.
+What was built, and the decisions taken on the way:
+
+- **All six rungs exist.** Token, word and meaning on the disk; motif and tale
+  type on the same disk, from the three-indexes matcher (copied verbatim into
+  `shared/match.js` by `scripts/loom-folk.py`, which also writes
+  `loom/folk.json`); arc as one line per lens of the chosen lens's family
+  along the text.
+- **One contract, one guard.** Every rung builds `{scale, at, entries,
+  entropy, inPlay = 2^entropy, total, unit}`. Before drawing, the page
+  refuses a field that is empty, has an impossible weight, chances adding to
+  more than one, or no proper entropy, and a model field that is flat or
+  broken. A refused field shows why and draws nothing.
+- **Units are kept apart.** Each field names its unit: model probability,
+  share of counts from the folklore index, matcher score, or lens mean. The
+  line under the strip says which ("counts from the index, not the model").
+- **Reading and writing are back as two modes, at the owner's word** (this
+  overrides "one gesture" above). "A tap on a word reads it": the word is
+  picked, boxed, and stays picked on every rung until the viewer moves along
+  the text. "Writes it": the tap branches, as before.
+- **The picked word carries up the ladder.** On meaning it shows its lens
+  rows; on motif and tale the matcher reads the text with the picked word in
+  the slot (the tale rung says how each type's rank moved); on arc a ring
+  marks the lens mean with the swap.
+- **Surprise and meaning at a glance.** For a picked word: rank, chance and
+  surprisal (−log2 p); contrast (mean gap across the lenses both it and the
+  word that stood there have, and the lens with the largest gap); drift (the
+  same against the mean of the last 12 words). The owner's notes called this
+  "SEME-PRISM"; no piece of that name existed in the repo, so this round used
+  the plain words. (Third round: it is now its own module under that name.)
+  Unrated words say "unrated" and get no contrast or drift.
+- **Trail.** Under each word of the text: its rank, its surprisal, or its
+  in-play count.
+- **Bookmarks** go into the OpenLoom export (`isBookmarked`,
+  `bookmarkTitle`, `bookmarkedNodes`).
+- **Motif "next" is thin in the index**: only 1,259 of 45,518 motifs have a
+  listed successor across 1,553 type entries. Where none follows the matched
+  motifs, the rung counts motifs that share a tale type with them instead,
+  and says so. No model invents a motif.
+
+## Third round (2026-12-20, folding in another AI's version)
+
+The owner sent a zip from another AI (a fixture-driven SVG page with ES
+modules, `seme-prism.js`, `openloom.js`, `layout.js`, a remote-engine
+`shared/lm.js`, a motif-transitions build script, `PHASE0.md` and two
+headless tests). It was read as data; nothing in it was run. What came in:
+
+- **SEME-PRISM is its own module**, `loom/seme-prism.js` (classic script,
+  `window.semePrism`). It holds the profile cache, contrast, drift, the lens
+  family most apart, and surprisal. Taken from the zip: the idea of a named
+  module and of ordering the field by contrast or drift. Left: its contrast
+  (surprisal × the word's highest family score, which mixes a model number
+  with a lexicon number), its drift (against the centroid of the candidates
+  themselves, not the text), its zeros for unrated families and its 0.01
+  floor for missing chances, all of which make up values.
+- **Meaning by** (a new control on the meaning rung): lens score, SEME-PRISM
+  contrast, or SEME-PRISM drift sets the angle, 210° to 150° clockwise over
+  0 to the largest value in this field (shown at the "more" end). Colour is
+  the lens family whose mean gap is largest; unrated words sit white at the
+  bottom. The trail gains SEME-PRISM drift: under each word of the text, how
+  far it sits from the 12 words before it.
+- **Motif transitions are prebuilt** in `loom/motif-transitions.json` by
+  `scripts/loom-motif-transitions.py`, from the ordered motif lists of both
+  three-indexes TYPES (1,437 pairs) and stories/data.json (3,005 pairs),
+  each source counted on its own. Motifs with a listed successor go from
+  1,259 to 2,555. The motif rung says which source each count came from,
+  and the fallback that counts motifs sharing a tale type reads both indexes'
+  lists. `loom/folk.json` no longer carries `next`. The stories/tellings/
+  texts are not used: they have no motif tags, and the matcher run over them
+  finds mostly motifs their own types do not list (its guesses, not data).
+  The zip's build script walked any JSON for arrays of motif-like strings,
+  which would mis-read data.json's index lists; it was not used.
+- The check workflow now rebuilds the folklore data and fails if the
+  committed files differ, and the page check orders the meaning disk by
+  contrast and drift at both sizes and after the real model run, failing if
+  an unrated word takes a colour or a rated one takes a non-family colour.
+
+Then, at the owner's word to make it comprehensive, every remaining idea
+in the zip was weighed:
+
+- **SEME-PRISM on the folklore rungs.** The zip gave motif, tale and arc
+  entries lens profiles (made-up numbers in its fixture). Here a motif reads
+  through the words of its gloss and a tale type through its title, from the
+  lexicon. With "meaning by" set to contrast or drift, each entry takes the
+  colour of the lens family most apart (white where no word is rated), and
+  its detail gives the numbers: contrast against the motifs matched so far,
+  or against the top-ranked type's title; drift against the last 12 words.
+- **Contrast trail.** Under each word of the text: its SEME-PRISM contrast
+  with the model's first pick at that slot (0 where the text took it).
+- **Arc shape.** The zip labelled arc quarters "Rise, Descent, Turn, Rest"
+  and cited Reagan et al. (2016). Here the happiness line (labMT, the
+  lexicon that paper used) is set against its six shapes (rags to riches,
+  riches to rags, man in a hole, Icarus, Cinderella, Oedipus) by Pearson
+  correlation over the slots that have a value; the arc rung names the
+  nearest two with their r, says when none fits (best r under 0.3), and says
+  when the text is too short (under 16 rated slots). A fit to a template,
+  and the page says so.
+- **Where each branch stood.** The zip's tree nodes carried scale and slot.
+  Each node of the saved tree now carries an extra `loom` object (outside
+  OpenLoom's own fields, which stay as published): its slot, its rank and
+  chance in its parent's field, and whether it is on the text.
+- **PHASE0.md** is taken as a draft, with its measurement table left blank
+  rather than filled with guesses, and the owner's stop kept.
+
+Left out of the zip, and why: its page and layout (fixed-size cards and demo
+numbers, where ours places every label from the real field); its OpenLoom
+writer (its own "openloom-v1" shape, where ours uses OpenLoom's published
+field names); its `shared/lm.js` (no model; entropy only over the entries it
+was handed, so its "flat" test, entropy near log2 of the entry count, would
+refuse honest even fields such as four motifs counted once each; ours tests
+the model's full-vocabulary entropy instead); its `residualMass` (the word
+rung here keeps punctuation and spaces as entries and the line already says
+what share the undrawn tokens hold); its tests and deploy notes (they drive
+its own DOM; the checks here cover the same ground on the real page). Its
+idea of a remote engine that answers a context with a field is worth keeping
+for the Mac mini, behind the same contract and guard, once there is a server
+to test it against.
