@@ -38,7 +38,7 @@ GEOM = """() => { const L = window.__loom, P = L.placed, bad = [];
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j];
     if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push('overlap: ' + a.text + ' / ' + b.text); }
   const words = P.filter(b => b.kind === 'word');
-  return { bad, n: words.length, taken: words.some(b => b.e.taken), line: document.getElementById('line').textContent,
+  return { bad, n: words.length, entries: L.field && L.field.entries ? L.field.entries.length : 0, unit: L.field && L.field.unit, taken: words.some(b => b.e.taken), line: document.getElementById('line').textContent,
            colours: [...new Set(words.map(b => b.colour))], hscroll: document.documentElement.scrollWidth - innerWidth }; }"""
 
 
@@ -46,7 +46,10 @@ def geom(pg, label, want_taken=True):
     g = pg.evaluate(GEOM)
     note('%s: %d words drawn; %s' % (label, g['n'], g['line']))
     if g['bad']: fail('%s: %s' % (label, '; '.join(g['bad'][:5])))
-    if g['n'] < 10: fail('%s: only %d words drawn' % (label, g['n']))
+    if g['unit'] == 'probability' or g['unit'] is None:
+        if g['n'] < 10: fail('%s: only %d words drawn' % (label, g['n']))
+    elif g['n'] < g['entries']:
+        fail('%s: %d of %d entries drawn' % (label, g['n'], g['entries']))  # few entries: every one must fit
     if want_taken and not g['taken']: fail('%s: the taken word is not drawn' % label)
     if g['hscroll'] > 0: fail('%s: the page scrolls sideways by %dpx' % (label, g['hscroll']))
     return g
