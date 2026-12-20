@@ -423,9 +423,9 @@ What was built, and the decisions taken on the way:
   surprisal (−log2 p); contrast (mean gap across the lenses both it and the
   word that stood there have, and the lens with the largest gap); drift (the
   same against the mean of the last 12 words). The owner's notes called this
-  "SEME-PRISM"; no piece of that name exists in the repo, so the page uses the
-  plain words and the owner can name it. Unrated words say "unrated" and get
-  no contrast or drift.
+  "SEME-PRISM"; no piece of that name existed in the repo, so this round used
+  the plain words. (Third round: it is now its own module under that name.)
+  Unrated words say "unrated" and get no contrast or drift.
 - **Trail.** Under each word of the text: its rank, its surprisal, or its
   in-play count.
 - **Bookmarks** go into the OpenLoom export (`isBookmarked`,
@@ -434,3 +434,50 @@ What was built, and the decisions taken on the way:
   listed successor across 1,553 type entries. Where none follows the matched
   motifs, the rung counts motifs that share a tale type with them instead,
   and says so. No model invents a motif.
+
+## Third round (2026-12-20, folding in another AI's version)
+
+The owner sent a zip from another AI (a fixture-driven SVG page with ES
+modules, `seme-prism.js`, `openloom.js`, `layout.js`, a remote-engine
+`shared/lm.js`, a motif-transitions build script, `PHASE0.md` and two
+headless tests). It was read as data; nothing in it was run. What came in:
+
+- **SEME-PRISM is its own module**, `loom/seme-prism.js` (classic script,
+  `window.semePrism`). It holds the profile cache, contrast, drift, the lens
+  family most apart, and surprisal. Taken from the zip: the idea of a named
+  module and of ordering the field by contrast or drift. Left: its contrast
+  (surprisal × the word's highest family score, which mixes a model number
+  with a lexicon number), its drift (against the centroid of the candidates
+  themselves, not the text), its zeros for unrated families and its 0.01
+  floor for missing chances, all of which make up values.
+- **Meaning by** (a new control on the meaning rung): lens score, SEME-PRISM
+  contrast, or SEME-PRISM drift sets the angle, 210° to 150° clockwise over
+  0 to the largest value in this field (shown at the "more" end). Colour is
+  the lens family whose mean gap is largest; unrated words sit white at the
+  bottom. The trail gains SEME-PRISM drift: under each word of the text, how
+  far it sits from the 12 words before it.
+- **Motif transitions are prebuilt** in `loom/motif-transitions.json` by
+  `scripts/loom-motif-transitions.py`, from the ordered motif lists of both
+  three-indexes TYPES (1,437 pairs) and stories/data.json (3,005 pairs),
+  each source counted on its own. Motifs with a listed successor go from
+  1,259 to 2,555. The motif rung says which source each count came from,
+  and the fallback that counts motifs sharing a tale type reads both indexes'
+  lists. `loom/folk.json` no longer carries `next`. The stories/tellings/
+  texts are not used: they have no motif tags, and the matcher run over them
+  finds mostly motifs their own types do not list (its guesses, not data).
+  The zip's build script walked any JSON for arrays of motif-like strings,
+  which would mis-read data.json's index lists; it was not used.
+- The check workflow now rebuilds the folklore data and fails if the
+  committed files differ, and the page check orders the meaning disk by
+  contrast and drift at both sizes and after the real model run, failing if
+  an unrated word takes a colour or a rated one takes a non-family colour.
+
+Left out of the zip, and why: its page and layout (fixed-size cards and demo
+numbers, where ours places every label from the real field); its OpenLoom
+writer (its own "openloom-v1" shape, where ours uses OpenLoom's published
+field names); its `shared/lm.js` (no model; entropy only over the entries it
+was handed). Its idea of a remote engine that answers a context with a field
+is worth keeping for the Mac mini, behind the same contract and guard. Its
+`PHASE0.md` names the two image routes but has no measurements; the image
+step still starts by measuring, as step 5 says.
+

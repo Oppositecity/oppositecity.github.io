@@ -55,6 +55,35 @@ def geom(pg, label, want_taken=True):
     return g
 
 
+FAMILY = {'#ff8a65', '#ffe14d', '#4dd9ff', '#8cff6a', '#c99bff', '#ff7ad1'}
+
+
+def seme(pg, label):
+    """SEME-PRISM: the meaning disk ordered by contrast and by drift, and the drift trail.
+    Unrated words must stay white; rated ones take a lens-family colour and nothing else."""
+    pg.click('#rungs button[data-rung="meaning"]')
+    for by in ('contrast', 'drift'):
+        pg.select_option('#by', by)
+        pg.wait_for_function("(() => { const f = window.__loom.field; return f && !f.loading; })()", timeout=30000)
+        pg.wait_for_timeout(300)
+        g = geom(pg, '%s meaning by %s' % (label, by), want_taken=True)
+        st = pg.evaluate("""() => { const w = window.__loom.placed.filter(b => b.kind === 'word');
+          return { rated: w.filter(b => b.score != null).length, unrated: w.filter(b => b.score == null).length,
+                   whiteUnrated: w.every(b => b.score != null || b.colour === '#fff'),
+                   cols: [...new Set(w.filter(b => b.score > 0).map(b => b.colour))] }; }""")
+        note('%s meaning by %s: %d rated, %d unrated' % (label, by, st['rated'], st['unrated']))
+        if not st['whiteUnrated']: fail('%s by %s: an unrated word took a colour' % (label, by))
+        bad = [c for c in st['cols'] if c not in FAMILY]
+        if bad: fail('%s by %s: colours outside the lens families: %s' % (label, by, bad))
+        if st['rated'] == 0: fail('%s by %s: no word was rated' % (label, by))
+        pg.screenshot(path='%s/%s-meaning-%s.png' % (out, label, by), full_page=True)
+    pg.select_option('#by', 'lens')
+    pg.select_option('#trail', 'drift'); pg.wait_for_timeout(300)
+    t = pg.evaluate("() => [...document.querySelectorAll('#strip .t i')].map(e => e.textContent.trim()).filter(Boolean).length")
+    note('%s drift trail: %d words carry a number' % (label, t))
+    if t < 5: fail('%s: the drift trail shows %d numbers' % (label, t))
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, kw in (('phone', dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)),
@@ -88,6 +117,7 @@ with sync_playwright() as p:
                 geom(pg, '%s %s' % (name, r), want_taken=r in ('token', 'meaning'))
             if r in ('meaning', 'tale', 'arc'):
                 pg.screenshot(path='%s/%s-%s.png' % (out, name, r), full_page=True)
+        seme(pg, name)
         pg.select_option('#trail', 'bits'); pg.wait_for_timeout(100)
         if errs: fail(name + ': console errors: ' + ' | '.join(errs[:4]))
         c.close()
@@ -120,6 +150,8 @@ with sync_playwright() as p:
         if worst > 1e-4: fail('browser chances differ by %.2g' % worst)
         geom(pg, 'own text')
         pg.screenshot(path='%s/model-read.png' % out, full_page=True)
+        seme(pg, 'model')
+        pg.click('#rungs button[data-rung="word"]'); pg.wait_for_timeout(300)
         # branch: pick the second word of the current field that is not the taken one
         pg.click('#mWrite')
         pg.evaluate("() => { const w = window.__loom.placed.filter(b => b.kind === 'word' && !b.e.taken); window.__loom.pick(w[0].e); }")

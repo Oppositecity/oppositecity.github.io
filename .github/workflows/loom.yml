@@ -8,7 +8,7 @@ name: loom check
 # last run, so Claude in chat can read them with git. Never writes to main.
 on:
   pull_request:
-    paths: ['loom/**', 'shared/lm.js', 'shared/lm-worker.js', 'scripts/lm*', 'scripts/loom*', '.github/workflows/loom.yml']
+    paths: ['loom/**', 'shared/lm.js', 'shared/lm-worker.js', 'shared/match.js', 'scripts/lm*', 'scripts/loom*', 'stories/data.json', 'three-indexes/index.html', '.github/workflows/loom.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,6 +36,12 @@ jobs:
         run: |
           pip install -q numpy tiktoken playwright pillow
           python -m playwright install --with-deps chromium >/dev/null
+      - name: folklore data up to date
+        run: |
+          python scripts/loom-folk.py | tee -a report.txt
+          python scripts/loom-motif-transitions.py | tee -a report.txt
+          git diff --stat shared/match.js loom/folk.json loom/motif-transitions.json | tee -a report.txt
+          git diff --quiet shared/match.js loom/folk.json loom/motif-transitions.json
       - name: engine, tiny model
         run: python scripts/lm-check.py | tee -a report.txt
       - name: engine, GPT-2 small
