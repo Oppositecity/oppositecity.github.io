@@ -25,6 +25,7 @@ h1{font-size:13px;font-weight:700;letter-spacing:.5em;margin:0 0 2px}
 .sub{font-size:13px;margin:0 0 10px;max-width:62ch}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
 .lab{font-size:13px;letter-spacing:.06em;margin-right:2px}
+.pair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 button.w,select.w{font:inherit;font-size:13px;letter-spacing:.05em;background:#000;color:#fff;line-height:1.3}
 select.w{appearance:none;-webkit-appearance:none;padding:.3em .65em;border:1px solid #fff;border-radius:0;max-width:15em}
 button.w:disabled{cursor:default;opacity:1;border-style:dashed!important}
@@ -86,16 +87,16 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
   <button class="w" id="mWrite" type="button" aria-pressed="false">writes it</button>
 </div>
 <div class="row">
-  <span class="lab">lens</span>
-  <select class="w" id="lens" aria-label="lens for meaning and arc"></select>
-  <span class="lab">meaning by</span>
-  <select class="w" id="by" aria-label="what sets the angle on the meaning disk">
+  <span class="pair"><span class="lab">lens</span>
+  <select class="w" id="lens" aria-label="lens for meaning and arc"></select></span>
+  <span class="pair"><span class="lab">meaning by</span>
+  <select class="w" id="by" aria-label="what meaning is read by: lens score, or SEME-PRISM contrast or drift">
     <option value="lens">lens score</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
-  </select>
-  <span class="lab">trail</span>
+  </select></span>
+  <span class="pair"><span class="lab">trail</span>
   <select class="w" id="trail" aria-label="number under each word">
     <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
-  </select>
+  </select></span>
 </div>
 <div class="row">
   <button class="w" id="back" type="button">back</button>
