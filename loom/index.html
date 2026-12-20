@@ -31,8 +31,10 @@ select.w{appearance:none;-webkit-appearance:none;padding:.3em .65em;border:1px s
 button.w:disabled{cursor:default;opacity:1;border-style:dashed!important}
 button.w:focus-visible,select.w:focus-visible,#strip .t:focus-visible,#disk:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
 textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;border:1px solid #fff;border-radius:0;font:inherit;font-size:16px;padding:8px 10px;resize:vertical;margin:0 0 6px}
-#own{display:none;margin:0 0 8px}
-#own.open{display:block}
+#own{margin:0 0 8px}
+h2{font-size:14px;font-weight:700;letter-spacing:.04em;margin:18px 0 2px}
+h2:first-child{margin-top:4px}
+.hint{font-size:13px;margin:0 0 8px;max-width:62ch}
 #strip{font-size:16px;line-height:1.9;margin:4px 0 6px;white-space:pre-wrap;word-break:break-word}
 #strip .t{cursor:pointer;border-radius:0}
 #strip .t.on{background:#fff;color:#000}
@@ -66,26 +68,27 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 <h1>LOOM</h1>
 <p class="sub">Every word of a text, with what could have stood there, read up a ladder: token, word, meaning, motif, tale, arc.</p>
 <div id="cols"><div id="pa">
+<h2>The text: what goes in</h2>
+<p class="hint">Pick a text, or write your own in the box and read it.</p>
 <div class="row" id="presets" aria-label="texts"></div>
 <div id="own">
-  <textarea id="ownText" aria-label="your text" placeholder="Paste or type a text"></textarea>
-  <div class="row"><button class="w" id="readOwn" type="button">read it</button></div>
+  <textarea id="ownText" aria-label="the text being read" placeholder="Type or paste a text here"></textarea>
+  <div class="row"><button class="w" id="readOwn" type="button" disabled>this is the text being read</button></div>
 </div>
 <p id="credit"></p>
+<h2>Where you stand in it</h2>
+<p class="hint">Tap a word to stand there. The field below is for the boxed word.</p>
+<div class="row"><span class="pair"><span class="lab">under each word</span>
+  <select class="w" id="trail" aria-label="number under each word">
+    <option value="none">nothing</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
+  </select></span></div>
 <div id="strip" aria-label="the text, word by word"></div>
-<p id="line" aria-live="polite"></p>
 <p id="path"></p>
+<h2>The field: what comes out</h2>
+<p class="hint" id="fieldHint">What could have stood at the boxed word, at the scale you pick.</p>
+<p id="status" aria-live="polite"></p>
+<p id="line" aria-live="polite"></p>
 <div class="row" id="rungs" role="tablist" aria-label="scale"><span class="lab">scale</span></div>
-</div>
-<div id="pb">
-<p id="detail" aria-live="polite"></p>
-<div id="lensrows"></div>
-<p id="legend"></p>
-<div class="row">
-  <span class="lab">a tap on a word</span>
-  <button class="w on" id="mRead" type="button" aria-pressed="true">reads it</button>
-  <button class="w" id="mWrite" type="button" aria-pressed="false">writes it</button>
-</div>
 <div class="row">
   <span class="pair"><span class="lab">lens</span>
   <select class="w" id="lens" aria-label="lens for meaning and arc"></select></span>
@@ -93,11 +96,21 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
   <select class="w" id="by" aria-label="what meaning is read by: lens score, or SEME-PRISM contrast or drift">
     <option value="lens">lens score</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
   </select></span>
-  <span class="pair"><span class="lab">trail</span>
-  <select class="w" id="trail" aria-label="number under each word">
-    <option value="none">none</option><option value="rank">rank</option><option value="bits">surprisal</option><option value="inplay">in play</option><option value="contrast">SEME-PRISM contrast</option><option value="drift">SEME-PRISM drift</option>
-  </select></span>
 </div>
+<div class="row">
+  <span class="lab">a tap on the field</span>
+  <button class="w on" id="mRead" type="button" aria-pressed="true">reads it</button>
+  <button class="w" id="mWrite" type="button" aria-pressed="false">writes it</button>
+</div>
+<p class="hint" id="modeNote"></p>
+</div>
+<div id="pb">
+<h2>The word you picked</h2>
+<p id="detail" aria-live="polite"></p>
+<div id="lensrows"></div>
+<p id="legend"></p>
+<h2>Branches</h2>
+<p class="hint">Words you write in become branches of the text. Save them as an OpenLoom tree.</p>
 <div class="row">
   <button class="w" id="back" type="button">back</button>
   <button class="w" id="trunk" type="button">to the text</button>
@@ -105,7 +118,6 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
   <button class="w" id="export" type="button">save tree</button>
   <button class="w" id="begin" type="button">begin</button>
 </div>
-<p id="status" aria-live="polite"></p>
 </div>
 <div id="wrap"><canvas id="disk" tabindex="0" aria-label="the field at this scale. Arrow keys move between entries, Enter picks one, Backspace goes back."></canvas></div>
 </div>
@@ -161,7 +173,7 @@ function isAncestor(a,b){ for(var m=b;m;m=m.parent) if(m===a) return true; retur
 function slotOf(n){ return n.trunk>=0?n.trunk+1:null; }
 
 function setDoc(d){
-  doc=d; nodes=[]; rootN=node(BOS,null,0); doc.trunk=[rootN];
+  doc=d; if($('ownText').value!==d.text) $('ownText').value=d.text; ownState(); nodes=[]; rootN=node(BOS,null,0); doc.trunk=[rootN];
   for(var i=1;i<d.ids.length;i++) doc.trunk.push(node(d.ids[i],doc.trunk[i-1],i));
   // open on the most surprising whole word, if the fields are there
   var best=1, br=-1;
@@ -406,7 +418,7 @@ function fillLens(){
     fams[fm].forEach(function(a){ var op=document.createElement('option'); op.value=a.key; op.textContent=a.label; g.appendChild(op); }); s.appendChild(g); });
   s.value=lens;
 }
-$('lens').addEventListener('change',function(){ lens=this.value; needLex().then(refresh,function(){}); });
+$('lens').addEventListener('change',function(){ lens=this.value; needLex().then(function(){ refresh(); changed('the lens is '+lenses.axis(lens).label+'; the meaning disk and the bold arc line read it'); },function(){}); });
 function famColour(k){ var a=lenses.axis(k); return a?lenses.FAMILY_COLOUR[a.family]:'#fff'; }
 
 /* SEME-PRISM on the folklore rungs: a motif reads through the words of its gloss, a tale type through
@@ -437,12 +449,24 @@ function setRung(r){
   refresh();
   return Promise.all(loads).then(refresh,function(){ refresh(); });
 }
+var MODE_NOTE={read:'Reads it: a tap picks a word in the field and keeps it picked on every scale. The text does not change.',
+  write:'Writes it: a tap puts the word into the text as a new branch, and the field moves on to the next slot.'};
 function setMode(m){ mode=m; $('mRead').classList.toggle('on',m==='read'); $('mWrite').classList.toggle('on',m==='write');
-  $('mRead').setAttribute('aria-pressed',m==='read'); $('mWrite').setAttribute('aria-pressed',m==='write'); detail(); }
+  $('mRead').setAttribute('aria-pressed',m==='read'); $('mWrite').setAttribute('aria-pressed',m==='write'); $('modeNote').textContent=MODE_NOTE[m]; detail(); }
+$('modeNote').textContent=MODE_NOTE.read;
+/* what each control changes, said where the field is, at the moment it changes */
+var BY_NOTE={lens:'the meaning disk sets each word\u2019s angle by its score on the lens',
+  contrast:'the meaning disk sets each word\u2019s angle by how far its meaning sits from the word that stood there; motif and tale entries take the colour of the family most apart',
+  drift:'the meaning disk sets each word\u2019s angle by how far its meaning sits from the last 12 words; motif and tale entries take the colour of the family most apart'};
+var TRAIL_NOTE={none:'nothing under the words of the text',rank:'under each word: its rank in the model\u2019s field (1 is the model\u2019s first pick)',
+  bits:'under each word: its surprisal in bits (higher is less expected)',inplay:'under each word: how many words were in play there',
+  contrast:'under each word: how far its meaning sits from the model\u2019s first pick (0 where the text took it)',
+  drift:'under each word: how far its meaning sits from the 12 words before it'};
+function changed(t){ say('Changed: '+t+'.'); }
 $('mRead').onclick=function(){ setMode('read'); };
 $('mWrite').onclick=function(){ setMode('write'); };
-$('trail').addEventListener('change',function(){ trail=this.value; if(trail==='drift'||trail==='contrast') needLex().then(function(){ if(doc) paintStrip(); },function(){}); if(doc) paintStrip(); });
-$('by').addEventListener('change',function(){ by=this.value; needLex().then(refresh,function(){}); });
+$('trail').addEventListener('change',function(){ trail=this.value; changed(TRAIL_NOTE[trail]); if(trail==='drift'||trail==='contrast') needLex().then(function(){ if(doc) paintStrip(); changed(TRAIL_NOTE[trail]); },function(){}); if(doc) paintStrip(); });
+$('by').addEventListener('change',function(){ by=this.value; changed(BY_NOTE[by]); needLex().then(function(){ refresh(); changed(BY_NOTE[by]); },function(){}); });
 $('back').onclick=function(){ if(cur&&cur.parent) stand(cur.parent); };
 $('trunk').onclick=function(){ var m=cur; while(m&&m.trunk<0)m=m.parent; if(m) stand(m); };
 $('mark').onclick=function(){ if(!cur) return; cur.mark=cur.mark?null:(textAt(cur).replace(/\s+/g,' ').slice(-40).trim()||'the start'); paintMark(); say(cur.mark?'bookmarked; the saved tree keeps it':'bookmark removed'); };
@@ -619,8 +643,15 @@ function drawArc(){
 }
 
 /* ---------- the line and the detail ---------- */
+var RUNG_NOTE={token:'GPT-2\u2019s tokens that could have stood here, nearer the centre the more likely.',
+  word:'The same chances with tokens joined into words, nearer the centre the more likely.',
+  meaning:'The same words, now placed around the circle by meaning; set by lens and meaning by.',
+  motif:'Folktale motifs that could come next, counted from the folklore indexes, not the model.',
+  tale:'Tale types the folklore matcher ranks for the text so far, with this word in place.',
+  arc:'Each lens of the chosen family along the whole text; tap the chart to move along it.'};
 function line(){
-  var L=$('line');
+  var L=$('line'), tk0=doc&&cur?takenAt(cur):-1;
+  $('fieldHint').textContent=(doc&&cur?(tk0>=0?'At \u201c'+(nameOf(tk0)||'').trim()+'\u201d: ':'After the last word: '):'')+RUNG_NOTE[rung];
   if(!field||field.loading){ L.textContent='\u00a0'; return; }
   if(field.refused){ L.textContent='This field was refused: '+field.refused+'.'; return; }
   var m=modelField(cur), tk=takenAt(cur), b=[];
@@ -749,15 +780,23 @@ function paintPresets(){
   presets.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.className='w'; b.textContent=p.title;
     b.onclick=function(){ openPreset(i); }; row.appendChild(b); });
   var o=document.createElement('button'); o.type='button'; o.className='w'; o.id='ownB'; o.textContent='your own';
-  o.onclick=function(){ markPreset(-1); $('own').classList.add('open'); $('ownText').focus(); }; row.appendChild(o);
+  o.onclick=function(){ markPreset(-1); $('ownText').value=''; ownState(); $('ownText').focus(); }; row.appendChild(o);
 }
 function markPreset(i){ var bs=$('presets').querySelectorAll('.w'); for(var k=0;k<bs.length;k++){ var on=k===i||(i===-1&&bs[k].id==='ownB'); bs[k].classList.toggle('on',on); bs[k].setAttribute('aria-pressed',on); } }
 function openPreset(i){
-  var p=presets[i]; markPreset(i); $('own').classList.remove('open'); $('credit').textContent=p.credit;
+  var p=presets[i]; markPreset(i); $('ownText').value=p.text; $('credit').textContent=p.credit;
   presetNames=p.names||presetNames;
   if(p.fields){ setDoc({title:p.title,credit:p.credit,text:p.text,ids:p.ids,fields:p.fields}); return; }
   readText(p.text,p.title,p.credit);
 }
+/* the box always holds the text being read; change it and the button offers to read the change */
+function ownState(){
+  var t=$('ownText').value, b=$('readOwn');
+  if(!t.trim()){ b.disabled=true; b.textContent='type a text to read it'; return; }
+  if(doc&&t===doc.text){ b.disabled=true; b.textContent='this is the text being read'; return; }
+  b.disabled=false; b.textContent=info?'read this text':'read this text (loads GPT-2 first)';
+}
+$('ownText').addEventListener('input',function(){ if(!doc||this.value!==doc.text){ markPreset(-1); $('credit').textContent=''; } ownState(); });
 $('readOwn').onclick=function(){ var t=$('ownText').value; if(!t.trim()){ say('Type or paste a text first.'); return; } $('credit').textContent=''; readText(t,'your own',''); };
 
 /* ---------- export: OpenLoom (rocketbro.github.io/projects/openloom) ---------- */
