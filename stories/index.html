@@ -83,7 +83,7 @@ button:is(.on,.active,[aria-pressed="true"]){background:#fff;color:#000}
 <div id="page">Loading the stories…</div>
 <script>
 (async function(){
-const B='';
+const B='../stories/';
 const [D,TRJ,DU]=await Promise.all([fetch(B+'data.json').then(r=>r.json()),fetch('tropes.json').then(r=>r.json()),fetch('duchas.json').then(r=>r.json()).catch(()=>({}))]);
 const T=D.t,MO=D.m,TH=D.th,SEC=D.sec;
 const PREV=/\s*\(previously\s+(?:[^()]|\([^()]*\))*\)/i;T.forEach(t=>{const m=PREV.exec(t[1]);t.push(m?m[0].trim().replace(/^\(previously\s+/i,'').replace(/\)$/,''):'');t[1]=t[1].replace(PREV,'').trim()});
@@ -102,7 +102,12 @@ const moByCode={};MO.forEach((m,i)=>moByCode[m[0]]=i);
 // tropes: [key, name, hasATT, codes, gloss, nTotal, films]
 const TR=TRJ.tr,trByKey={},trByCode={};TR.forEach((r,j)=>{trByKey[r[0]]=j;r[3].forEach(c=>(trByCode[c]=trByCode[c]||[]).push(j))});
 const trl=j=>`<a class="u" href="#tr/${enc(TR[j][0])}">${esc(TR[j][1])}</a>`;
-const trTales=j=>{const s=new Set();TR[j][3].forEach(c=>{const i=moByCode[c];if(i!=null)occ[i].forEach(o=>s.add(o[0]))});return [...s]};
+const trByTale={};TR.forEach((r,j)=>(r[7]||[]).forEach(t=>(trByTale[t]=trByTale[t]||[]).push(j)));
+const trDirect=j=>(TR[j][7]||[]).map(t=>byId[t]).filter(k=>k!=null);
+const trTales=j=>{const s=new Set(trDirect(j));TR[j][3].forEach(c=>{const i=moByCode[c];if(i!=null)occ[i].forEach(o=>s.add(o[0]))});return [...s]};
+let TREX=null;async function trex(){if(!TREX){try{TREX=await (await fetch('trex.json')).json()}catch(e){TREX={}}}return TREX}
+const tvtUrl=r=>'https://tvtropes.org/pmwiki/pmwiki.php/Main/'+encodeURIComponent(r[9]||r[0]);
+const TVTN=()=>`From ${lk('https://tvtropes.org/','TV Tropes')}, as its pages stood in 2020, shared under ${lk('https://creativecommons.org/licenses/by-nc-sa/3.0/','CC BY-NC-SA 3.0')}.`;
 const attUrl=n=>'https://allthetropes.org/wiki/'+encodeURIComponent(n.replace(/ /g,'_'));
 const attCache={};
 async function att(n){if(n in attCache)return attCache[n];let r=null;try{const j=await (await fetch('https://allthetropes.org/w/api.php?action=parse&format=json&redirects=1&prop=text&origin=*&page='+encodeURIComponent(n))).json();
@@ -154,8 +159,15 @@ async function tale(k){
     const mine=new Set(ms);
     combos.forEach(r=>{const add=T[r][3].filter(i=>!mine.has(i));
       h+=`<div class="combo"><a class="nm u" href="#t/${enc(T[r][0])}">${esc(T[r][1])}</a>`+(add.length?`<span class="adds">adds: ${add.slice(0,6).map(i=>ml(i)).join(' → ')}${add.length>6?' …':''}</span>`:'')+'</div>'})}
-  const tj=[...new Set(ms.flatMap(i=>trByCode[MO[i][0]]||[]))];
-  if(tj.length){h+='<h2>What it became</h2><p class="note">Tropes in later books and films that grew from moments in this story.</p><div>'+tj.map(j=>`<div class="combo"><a class="nm u" href="#tr/${enc(TR[j][0])}">${esc(TR[j][1])}</a><span class="adds">from ${TR[j][3].filter(c=>ms.some(i=>MO[i][0]===c)).map(c=>ml(moByCode[c])).join(', ')}${TR[j][6].length?' · in '+esc(TR[j][6].slice(-3).join(', ')):''}</span></div>`).join('')+'</div>'}
+  const tjd=(trByTale[t[0]]||[]).slice().sort((a,b)=>(TR[a][2]===2)-(TR[b][2]===2)||(TR[a][7].length-TR[b][7].length)),dset=new Set(tjd);
+  const tj=[...new Set(ms.flatMap(i=>trByCode[MO[i][0]]||[]))].filter(j=>!dset.has(j));
+  if(tj.length||tjd.length){h+='<h2>What it became</h2>';
+    if(tjd.length){const EX=await trex();
+      h+=`<p class="note">TV Tropes names this tale under ${tjd.length} trope${tjd.length==1?'':'s'}. In its words:</p>`;
+      tjd.slice(0,10).forEach(j=>{const x=(EX[TR[j][0]]||{})[t[0]];h+=`<div class="tell"><div class="tt"><a class="u" href="#tr/${enc(TR[j][0])}">${esc(TR[j][1])}</a></div>${x?`<div class="tx">${esc(x)}</div>`:''}</div>`});
+      if(tjd.length>10)h+='<p class="names">'+tjd.slice(10).map(trl).join(' · ')+'</p>';
+      h+=`<p class="note">${TVTN()}</p>`}
+    if(tj.length)h+=`<p class="note">${tjd.length?'And tropes':'Tropes'} that grew from moments in this story:</p><div>`+tj.map(j=>`<div class="combo"><a class="nm u" href="#tr/${enc(TR[j][0])}">${esc(TR[j][1])}</a><span class="adds">from ${TR[j][3].filter(c=>ms.some(i=>MO[i][0]===c)).map(c=>ml(moByCode[c])).join(', ')}${TR[j][6].length?' · in '+esc(TR[j][6].slice(-3).join(', ')):''}</span></div>`).join('')+'</div>'}
   const pt=t[0].replace(/[A-Z*]+$/,''),wide=!duByTale[t[0]]&&pt!==t[0]&&duByTale[pt];const du=(duByTale[t[0]]||(wide?duByTale[pt]:[])).map(a=>[a,DU[a]]);
   if(du.length){const tot=du.reduce((n,[a,v])=>n+v[0]+v[1],0);
     h+=`<h2>Told in Ireland</h2><p class="note">Schoolchildren across Ireland wrote down ${tot} tellings of ${wide?'type '+esc(pt)+', which takes in this tale,':'this tale'} in the 1930s for the Schools’ Collection. A few, as they wrote them:</p>`;
@@ -204,18 +216,23 @@ async function motif(code){
   page.innerHTML=h;document.getElementById('seeall').onclick=()=>{location.hash='#all'};
 }
 function tropes(){lit=null;
-  let h=`<div class="kick">The fourth index</div><h1>Tropes</h1><p class="told">${TR.length} storytelling tropes that grew out of folk-tale motifs, each tied back to the motif codes it came from and the stories that use it.</p><div>`;
+  let h=`<div class="kick">The fourth index</div><h1>Tropes</h1><p class="told">${TR.length} storytelling tropes found in folk tales. Each is tied to the stories that use it and, where the link is known, to the motif codes it grew from.</p><div>`;
   TR.forEach((r,j)=>{const n=trTales(j).length;h+=`<div class="ctx"><a class="nm u" href="#tr/${enc(r[0])}">${esc(r[1])}</a>${r[3].map(c=>{const L=LET.indexOf(c[0]);return codeTag(c,L>=0?TH[L][1]:'#fff')}).join('')}<span class="seq">${n?`in ${n} stor${n==1?'y':'ies'}`:''}${n&&r[6].length?' · ':''}${r[6].length?esc(r[6].slice(-2).join(', ')):''}</span></div>`});
   page.innerHTML=h+'</div><p class="note">'+esc(TRJ.src)+'</p>'}
-async function trope(key){const j=trByKey[key];if(j==null){page.innerHTML='<p>That trope is not in the list.</p>';return}
-  const r=TR[j],ks=trTales(j);lit={label:`stories with a motif that became ${r[1]}`,set:new Set(ks),focus:null};
+async function trope(key){const j=trByKey[key]??TR.findIndex(r=>r[0].toLowerCase()===String(key).toLowerCase()||(r[9]||'').toLowerCase()===String(key).toLowerCase());if(j<0){page.innerHTML='<p>That trope is not in the list.</p>';return}if(j==null){page.innerHTML='<p>That trope is not in the list.</p>';return}
+  const r=TR[j],ks=trTales(j);lit={label:`stories that use ${r[1]}`,set:new Set(ks),focus:null};
   let h=`<div class="kick"><a class="u" href="#tr">Tropes</a> · the fourth index</div><h1>${esc(r[1])}</h1>`;
   if(r[4])h+=`<p class="told">${esc(r[4])}</p>`;
   h+='<div id="attx">'+(r[2]?'<p class="note">Reading All The Tropes…</p>':'')+'</div>';
-  h+='<h2>Where it comes from</h2><div class="kids">'+r[3].map(c=>{const L=LET.indexOf(c[0]),col=L>=0?TH[L][1]:'#fff',i=moByCode[c];return `<a href="#m/${enc(c)}">${codeTag(c,col)} ${esc(i!=null?MO[i][1]:c)}${i!=null?` <small>· in ${nT(i)} stor${nT(i)==1?'y':'ies'}</small>`:''}</a>`}).join('')+'</div>';
-  if(ks.length)h+=`<h2>In ${ks.length} folk tale${ks.length==1?'':'s'}</h2><p class="names">`+ks.sort((a,b)=>a-b).map(k=>`<a class="u" href="#t/${enc(T[k][0])}">${esc(T[k][1])}</a>`).join(' · ')+'</p>';
+  if(r[3].length)h+='<h2>Where it comes from</h2><div class="kids">'+r[3].map(c=>{const L=LET.indexOf(c[0]),col=L>=0?TH[L][1]:'#fff',i=moByCode[c];return `<a href="#m/${enc(c)}">${codeTag(c,col)} ${i!=null?esc(MO[i][1]):''}${i!=null?` <small>· in ${nT(i)} stor${nT(i)==1?'y':'ies'}</small>`:''}</a>`}).join('')+'</div>';
+  const dk=trDirect(j),dks=new Set(dk),mk=ks.filter(k=>!dks.has(k));
+  if(dk.length){const EX=await trex(),ex=EX[r[0]]||{};h+=`<h2>In ${dk.length} folk tale${dk.length==1?'':'s'}, by TV Tropes</h2>`;
+    dk.sort((a,b)=>a-b).forEach(k=>{h+=`<div class="tell"><div class="tt"><a class="u" href="#t/${enc(T[k][0])}">${esc(T[k][1])}</a> <span class="code">ATU ${esc(T[k][0])}</span></div>${ex[T[k][0]]?`<div class="tx">${esc(ex[T[k][0]])}</div>`:''}</div>`});
+    h+=`<p class="note">${TVTN()}</p>`}
+  if(mk.length)h+=`<h2>${dk.length?'And in':'In'} ${mk.length} ${dk.length?'more ':''}folk tale${mk.length==1?'':'s'}, by its motifs</h2><p class="names">`+mk.sort((a,b)=>a-b).map(k=>`<a class="u" href="#t/${enc(T[k][0])}">${esc(T[k][1])}</a>`).join(' · ')+'</p>';
+  if(r[8]&&r[8].length)h+=`<h2>Across TV Tropes</h2><p class="names">${r[8].map(([m,n])=>esc(m)+' '+n).join(' · ')}</p><p class="note">Examples by medium on its main TV Tropes page, 2020.</p>`;
   if(r[6].length)h+=`<h2>In films</h2><p class="names">${r[6].map(esc).join(' · ')}</p><p class="note">From the TV Tropes film lists gathered in the TvTropesMovieData set.${r[5]?` TV Tropes counts ${r[5]} works in all.`:''}</p>`;
-  if(r[2])h+=`<h2>Elsewhere</h2><div class="links"><div class="lk">${lk(attUrl(r[1]),'All The Tropes: '+esc(r[1]))}<small>the full page, with every example</small></div></div>`;
+  h+=`<h2>Elsewhere</h2><div class="links">${r[2]===1?`<div class="lk">${lk(attUrl(r[1]),'All The Tropes: '+esc(r[1]))}<small>the full page, with every example</small></div>`:''}<div class="lk">${lk(tvtUrl(r),'TV Tropes: '+esc(r[1]))}<small>the page these examples come from, as it stands now</small></div></div>`;
   page.innerHTML=h;
   if(r[2]){const a=await att(r[1]);const box=document.getElementById('attx');if(!box||location.hash.slice(1)!=='tr/'+key&&decodeURIComponent(location.hash.slice(1))!=='tr/'+key)return;
     if(!a){box.innerHTML='';return}
