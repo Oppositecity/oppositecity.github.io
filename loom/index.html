@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000;color:#fff}
 body{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;overflow-x:clip}
-main{max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right)) 40px max(10px,env(safe-area-inset-left))}
+main{max-width:1500px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right)) 40px max(10px,env(safe-area-inset-left))}
 h1{font-size:13px;font-weight:700;letter-spacing:.5em;margin:0 0 2px}
 .sub{font-size:13px;margin:0 0 10px;max-width:62ch}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
@@ -41,7 +41,10 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 #credit{font-size:12px}
 #begin{display:none}
 #begin.need{display:inline-block}
-#wrap{position:relative;width:100%;margin-top:4px}
+#cols{display:grid;grid-template-columns:100%;grid-template-areas:'a' 'disk' 'b';column-gap:28px}
+#pa{grid-area:a}#pb{grid-area:b;margin-top:8px}
+#wrap{grid-area:disk;position:relative;width:100%;margin-top:4px}
+@media (min-width:900px){#cols{grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-areas:'a disk' 'b disk';align-items:start}#wrap{position:sticky;top:8px;margin-top:0}#pb{margin-top:0}}
 #disk{display:block;width:100%;touch-action:manipulation;cursor:pointer}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -58,6 +61,7 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 <h1>LOOM</h1>
 <p class="sub">Every word of a text, with the words that could have stood there. Tap one of those and the text branches: you are writing.</p>
 
+<div id="cols"><div id="pa">
 <div class="row" id="presets" aria-label="texts"></div>
 <div id="own">
   <textarea id="ownText" aria-label="your text" placeholder="Paste or type a text"></textarea>
@@ -67,7 +71,8 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
 <div id="strip" aria-label="the text, word by word"></div>
 <p id="line" aria-live="polite"></p>
 <p id="path"></p>
-
+</div>
+<div id="pb">
 <div class="row">
   <span class="lab">order</span>
   <select class="w" id="order" aria-label="order the field by"></select>
@@ -83,7 +88,9 @@ textarea{display:block;width:100%;min-height:96px;background:#000;color:#fff;bor
   <button class="w" id="begin" type="button">begin</button>
 </div>
 <p id="status" aria-live="polite"></p>
+</div>
 <div id="wrap"><canvas id="disk" tabindex="0" aria-label="the field: what could stand in this slot. Arrow keys move between words, Enter picks one, Backspace goes back."></canvas></div>
+</div>
 </main>
 
 <script src="/shared/lm.js"></script>
@@ -126,7 +133,9 @@ function setDoc(d){
   for(var i=1;i<d.ids.length;i++) doc.trunk.push(node(d.ids[i],doc.trunk[i-1],i));
   // open on the most surprising word, if the fields are there
   var best=1, br=-1;
-  if(d.fields) for(var s=1;s<d.ids.length;s++){ var f=d.fields[s-1]; if(f&&f.takenRank>br&&/[A-Za-z]/.test(nameOf(d.ids[s])||'')){br=f.takenRank;best=s;} }
+  if(d.fields) for(var s=1;s<d.ids.length;s++){ var f=d.fields[s-1], nm=nameOf(d.ids[s])||'', nx=nameOf(d.ids[s+1])||' ';
+    // a whole word: starts a word, three letters or more, and the next token does not carry on spelling it
+    if(f&&f.takenRank>br&&/^\s?[A-Za-z]{3,}$/.test(nm)&&(s===1||/^\s/.test(nm)||/\n$/.test(nameOf(d.ids[s-1])||''))&&!/^[a-z]/.test(nx)){br=f.takenRank;best=s;} }
   cur=doc.trunk[Math.max(0,best-1)];
   focusI=-1; paintStrip(); stand(cur);
 }
@@ -258,9 +267,8 @@ function famColour(k){ var a=lenses.axis(k); return a?lenses.FAMILY_COLOUR[a.fam
 function resize(){
   var r=cv.getBoundingClientRect(); DPR=Math.min(window.devicePixelRatio||1,2);
   W=Math.round(r.width);
-  var top=r.top+window.scrollY, room=window.innerHeight-24;
-  H=Math.round(Math.max(360,Math.min(W*1.05,Math.max(room*0.86,W*0.75))));
-  if(W<600) H=Math.round(Math.max(380,Math.min(W*1.25,window.innerHeight*0.78)));
+  if(window.innerWidth>=900) H=Math.round(Math.max(420,window.innerHeight-16));
+  else H=Math.round(Math.max(380,Math.min(W*1.2,window.innerHeight*0.72)));
   cv.style.height=H+'px'; cv.width=W*DPR; cv.height=H*DPR;
   relayout();
 }
