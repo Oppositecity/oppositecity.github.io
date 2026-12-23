@@ -57,7 +57,7 @@ overwriting the other's work.
   included: every change arrives as a merged pull request, so each one is
   visible and can be reverted on its own. Two exceptions, both the owner's
   choice (2026-11-16): the owner's editor at `/edit/`, and the weekly job
-  that refreshes `ephemeris/elements.json`. Each makes small commits that
+  that refreshes `ephemeris/elements.json` and `ephemeris/clouds.json`. Each makes small commits that
   name themselves and can be reverted one at a time.
 - Claude in chat works on a branch named for the surface and the change
   (`ximeremix-hold`), and opens a pull request that says what changed and how
@@ -414,6 +414,11 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   `.github/workflows/ephemeris.yml` (the owner's yes, 2026-11-16); it can
   also be run by hand from the Actions tab. On promotion the blurb's "a live catalogue can be pasted in" needs
   the owner's sentence about the weekly catalogue.
+- [~] `ephemeris-next/`: EPHEMERIS by sign and by house (from chat, 2026-12-23).
+  The weekly job also writes `ephemeris/clouds.json` (four debris clouds from
+  CelesTrak, six deep-space bodies from JPL Horizons). On promotion: drop the
+  page's `noindex`, and change the blurb, which says geostationary objects
+  hold one degree of one sign; they hold one house and cross every sign daily.
 - [x] `nimbus-next/`: distinctive and common words together, at the owner's
   word (2026-11-16). The cloud takes in turn from the words the article says
   most and the words most its own; bold marks a word that few other articles
