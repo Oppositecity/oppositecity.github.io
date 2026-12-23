@@ -419,6 +419,8 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   CelesTrak, six deep-space bodies from JPL Horizons). On promotion: drop the
   page's `noindex`, and change the blurb, which says geostationary objects
   hold one degree of one sign; they hold one house and cross every sign daily.
+  Subtitle on trial: "Towards an Astrology of Unnatural Bodies" (the live page
+  says Space Junk). The owner's to settle. Place is a city only, on purpose.
 - [x] `nimbus-next/`: distinctive and common words together, at the owner's
   word (2026-11-16). The cloud takes in turn from the words the article says
   most and the words most its own; bold marks a word that few other articles
