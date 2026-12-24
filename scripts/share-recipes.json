@@ -509,6 +509,9 @@
      "wait": 4000
     }
    ]
+  },
+  "santa-claustrophobia": {
+   "skip": true
   }
  }
 }
