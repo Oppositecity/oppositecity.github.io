@@ -295,7 +295,7 @@ vec3 room(vec3 p,vec3 d){
 
 void main(){
  vec2 u=(gl_FragCoord.xy+uJit)/uRes*2.-1.;u*=1.+.055*dot(u,u);
- vec3 rd=uM*normalize(vec3(u*uFov,1.));vec3 ro=uE;
+ vec2 sg=u*uFov;vec3 rd=uM*normalize(vec3(sg,1.-dot(sg,sg)*.25));vec3 ro=uE;
  float px=uFov.y*2./uRes.y;
  float t=.012,m=0.,d=0.;bool hit=false;vec3 p;int esc=0;
  for(int i=0;i<84;i++){p=ro+rd*t;
@@ -371,7 +371,7 @@ void main(){
   cone=smoothstep(.42,.93,ax)*.72+smoothstep(.955,.985,ax)*.55+.075;cone*=1.-.10*smoothstep(.004,.0,abs(ax-.962));
   float nl=(dot(n,L)+wrap)/(1.+wrap);nl=max(nl,0.);
   float sh=shad(p+n*.004,L,dl);if(m==MW)sh*=max(-sheen,0.);
-  float at=.105/(dl*dl+.034)*uS.w;
+  float at=.105/(dl*dl+.034)*uS.w*exp(-max(dl-.35,0.)*1.7);
   vec3 H=normalize(L+V);float nh=max(dot(n,H),0.);
   float sp=ggx(nh,max(ro_,.2))*(spec+(1.-spec)*pow(1.-max(dot(H,V),0.),5.))/(4.*max(nv,.25))*3.;
   vec3 lc=vec3(1.,.90,.74)*at*cone*sh;
@@ -516,7 +516,7 @@ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'hi
 // Widths are left-right by front-back, in cm. A squeeze is built around one pose:
 //   a: both arms up.  b: arms down, a slot across your chest.  c: the same slot, a quarter turn round.
 //   e: arms up and a quarter turn.  o: one arm up, one down.  P: a pocket, the only place you can move your arms.
-const SH={a:[43.5,35],b:[50,29.6],c:[29.6,50],e:[35,43.5],o:[38.4,38.4],P:[53,53]};
+const SH={a:[43.5,35],b:[50,29.6],c:[29.6,50],e:[35,43.5],o:[38.4,38.4],P:[50.5,50.5]};
 const HOUSES=[
  {who:'Ines, 6, asked for a telescope.',want:'the telescope',letter:'Dear Santa,\n\nPlease can I have a telescope. I want to see if anyone is up there.\n\nOur chimney is very small. I measured it. Sorry.\n\nLove, Ines (6)',gifts:['the oranges','the wool socks','the jigsaw','the telescope'],tight:-.6,
   main:'P1.0 a.5 P.8 b.5 P.8 c.5 P.8 o.3'},
@@ -532,12 +532,13 @@ function build(n,br){
   add(D.main);let F=null,end=0,cx=[[0,0],[99,0]];
   if(D.branch){const t=y-.05,bot=t+1.55,side=br?1:-1,o=1-br,ow=SH[D.branch[o][0]].map(a=>a-D.tight);
     F={top:t,bot,stop:t+.25,good:br===D.good,side,alt:[-side*.27,ow[0]/200,ow[1]/200]};
-    pts.push([bot-.25,53,53]);y=bot-.2;add(D.branch[br]);
+    pts.push([bot-.25,50.5,50.5]);y=bot-.2;add(D.branch[br]);
     cx=[[0,0],[t+.32,0],[t+1.35,side*.27]];if(F.good)cx.push([bot+.7,side*.27],[bot+2.1,0]);else end=y}
   const dead=F&&!F.good;const L=dead?end:y+1.15;
   if(dead)pts.push([L+3,53,53]);else pts.push([y+.38,74,60],[y+.7,92,75],[y+4,92,75]);
   const at=(T,d,i)=>{let a=0;while(a<T.length-2&&T[a+1][0]<d)a++;return mix(T[a][i],T[a+1][i],ss(T[a][0],T[a+1][0],d))};
   H={n,D,br,F,L,dead,seq,lintel:dead?-9:.74,span:L+2.5,X:d=>at(cx,d,1),Z:()=>0,Wx:d=>at(pts,d,1),Wz:d=>at(pts,d,2),W:d=>at(pts,d,1),hz:d=>at(pts,d,2)/200};
+  {const q=seq.find(x=>x.k==='cae'[n-1]);H.pinAt=q&&!dead?q.a+.02:0}
   H.ev=D.listen&&!dead&&F?seq.filter(s=>s.k==='b').pop().a-.18:0;
   if(D.dark&&!dead){const i=seq.findIndex((s,j)=>s.k==='c');H.off=F.bot-.55;H.on=seq[i+1].a+.05;H.other=seq[i+2].a-.1}
 }
@@ -561,11 +562,11 @@ function ahead(){for(let s=S.d+.24;s<S.d+2.3;s+=.02){const a=H.Wx(s)*H.Wz(s);if(
 function roof(n){S.house=n;build(n,HOUSES[n-1].good??0);HOUSES[n-1].tall=H.L-.62;S.bagk=S.below?1:0;S.br=1-(HOUSES[n-1].good??1);build(n,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...HOUSES[n-1].gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
   upProfile();ui();tell('House '+n+' of 3. Tap the letter to pocket it.',99)}
 function enter(){Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
-  for(const k of['fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
+  S.pin=0;S.tight=0;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
   tell(S.house===1?'Hold to breathe out and slide. Let go to breathe in and wedge.':'This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
 function choose(b){if(!H.F||!atFork())return;S.br=b;S.chosen=1;const d=S.d;build(S.house,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
 const learn={};
-const wedged=what=>{grunt();S.panic=Math.min(1,S.panic+.03);tell('No room to '+what+' here. You need a wider spot.',4)};
+const wedged=what=>{grunt();S.panic=Math.min(1,S.panic+.03);if(!(S.pin>0))tell('No room to '+what+' here. You need a wider spot.',4)};
 function setArm(i,v){if(S.mode!=='down'||S.out>0||S.dn[i]===v)return;if(!roomy()){wedged('move your arms');return}S.dn[i]=v;S.pose=S.dn[0]+S.dn[1];rustle();learn[v?'arm':'raise']=1;S.wait=0;ui()}
 function pose(p){if(S.mode!=='down'||S.out>0||p===S.pose)return;if(!roomy()){wedged('move your arms');return}S.dn=p===0?[0,0]:p===1?[1,0]:[1,1];S.pose=p;rustle();S.wait=0;ui()}
 function turn(dir=1){if(S.mode!=='down'||S.out>0)return;if(!roomy()){wedged('turn');return}S.tt+=dir;S.ty=0;rustle();learn.turn=1;S.wait=0;ui()}
@@ -594,13 +595,15 @@ function step(dt){
   // lungs
   if(S.out>0)S.lung=mix(S.lung,S.out>.6?0:.8,1-Math.exp(-dt*(S.out>.6?1.2:5)));
   else if(S.hold&&down&&!S.hint)S.lung=Math.max(0,S.lung-dt*(.45+S.lung*1.7));
-  else{S.phase+=dt*(.24+S.panic*.62+(S.climb?.25:0))*6.283;const want=.50+(.17+S.panic*.10)*Math.sin(S.phase);S.lung+=clamp(want-S.lung,-dt*.7,dt*(1+S.panic))}
+  else{S.phase+=dt*(.24+S.panic*.62+(S.climb?.25:0))*6.283;const cap=down?clamp((fit(S.d,0)+1.4)/5,.16,1):1;S.cap=cap;S.phase+=dt*(1-cap)*2.6;const want=Math.min(cap,.50)+(.17+S.panic*.10)*Math.min(1,cap*1.5)*Math.sin(S.phase);S.lung+=clamp(want-S.lung,-dt*.7,dt*(1+S.panic))}
   S.dl=mix(S.dl,(S.lung-ol)/dt,.25);
   const c=fit(S.d,S.lung),empty=fit(S.d+.02,0),F=H.F;
+  {let w=99;for(const o of[0,.12,.24,.38,.52])w=Math.min(w,H.Wx(S.d+o),H.Wz(S.d+o));S.tight=mix(S.tight||0,down?ss(48,36,w):0,1-Math.exp(-dt*3.5))}
+  if(down&&S.tight>.5&&c<0&&S.dl>.12&&!S.gr){S.gr=1;strain()}if(S.dl<0)S.gr=0;
   // air and fear
   const cope=S.steady?.65:1;
   if(down&&S.out<=0){
-    if(S.hint)S.air+=dt*.25;else if(S.lung<.2&&S.hold)S.air-=dt*((S.house===1?.045:.07)+S.panic*.055+S.wrs*.045);else if(S.hold)S.air-=dt*.03;else S.air+=dt*.30*(1-S.panic*.35)*(S.smoke?.55:1)*(S.climb?.45:1);
+    if(S.hint)S.air+=dt*.25;else if(S.lung<.2&&S.hold)S.air-=dt*((S.house===1?.045:.07)+S.panic*.055+S.wrs*.045);else if(S.hold)S.air-=dt*.03;else S.air+=dt*(S.cap<.6?.22:.30)*(1-S.panic*.35)*(S.smoke?.55:1)*(S.climb?.45:1);
     S.air=clamp(S.air,0,1);
     const st=S.hold&&!S.hint&&Math.abs(S.v)<.004;S.stuck=st?S.stuck+dt:Math.max(0,S.stuck-dt*2);
     const fear=(S.air<.35?.15:0)+(S.stuck>3?.035:0)+(S.lamp<.3?.022:0)+(H.dead&&S.d>F.stop+.7?.02:0)+(S.climb&&!S.below?.018:0)-((!S.hold||S.hint)&&!S.climb&&S.air>.55?.06:0);
@@ -616,7 +619,7 @@ function step(dt){
     if(S.hold){if(c>0)tv=Math.min(.11+c*.09,.42);
       if(S.lung<.45&&c<=.6&&empty>-2.6)tv=Math.max(tv,S.wrs*Math.max(.05,.12*Math.exp(Math.min(c,0)*.9)))}
     if(!H.dead&&H.L-S.d<1.08){tv=1.1;S.auto=1}
-    if(S.lis>0)tv=0;
+    if(S.lis>0||S.pin>0)tv=0;
     if(S.hint)tv=0; // you brace above a gap you don't fit, so you can't jam yourself into it
     if(F&&!S.chosen&&S.d>=F.stop)tv=0;
     if(H.dead&&S.d>=deadAt())tv=0;
@@ -678,6 +681,7 @@ function land(k){S.shake=k;thud(k);S.panic=Math.min(1,S.panic+.08*k)}
 function guide(){
   const F=H.F,cm=x=>Math.max(1,Math.round(x))+' cm',e=fit(S.d+.02,0),c=fit(S.d,S.lung);
   if(S.lis>0)return S.lis<4.6?'Someone is walking to the fireplace. Let go and stay still.':S.lis<11?'Hold until they walk away.':'They’re leaving.';
+  if(S.pin>0)return'You’re pinned. Don’t fight it. Let go, stay still and breathe until the brick lets you go.';
   if(S.taut)return S.below?'The bag is stuck in the gap under you. Hold and drag side to side to stamp it through, or look down at it and drag up to pull a present out.':'The bag is stuck in the gap above you. Hold and drag side to side to pull it through, or look up at it and drag down to take a present out.';
   if(S.climb)return F&&H.dead&&S.d>F.stop?'The fork is '+Math.max(0,S.d-F.stop).toFixed(1)+' m up.':'';
   if(H.dead&&once.dead&&S.d>F.stop+.1)return'Dead end. The way out is up. The fork is '+(S.d-F.stop).toFixed(1)+' m up. Swipe down on the left or right side, and keep your finger there to climb.';
@@ -703,7 +707,7 @@ function cue(){const c=$('cue'),t=say.textContent;let k='';
   cueA=c.animate(K[k],{duration:k==='h'?3200:k==='c'?2600:k==='w'?900:1700,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
 let guT=0;function guideOn(dt){if(S.hold&&!S.wh)S.ht=S.t;if(!S.hold&&S.wh&&S.mode==='down'){S.short=S.t-S.ht<1.6?(S.short||0)+1:0}S.wh=S.hold;if((guT-=dt)>0)return;guT=.2;cue();
   const st=$('status');show('status',S.mode==='down');if(S.mode!=='down')return;
-  const a=cap1(H.D.want)+' for '+H.D.who.split(',')[0]+(S.gifts.length?'':': lost'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+'\nbuild 6, '+Math.round(1000/ema)+' fps';if(st.textContent!==z)st.textContent=z;
+  const a=cap1(H.D.want)+' for '+H.D.who.split(',')[0]+(S.gifts.length?'':': lost'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+'\nbuild 7, '+Math.round(1000/ema)+' fps';if(st.textContent!==z)st.textContent=z;
   if(S.out>0||sayT>0)return;const t=guide();if(say.textContent!==t){say.textContent=t;said=''}}
 function happen(dt,c,empty){
   const F=H.F,n=S.house,A=ahead();
@@ -727,6 +731,11 @@ function happen(dt,c,empty){
     if(S.gt>0){S.gt-=dt;S.ghostY+=dt*.012;if(S.gt<.7&&S.lampT)S.dip=.08;if(S.gt<=0){S.ghost=0;S.dip=.3;tell('Count your hands.',5)}}
     if(S.d>H.other&&S.hold&&S.lung<.12&&first('other','You’re holding your breath. Something else isn’t.',7)){other(.2);other(2.6);other(5);S.panic=Math.min(1,S.panic+.2)}
   }
+  // once in every chimney, the brick keeps you. Resting gets you out; so, more slowly, does anything else
+  if(H.pinAt&&S.d>H.pinAt&&!once.pin&&!S.lis&&!S.taut){once.pin=1;S.pin=1;S.pinT=0;S.hold=0;S.shake=.5;thud(.45);creak(.1,.2);S.panic=Math.max(S.panic,.45);tell('You’ve stopped. The brick has you.',1.8)}
+  if(S.pin>0){S.pinT+=dt;S.pin-=dt*(S.hold||S.wrs>.2?.05:.19);if(Math.random()<dt*.5)creak(0,.07);S.panic=Math.max(S.panic,S.hold?.5:.28);
+    if(S.pin<=0){S.pin=0;S.shake=.8;S.d+=.03;crack();S.panic=Math.max(.1,S.panic-.15);tell('It lets go.',2.5)}}
+  if(n===1&&S.tight>.8&&S.cap<.5&&!S.hold)first('short','Your chest can’t open in here. Short breaths.',4);
   // someone is awake
   if(H.ev&&S.d>H.ev&&!S.lis&&!once.lis){once.lis=1;S.lis=.001;S.noise=0;S.hold=0;S.climb=0;tell('Someone’s up. Stop moving.',5);for(let i=0;i<7;i++)foot(i*.62+.3,.35+i*.09);creak(4.4)}
   if(S.lis>0){S.lis+=dt;const t=S.lis;
@@ -797,23 +806,23 @@ function size(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||
 function draw(){
   size();frame++;const out_=S.mode==="title"||S.mode==="roof";const t=S.t,m=calm?.25:1,bt=Math.exp(-S.beat*7);
   const sway=Math.sin(t*17)*S.wrs+S.side*.5,jx=(Math.sin(t*61)*S.shake*.004)*m;
-  const th=S.turn*Math.PI/2,tc=Math.cos(th),ts=Math.sin(th),fz=S.frac||0,fh=mix(H.Wz(S.d),H.Wx(S.d),fz)/200,eo=clamp(fh-.128,-.01,.066)+(S.lung-.5)*.003,lx_=sway*.010*m+jx;
+  const th=S.turn*Math.PI/2,tc=Math.cos(th),ts=Math.sin(th),fz=S.frac||0,fh=mix(H.Wz(S.d),H.Wx(S.d),fz)/200,eo=clamp(fh-mix(.125,.080,S.tight||0),-.01,mix(.075,.13,S.tight||0))+(S.lung-.5)*mix(.004,.020,S.tight||0),lx_=sway*.010*m+jx;
   let ey=-S.d+(S.lung-.5)*.008*m-(S.shake*.006*Math.abs(Math.sin(t*37)))*m,ex=H.X(S.d)+tc*lx_+ts*eo,ez=-ts*lx_+tc*eo;
   let yaw=S.yaw+th+(Math.sin(t*.9)*.006+sway*.02)*m,pit=S.pit+((S.lung-.5)*.022+bt*.0035*S.panic)*m,rol=(Math.sin(t*.6)*.008+sway*.045+S.yaw*.05)*m;
   if(out_){const k=S.k,z0=ss(0,.22,k),a=ss(.1,.45,k),b=ss(.42,1,k);ex=0;ez=mix(mix(mix(-2.45,-1.25,z0),-.42,a),.066,ss(.35,.62,k));ey=mix(mix(mix(.80,.86,z0),.92,a),-.17,b)+Math.abs(Math.sin(k*30))*.012*m*(k<.95?1:0);pit+=-(sw/sh<.82?.26:.42)*(1-z0)-.55*a*(1-b)+.18*b}
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),cr=Math.cos(rol),sr=Math.sin(rol);
   const F=[sy*cp,sp,cy*cp],R0=[cy,0,-sy],U0=[-sy*sp,cp,-cy*sp];const R=R0.map((a,i)=>a*cr+U0[i]*sr),U=U0.map((a,i)=>a*cr-R0[i]*sr);
-  const asp=sw/sh,fy=asp<.82?.60/asp:.78,zoom=1-S.panic*.05-(S.mode==='down'?(1-S.air)*.05:0);
+  const asp=sw/sh,fy=out_?(asp<.82?.60/asp:.78):(asp<.82?.66/asp:.88),zoom=1-S.panic*.05-(S.mode==='down'?(1-S.air)*.05:0);
   const pr=out_?P.r:P.s,s=pr.u;gl.useProgram(pr.p);bind(0,tW);bind(1,tA);bind(2,tP);bind(3,tN,gl.TEXTURE_3D);
   gl.uniform1i(s.uW,0);gl.uniform1i(s.uA,1);gl.uniform1i(s.uP,2);gl.uniform1i(s.uN,3);if(out_){bind(4,tT);gl.uniform1i(s.uTi,4)}
   gl.uniform2f(s.uRes,sw,sh);gl.uniform2f(s.uJit,((frame*.7549)%1)-.5,((frame*.5698)%1)-.5);gl.uniform3f(s.uE,ex,ey,ez);gl.uniformMatrix3fv(s.uM,false,[...R,...U,...F]);gl.uniform2f(s.uFov,fy*asp*zoom,fy*zoom);
-  const hw=mix(H.Wx(S.d),H.Wz(S.d),fz)/200;S.hx=[0,1].map(i=>(i?1:-1)*Math.min(hw,.25)*(S.pose===1?.40:.52));S.cam={e:[ex,ey,ez],R,U,F,fx:fy*asp*zoom,fy:fy*zoom};if(!out_){
+  const hw=mix(H.Wx(S.d),H.Wz(S.d),fz)/200;S.hx=[0,1].map(i=>(i?1:-1)*Math.min(hw,.25)*(S.pose===1?.40:.52));S.cam={e:[ex,ey,ez],R,U,F,fx:fy*asp*zoom,fy:fy*zoom,wide:1};if(!out_){
   gl.uniform4fv(s.uHd,S.h.flatMap((h,i)=>[(i?1:-1)*(Math.min(hw,.25)*(S.pose===1?.40:.52)+(i?.004:-.004)),mix(h[1],-.62,S.arm[i]),.12+(i?.07:0)+h[1]*.5,(h.lift||0)*2+(S.hold?1:0)]));
-  {const e=S.extra+S.panic*1.4,p=POSE[S.pose];S.bw=mix(S.bw||p[0],p[0],.12);S.bd=mix(S.bd||p[1],p[1],.12);gl.uniform4f(s.uB,(S.bw+e+S.lung*1.5)/200,S.lung,sway,S.sack);gl.uniform4f(s.uQ,(S.bd+e+S.lung*5)/200,S.arm[0],S.arm[1],H.dead?1:0)}
+  {const e=S.extra+S.panic*1.4,p=POSE[S.pose];S.bw=mix(S.bw||p[0],p[0],.12);S.bd=mix(S.bd||p[1],p[1],.12);gl.uniform4f(s.uB,(S.bw+e+S.lung*1.5)/200,S.lung,sway,S.in&&!S.below&&S.mode==='down'?S.sack-.15-.05*(S.tight||0)-.012*Math.sin(S.phase):S.sack);gl.uniform4f(s.uQ,(S.bd+e+S.lung*5)/200,S.arm[0],S.arm[1],H.dead?1:0)}
   gl.uniform4f(s.uT,tc,ts,fz,eo);{const A=S.mode==='down'&&S.peer>.01&&!(H.F&&!S.chosen&&atFork())?ahead():null,e=S.extra+S.panic*1.4,p=POSE[S.pose];gl.uniform4f(s.uPk,S.peer,(p[0]+e+S.lung*1.5)/200,(p[1]+e+S.lung*5)/200,A?-(A.s-S.d)-.10:0)}S.puff=mix(S.puff||0,clamp(-S.dl*1.5,0,1),.12);gl.uniform4f(s.uBe,S.yaw,Math.max(0,-Math.sin(S.pit)),S.puff*m,sway);gl.uniform4f(s.uX,-.035,S.ghostY-ey,S.ghost,S.mode==='land'||S.mode==='done'?S.gifts.length:0);
   if(H.F){const F=H.F;gl.uniform4f(s.uC,-F.top,-F.bot,.525,.265);gl.uniform4f(s.uD,F.alt[0],F.alt[1],F.alt[2],1);gl.uniform2f(s.uG,F.good?1:0,F.good?0:1)}else{gl.uniform4f(s.uD,0,0,0,0);gl.uniform4f(s.uC,9,8,0,0);gl.uniform2f(s.uG,1,0)}gl.uniform4f(s.uL,-H.L,-H.L+H.lintel,H.span,clamp(.10+S.d/8.5*.75,0,.85));
   const fl=(S.fire*(1-.75*(S.shadow||0)))*(.82+.10*Math.sin(t*9.1)+.07*Math.sin(t*23.7+1)+.06*Math.sin(t*5.3)),lamp=S.lamp*(S.flick===false?.12:1)*(S.dip>0?.15:1);
-  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.4)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,S.house*3.7,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
+  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.3)*mix(1,.80,S.tight||0)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,S.house*3.7,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb[2].f);gl.viewport(0,0,sw,sh);tri();
   const o=cur^1;gl.useProgram(P.m.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[o].f);bind(0,fb[2].t);bind(1,fb[cur].t);gl.uniform1i(P.m.u.uC,0);gl.uniform1i(P.m.u.uH,1);gl.uniform1f(P.m.u.uK,hist?.62:0);tri();cur=o;hist=true;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P.p.p);bind(0,fb[cur].t);gl.uniform1i(P.p.u.uC,0);gl.uniform2f(P.p.u.uRes,cv.width,cv.height);gl.uniform2f(P.p.u.uSrc,sw,sh);
@@ -829,11 +838,11 @@ function audio(){
   const out=ac.createGain();out.gain.value=sound?.9:0;const cp=ac.createDynamicsCompressor();out.connect(cp).connect(ac.destination);
   // a brick box forty centimetres wide: short, dense, dark
   const ir=ac.createBuffer(2,ac.sampleRate*.34,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const x=i/ac.sampleRate;l+=((Math.random()*2-1)-l)*.42;d[i]=l*Math.exp(-x*21)*(x<.0012?0:1)}}
-  const cv2=ac.createConvolver();cv2.buffer=ir;const wet=ac.createGain();wet.gain.value=.9;cv2.connect(wet).connect(out);
+  const cv2=ac.createConvolver();cv2.buffer=ir;const wet=ac.createGain();wet.gain.value=.9;const wetG=wet.gain;cv2.connect(wet).connect(out);
   const bus=ac.createGain();bus.connect(out);bus.connect(cv2);
   const nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const chan=(type,f,q,to=bus)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.loopStart=Math.random();const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ac.createGain();g.gain.value=0;s.connect(b).connect(g).connect(to);s.start(0,Math.random()*2);return{b,g}};
-  au={out,bus,nb,b1:chan('bandpass',700,1.1),b2:chan('bandpass',1900,1.6),b3:chan('lowpass',260,.6),cl:chan('bandpass',950,.8),cl2:chan('bandpass',3100,1.4),wind:chan('bandpass',330,2.2),fire:chan('lowpass',150,.7)};
+  au={out,bus,wetG,nb,b1:chan('bandpass',700,1.1),b2:chan('bandpass',1900,1.6),b3:chan('lowpass',260,.6),cl:chan('bandpass',950,.8),cl2:chan('bandpass',3100,1.4),wind:chan('bandpass',330,2.2),fire:chan('lowpass',150,.7)};
   // carol from the room below, through brick
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=.8;const mg=ac.createGain();mg.gain.value=0;const pn=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();au.pan=pn.pan||{setTargetAtTime(){}};lp.connect(mg).connect(pn).connect(out);mg.connect(cv2);au.lp=lp;au.mg=mg;au.next=ac.currentTime+1;au.i=0;
 }
@@ -844,7 +853,7 @@ function music(){while(au.next<ac.currentTime+.4){const n=TUNE[au.i++%TUNE.lengt
 const to=(p,v,k=.05)=>p.setTargetAtTime(v,ac.currentTime,k);
 function burst(f,q,g,len,type='bandpass',at=0){if(!au)return;const t=ac.currentTime+at,s=ac.createBufferSource();s.buffer=au.nb;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const e=ac.createGain();e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(b).connect(e).connect(au.bus);s.start(t,Math.random()*2,len+.02)}
 function thump(f0,f1,g,len,at=0){const t=ac.currentTime+at,o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.6);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.012);e.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(e).connect(au.out);o.start(t);o.stop(t+len+.03)}
-function heart(){if(!au||S.mode==='title')return;const g=.10+S.panic*.62+(1-S.air)*.35;thump(68,38,g,.17);thump(56,34,g*.65,.15,.24-S.bpm*.0006);try{if(S.panic>.5&&S.mode==='down')navigator.vibrate?.(12)}catch(e){}}
+function heart(){if(!au||S.mode==='title')return;const g=.10+.16*(S.tight||0)+S.panic*.62+(1-S.air)*.35;thump(68,38,g,.17);thump(56,34,g*.65,.15,.24-S.bpm*.0006);try{if(S.panic>.5&&S.mode==='down')navigator.vibrate?.(12)}catch(e){}}
 function thud(k){if(!au)return;thump(90,30,.9*k,.4);burst(300,.7,.6*k,.35,'lowpass');for(let i=0;i<9;i++)burst(1500+Math.random()*3500,3,.10*k,.03+Math.random()*.05,'bandpass',.08+Math.random()*.9)}
 function panTo(node,x){if(!ac.createStereoPanner)return node.connect(au.bus);const p=ac.createStereoPanner();p.pan.value=x;node.connect(p).connect(au.bus)}
 // a breath that isn't yours: slower, wetter, from the wrong side
@@ -853,6 +862,9 @@ function foot(at,g){if(!au)return;thump(74,40,g*.8,.22,at);burst(210,1.4,g*.35,.
 function creak(at=0,g=.13){if(!au)return;const t=ac.currentTime+at,o=ac.createOscillator(),b=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(58,t);for(let i=1;i<9;i++)o.frequency.linearRampToValueAtTime(50+Math.random()*46,t+i*.09);b.type='bandpass';b.frequency.value=620+Math.random()*300;b.Q.value=7;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.1);e.gain.linearRampToValueAtTime(0,t+.8);o.connect(b).connect(e).connect(au.bus);o.start(t);o.stop(t+.85)}
 function knock(){for(let i=0;i<3;i++){const a=i*.34;if(!au)return;thump(150,85,.28,.10,a);burst(700,3,.16,.05,'bandpass',a)}}
 function grunt(){if(!au)return;burst(330,2.2,.5,.22);burst(900,1.5,.16,.12)}
+// cloth and belt taking the strain as you breathe in against brick
+function strain(){if(!au)return;creak(0,.045+.05*S.tight);burst(240,1.1,.16*S.tight,.5,'lowpass');burst(1300,.8,.05,.35)}
+function crack(){if(!au)return;thump(120,40,.5,.25);burst(1800,1.2,.4,.06);for(let i=0;i<14;i++)burst(1200+Math.random()*4200,3,.09,.03+Math.random()*.05,'bandpass',.05+Math.random()*1.4)}
 function rustle(){for(let i=0;i<7;i++)burst(900+Math.random()*1800,.9,.16,.10+Math.random()*.1,'bandpass',i*.07)}
 function buzz(){for(let i=0;i<6;i++)burst(5200,6,.10,.02,'bandpass',i*.05+Math.random()*.04)}
 function sting(){if(!au)return;const t=ac.currentTime;for(const r of[1,33/31,31/22,16/11,2.07]){const o=ac.createOscillator(),e=ac.createGain(),b=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(196*r,t);o.frequency.linearRampToValueAtTime(203*r,t+2.2);b.type='lowpass';b.frequency.setValueAtTime(3800,t);b.frequency.exponentialRampToValueAtTime(260,t+2.2);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.085,t+.03);e.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(b).connect(e).connect(au.bus);o.start(t);o.stop(t+2.5)}}
@@ -861,7 +873,7 @@ function hear(dt){if(!au||ac.state!=='running')return;music();
   const f=S.dl,inh=Math.max(0,f),ex=Math.max(0,-f),p=S.panic,gone=S.out>.7?.3:1,wh=S.mode==='down'?1:.45;
   to(au.b1.g.gain,(inh*.34+ex*.62)*gone*wh);to(au.b1.b.frequency,inh>ex?820+inh*500:430+S.lung*380);
   to(au.b2.g.gain,(inh*.26*(1+p)+ex*.10)*gone*wh);to(au.b2.b.frequency,inh>ex?2100+p*500:1350);
-  to(au.b3.g.gain,ex*.40*gone*wh);
+  to(au.b3.g.gain,ex*(.40+.35*(S.tight||0))*gone*wh);to(au.wetG,.9+1.0*(S.tight||0),.2);
   const r=Math.abs(S.v)*2.6+S.wrs*.30+Math.abs(S.tt-S.turn)*.25,gr=.55+.45*Math.sin(S.t*31)*Math.sin(S.t*13.3);
   to(au.cl.g.gain,Math.min(.55,r*gr),.02);to(au.cl2.g.gain,Math.min(.16,r*.28*(1-gr*.5)),.02);
   const roofy=S.mode==='title'||S.mode==='roof';to(au.wind.g.gain,roofy?.30*(1-S.k*.6)*(1+.5*Math.sin(S.t*.7)):S.in&&!S.below?.012:.10*Math.exp(-S.d*.9)*(1+.5*Math.sin(S.t*.7)));to(au.wind.b.frequency,300+90*Math.sin(S.t*.43));
@@ -872,7 +884,7 @@ function hear(dt){if(!au||ac.state!=='running')return;music();
 
 // ---------- hands on the page: there are no buttons, only the picture ----------
 const kd={};let pt=null,g=null;
-const proj=w=>{const c=S.cam;if(!c)return null;const v=w.map((a,i)=>a-c.e[i]),dot=a=>a[0]*v[0]+a[1]*v[1]+a[2]*v[2],z=dot(c.F);if(z<.02)return null;return[(dot(c.R)/z/c.fx*.5+.5)*innerWidth,(.5-dot(c.U)/z/c.fy*.5)*innerHeight]};
+const proj=w=>{const c=S.cam;if(!c)return null;const v=w.map((a,i)=>a-c.e[i]),dot=a=>a[0]*v[0]+a[1]*v[1]+a[2]*v[2],z=dot(c.F);const n=c.wide?(Math.hypot(...v)+z)/2:z;if(n<.02)return null;return[(dot(c.R)/n/c.fx*.5+.5)*innerWidth,(.5-dot(c.U)/n/c.fy*.5)*innerHeight]};
 const near=(w,x,y,r)=>{const p=proj(w);return!!p&&Math.hypot(p[0]-x,p[1]-y)<r};
 // where there's no room to move an arm, pushing down on the brick lifts you instead
 const climbSide=()=>!roomy()||(H.dead&&S.d>H.F.stop+.05&&(once.dead||!S.hint));
