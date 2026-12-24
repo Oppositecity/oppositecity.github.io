@@ -5,15 +5,19 @@
 <title>Santa Claustrophobia</title>
 <meta name="claude:search" content="A first-person horror puzzle game with no buttons: you are Santa, squeezing down three brick chimneys to bring each child the thing in their letter. Breathe out to slide, drag your gloves to move your arms, look past your shoulder to turn, flick down to climb. Photoreal ray-marched brick, soot, beard and snow with synthesized sound. The bare edition of a claustrophobia game, chimney descent, caving squeeze sim.">
 <meta name="description" content="You are Santa. The chimney is 38 cm wide. Breathe out.">
-<meta property="og:title" content="Santa Claustrophobia">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/santa-claustrophobia/">
+<meta property="og:title" content="SANTA CLAUSTROPHOBIA">
 <meta property="og:description" content="You are Santa. The chimney is 38 cm wide. Breathe out.">
+<meta property="og:image" content="https://opposite.city/og/santa-claustrophobia.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <!--
-  SANTA CLAUSTROPHOBIA, unlisted test build. First person, ray-marched in
+  SANTA CLAUSTROPHOBIA, 2026-12-24. First person, ray-marched in
   fragment shaders; every sound is synthesized.
   Design rules broken here on purpose (owner's word, 2026-12-24): the brick,
   cloth and snow are realistic because the piece is a realistic simulator; the
@@ -707,7 +711,7 @@ function cue(){const c=$('cue'),t=say.textContent;let k='';
   cueA=c.animate(K[k],{duration:k==='h'?3200:k==='c'?2600:k==='w'?900:1700,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
 let guT=0;function guideOn(dt){if(S.hold&&!S.wh)S.ht=S.t;if(!S.hold&&S.wh&&S.mode==='down'){S.short=S.t-S.ht<1.6?(S.short||0)+1:0}S.wh=S.hold;if((guT-=dt)>0)return;guT=.2;cue();
   const st=$('status');show('status',S.mode==='down');if(S.mode!=='down')return;
-  const a=cap1(H.D.want)+' for '+H.D.who.split(',')[0]+(S.gifts.length?'':': lost'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+'\nbuild 7, '+Math.round(1000/ema)+' fps';if(st.textContent!==z)st.textContent=z;
+  const a=cap1(H.D.want)+' for '+H.D.who.split(',')[0]+(S.gifts.length?'':': lost'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+(/[?&]fps/.test(location.search)?'\n'+Math.round(1000/ema)+' fps':'');if(st.textContent!==z)st.textContent=z;
   if(S.out>0||sayT>0)return;const t=guide();if(say.textContent!==t){say.textContent=t;said=''}}
 function happen(dt,c,empty){
   const F=H.F,n=S.house,A=ahead();
