@@ -420,7 +420,8 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   page's `noindex`, and change the blurb, which says geostationary objects
   hold one degree of one sign; they hold one house and cross every sign daily.
   Subtitle on trial: "Towards an Astrology of Unnatural Bodies" (the live page
-  says Space Junk). The owner's to settle. Place is a city only, on purpose.
+  says Space Junk). The owner's to settle. Place is a city the viewer
+  chooses, never guessed (owner, 2026-12-23); until then it reads by sign only.
 - [x] `nimbus-next/`: distinctive and common words together, at the owner's
   word (2026-11-16). The cloud takes in turn from the words the article says
   most and the words most its own; bold marks a word that few other articles

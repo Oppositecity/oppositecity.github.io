@@ -431,11 +431,13 @@ function look(v,s){const x=v[0]-s.o[0],y=v[1]-s.o[1],z=v[2]-s.o[2],e=-s.st*x+s.c
 const COMPASS=["north","north-east","east","south-east","south","south-west","west","north-west"],dir=a=>COMPASS[Math.round(a/45)%8];
 
 /* 6. STATE */
-const CITIES=[["Los Angeles",34.05,-118.24,"America/Los_Angeles"],["Oakland",37.8,-122.27],["Vancouver",49.28,-123.12,"America/Vancouver"],["Denver",39.74,-104.99,"America/Denver"],["Phoenix",33.45,-112.07,"America/Phoenix"],["Chicago",41.88,-87.63,"America/Chicago"],["New York",40.71,-74.01,"America/New_York"],["Toronto",43.65,-79.38,"America/Toronto"],["Anchorage",61.22,-149.9,"America/Anchorage"],["Honolulu",21.31,-157.86,"Pacific/Honolulu"],["Mexico City",19.43,-99.13,"America/Mexico_City"],["Bogotá",4.71,-74.07,"America/Bogota"],["São Paulo",-23.55,-46.63,"America/Sao_Paulo"],["Lima",-12.05,-77.04,"America/Lima"],["Buenos Aires",-34.6,-58.38,"America/Argentina/Buenos_Aires"],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik"],["Dakar",14.69,-17.45,"Africa/Dakar"],["London",51.51,-.13,"Europe/London"],["Lisbon",38.72,-9.14,"Europe/Lisbon"],["Paris",48.86,2.35,"Europe/Paris"],["Berlin",52.52,13.4,"Europe/Berlin"],["Rome",41.9,12.5,"Europe/Rome"],["Athens",37.98,23.73,"Europe/Athens"],["Istanbul",41.01,28.98,"Europe/Istanbul"],["Tromsø",69.65,18.96],["Moscow",55.76,37.62,"Europe/Moscow"],["Cairo",30.04,31.24,"Africa/Cairo"],["Lagos",6.52,3.38,"Africa/Lagos"],["Nairobi",-1.29,36.82,"Africa/Nairobi"],["Johannesburg",-26.2,28.05,"Africa/Johannesburg"],["Tehran",35.69,51.39,"Asia/Tehran"],["Karachi",24.86,67.01,"Asia/Karachi"],["Mumbai",19.08,72.88,"Asia/Kolkata"],["Bangkok",13.76,100.5,"Asia/Bangkok"],["Singapore",1.35,103.82,"Asia/Singapore"],["Beijing",39.9,116.4,"Asia/Shanghai"],["Tokyo",35.68,139.69,"Asia/Tokyo"],["Perth",-31.95,115.86,"Australia/Perth"],["Sydney",-33.87,151.21,"Australia/Sydney"],["Auckland",-36.85,174.76,"Pacific/Auckland"]].map(c=>({name:c[0],lat:c[1],lon:c[2],tz:c[3]}));
+const CITIES=[["Los Angeles",34.05,-118.24],["Oakland",37.8,-122.27],["Vancouver",49.28,-123.12],["Denver",39.74,-104.99],["Phoenix",33.45,-112.07],["Chicago",41.88,-87.63],["New York",40.71,-74.01],["Toronto",43.65,-79.38],["Anchorage",61.22,-149.9],["Honolulu",21.31,-157.86],["Mexico City",19.43,-99.13],["Bogotá",4.71,-74.07],["São Paulo",-23.55,-46.63],["Lima",-12.05,-77.04],["Buenos Aires",-34.6,-58.38],["Reykjavík",64.15,-21.94],["Dakar",14.69,-17.45],["London",51.51,-.13],["Lisbon",38.72,-9.14],["Paris",48.86,2.35],["Berlin",52.52,13.4],["Rome",41.9,12.5],["Athens",37.98,23.73],["Istanbul",41.01,28.98],["Tromsø",69.65,18.96],["Moscow",55.76,37.62],["Cairo",30.04,31.24],["Lagos",6.52,3.38],["Nairobi",-1.29,36.82],["Johannesburg",-26.2,28.05],["Tehran",35.69,51.39],["Karachi",24.86,67.01],["Mumbai",19.08,72.88],["Bangkok",13.76,100.5],["Singapore",1.35,103.82],["Beijing",39.9,116.4],["Tokyo",35.68,139.69],["Perth",-31.95,115.86],["Sydney",-33.87,151.21],["Auckland",-36.85,174.76]].map(c=>({name:c[0],lat:c[1],lon:c[2]}));
 const store={get(k){try{return JSON.parse(localStorage.getItem("ephemeris."+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("ephemeris."+k,JSON.stringify(v))}catch(e){}}};
-function firstPlace(){const s=store.get("place"),k=s&&CITIES.find(c=>c.name===s.name);if(k)return{...k};let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
- let c=CITIES.find(c=>c.tz===tz);if(!c){const off=-Math.max(new Date(2026,0,1).getTimezoneOffset(),new Date(2026,6,1).getTimezoneOffset())/4;c=CITIES.filter(c=>c.tz).sort((a,b)=>Math.abs(wrap(a.lon-off))-Math.abs(wrap(b.lon-off)))[0]}return{...c,guess:1}}
-const S={frame:"house",m:1,speed:1,sim:Date.now(),place:firstPlace(),birth:"",sel:null,sector:null,tab:"bodies",cast:null,off:{},clouds:{},cloudOn:true,fetched:"",pos:[]};
+/* No city until the viewer names one. Until then the chart reads by sign only,
+   which is the same from everywhere, and says nothing about anyone's sky. */
+const NOWHERE={none:1,name:"",lat:0,lon:0};
+function firstPlace(){const s=store.get("place"),k=s&&CITIES.find(c=>c.name===s.name);return k?{...k}:NOWHERE}
+const S={frame:"sign",m:0,speed:1,sim:Date.now(),place:firstPlace(),birth:"",sel:null,sector:null,tab:"bodies",cast:null,off:{},clouds:{},cloudOn:true,fetched:"",pos:[]};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -549,16 +551,16 @@ const posW=o=>`${degs(o.lon)} ${SIGN[signOf(o.lon)]}`,degs=l=>Math.floor(mod(l)%
 const aloft=o=>o.el>=0?`${Math.round(o.el)}° up in the ${o.el>75?"sky, almost overhead":dir(o.az)}`:`below the horizon to the ${dir(o.az)}`;
 const inHouse=o=>`your ${ORD[houseOf(o.phi)]} house`;
 const far$=d=>d>AU*.05?(d/AU<10?(d/AU).toFixed(2):Math.round(d/AU))+" times the distance to the Sun":Math.round(d).toLocaleString()+" km";
-const place$=()=>S.place.name||`${S.place.lat.toFixed(1)}, ${S.place.lon.toFixed(1)}`;
+const place$=()=>S.place.name,here=()=>!S.place.none;
 function nowLine(K){
- if(S.sel&&S.sel.t==="nat"){const o=K.N[S.sel.k];return`${cap(the(S.sel.k))} is at ${posW(o)}, in ${inHouse(o)}, ${aloft(o)}.`}
+ if(S.sel&&S.sel.t==="nat"){const o=K.N[S.sel.k];return`${cap(the(S.sel.k))} is at ${posW(o)}${here()?`, in ${inHouse(o)}, ${aloft(o)}`:""}.`}
  const o=S.sel&&K.B.find(o=>o.i===S.sel.k);
  if(S.sel&&!o){const b=BODIES[S.sel.k];return b.gone?`${b.n_} came down on ${dayU(Date.parse(b.gone))}.`:b.withheld?`${b.n_} is up there. Its orbit is withheld.`:jdOf(Date.parse(b.born))>K.jd?`${b.n_} does not exist yet at this date.`:`At this date nobody could say where ${b.n_} is. A prediction for it is good for about ${b.keep} days.`}
  if(!o)return K.B.length?"Tap anything on the chart.":"At this date none of the artificial bodies can be placed. The planets can.";
- const b=o.b,k=kind(b),h=`${esc(b.n_)} is at ${posW(o)}, in ${inHouse(o)}, ${aloft(o)}. `;
+ const b=o.b,k=kind(b),h=`${esc(b.n_)} is at ${posW(o)}${here()?`, in ${inHouse(o)}, ${aloft(o)}`:""}. `;
  if(k==="fixed")return h+`It will keep this sign for longer than there will be anyone to check.`;
  if(k==="wander")return h+`It moves through the signs at the pace of a planet.`;
- if(k==="house")return h+(o.el>0?`From ${esc(place$())} it never leaves this spot in the sky.`:`From ${esc(place$())} it never rises.`);
+ if(k==="house"&&here())return h+(o.el>0?`From ${esc(place$())} it never leaves this spot in the sky.`:`From ${esc(place$())} it never rises.`);
  const u=untilSign(o,K.jd);return h+(u?`It leaves ${SIGN[signOf(o.lon)]} in ${dur(u)}.`:"")}
 function passLine(o,K){const b=o.b;if(b.f)return"";if(b.geo)return o.el>0?`Always ${Math.round(o.el)}° up in the ${dir(o.az)}, day and night. Point an arm at it and you will still be right next year.`:"Never above your horizon. It serves the other side.";
  const p=nextPass(b,K.jd);if(!p)return"It does not rise here in the next day and a half.";
@@ -584,7 +586,7 @@ function card(K){
  ${L("Ruler",`${sy(r.s,r.c)} ${r.n}: ${r.d}.`)}
  ${L("What the chart says",b.says)}
  ${L("What it can be shown to do to you",b.does)}
- ${o&&b.n?L(`From ${esc(place$())}`,passLine(o,K)):""}
+ ${o&&b.n&&here()?L(`From ${esc(place$())}`,passLine(o,K)):""}
  ${C.length?L(S.birth?"In contact with your birth chart":"In contact with",C.map(x=>`${x.a.n} ${RULERS[x.k].n}, ${x.off.toFixed(1)}° from exact, for another ${dur(x.hold)}`).join("<br>")):""}
  ${L("Orbit",orb)}
  ${b.born?L(b.made?"Made":"Launched",`${dayU(Date.parse(b.born))}, with ${launchChart(b)}. <button class="word" data-wind="${b.born}" style="text-decoration:underline;text-underline-offset:3px">Turn the sky back to then</button>`):""}
@@ -595,7 +597,7 @@ const close$=`<p style="margin-top:16px"><button data-close>Close</button></p>`;
 const row=o=>`<button class="word r" data-body="${o.i}"><span>${sy(RULERS[o.b.rule].s,RULERS[o.b.rule].c)}</span><span>${esc(o.b.n_)}</span><span class="v" data-live="${o.i}"></span></button>`;
 const thing=o=>`<button class="word r thing" data-body="${o.i}"><canvas data-draw="${o.i}" aria-hidden="true"></canvas><span>${sy(RULERS[o.b.rule].s,RULERS[o.b.rule].c)} <b>${esc(o.b.n_)}</b><br>${THING[o.b.n_]?THING[o.b.n_].d:"added by you"}<br><span data-live="${o.i}"></span></span></button>`;
 const natRow=(k)=>`<button class="word r" data-nat="${k}"><span>${sy(RULERS[k].s,RULERS[k].c)}</span><span>${RULERS[k].n}</span><span class="v" data-live="${k}"></span></button>`;
-const liveW=o=>`${degs(o.lon)} ${SIGN[signOf(o.lon)].slice(0,3)} · h${houseOf(o.phi)+1} ${o.el>=0?"up":"down"}`;
+const liveW=o=>!here()?posW(o):`${degs(o.lon)} ${SIGN[signOf(o.lon)].slice(0,3)} · h${houseOf(o.phi)+1} ${o.el>=0?"up":"down"}`;
 
 const the=k=>k==="sun"||k==="moon"?"the "+RULERS[k].n:RULERS[k].n;
 const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -605,11 +607,12 @@ function reading(K){
  const B=K.B.filter(shown),P=esc(place$()),out=[],p=t=>out.push(`<p>${t}</p>`),h=t=>out.push(`<h2>${t}</h2>`),nm=o=>`<b>${esc(o.b.n_)}</b>`;
  const near=B.filter(o=>o.b.n),up=near.filter(o=>o.el>0&&!o.b.geo).sort((a,b)=>b.el-a.el);
  if(!B.length)return"<p>Nothing artificial can be placed at this moment. The planets can, and they have never been the difficulty.</p>";
- h("What stands over you");
+ if(!here()){h("What this can't say yet");p("What is over your head, and what never leaves it, depend on where you are. Choose a city and the reading will begin there.")}
+ if(here()){h("What stands over you");
  if(up.length){const o=up[0],hh=houseOf(o.phi);p(`Over ${P}, ${num(up.length)} of the ${near.length} charted satellites ${up.length>1?"are":"is"} above the horizon and passing through. The highest is ${nm(o)}, ${aloft(o)}, in the ${ORD[hh]} house, the house of ${HOUSE[hh]}. ${THING[o.b.n_]?THING[o.b.n_].f+" ":""}${o.b.says}`)}
- else p(`Over ${P}, none of the charted satellites that move is above the horizon. It is unlikely to last ten minutes.`);
+ else p(`Over ${P}, none of the charted satellites that move is above the horizon. It is unlikely to last ten minutes.`)}
  const G=near.filter(o=>o.b.geo),gu=G.filter(o=>o.el>0),gd=G.filter(o=>o.el<=0);
- if(G.length){h("What never leaves you");p(`${gu.length?`${list(gu.map(o=>`${nm(o)} is in your ${ORD[houseOf(o.phi)]} house, ${Math.round(o.el)}° up in the ${dir(o.az)}`))}. ${gu.length>1?"They do":"It does"} not rise or set. Tonight, and on the day you move away, ${gu.length>1?"they":"it"} will be in that same place, unless someone orders otherwise. `:"No fixed satellite in this chart stands over you. "}${gd.length?`${list(gd.map(nm))} ${gd.length>1?"are":"is"} as permanently under your feet.`:""}`);
+ if(G.length&&here()){h("What never leaves you");p(`${gu.length?`${list(gu.map(o=>`${nm(o)} is in your ${ORD[houseOf(o.phi)]} house, ${Math.round(o.el)}° up in the ${dir(o.az)}`))}. ${gu.length>1?"They do":"It does"} not rise or set. Tonight, and on the day you move away, ${gu.length>1?"they":"it"} will be in that same place, unless someone orders otherwise. `:"No fixed satellite in this chart stands over you. "}${gd.length?`${list(gd.map(nm))} ${gd.length>1?"are":"is"} as permanently under your feet.`:""}`);
   p("No planet has ever kept a house. Every star changes house about every two hours. These are the first bodies in the history of the sky to hold one, and which house they hold depends only on where you live.")}
  const F=B.filter(o=>o.b.far&&o.b.far!=="roadster"),car=B.find(o=>o.b.far==="roadster");
  if(F.length){h("What never leaves its sign");const by={};F.forEach(o=>(by[SIGN[signOf(o.lon)]]=by[SIGN[signOf(o.lon)]]||[]).push(nm(o)));p(`${cap(num(F.length))} machines have left. ${Object.entries(by).map(([s,a])=>`${list(a)} ${a.length>1?"are":"is"} in ${s}`).join("; ")}, and there they stay. They are the artificial fixed stars.${car?` ${nm(car)} is in ${SIGN[signOf(car.lon)]}, and moves on in its own time.`:""}`)}
@@ -617,7 +620,7 @@ function reading(K){
  if(top){const r=RULERS[top[0]];h("The ruling function");p(`${sy(r.s,r.c)} ${r.n} has the most bodies in this chart: ${num(top[1].length)}, for ${r.d}. In a birth chart that would be the centre of gravity of a life. ${top[0]==="saturn"?"Here it means that a large share of what we have put up exists to tell people where and when they are.":""}`)}
  const C=S.clouds,tot=Object.values(C).reduce((t,c)=>t+c.length,0);
  if(tot&&!S.off.unruled){h("The unruled");let u=0,con=0;const ms=birthMs(),sun=ms!=null?natural(jdOf(ms)).sun.lon:K.N.sun.lon;for(const c in C)for(const b of C[c]){if(Math.abs(K.jd-J0-b.epoch)>b.keep)continue;const v=sat(b,K.jd);if(look(v,K.s).el>0)u++;if(Math.abs(wrap(eqLon(v)-sun))<1)con++}
-  p(`Four satellites were broken in orbit, two by weapons and two by each other. ${tot.toLocaleString()} of their pieces are still catalogued, and every one is on the chart as a speck. ${u} are above your horizon now. ${cap(num(con))} ${con===1?"is":"are"} within one degree of ${ms!=null?"your":"the"} Sun.`);
+  p(`Four satellites were broken in orbit, two by weapons and two by each other. ${tot.toLocaleString()} of their pieces are still catalogued, and every one is on the chart as a speck. ${here()?`${u} are above your horizon now. `:""}${cap(num(con))} ${con===1?"is":"are"} within one degree of ${ms!=null?"your":"the"} Sun.`);
   p("Everything else here was put up to do something. These answer to no function, and if position is influence they have exactly as much of it. The most crowded part of this chart is the part that nobody meant.")}
  const X=contacts(K),n=B.length*NAT.length;
  if(X.length){const x=X[0];h("The closest contact");p(`${nm(x.o)} is ${x.a.t} ${S.birth?"your birth "+RULERS[x.k].n:the(x.k)}, ${x.off.toFixed(1)}° from exact. ${x.o.b.rule==="unruled"?"Something with no function":`A servant of ${the(x.o.b.rule)} (${RULERS[x.o.b.rule].d})`} meets ${the(x.k)} (${RULERS[x.k].d}). It holds for another ${dur(x.hold)}.`);
@@ -638,7 +641,7 @@ const KIND={fixed:["They keep their sign","The five that left the solar system. 
  neither:["They keep neither","Everything else. The lowest cross all twelve signs in an hour and a half."]};
 function view(K){const t=S.tab;
  if(t==="reading")return`<div class="grp"><h3>Your birth</h3><div class="set"><input type="datetime-local" id="birth" aria-label="Your birth date and time" value="${S.birth}">${S.birth?`<button data-act="nobirth">Clear</button>`:""}</div><p style="margin-top:8px">${S.birth?bornLine():"Give a date and contacts are measured to your birth chart. It is not kept or sent. If you don't know the time, use noon: only the Moon will be off, by up to 7°."}</p></div>
-  <div class="grp"><h3>Cast for ${esc(place$())}, ${new Date(S.sim).toLocaleString([],{dateStyle:"medium",timeStyle:"medium"})}</h3><div class="set"><button data-act="cast">Cast again for this moment</button><button data-act="copy">Copy a line of it</button></div></div>${reading(K)}`;
+  <div class="grp"><h3>Cast for ${here()?esc(place$())+", ":""}${new Date(S.sim).toLocaleString([],{dateStyle:"medium",timeStyle:"medium"})}</h3><div class="set"><button data-act="cast">Cast again for this moment</button><button data-act="copy">Copy a line of it</button></div></div>${reading(K)}`;
  if(t==="bodies"){let h=`<div class="grp"><h3>Show the servants of</h3><div class="set">${Object.keys(RULERS).map(k=>{const n=BODIES.filter(b=>b.rule===k&&flies(b)).length;return n?`<button class="${S.off[k]?"":"on"}" aria-pressed="${!S.off[k]}" data-rule="${k}">${sy(RULERS[k].s,S.off[k]?RULERS[k].c:"#000")} ${RULERS[k].n} ${n}</button>`:""}).join("")}<button class="${S.cloudOn?"on":""}" aria-pressed="${S.cloudOn}" data-act="clouds">Fragments ${Object.values(S.clouds).reduce((t,c)=>t+c.length,0).toLocaleString()}</button></div></div>`;
   for(const k of["house","fixed","wander","neither"]){const a=K.B.filter(o=>kind(o.b)===k&&shown(o));if(a.length)h+=`<h2>${KIND[k][0]}</h2><p>${KIND[k][1]}</p>${a.map(thing).join("")}`}
   h+=`<h2>Every fragment</h2><p>Drawn as specks. Each is a catalogued piece on its own orbit.</p>${Object.entries(S.clouds).map(([g,c])=>`<p><b>${CLOUDS[g]}</b>, ${CLOUD_NOTE[g]}: ${c.length.toLocaleString()} left</p>`).join("")}`;
@@ -654,7 +657,7 @@ function view(K){const t=S.tab;
  <p><b>By sign</b> asks where a body stands against the zodiac, seen from the centre of the Earth. It is the same for everyone.</p>
  <p><b>By house</b> asks where it stands in the sky of one place. East is at the left, overhead is at the top, and the dark half is under the ground. Hollow bodies are below your horizon. The houses are Campanus: twelve equal parts of the circle that runs east, overhead, west, underfoot. The horizon used is the true one, with no allowance for hills or haze.</p>
  <p>Switch between the two and watch what stops moving.</p>
- <p>A city is as close as this needs. A house is 30° wide. Move a hundred kilometres and the planets, the probes and the fixed satellites shift by one or two degrees; a low satellite shifts by three or four on average, more when it is overhead, and it will be gone in minutes. By sign, place makes no difference at all. So the page guesses a city from your clock and never asks where you are.</p>
+ <p>A city is as close as this needs. A house is 30° wide. Move a hundred kilometres and the planets, the probes and the fixed satellites shift by one or two degrees; a low satellite shifts by three or four on average, more when it is overhead, and it will be gone in minutes. By sign, place makes no difference at all. The page does not guess. Until you choose a city it reads by sign only.</p>
  <h2>The drawings</h2><p>Each object is drawn plainly but to scale, beside a person, or a hand if it is small. White is the body. Colour is solar cells. A dashed square is a fragment nobody has seen.</p>
  <h2>Why unnatural</h2><p>Astronomers call planets and moons natural bodies. These are the others. Most are not junk: they are working, or were left as monuments, or are leaving. Unnatural is also what people used to call a sign in the sky that they feared.</p>
  <h2>Rulers</h2><p>Classical rulership goes by myth. Here it goes by what a thing is for.</p>
@@ -665,7 +668,7 @@ function view(K){const t=S.tab;
  <p>The clouds are everything still catalogued from four break-ups. The <a target="_blank" rel="noopener" href="https://sdup.esoc.esa.int/discosweb/statistics/">European Space Agency</a> counted about 47,370 tracked objects in all in November 2026.</p>
  <h2>Add a body</h2><p>Paste two-line element sets from a public catalogue and say whom they serve.</p>
  <textarea id="tle" aria-label="Two-line element sets" placeholder="NAME&#10;1 27386U ...&#10;2 27386 ..."></textarea><div class="set" style="margin-top:8px"><select id="tler" aria-label="Ruler">${Object.keys(RULERS).map(k=>`<option value="${k}"${k==="unruled"?" selected":""}>${RULERS[k].n}: ${RULERS[k].d}</option>`).join("")}</select><button data-act="tle">Add</button></div><p id="tleout" role="status"></p>`}
-function placeBox(){const p=S.place,k=CITIES.findIndex(c=>c.name===p.name);return`<div class="grp"><h3>Nearest city${p.guess?", guessed from your clock":""}</h3><div class="set"><select id="city" aria-label="Place">${k<0?`<option value="-1" selected>${esc(place$())}</option>`:""}${CITIES.map((c,i)=>`<option value="${i}"${i===k?" selected":""}>${c.name}</option>`).join("")}</select></div></div>`}
+function placeBox(){const k=CITIES.findIndex(c=>c.name===S.place.name);return`<div class="grp"><h3>${S.ask?"Whose sky? By house needs a city":here()?"City":"City: none chosen"}</h3><div class="set"><select id="city" aria-label="City"><option value="-1"${k<0?" selected":""}>${k<0?"Choose a city":"No city"}</option>${CITIES.map((c,i)=>`<option value="${i}"${i===k?" selected":""}>${c.name}</option>`).join("")}</select></div></div>`}
 function bornLine(){const ms=birthMs(),n=natural(jdOf(ms)),live=BODIES.filter(b=>b.born),older=live.filter(b=>Date.parse(b.born)<ms).sort((a,b)=>Date.parse(a.born)-Date.parse(b.born));
  return`Sun in ${SIGN[signOf(n.sun.lon)]}, Moon in ${SIGN[signOf(n.moon.lon)]}. When you were born ${older.length?`${num(older.length)} of the ${live.length} bodies charted here ${older.length>1?"were":"was"} already up${older.length<7?": "+list(older.map(b=>esc(b.n_))):""}. The rest are younger than you.`:"none of these bodies had been launched. All of them are younger than you."}`}
 
@@ -694,7 +697,8 @@ const toCard=()=>{const p=$("panel"),c=$("card");p.scrollTo({top:c.offsetTop-p.o
 function pick(s,sector,scroll){S.sel=s;S.sector=sector||null;refresh();if(scroll)toCard()}
 
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
- if(d.frame){S.frame=d.frame;S.sector=null;dirty=true;chrome();$("card").innerHTML=card(K);sketches()}
+ if(d.frame==="house"&&!here()){S.ask=true;chrome();const c=$("city");$("place").scrollIntoView({block:"start",behavior:calm?"auto":"smooth"});c.focus({preventScroll:true})}
+ else if(d.frame){S.ask=false;S.frame=d.frame;S.sector=null;dirty=true;chrome();$("card").innerHTML=card(K);sketches()}
  else if(d.speed){S.speed=+d.speed;chrome()}
  else if(d.tab){S.tab=d.tab;chrome();$("view").innerHTML=view(K);sketches();live()}
  else if(d.body)pick({t:"body",k:+d.body},null,true)
@@ -706,12 +710,12 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(d.act==="cast"||d.act==="view"){refresh()}
  else if(d.act==="clouds"){S.cloudOn=!S.cloudOn;refresh()}
  else if(d.act==="nobirth"){S.birth="";refresh()}
- else if(d.act==="copy"){const u=K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0&&shown(o)).sort((a,b)=>b.el-a.el)[0],l=(u?`${u.b.n_} is in my ${ORD[houseOf(u.phi)]} house, ${Math.round(u.el)}° up. ${u.b.says.split(". ")[0].replace(/\.?$/,".")}`:"Nothing we launched is over me at this moment.")+" https://opposite.city/ephemeris/";
+ else if(d.act==="copy"){const u=here()&&K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0&&shown(o)).sort((a,b)=>b.el-a.el)[0],l=(!here()?nowLine(K):u?`${u.b.n_} is in my ${ORD[houseOf(u.phi)]} house, ${Math.round(u.el)}° up. ${u.b.says.split(". ")[0].replace(/\.?$/,".")}`:"Nothing we launched is over me at this moment.")+" https://opposite.city/ephemeris/";
   const ok=()=>{t.textContent="Copied"};navigator.clipboard?navigator.clipboard.writeText(l).then(ok,()=>prompt("Copy this",l)):prompt("Copy this",l)}
  else if(d.act==="tle"){const got=tle($("tle").value,$("tler").value);if(got.length){BODIES.push(...got);refresh();$("tleout").textContent=`Added ${list(got.map(b=>b.n_))}. Find ${got.length>1?"them":"it"} under The objects.`}else $("tleout").textContent="No element sets found. Each needs a line beginning 1 and a line beginning 2."}
 });
 function setPlace(p){S.place=p;store.set("place",p);passMemo={};refresh()}
-document.addEventListener("change",e=>{const i=e.target.id;if(i==="city"&&+e.target.value>=0)setPlace({...CITIES[+e.target.value]});
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="city"){const c=CITIES[+e.target.value];if(c&&!here())S.frame="house";if(!c)S.frame="sign";S.ask=false;S.sector=null;setPlace(c?{...c}:NOWHERE);if(S.frame==="house")$("panel").scrollTo({top:0,behavior:calm?"auto":"smooth"})}
  else if(i==="birth"){if(!e.target.value||isFinite(new Date(e.target.value))){S.birth=e.target.value;refresh()}}});
 function tle(text,rule){const L=text.split(/\r?\n/).map(s=>s.trimEnd()).filter(Boolean),out=[];for(let i=0;i<L.length;i++){if(!/^1 /.test(L[i])||!/^2 /.test(L[i+1]||""))continue;const a=L[i],b=L[i+1],y=+a.slice(18,20),jd=Date.UTC(y<57?2000+y:1900+y,0,1)/864e5+2440587.5+parseFloat(a.slice(20,32))-1;
   const o={n_:i&&!/^[12] /.test(L[i-1])?L[i-1].trim():"Object "+a.slice(2,7).trim(),rule,i:+b.slice(8,16),raan:+b.slice(17,25),e:+("."+b.slice(26,33).trim()),argP:+b.slice(34,42),M0:+b.slice(43,51),n:+b.slice(52,63),ndot:+a.slice(33,43)||0,epoch:jd-J0,note:"Added by you.",who:"unknown",norad:+a.slice(2,7)||0};
@@ -737,7 +741,7 @@ addEventListener("resize",()=>{dirty=true;sketches()});
 
 ground(SNAP.elements,SNAP.clouds);
 const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-function begin(){K=skyAt(jdOf(S.sim));const u=K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0).sort((a,b)=>b.el-a.el)[0]||K.B.find(o=>o.b.norad===25544);if((!S.sel||S.sel.auto)&&!S.sector&&u)S.sel={t:"body",k:u.i,auto:1};refresh()}
+function begin(){if(here()){S.frame="house";S.m=1}K=skyAt(jdOf(S.sim));const u=here()&&K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0).sort((a,b)=>b.el-a.el)[0]||K.B.find(o=>o.b.norad===25544);if((!S.sel||S.sel.auto)&&!S.sector&&u)S.sel={t:"body",k:u.i,auto:1};refresh()}
 begin();requestAnimationFrame(tick);
 Promise.all([get("/ephemeris/elements.json"),get("/ephemeris/clouds.json")]).then(([e,c])=>{ground(e,c);begin()});
 document.fonts&&document.fonts.ready.then(()=>{dirty=true;sketches()});
