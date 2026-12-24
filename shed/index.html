@@ -64,9 +64,15 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 <main>
 <h1>SHED</h1>
 <p class="sub">Every word of a text beat other words. The text runs on one line. Above each word stand the likelier words it passed over; below it hang the words it beat.</p>
+<section class="sec" aria-labelledby="hOut">
+<h2 id="hOut">The weave: what comes out</h2>
+<div id="weave" role="group" aria-label="the weave: each word of the text with the likelier words above it and the words it beat below it"><div id="cols"></div></div>
+<p id="read" aria-live="polite"></p>
+<p id="risks"></p>
+</section>
 <div id="top">
 <section class="sec" aria-labelledby="hIn">
-<h2 id="hIn">In: the text</h2>
+<h2 id="hIn">The text: what goes in</h2>
 <p class="hint">Pick a text, or write your own in the box and read it.</p>
 <div class="row" id="presets" aria-label="texts"></div>
 <textarea id="ownText" aria-label="the text being read" placeholder="Type or paste a text here"></textarea>
@@ -85,12 +91,7 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 <p class="hint" id="lensNote">No colour: every word is white.</p>
 </section>
 </div>
-<section class="sec" aria-labelledby="hOut">
-<h2 id="hOut">Out: the weave</h2>
-<p id="risks"></p>
-<div id="weave" role="group" aria-label="the weave: each word of the text with the likelier words above it and the words it beat below it"><div id="cols"></div></div>
-<p id="read" aria-live="polite"></p>
-</section>
+
 </main>
 
 <script src="/shared/lm.js"></script>
@@ -107,6 +108,7 @@ function nameOf(id){ if(names&&names[id]!=null) return names[id]; if(presetNames
 function shown(s){ if(s==null) return '?'; if(s.indexOf('\n')>=0) return '\u00b6'; if(s.trim()==='') return '\u2423'; return s.trim(); }
 function letters(s){ return /[A-Za-z\u00c0-\u024f]/.test(s||''); }
 function pct(p){ if(p==null) return '?'; if(p>=0.1) return Math.round(p*100)+'%'; if(p>=0.001) return (p*100).toFixed(1)+'%'; return 'under 0.1%'; }
+function compact(n){ n=Math.round(n); if(n>=1e4) return Math.round(n/1e3)+'k'; if(n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'k'; return String(n); }
 function num(n){ return Math.round(n).toLocaleString('en-US'); }
 function bits(p){ return p>0?-Math.log2(p):Infinity; }
 function say(t){ $('status').textContent=t; }
@@ -159,11 +161,11 @@ function paint(){
       var ab=c.above, show=ab.length<=UP-1?ab:ab.slice(0,UP-2);
       show.forEach(function(e){ up.appendChild(altButton(e,s)); });
       if(ab.length>show.length||c.deep){ var m=document.createElement('div'); m.className='more';
-        var hidden=c.rank-1-show.length; m.textContent='+'+num(hidden)+' likelier'; up.appendChild(m); }
+        var hidden=c.rank-1-show.length; m.textContent='+'+compact(hidden)+' likelier'; m.title=num(hidden)+' likelier words'; up.appendChild(m); }
       // below: the words it beat, as many rows as log2 of the words in play, then the count
       c.below.slice(0,c.tail).forEach(function(e){ dn.appendChild(altButton(e,s)); });
-      if(c.deep){ var bt=document.createElement('div'); bt.className='inplay'; bt.textContent='beat '+num((c.f.total||VOCAB)-c.rank)+' others'; dn.appendChild(bt); }
-      var ip=document.createElement('div'); ip.className='inplay'; ip.textContent=num(c.inPlay)+' in play'; dn.appendChild(ip);
+      if(c.deep){ var bt=document.createElement('div'); bt.className='inplay'; bt.textContent='beat '+compact((c.f.total||VOCAB)-c.rank)+' more'; bt.title='beat '+num((c.f.total||VOCAB)-c.rank)+' other tokens'; dn.appendChild(bt); }
+      var ip=document.createElement('div'); ip.className='inplay'; ip.textContent=compact(c.inPlay)+' in play'; ip.title=num(c.inPlay)+' words in play'; dn.appendChild(ip);
     }
     var tw=document.createElement('button'); tw.type='button'; tw.className='tw'; tw.dataset.slot=s;
     var w=shown(nameOf(doc.ids[s])); tw.textContent=w; var tc=colourOf(w); if(tc&&s!==at) tw.style.color=tc;
