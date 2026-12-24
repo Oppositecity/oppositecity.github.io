@@ -20,7 +20,7 @@ H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
 http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:8765/loom/'
+URL = 'http://127.0.0.1:8765/loom/rungs/'
 lines, fails = [], 0
 
 

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>SHED</title>
+<meta name="description" content="Every word of a text beat other words. The text runs on one line; above each word stand the likelier words it passed over, below it hang the words it beat.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<!-- SHED (name proposed in chat, 2026-12-24): the rebuild of LOOM as one picture.
+     A shed is the gap in a loom that the thread passes through.
+     The weave: the text runs left to right on one line. Each word of it is a
+     column. Above the line stand the words GPT-2 thought likelier at that
+     spot, best at the top; below it hang the words it beat, best first. So a
+     tall stack above a word means the text took a risk there, and a long tail
+     below means the moment was open. Nothing is placed for looks: height is
+     rank, the tail's length is how many words were in play (log2), and colour
+     appears only when a lens is chosen, marking words that score 60 or more on
+     it. Tap a word in a column to put it into the text; the line re-reads from
+     there. The six-rung LOOM is kept at /loom/rungs/. -->
+<style>
+:root{--essence:#ff8a65;--feeling:#ffe14d;--body:#4dd9ff;--substance:#8cff6a;--life:#c99bff;--moral:#ff7ad1;--row:19px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:#fff}
+body{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;overflow-x:clip}
+main{max-width:1500px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right)) 40px max(10px,env(safe-area-inset-left))}
+h1{font-size:13px;font-weight:700;letter-spacing:.5em;margin:0 0 2px}
+h2{font-size:14px;font-weight:700;letter-spacing:.04em;margin:0 0 4px}
+.sub,.hint{font-size:13px;margin:0 0 8px;max-width:70ch}
+.sec{border:1px solid #fff;padding:10px 12px 12px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.lab{font-size:13px;letter-spacing:.06em}
+.pair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.w,select.w{font:inherit;font-size:13px;letter-spacing:.05em;background:#000;color:#fff;line-height:1.3;border:1px solid #fff;border-radius:0;padding:.3em .65em;cursor:pointer}
+button.w.on,button.w[aria-pressed="true"]{background:#fff;color:#000}
+button.w:disabled{cursor:default;border-style:dashed}
+select.w{appearance:none;-webkit-appearance:none;max-width:16em}
+textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;border:1px solid #fff;border-radius:0;font:inherit;font-size:16px;padding:8px 10px;resize:vertical;margin:0 0 6px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#credit,#status,#read,#risks{font-size:13px;margin:0 0 6px;min-height:1.5em}
+#read{white-space:pre-wrap}
+#begin{display:none}#begin.need{display:inline-block}
+/* the weave */
+#weave{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:4px -12px 8px;padding:0 12px 6px;scrollbar-color:#fff #000}
+#cols{display:flex;align-items:stretch;width:max-content}
+.col{display:flex;flex-direction:column;padding:0 7px;max-width:13ch}
+.up,.dn{display:flex;flex-direction:column;overflow:hidden}
+.up{height:calc(var(--row) * 9);justify-content:flex-end}
+.dn{height:calc(var(--row) * 11);justify-content:flex-start}
+.alt,.tw{font:inherit;background:none;border:0;color:#fff;padding:0;margin:0;text-align:left;white-space:pre;overflow:hidden;text-overflow:ellipsis;cursor:pointer;line-height:var(--row);height:var(--row)}
+.alt{font-size:13px}
+.more,.inplay{font-size:11px;line-height:var(--row);height:var(--row);white-space:nowrap}
+.tw{font-size:17px;font-weight:700;height:calc(var(--row) + 10px);line-height:calc(var(--row) + 10px)}
+.col.on .tw{background:#fff;color:#000}
+.col.stale .up,.col.stale .dn{visibility:hidden}
+.risk{font:inherit;font-size:13px;background:none;border:0;color:#fff;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:900px){#top{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,1fr);column-gap:14px;align-items:start}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>SHED</h1>
+<p class="sub">Every word of a text beat other words. The text runs on one line. Above each word stand the likelier words it passed over; below it hang the words it beat.</p>
+<section class="sec" aria-labelledby="hOut">
+<h2 id="hOut">The weave: what comes out</h2>
+<div id="weave" role="group" aria-label="the weave: each word of the text with the likelier words above it and the words it beat below it"><div id="cols"></div></div>
+<p id="read" aria-live="polite"></p>
+<p id="risks"></p>
+</section>
+<div id="top">
+<section class="sec" aria-labelledby="hIn">
+<h2 id="hIn">The text: what goes in</h2>
+<p class="hint">Pick a text, or write your own in the box and read it.</p>
+<div class="row" id="presets" aria-label="texts"></div>
+<textarea id="ownText" aria-label="the text being read" placeholder="Type or paste a text here"></textarea>
+<div class="row"><button class="w" id="readOwn" type="button" disabled>this is the text being read</button><button class="w" id="begin" type="button">begin</button></div>
+<p id="credit"></p>
+<p id="status" aria-live="polite"></p>
+</section>
+<section class="sec" aria-labelledby="hHow">
+<h2 id="hHow">How to read it</h2>
+<p class="hint">GPT-2 small read the text one word at a time and gave every word in its vocabulary a chance. Tap a word on the line to see its numbers. Tap a word in a column to put it into the text; the line re-reads from there.</p>
+<div class="row">
+  <span class="pair"><span class="lab">colour</span>
+  <select class="w" id="lens" aria-label="colour words by a lens"><option value="">none</option></select></span>
+  <button class="w" id="undo" type="button" disabled>undo (0)</button>
+</div>
+<p class="hint" id="lensNote">No colour: every word is white.</p>
+</section>
+</div>
+
+</main>
+
+<script src="/shared/lm.js"></script>
+<script src="/shared/lenses.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var BOS=50256, VOCAB=50257, UP=9, DN=11;
+var engine=lm.create(), info=null, names=null, presetNames=null;
+var presets=[], doc=null, at=-1, lens='', lexReady=false, lexLoading=null, undoStack=[], pending=null, reading=false;
+
+function nameOf(id){ if(names&&names[id]!=null) return names[id]; if(presetNames&&presetNames[id]!=null) return presetNames[id]; return null; }
+function shown(s){ if(s==null) return '?'; if(s.indexOf('\n')>=0) return '\u00b6'; if(s.trim()==='') return '\u2423'; return s.trim(); }
+function letters(s){ return /[A-Za-z\u00c0-\u024f]/.test(s||''); }
+function pct(p){ if(p==null) return '?'; if(p>=0.1) return Math.round(p*100)+'%'; if(p>=0.001) return (p*100).toFixed(1)+'%'; return 'under 0.1%'; }
+function compact(n){ n=Math.round(n); if(n>=1e4) return Math.round(n/1e3)+'k'; if(n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'k'; return String(n); }
+function num(n){ return Math.round(n).toLocaleString('en-US'); }
+function bits(p){ return p>0?-Math.log2(p):Infinity; }
+function say(t){ $('status').textContent=t; }
+/* GPT-2 splits some words into pieces (" Imm" "ort" "ality"). A piece that carries on a word is not a
+   choice of its own in the same way, so the risk list leaves it out and names the first piece with the rest
+   of its word in brackets: Imm(ortality). The line still shows every piece, since each is a column. */
+function isCont(s){ if(s<2) return false; var a=nameOf(doc.ids[s-1])||'', b=nameOf(doc.ids[s])||''; return /^[A-Za-z\u00c0-\u024f]/.test(b)&&/[A-Za-z\u00c0-\u024f]$/.test(a); }
+function wordLabel(s){ var w=shown(nameOf(doc.ids[s])), rest=''; for(var k=s+1;k<doc.ids.length&&isCont(k);k++) rest+=nameOf(doc.ids[k])||''; return rest?w+'('+rest+')':w; }
+function fieldAt(s){ return doc&&doc.fields?doc.fields[s-1]:null; }   // the field that slot s was drawn from
+
+/* the column at slot s: alternatives merged by spelling (" the" and "the" are one word), best first,
+   and where the word that stood sits among them. Its rank is its place in that list; past the 512
+   tokens the model hands back, it is the token's own rank over the whole vocabulary. */
+function column(s){
+  var f=fieldAt(s); if(!f) return null;
+  var took=doc.ids[s], tk=(shown(nameOf(took))||'').toLowerCase(), map=new Map(), list=[];
+  for(var i=0;i<f.top.length;i++){
+    var id=f.top[i], nm=nameOf(id); if(nm==null) continue;
+    var k=shown(nm).toLowerCase(), e=map.get(k);
+    if(!e){ e={key:k,text:shown(nm),id:id,p:0}; map.set(k,e); list.push(e); }
+    e.p+=f.ps[i];
+  }
+  list.sort(function(a,b){ return b.p-a.p; });
+  var r=-1; for(var j=0;j<list.length;j++) if(list[j].key===tk){ r=j; break; }
+  var entry=r>=0?list[r]:null, rank=r>=0?r+1:f.takenRank;
+  if(entry) list.splice(r,1);
+  var inPlay=Math.pow(2,f.entropy);
+  return {s:s,f:f,word:shown(nameOf(took)),rank:rank,p:entry?entry.p:f.takenP,deep:r<0,above:list.slice(0,Math.max(0,rank-1)),below:r>=0?list.slice(r):list.slice(Math.max(0,rank-1)),inPlay:inPlay,
+    tail:Math.max(1,Math.min(DN-1,Math.ceil(Math.log2(Math.max(2,inPlay)))))};
+}
+
+/* ---------- the weave ---------- */
+function scoreOf(w){ if(!lens||!lexReady||!letters(w)) return null; return lenses.score(lenses.look(w),lens); }
+function colourOf(w){ var v=scoreOf(w); if(v==null||v<60) return null; var a=lenses.axis(lens); return a?lenses.FAMILY_COLOUR[a.family]:null; }
+function altButton(e,s){
+  var b=document.createElement('button'); b.type='button'; b.className='alt'; b.textContent=e.text; b.dataset.slot=s; b.dataset.id=e.id;
+  b.title=e.text+': '+pct(e.p); var c=colourOf(e.text); if(c) b.style.color=c;
+  b.setAttribute('aria-label','put \u201c'+e.text+'\u201d in place of the word at slot '+s+' ('+pct(e.p)+')');
+  return b;
+}
+function paint(){
+  var box=$('cols'); box.textContent='';
+  if(!doc) return;
+  for(var s=1;s<doc.ids.length;s++){
+    var c=column(s), col=document.createElement('div'); col.className='col'+(s===at?' on':'')+(c?'':' stale'); col.dataset.slot=s;
+    var up=document.createElement('div'); up.className='up';
+    var dn=document.createElement('div'); dn.className='dn';
+    if(c){
+      // above: the likelier words, best at the top; past eight, a count stands just above the word
+      var ab=c.above, show=ab.length<=UP-1?ab:ab.slice(0,UP-2);
+      show.forEach(function(e){ up.appendChild(altButton(e,s)); });
+      if(ab.length>show.length||c.deep){ var m=document.createElement('div'); m.className='more';
+        var hidden=c.rank-1-show.length; m.textContent='+'+compact(hidden)+' likelier'; m.title=num(hidden)+' likelier words'; up.appendChild(m); }
+      // below: the words it beat, as many rows as log2 of the words in play, then the count
+      c.below.slice(0,c.tail).forEach(function(e){ dn.appendChild(altButton(e,s)); });
+      if(c.deep){ var bt=document.createElement('div'); bt.className='inplay'; bt.textContent='beat '+compact((c.f.total||VOCAB)-c.rank)+' more'; bt.title='beat '+num((c.f.total||VOCAB)-c.rank)+' other tokens'; dn.appendChild(bt); }
+      var ip=document.createElement('div'); ip.className='inplay'; ip.textContent=compact(c.inPlay)+' in play'; ip.title=num(c.inPlay)+' words in play'; dn.appendChild(ip);
+    }
+    var tw=document.createElement('button'); tw.type='button'; tw.className='tw'; tw.dataset.slot=s;
+    var w=shown(nameOf(doc.ids[s])); tw.textContent=w; var tc=colourOf(w); if(tc&&s!==at) tw.style.color=tc;
+    tw.setAttribute('aria-label','slot '+s+': '+w+(c?', rank '+num(c.rank):''));
+    col.appendChild(up); col.appendChild(tw); col.appendChild(dn); box.appendChild(col);
+  }
+  risks(); readout();
+}
+function risks(){
+  var R=$('risks'); R.textContent='';
+  if(!doc) return;
+  var cs=[]; for(var s=1;s<doc.ids.length;s++){ var c=column(s); if(c&&letters(c.word)&&!isCont(s)) cs.push(c); }
+  if(!cs.length){ R.textContent=reading?'reading\u2026':''; return; }
+  var mean=cs.reduce(function(a,c){ return a+bits(c.p); },0)/cs.length;
+  cs.sort(function(a,b){ return b.rank-a.rank; });
+  R.appendChild(document.createTextNode('Where it took risks (most likelier words passed over): '));
+  cs.slice(0,5).forEach(function(c,i){
+    var b=document.createElement('button'); b.type='button'; b.className='risk'; b.textContent=wordLabel(c.s)+' ('+num(c.rank)+')';
+    b.onclick=function(){ select(c.s,true); }; R.appendChild(b); if(i<Math.min(5,cs.length)-1) R.appendChild(document.createTextNode(', '));
+  });
+  var top=cs.filter(function(c){ return c.rank===1; }).length;
+  R.appendChild(document.createTextNode('. '+top+' of '+cs.length+' words were the model\u2019s first pick; on average a word carried '+mean.toFixed(1)+' bits of surprise.'));
+}
+function readout(){
+  var D=$('read');
+  if(!doc||at<1){ D.textContent='Tap a word on the line to see its numbers.'; return; }
+  var c=column(at);
+  if(!c){ D.textContent='\u201c'+shown(nameOf(doc.ids[at]))+'\u201d: this part of the text changed and has not been re-read yet.'; return; }
+  var s=(isCont(at)?'This piece carries on the word '+wordLabel(at-1).replace(/\(.*$/,'')+'\u2026 ':'')+'\u201c'+c.word+'\u201d'+(at+1<doc.ids.length&&isCont(at+1)?', the first piece of \u201c'+wordLabel(at).replace(/[()]/g,'')+'\u201d,':'')+' stood at rank '+num(c.rank)+(c.deep?' of '+num(c.f.total||VOCAB)+' tokens':'')+': '+pct(c.p)+', '+bits(c.p).toFixed(1)+' bits of surprise, with '+num(c.inPlay)+' words in play.';
+  if(c.rank>1) s+='\n'+(c.rank===2?'One likelier word was':num(c.rank-1)+' likelier words were')+' passed over, led by '+c.above.slice(0,3).map(function(e){ return '\u201c'+e.text+'\u201d ('+pct(e.p)+')'; }).join(', ')+'.';
+  else s+='\nIt was the model\u2019s first pick.';
+  if(c.deep) s+='\nIt beat the other '+num((c.f.total||VOCAB)-c.rank)+' tokens.';
+  else if(c.below.length) s+='\nIt beat '+c.below.slice(0,3).map(function(e){ return '\u201c'+e.text+'\u201d'; }).join(', ')+' and the rest.';
+  if(lens&&lexReady){ var v=scoreOf(c.word), a=lenses.axis(lens); s+='\n'+a.label+': '+(v==null?'unrated (no study rated this word)':Math.round(v)+' of 100'); }
+  D.textContent=s;
+}
+function select(s,centre){
+  at=s; var cols=$('cols').children;
+  for(var i=0;i<cols.length;i++){ var on=+cols[i].dataset.slot===s; cols[i].classList.toggle('on',on);
+    var tw=cols[i].querySelector('.tw'); var c=colourOf(tw.textContent); tw.style.color=on?'':(c||''); }
+  if(centre){ var el=$('cols').querySelector('.col[data-slot="'+s+'"]'), wv=$('weave');
+    if(el) wv.scrollLeft=Math.max(0,el.offsetLeft-wv.clientWidth/2+el.offsetWidth/2); }
+  readout();
+}
+$('cols').addEventListener('click',function(e){
+  var t=e.target.closest('button'); if(!t) return;
+  var s=+t.dataset.slot;
+  if(t.classList.contains('tw')) select(s,false);
+  else if(t.classList.contains('alt')) swap(s,+t.dataset.id);
+});
+
+/* ---------- swapping a word in ---------- */
+function setUndo(){ var b=$('undo'); b.disabled=!undoStack.length; b.textContent='undo ('+undoStack.length+')'; }
+function textOf(ids){ return ids.slice(1).map(function(id){ return nameOf(id)||''; }).join(''); }
+function swap(s,id){
+  if(reading){ say('Wait for the reading to finish, then swap.'); return; }
+  undoStack.push({ids:doc.ids.slice(),fields:doc.fields.slice(),text:doc.text,at:at,title:doc.title,credit:doc.credit}); setUndo();
+  var was=shown(nameOf(doc.ids[s]));
+  doc.ids=doc.ids.slice(); doc.ids[s]=id;
+  doc.fields=doc.fields.slice(0,s).concat(new Array(doc.ids.length-1-s).fill(null)); // fields at or after s were drawn after the old word
+  doc.text=textOf(doc.ids); doc.title='your own'; markPreset(-1); $('credit').textContent='';
+  $('ownText').value=doc.text; ownState(); at=s; paint(); select(s,false);
+  say('Put \u201c'+shown(nameOf(id))+'\u201d in place of \u201c'+was+'\u201d. The words after it need re-reading.');
+  reread(s);
+}
+function reread(from){
+  if(from>=doc.ids.length-1){ say(''); paint(); return; }
+  if(!info){ pending=function(){ reread(from); }; need('Re-reading the words after a swap needs the model.'); return; }
+  var d=doc; reading=true; say('re-reading from the swap\u2026');
+  engine.fields(d.ids,from,function(fs,upto,of){ if(doc!==d) return; fs.forEach(function(f){ if(f.at<d.fields.length) d.fields[f.at]=f; }); say('re-reading: '+upto+' of '+of+' tokens'); paint(); select(at,false); })
+    .then(function(){ reading=false; if(doc===d){ say(''); paint(); select(at,false); } })
+    .catch(function(e){ reading=false; say('The re-reading did not work: '+e.message); });
+}
+$('undo').onclick=function(){
+  if(!undoStack.length||reading) return;
+  var u=undoStack.pop(); setUndo();
+  doc.ids=u.ids; doc.fields=u.fields; doc.text=u.text; doc.title=u.title; doc.credit=u.credit; $('ownText').value=doc.text; $('credit').textContent=doc.credit||'';
+  var i=presets.findIndex(function(p){ return p.text===doc.text; }); markPreset(i);
+  ownState(); paint(); select(u.at,true); say('Undone.');
+};
+
+/* ---------- the model ---------- */
+function need(why){
+  var b=$('begin'); b.classList.add('need');
+  engine.saved().then(function(s){ b.textContent=s?'begin: GPT-2 small is already saved here':'begin: download GPT-2 small, '+engine.sizeMB+' MB'; });
+  say(why+' It runs in this tab; nothing you type leaves your device.');
+}
+$('begin').onclick=function(){
+  var b=$('begin'); b.disabled=true;
+  engine.load(function(m){ if(m.type==='progress') say('downloading GPT-2 small, '+Math.round(m.got/1048576)+' of '+Math.round(m.total/1048576)+' MB'); else say(m.text); })
+    .then(function(i){ info=i; names=i.names; b.classList.remove('need'); b.disabled=false; say(i.cached?'the model is ready (it was already saved here)':'the model is ready and saved in this browser'); ownState();
+      if(pending){ var p=pending; pending=null; p(); } })
+    .catch(function(e){ b.disabled=false; say('The model would not load: '+e.message); });
+};
+
+/* ---------- texts ---------- */
+function setDoc(d,open){
+  doc=d; undoStack=[]; setUndo();
+  if($('ownText').value!==d.text) $('ownText').value=d.text; ownState();
+  at=-1; paint();
+  // open on the word that passed over the most likelier words, so the page starts on something worth seeing
+  var best=-1, br=0; for(var s=1;s<d.ids.length;s++){ var c=column(s); if(c&&letters(c.word)&&!isCont(s)&&c.rank>br){ br=c.rank; best=s; } }
+  if(open!==false&&best>0) select(best,true);
+}
+function readText(text,title,credit){
+  if(!info){ pending=function(){ readText(text,title,credit); }; need('Reading your text needs the model.'); return; }
+  reading=true; say('reading\u2026');
+  engine.encode(text).then(function(ids){
+    ids=[BOS].concat(ids);
+    if(ids.length<2) throw new Error('the text is empty');
+    if(ids.length>info.C) throw new Error('the text is '+(ids.length-1)+' tokens; the model reads '+(info.C-1)+' at most');
+    var d={title:title,credit:credit||'',text:text,ids:ids,fields:new Array(ids.length-1).fill(null)};
+    setDoc(d,false);
+    return engine.fields(ids,0,function(fs,upto,of){ if(doc!==d) return; fs.forEach(function(f){ if(f.at<d.fields.length) d.fields[f.at]=f; }); say('reading: '+upto+' of '+of+' tokens'); paint(); })
+      .then(function(){ reading=false; if(doc===d){ say(''); setDoc(d); } });
+  }).catch(function(e){ reading=false; say('That did not work: '+e.message); });
+}
+function paintPresets(){
+  var row=$('presets'); row.textContent='';
+  presets.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.className='w'; b.textContent=p.title; b.onclick=function(){ openPreset(i); }; row.appendChild(b); });
+  var o=document.createElement('button'); o.type='button'; o.className='w'; o.id='ownB'; o.textContent='your own';
+  o.onclick=function(){ markPreset(-1); $('ownText').value=''; $('credit').textContent=''; ownState(); $('ownText').focus(); }; row.appendChild(o);
+}
+function markPreset(i){ var bs=$('presets').querySelectorAll('.w'); for(var k=0;k<bs.length;k++){ var on=k===i||(i===-1&&bs[k].id==='ownB'); bs[k].classList.toggle('on',on); bs[k].setAttribute('aria-pressed',on); } }
+function openPreset(i){
+  var p=presets[i]; markPreset(i); $('credit').textContent=p.credit; presetNames=p.names||presetNames;
+  if(p.fields){ setDoc({title:p.title,credit:p.credit,text:p.text,ids:p.ids,fields:p.fields.slice(0,p.ids.length-1)}); return; }
+  readText(p.text,p.title,p.credit);
+}
+function ownState(){
+  var t=$('ownText').value, b=$('readOwn');
+  if(!t.trim()){ b.disabled=true; b.textContent='type a text to read it'; return; }
+  if(doc&&t===doc.text){ b.disabled=true; b.textContent='this is the text being read'; return; }
+  b.disabled=false; b.textContent=info?'read this text':'read this text (loads GPT-2 first)';
+}
+$('ownText').addEventListener('input',function(){ if(!doc||this.value!==doc.text){ markPreset(-1); $('credit').textContent=''; } ownState(); });
+$('readOwn').onclick=function(){ var t=$('ownText').value; if(!t.trim()) return; $('credit').textContent=''; readText(t,'your own',''); };
+
+/* ---------- colour by a lens ---------- */
+function fillLens(){
+  var s=$('lens'), keep=lens; s.textContent='';
+  var o=document.createElement('option'); o.value=''; o.textContent='none'; s.appendChild(o);
+  if(!lexReady){ var l=document.createElement('option'); l.value='concreteness'; l.textContent='a lens (loads the lexicon)'; s.appendChild(l); s.value=keep&&keep!=='concreteness'?'':keep; return; }
+  var fams={}; lenses.axes.forEach(function(a){ (fams[a.family]=fams[a.family]||[]).push(a); });
+  Object.keys(fams).forEach(function(fm){ var g=document.createElement('optgroup'); g.label=fm;
+    fams[fm].forEach(function(a){ var op=document.createElement('option'); op.value=a.key; op.textContent=a.label; g.appendChild(op); }); s.appendChild(g); });
+  s.value=keep;
+}
+function lensNote(){
+  var N=$('lensNote');
+  if(!lens){ N.textContent='No colour: every word is white.'; return; }
+  if(!lexReady){ N.textContent='Loading the lexicon (2.7 MB)\u2026'; return; }
+  var a=lenses.axis(lens); N.textContent='Coloured: words that score 60 or more out of 100 on '+a.label+' ('+a.family+'). White: lower, or not rated by any study.';
+  N.style.color='';
+}
+$('lens').addEventListener('change',function(){
+  lens=this.value; lensNote();
+  if(!lens){ paint(); select(at,false); return; }
+  if(!lexLoading) lexLoading=lenses.load('/prism/lex.txt').then(function(){ lexReady=true; fillLens(); });
+  lexLoading.then(function(){ lensNote(); paint(); select(at,false); },function(e){ lexLoading=null; $('lensNote').textContent='The lexicon would not load: '+e.message; });
+});
+
+/* ---------- start ---------- */
+fillLens();
+var FALLBACK=[{title:'Dickinson',credit:'Emily Dickinson, \u201cThe Chariot\u201d, Poems (1890), first stanza as printed then',text:'Because I could not stop for Death,\nHe kindly stopped for me;\nThe carriage held but just ourselves\nAnd Immortality.'}];
+fetch('/loom/presets.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(j){ presets=j.presets; paintPresets(); openPreset(0); })
+  .catch(function(){ presets=FALLBACK; paintPresets(); openPreset(0); });
+// for headless checks
+window.__shed={get doc(){return doc;},get at(){return at;},column:column,swap:swap,select:select,get reading(){return reading;},get undo(){return undoStack.length;}};
+})();
+</script>
+</body>
+</html>
