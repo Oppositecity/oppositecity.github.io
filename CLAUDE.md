@@ -26,11 +26,13 @@ them: for one task, for one piece, or for good. The design rules are included.
   look on a phone and a laptop before the next one starts. When the owner
   asks for a batch ("do it all"), work through it and give one summary at
   the end: still one commit per surface.
-- Pushing. Anything that changes a live, listed piece is pushed only when
-  the owner says so. Unlisted things may be pushed and merged without asking
-  (standing permission, 2026-11-16): previews in `-next` folders, `/yard/`,
-  `/edit/`, `scripts/`, `shared/` files not yet used by a live piece, and
-  this file. Say afterwards what went up.
+- Pushing (owner, 2026-12-24: "push always ... only don't push if there are
+  safety concerns, otherwise let's iterate live"). A change the owner asked
+  for goes live once its checks pass, listed pieces included, without asking
+  again. Say afterwards what went up. Stop and ask only for a safety concern:
+  something that could expose private data or keys, delete work, cost money,
+  or harm a visitor. Every change still arrives as its own merged pull
+  request, so it can be reverted alone.
 - If a pushed fix looks wrong live, revert that one commit; do not patch on
   top of it.
 - Never put the owner's personal name in any page, file or commit message.
