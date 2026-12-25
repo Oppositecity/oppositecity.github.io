@@ -121,6 +121,12 @@ input[type=range]::-moz-range-thumb{
 
 .note{font-size:12px;line-height:1.7;color:var(--dim);max-width:34em}
 .note b{color:var(--ice);font-weight:700}
+/* the shared recorder (/shared/sound.js) */
+#rec{gap:8px}
+#rec button{background:transparent;border:1px solid currentColor;padding:.3em .65em}
+#rec button:hover{background:var(--panel)}
+#rec button[aria-pressed=true]{background:var(--ice);color:var(--void)}
+#rec .oc-say{font-size:12px;color:var(--ice);flex-basis:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <style id="controls-box">
@@ -129,6 +135,7 @@ input[type=range]::-moz-range-thumb{
 :is(button.item){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 :is(button.item):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#eaf6f4!important;color:#0b1416!important}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -192,6 +199,11 @@ input[type=range]::-moz-range-thumb{
           <button type="button" id="handsBtn" aria-pressed="true">hands on</button>
         </div>
         <button type="button" id="clearBtn">turn all rings off</button>
+      </div>
+
+      <div class="block">
+        <div class="block-title">record</div>
+        <div id="rec"></div>
       </div>
 
       <div class="block">
@@ -329,7 +341,7 @@ function ensureAudio(){
     comp.attack.value=0.003;
     comp.release.value=0.25;
     master.connect(comp);
-    comp.connect(AC.destination);
+    comp.connect(OCSound.out(AC));
   }
   if(AC.state==='suspended') AC.resume();
   return AC;
@@ -794,6 +806,7 @@ function init(){
   });
   paintBase(); refreshLists();
 
+  OCSound.recorder({into:"#rec",start:ensureAudio,name:"polyrhythm"});
   requestAnimationFrame(draw);
 }
 

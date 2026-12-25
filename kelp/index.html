@@ -154,6 +154,13 @@
   }
   #transport button:focus-visible{outline:2px solid var(--bloom);outline-offset:3px;}
   #reading{color:var(--label);font-size:10px;letter-spacing:.14em;margin-left:auto;}
+  /* the shared recorder (/shared/sound.js), in the transport's voice */
+  #rec{flex:1 1 auto;gap:8px 16px}
+  #rec button{background:none;font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--paper);border:1px solid currentColor;border-radius:0;padding:.3em .65em;cursor:pointer}
+  #rec button[aria-pressed="true"]{background:#dff3ea;color:#06090f}
+  #rec button:focus-visible{outline:2px solid var(--bloom);outline-offset:3px;}
+  #rec .oc-say{color:var(--read);font-size:10px;letter-spacing:.14em}
 
   @media (min-width:760px){
     #ledger{
@@ -162,6 +169,7 @@
       padding:18px 26px calc(18px + env(safe-area-inset-bottom));
     }
     #transport{grid-column:1/-1;}
+    #recRow{grid-column:1/-1;}
   }
 </style>
 <style id="controls-box">
@@ -170,6 +178,7 @@
 :is(.pick>button,#btnPlay,#btnGust,#btnStill){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 :is(.pick>button,#btnPlay,#btnGust,#btnStill):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#dff3ea!important;color:#06090f!important}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 <div id="stage">
@@ -211,6 +220,8 @@
       <button id="btnStill" type="button">STILL</button>
       <span id="reading">—</span>
     </div>
+
+    <div class="row" id="recRow"><span class="key">record</span><span id="rec"></span></div>
   </div>
 </div>
 
@@ -325,7 +336,7 @@ function initAudio(){
   dry.connect(comp);
   wet.connect(verb); verb.connect(comp);
   comp.connect(master);
-  master.connect(AC.destination);
+  master.connect(OCSound.out(AC));
 }
 
 /* a plain noise-decay impulse: cheap room, no samples */
@@ -890,6 +901,8 @@ function openWater(){
 wake.addEventListener("click", openWater);
 document.getElementById("ledger").addEventListener("pointerdown", openWater, {once:true});
 wake.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" ") openWater(); });
+
+OCSound.recorder({into:"#rec",start:openWater,name:"kelp"});
 
 /* go */
 resize();

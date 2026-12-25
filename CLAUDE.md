@@ -372,8 +372,17 @@ Still open
   After changing `shared/oauth.js`, browsers keep the old copy up to 10 minutes.
   `poemstream/` still uses an app password (its client id waits on its domain).
   The daily plumbing check (`scripts/plumbing.py`) watches all of this.
-- [ ] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
+- [x] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
+  Live 2026-12-25 at the owner's word (from chat), as `/shared/sound.js`: a piece connects its
+  last node to `OCSound.out(ctx)` in place of `ctx.destination` (a gain of 1,
+  so the sound is unchanged) and calls `OCSound.recorder({into, start, name})`
+  where its controls are. On `chip/`, `kelp/`, `polyrhythm/`,
+  `language-instrument/`, `alluvium/` and `idiophone/` (whose own recorder it
+  replaces); `shellac/` uses its `OCSound.toXimeremix`. `scripts/sound-check.cjs`
+  (run by `.github/workflows/sound-check.yml` on pull requests) records on
+  each and hands the take to XIMEREMIX. The sandbox copies are not on it yet:
+  a sandbox piece that replaces a live one needs the same two lines.
 - [ ] Merged remote branches can be deleted.
 - [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
   failed check. The owner dropped the page, 2026-12-18; it is in git history.

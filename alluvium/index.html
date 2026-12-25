@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(transparent,#000 30%)}
 #bar .sp{flex:1}
+#rec{gap:8px}#rec .oc-say{font-size:14px}
 .agbtn[data-a="0"]{border-color:var(--a0);color:var(--a0)}.agbtn[data-a="0"].on{background:var(--a0);color:#000}
 .agbtn[data-a="1"]{border-color:var(--a1);color:var(--a1)}.agbtn[data-a="1"].on{background:var(--a1);color:#000}
 .agbtn[data-a="2"]{border-color:var(--a2);color:var(--a2)}.agbtn[data-a="2"].on{background:var(--a2);color:#000}
@@ -68,6 +69,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 :is(#go,#earbtn,#latbtn,#arcbtn,#back,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
 :is(#go,#earbtn,#latbtn,#arcbtn,#back,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 
@@ -85,6 +87,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
   <span class="sp"></span>
   <button id="latbtn" title="tuning the pitch agent listens for">7-limit</button>
   <button id="arcbtn" title="where the four draw their sounds from">archive: 40 free sounds</button>
+  <span id="rec"></span>
   <button id="heardbtn">heard 0</button>
   <button id="stopbtn">stop</button>
 </div>
@@ -507,7 +510,7 @@ const AG=[
 function initAudio(){
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
-  master=ctx.createGain();master.gain.value=.9;master.connect(comp);comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=.9;master.connect(comp);comp.connect(OCSound.out(ctx));
   // the ear listens after the compressor, to what actually comes out
   const an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.7;comp.connect(an);
   const sink=ctx.createGain();sink.gain.value=0;an.connect(sink);sink.connect(ctx.destination);
@@ -720,6 +723,10 @@ requestAnimationFrame(frame);
 // the axis words sit just above the controls, however many rows the controls wrap to on a phone
 function placeAxes(){$('#axes').style.bottom=(innerHeight-$('#bar').getBoundingClientRect().top+8)+'px'}
 placeAxes();addEventListener('resize',placeAxes);if(window.ResizeObserver)new ResizeObserver(placeAxes).observe($('#bar'));
+/* record what the drift sounds like, for XIMEREMIX: the shared recorder in /shared/sound.js.
+   A sound the archive would not hand over to this page plays outside it and is not in the recording. */
+OCSound.recorder({into:'#rec',start:()=>{if(!ctx)initAudio();return ctx.resume()},name:()=>'alluvium '+seed,
+  words:{record:'record',stop:'recording',again:'record again'}});
 }
 </script>
 </body>
