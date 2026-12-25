@@ -496,7 +496,8 @@ async function load(m) {
   let map = null;
   if (m.map) { say({ type: 'status', text: 'mapping ' + cfg.V.toLocaleString() + ' tokens' }); map = tokenMap(); }
   const names = new Array(cfg.V); for (let i = 0; i < cfg.V; i++) names[i] = decodeOne(i);
-  say({ type: 'ready', kind: 'native', V: cfg.V, C: cfg.C, L: cfg.L, cfg, map, names, cached: fromCache, lens: true }, map ? [map.buffer] : []);
+  const bos = enc && enc['<|endoftext|>'] !== undefined ? enc['<|endoftext|>'] : null;
+  say({ type: 'ready', kind: 'native', V: cfg.V, C: cfg.C, L: cfg.L, cfg, map, names, cached: fromCache, lens: true, bos }, map ? [map.buffer] : []);
 }
 async function loadTJ(m) {
   say({ type: 'status', text: 'starting transformers.js' });
@@ -524,7 +525,9 @@ async function loadTJ(m) {
   const names = new Array(V);
   for (let i = 0; i < V; i++) names[i] = tk.decode([i], { skip_special_tokens: false, clean_up_tokenization_spaces: false });
   TJ = { T, tk, model, V, device, dtype };
-  say({ type: 'ready', kind: 'tjs', V, C: m.C || 2048, L: 0, names, cached: false, lens: false, device, dtype });
+  // the token a text starts from: the model's own beginning, or its end-of-text
+  const st = tk.bos_token || tk.eos_token, bos = st != null && tk.model.tokens_to_ids ? (tk.model.tokens_to_ids.get(st) ?? null) : null;
+  say({ type: 'ready', kind: 'tjs', V, C: m.C || 2048, L: 0, names, cached: false, lens: false, device, dtype, bos });
 }
 function noLens() { if (TJ) throw new Error('this model shows no layers; pick a GPT-2'); }
 function ship(f) { return { at: f.at, top: f.top, ps: f.ps, entropy: f.entropy, taken: f.taken, takenRank: f.takenRank, takenP: f.takenP, drawnP: f.drawnP, total: f.total }; }

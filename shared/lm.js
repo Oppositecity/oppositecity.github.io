@@ -9,7 +9,7 @@
      var e = lm.create({model:'gpt2-medium'});
      e.model                              // the chosen entry of lm.MODELS
      e.saved().then(bool)                 // is the model already in this browser?
-     e.load(onProgress).then(info)        // info: {V, C, L, names, cached, lens}
+     e.load(onProgress).then(info)        // info: {V, C, L, names, cached, lens, bos}
      e.encode(text).then(ids)
      e.field(ids).then(field)             // the field after the last id
      e.fields(ids, from, onChunk).then(fields)
@@ -39,12 +39,14 @@ var MODELS={
   'gpt2':        {label:'GPT-2 small',  params:'124M', kind:'native', base:HF+'openai-community/gpt2/resolve/main/',        cache:'pentimento-gpt2-v1',   nHead:12, mb:548,  layers:12, memMB:330},
   'gpt2-medium': {label:'GPT-2 medium', params:'355M', kind:'native', base:HF+'openai-community/gpt2-medium/resolve/main/', cache:'oc-lm-gpt2-medium-v1', nHead:16, mb:1520, layers:24, memMB:920},
   'gpt2-large':  {label:'GPT-2 large',  params:'774M', kind:'native', base:HF+'openai-community/gpt2-large/resolve/main/',  cache:'oc-lm-gpt2-large-v1',  nHead:20, mb:3250, layers:36, memMB:1930},
+  'distilgpt2':  {label:'DistilGPT-2',  params:'82M',  kind:'tjs', repo:'Xenova/distilgpt2', mb:50, C:1024, device:'wasm',
+                  dtypes:{webgpu:['q8'], wasm:['q8']}},
   'smollm2-360m':{label:'SmolLM2 360M', params:'360M', kind:'tjs', repo:'HuggingFaceTB/SmolLM2-360M-Instruct', mb:260, C:2048,
                   dtypes:{webgpu:['q4f16','fp16','q4'], wasm:['q4','q8']}},
   'qwen2.5-0.5b':{label:'Qwen2.5 0.5B', params:'494M', kind:'tjs', repo:'onnx-community/Qwen2.5-0.5B-Instruct', mb:480, C:4096,
                   dtypes:{webgpu:['q4f16','fp16','q4'], wasm:['q4','q8']}}
 };
-var ORDER=['gpt2','gpt2-medium','gpt2-large','smollm2-360m','qwen2.5-0.5b'];
+var ORDER=['distilgpt2','gpt2','gpt2-medium','gpt2-large','smollm2-360m','qwen2.5-0.5b'];
 var GPT2=MODELS.gpt2.base, SIZE_MB=MODELS.gpt2.mb;
 
 // The model a page opens with: ?model= on the address, then the one the
@@ -113,11 +115,11 @@ function create(opt){
     load:function(onProgress){
       if(info) return Promise.resolve(info);
       var msg=M.kind==='tjs'
-        ? {type:'load',kind:'tjs',repo:M.repo,dtypes:M.dtypes,C:M.C,device:opt.device}
+        ? {type:'load',kind:'tjs',repo:M.repo,dtypes:M.dtypes,C:M.C,device:opt.device||M.device}
         : {type:'load',kind:'native',base:base,cache:M.cache,nHead:M.nHead,persist:opt.persist!==false,map:!!opt.map};
       return ask(msg,function(m){
         if(m.type==='progress'||m.type==='status'){ if(onProgress) onProgress(m); return; }
-        if(m.type==='ready'){ info={V:m.V,C:m.C,L:m.L,cfg:m.cfg,map:m.map,names:m.names,cached:m.cached,lens:m.lens,device:m.device,dtype:m.dtype}; return info; }
+        if(m.type==='ready'){ info={V:m.V,C:m.C,L:m.L,cfg:m.cfg,map:m.map,names:m.names,cached:m.cached,lens:m.lens,device:m.device,dtype:m.dtype,bos:m.bos}; return info; }
       });
     },
     encode:function(text){ return ask({type:'encode',text:String(text)},function(m){ if(m.type==='ids') return m.ids; }); },
