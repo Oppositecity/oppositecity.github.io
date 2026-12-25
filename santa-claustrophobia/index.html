@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Santa Claustrophobia</title>
-<meta name="claude:search" content="A first-person horror puzzle game with no buttons: you are Santa, squeezing down three brick chimneys to bring each child the thing in their letter. Breathe out to slide, drag your gloves to move your arms, look past your shoulder to turn, flick down to climb. Photoreal ray-marched brick, soot, beard and snow with synthesized sound. The bare edition of a claustrophobia game, chimney descent, caving squeeze sim.">
+<meta name="claude:search" content="A first-person horror puzzle game with no buttons: you are Santa, squeezing down brick chimneys that are generated fresh every time from a code you can share. Breathe out to slide, drag your gloves to move your arms, look past your shoulder to turn, flick down to climb. Photoreal ray-marched brick, soot, beard and snow with synthesized sound. The bare edition of a claustrophobia game, chimney descent, caving squeeze sim.">
 <meta name="description" content="You are Santa. The chimney is 38 cm wide. Breathe out.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OPPOSITE CITY">
@@ -21,9 +21,11 @@
   fragment shaders; every sound is synthesized.
   Design rules broken here on purpose (owner's word, 2026-12-24): the brick,
   cloth and snow are realistic because the piece is a realistic simulator; the
-  letters and the title in the snow are a child's handwriting (Gaegu, OFL),
-  not Courier; the two corner words have no box, so nothing is brighter than
+  title in the snow is a child's handwriting (Gaegu, OFL), not Courier; the two corner words have no box, so nothing is brighter than
   the lamp. Red encodes one thing: brick your body would hit.
+  Since 2026-12-24 every chimney is generated from a code (four letters and
+  a level, shown on the roof card, the status line and the address), from rules
+  that keep it passable. See gen() below.
 -->
 <style>@font-face{font-family:Gaegu;font-weight:700;src:url(gaegu-700.woff2) format("woff2");font-display:swap}</style>
 <style>
@@ -39,7 +41,8 @@ body{font:16px/1.4 "Courier Prime","Courier New",monospace;-webkit-user-select:n
 #corner{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(4px + env(safe-area-inset-top));display:flex}
 #corner button,#corner button[aria-pressed=true]{background:none;border:0;color:#d8d8d8;font-size:14px;min-height:44px;padding:6px 10px;text-shadow:0 0 3px #000,0 0 8px #000}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#letter{position:fixed;left:50%;top:44%;width:min(330px,86vw);transform:translate(-50%,-50%) rotate(-1.6deg);background:#fff;color:#122a63;border:0;text-align:left;text-shadow:none;font:700 25px/1.22 Gaegu,"Comic Sans MS",cursive;padding:26px 24px 22px;white-space:pre-line}
+#letter{position:fixed;left:50%;top:44%;width:min(340px,88vw);transform:translate(-50%,-50%);background:#000;color:#fff;border:1px solid #fff;text-align:left;text-shadow:none;font:16px/1.5 "Courier Prime","Courier New",monospace;padding:16px 18px;white-space:pre-line}
+#letter::first-line{font-weight:700;font-size:22px}
 #plan{top:104px}
 #cue{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;pointer-events:none}
 #status{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(15px + env(safe-area-inset-top));max-width:45%;font-size:14px;line-height:1.3;white-space:pre-line;pointer-events:none}
@@ -68,7 +71,7 @@ button[aria-pressed=true]{background:#fff;color:#000}
 <div class="over" id="low">
   <p id="say" aria-live="polite">Tap to start.</p>
   <div class="row" id="order" hidden><button id="me1" aria-pressed="true">You first</button><button id="bag1" aria-pressed="false">Bag first</button></div>
-  <div id="end" hidden><button id="eat"></button><button id="leave">Leave them</button></div>
+  <div id="end" hidden><button id="eat"></button><button id="leave">Leave them</button><button id="again">This chimney again</button></div>
   <div id="rows" hidden>
     <div class="row" id="fork" hidden><button id="fl" aria-pressed="false">Left flue</button><button id="fr" aria-pressed="false">Right flue</button></div>
     <div class="row"><button id="p0" aria-pressed="true">Arms up</button><button id="p1" aria-pressed="false">One up</button><button id="p2" aria-pressed="false">Arms down</button><button id="turn" aria-pressed="false">Turn</button></div>
@@ -134,6 +137,7 @@ uniform vec4 uQ;          // half chest depth, left arm down, right arm down, de
 uniform vec4 uX;          // a glove that is not yours: x, y, there or not ; presents under the tree
 uniform vec4 uC,uD;       // fork chamber: top y, bottom y, half widths ; other flue: x, half widths, on
 uniform vec2 uG;          // firelight in this flue, in the other
+uniform vec4 uR;          // the room below: wall colour, window x, tree x, floor tone
 in vec2 v; out vec4 o;
 #define MW 0.
 #define MR 1.
@@ -275,11 +279,12 @@ vec3 bulbs(vec2 p,float s){vec3 c=vec3(0);vec2 g=p*s,i=floor(g);
 vec3 room(vec3 p,vec3 d){
  p=uE;float Z=p.z+3.1;vec3 c=vec3(.035,.022,.014);
  float tf=d.y<-.001?(uL.x-.02-p.y)/d.y:1e5,tw=d.z>.001?(Z-p.z)/d.z:1e5;
- float t=min(tf,tw);vec3 h=p+d*t;vec2 a=vec2(h.x-.55,h.y-uL.x);
+ float t=min(tf,tw);vec3 h=p+d*t;vec2 a=vec2(h.x-uR.z,h.y-uL.x);
+ vec3 wc=uR.x<.5?vec3(.10,.062,.036):uR.x<1.5?vec3(.05,.075,.055):uR.x<2.5?vec3(.09,.05,.06):vec3(.06,.065,.085);
  if(tw<tf){
-  c=vec3(.10,.062,.036)*(.45+.8*exp(-dot(a-vec2(0.,1.),a-vec2(0.,1.))*.5));c*=.9+.1*sin(h.x*42.);
-  vec2 w=abs(vec2(h.x+.95,a.y-1.35))-vec2(.38,.55);float wd=max(w.x,w.y);
-  c=mix(c,vec3(.10,.15,.27)*(.7+.5*a.y*.5),smoothstep(.02,-.02,wd));c=mix(c,vec3(.10,.08,.06),smoothstep(.03,.01,min(abs(h.x+.95),abs(a.y-1.35)))*step(wd,0.));
+  c=wc*(.45+.8*exp(-dot(a-vec2(0.,1.),a-vec2(0.,1.))*.5));c*=.9+.1*sin(h.x*42.);
+  vec2 w=abs(vec2(h.x-uR.y,a.y-1.35))-vec2(.38,.55);float wd=max(w.x,w.y);
+  c=mix(c,vec3(.10,.15,.27)*(.7+.5*a.y*.5),smoothstep(.02,-.02,wd));c=mix(c,vec3(.10,.08,.06),smoothstep(.03,.01,min(abs(h.x-uR.y),abs(a.y-1.35)))*step(wd,0.));
   float tr=(2.12-a.y)*.40-abs(a.x)+.05*sin(a.y*26.)+.02*sin(a.y*71.+a.x*30.);
   c=mix(c,vec3(.012,.035,.016)*(1.+.7*sin(a.x*60.+a.y*50.)),smoothstep(-.02,.03,tr)*step(.28,a.y));
   c+=bulbs(a,6.5);c+=vec3(1.,.8,.4)*exp(-length(a-vec2(0.,2.12))*14.)*2.;
@@ -288,8 +293,8 @@ vec3 room(vec3 p,vec3 d){
   if(false){vec2 gb=abs(a-vec2(-.55,.16))-vec2(.2,.16);if(max(gb.x,gb.y)<0.)c=vec3(.20,.03,.025);if(max(gb.x,gb.y)<0.&&abs(a.x+.55)<.025)c=vec3(.6,.5,.3);
   gb=abs(a-vec2(.42,.12))-vec2(.17,.12);if(max(gb.x,gb.y)<0.)c=vec3(.03,.07,.14);if(max(gb.x,gb.y)<0.&&abs(a.x-.42)<.02)c=vec3(.5);}
  }else{
-  float bz=h.z-p.z;c=vec3(.13,.066,.030)*(.7+.35*h1(vec2(floor(h.x*9.),3.)))*(1.-.7*smoothstep(.02,.0,abs(fract(h.x*9.)-.5)-.47+.0));
-  c+=(vec3(.05,.09,.03)+.03*sin(h.x*31.+vec3(0,2,4)))*exp(-pow((h.x-.55)*1.5,2.)-(3.1-bz)*.9)+vec3(.10,.05,.02)*uS.y*exp(-bz*1.2);
+  float bz=h.z-p.z;c=vec3(.13,.066,.030)*uR.w*(.7+.35*h1(vec2(floor(h.x*9.),3.)))*(1.-.7*smoothstep(.02,.0,abs(fract(h.x*9.)-.5)-.47+.0));
+  c+=(vec3(.05,.09,.03)+.03*sin(h.x*31.+vec3(0,2,4)))*exp(-pow((h.x-uR.z)*1.5,2.)-(3.1-bz)*.9)+vec3(.10,.05,.02)*uS.y*exp(-bz*1.2);
   vec2 q=vec2(h.x+.22,bz-1.0);float pl=length(q)-.17;
   c=mix(c,c*.35,smoothstep(.06,-.02,pl-.02));
   if(pl<0.)c=vec3(.52,.49,.44)*(.75+.25*smoothstep(-.03,-.035,pl))*(.5+uS.y*.5);
@@ -521,30 +526,78 @@ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'hi
 //   a: both arms up.  b: arms down, a slot across your chest.  c: the same slot, a quarter turn round.
 //   e: arms up and a quarter turn.  o: one arm up, one down.  P: a pocket, the only place you can move your arms.
 const SH={a:[43.5,35],b:[50,29.6],c:[29.6,50],e:[35,43.5],o:[38.4,38.4],P:[50.5,50.5]};
-const HOUSES=[
- {who:'Ines, 6, asked for a telescope.',want:'the telescope',letter:'Dear Santa,\n\nPlease can I have a telescope. I want to see if anyone is up there.\n\nOur chimney is very small. I measured it. Sorry.\n\nLove, Ines (6)',gifts:['the oranges','the wool socks','the jigsaw','the telescope'],tight:-.6,
-  main:'P1.0 a.5 P.8 b.5 P.8 c.5 P.8 o.3'},
- {who:'Tobias, 8, asked for a drum.',want:'the drum',letter:'Dear Santa,\n\nA DRUM.\n\nIf someone comes to the fireplace it is only Dad. He listens for you. Do not breathe when he is listening.\n\nFrom Tobias (8)',gifts:['the walnuts','the scarf','the paint set','the magnets','the drum'],tight:.3,
-  main:'P.9 c.5 P.75',good:1,branch:['b.5 P1.5','a.5 P.8 b.6 P.8 o.3'],listen:1},
- {who:'Marguerite, 9, asked for a flashlight.',want:'the flashlight',letter:'Dear Santa,\n\nCan I please have a flashlight.\n\nThere is already somebody in our chimney. He has been there since last year. I can hear him.\n\nMarguerite (9)',gifts:['the chocolate coins','the mittens','the kite','the puppets','the atlas','the flashlight'],tight:.6,
-  main:'P.9 a.5 P.8 b.45 P.75',good:0,branch:['c.6 P.9 e.5 P.8 o.35','o.4 P1.5'],old:1,dark:1}];
+// C: a corridor joining squeezes of one shape. Every pose fits it, but there is no room to change pose in it.
+const C_W=47.8;
+const NAME={a:'Both arms up',b:'Arms down',c:'Arms down and a quarter turn round',e:'Arms up and a quarter turn round',o:'One arm up, one down'};
+const GIFTS=['the telescope','the drum','the kite','the jigsaw','the paint set','the flashlight','the snow globe','the yo-yo','the harmonica','the toy train','the music box','the compass','the rocket','the xylophone','the kaleidoscope','the atlas','the wool socks','the mittens','the marbles','the chocolate coins','the walnuts','the magnets','the puppets','the oranges','the crayons','the dominoes','the walkie-talkies'];
+// ---------- every chimney comes from a code: four letters for the brick, a number for how hard ----------
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=lv=>{const a=new Uint32Array(4);crypto.getRandomValues(a);return[...a].map(x=>AB[x%32]).join('')+'-'+lv};
+const parseCode=c=>{const m=/^([A-HJ-NP-Z2-9]{4})-?([1-9])$/.exec(String(c||'').toUpperCase().trim());return m?{key:m[1],lv:+m[2],code:m[1]+'-'+m[2]}:null};
+const segW=(s,D)=>s.k==='P'?[s.w,s.w]:s.k==='C'?[C_W,C_W]:SH[s.k].map(a=>a-D.tight);
+// The rules that keep a chimney passable: every squeeze has one pose that fits it with empty lungs;
+// squeezes of different shapes always have a pocket between them, where there's room to change pose;
+// a chain of squeezes joined by corridors keeps one shape; the flue jogs only inside a pocket, and is
+// straight again before the fork and before the throat; a dead end is one squeeze and a pocket, short enough to climb back out of.
+function gen(code){
+  const P0=parseCode(code),key=P0.key,lv=P0.lv;let h=2166136261;for(const ch of key+'-'+lv)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
+  const r=rnd(h);for(let i=0;i<6;i++)r();
+  const span=(a,b)=>a+(b-a)*r(),chance=p=>r()<p,pick=a=>a[Math.floor(r()*a.length)],f2=x=>Math.round(x*100)/100;
+  const kinds=lv<3?'abco':'abceo';let last='';
+  const shape=(extra='')=>{let k;do k=pick(kinds+extra);while(k===last);last=k;return k};
+  const pocket=l=>({k:'P',l:l??f2(span(.75,1.25)),w:f2(span(49.5,lv>4?52.5:56))});
+  const group=()=>{const k=shape(),n=lv>=3&&chance(.25+lv*.04)?(lv>=7&&chance(.4)?3:2):1,out=[];
+    for(let i=0;i<n;i++){if(i)out.push({k:'C',l:f2(span(.3,.75))});out.push({k,l:f2(lv>=3&&chance(.25)?span(.8,1.2):span(.3,.6))})}
+    out.push(pocket());return out};
+  const D={code:key+'-'+lv,lv,tight:clamp(-.6+(lv-1)*.17+span(-.08,.08),-.6,.8)};
+  const total=Math.min(5,3+Math.floor((lv-1)/4)+(lv>1&&chance(.4)?1:0)),fork=lv>1&&chance(lv<3?.55:.75);
+  // a fork leaves at least two groups below it, so the good flue is straight again by the throat
+  const nMain=fork?1+Math.floor(r()*(total-2)):total;
+  D.main=[pocket(1)];for(let i=0;i<nMain;i++)D.main.push(...group());
+  // where the flue jogs sideways, you can't see past it
+  let o=[0,0];D.bends=0;const ps=D.main.filter(s=>s.k==='P');
+  ps.forEach((p,i)=>{const end=i===ps.length-1;let to=o;
+    if(end)to=[0,0];else if(i>0&&p.l>=.85&&chance(.22+lv*.05)){const ax=chance(.5)?0:1;to=[...o];to[ax]=f2(clamp(o[ax]+(chance(.5)?1:-1)*span(.08,.16),-.16,.16))}
+    if(to[0]!==o[0]||to[1]!==o[1]){p.to=to;D.bends++;o=to}});
+  const throat={k:shape('oo'),l:f2(span(.3,.4))};
+  let route=D.main;
+  if(fork){const good=[];for(let i=nMain;i<total;i++)good.push(...group());good.push(throat);
+    const dead=[{k:pick(kinds),l:f2(span(.4,.6))},{k:'P',l:1.5,w:50.5}];
+    D.good=chance(.5)?1:0;D.branch=D.good?[dead,good]:[good,dead];route=[...D.main,...good]}
+  else D.main.push(throat);
+  D.pin=lv===1||chance(.8)?r():null;
+  D.listen=lv>1&&chance(.45);
+  D.dark=lv>1&&chance(.35+lv*.04)?r():null;D.ghost=D.dark!=null&&chance(.5);
+  D.old=fork&&lv>2&&chance(.45);
+  const pool=[...GIFTS];D.gifts=[];const ng=Math.min(6,3+Math.floor(lv/3)+(chance(.4)?1:0));for(let i=0;i<ng;i++)D.gifts.push(pool.splice(Math.floor(r()*pool.length),1)[0]);D.want=D.gifts[ng-1];
+  // the house below: the fireplace, the room it opens into, the roof you start on
+  D.hearth=[f2(span(70,80)),f2(span(57,64)),f2(span(86,106)),f2(span(70,82))];
+  D.room=[Math.floor(r()*4),span(-1.35,-.95),span(.45,.9),span(.7,1.15)];D.roof=span(1,60);
+  const sq=route.filter(s=>s.k!=='P'&&s.k!=='C'),cn=route.filter(s=>s.k==='C').length,narrow=Math.min(...route.filter(s=>s.k!=='P').map(s=>Math.min(...segW(s,D))));
+  D.card=[D.code,'%TALL% m down to the hearth.',sq.length+' squeezes. The narrowest is '+Math.round(narrow)+' cm.',cn?(cn===1?'One stretch':cn+' stretches')+' with no room to move your arms.':'',fork?'Two flues. Only one reaches a fire.':'One flue, all the way down.',D.bends?'It jogs sideways '+(D.bends===1?'once.':D.bends===2?'twice.':D.bends+' times.'):'It runs straight.',ng+' presents in the sack.'].filter(Boolean).join('\n');
+  return D}
 let H;
 function rnd(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-function build(n,br){
-  const D=HOUSES[n-1],pts=[[-1,56,56]],seq=[];let y=0;
-  const add=str=>str.split(' ').forEach(s=>{const k=s[0],l=+s.slice(1),w=SH[k].map(a=>k==='P'?a:a-D.tight);if(y>0)y+=.2;pts.push([y,...w]);seq.push({k,a:y,b:y+l});y+=l;pts.push([y,...w])});
+const at=(T,d,i)=>{let a=0;while(a<T.length-2&&T[a+1][0]<d)a++;return mix(T[a][i],T[a+1][i],ss(T[a][0],T[a+1][0],d))};
+function build(D,br){
+  const pts=[[-1,56,56]],seq=[],bend=[[-1,0,0]];let y=0,o=[0,0];
+  const add=segs=>segs.forEach(s=>{const w=segW(s,D);if(y>0)y+=.2;pts.push([y,...w]);seq.push({k:s.k,a:y,b:y+s.l});
+    if(s.to){bend.push([y+.12,...o]);o=s.to;bend.push([y+s.l-.12,...o])}y+=s.l;pts.push([y,...w])});
   add(D.main);let F=null,end=0,cx=[[0,0],[99,0]];
-  if(D.branch){const t=y-.05,bot=t+1.55,side=br?1:-1,o=1-br,ow=SH[D.branch[o][0]].map(a=>a-D.tight);
+  if(D.branch){const t=y-.05,bot=t+1.55,side=br?1:-1,ow=segW(D.branch[1-br][0],D);
     F={top:t,bot,stop:t+.25,good:br===D.good,side,alt:[-side*.27,ow[0]/200,ow[1]/200]};
     pts.push([bot-.25,50.5,50.5]);y=bot-.2;add(D.branch[br]);
     cx=[[0,0],[t+.32,0],[t+1.35,side*.27]];if(F.good)cx.push([bot+.7,side*.27],[bot+2.1,0]);else end=y}
+  bend.push([999,0,0]);
   const dead=F&&!F.good;const L=dead?end:y+1.15;
-  if(dead)pts.push([L+3,53,53]);else pts.push([y+.38,74,60],[y+.7,92,75],[y+4,92,75]);
-  const at=(T,d,i)=>{let a=0;while(a<T.length-2&&T[a+1][0]<d)a++;return mix(T[a][i],T[a+1][i],ss(T[a][0],T[a+1][0],d))};
-  H={n,D,br,F,L,dead,seq,lintel:dead?-9:.74,span:L+2.5,X:d=>at(cx,d,1),Z:()=>0,Wx:d=>at(pts,d,1),Wz:d=>at(pts,d,2),W:d=>at(pts,d,1),hz:d=>at(pts,d,2)/200};
-  {const q=seq.find(x=>x.k==='cae'[n-1]);H.pinAt=q&&!dead?q.a+.02:0}
-  H.ev=D.listen&&!dead&&F?seq.filter(s=>s.k==='b').pop().a-.18:0;
-  if(D.dark&&!dead){const i=seq.findIndex((s,j)=>s.k==='c');H.off=F.bot-.55;H.on=seq[i+1].a+.05;H.other=seq[i+2].a-.1}
+  if(dead)pts.push([L+3,53,53]);else{const q=D.hearth;pts.push([y+.38,q[0],q[1]],[y+.7,q[2],q[3]],[y+4,q[2],q[3]])}
+  H={D,br,F,L,dead,seq,lintel:dead?-9:.74,span:L+2.5,X:d=>at(cx,d,1)+at(bend,d,1),Z:d=>at(bend,d,2),Wx:d=>at(pts,d,1),Wz:d=>at(pts,d,2),W:d=>at(pts,d,1),hz:d=>at(pts,d,2)/200};
+  // the hazards land on squeezes of the route you're on, never in the fork
+  const sq=seq.filter(s=>s.k!=='P'&&s.k!=='C'),inner=dead?[]:sq.slice(1,-1),clear=s=>!F||s.b<F.top-.4||s.a>F.bot-.1;
+  H.pinAt=D.pin!=null&&inner.length?inner[Math.floor(D.pin*inner.length)].a+.02:0;
+  H.ev=D.listen&&inner.length?inner[inner.length-1].a-.18:0;
+  if(D.dark!=null){const ok=inner.filter(s=>clear(s)&&s.a!==H.ev+.18);if(ok.length){const s=ok[Math.floor(D.dark*ok.length)],nx=sq[sq.indexOf(s)+1];H.off=s.a-.55;H.on=s.b+.25;H.other=D.ghost&&nx?nx.a-.1:9e9}}
+  H.throat=dead?'':NAME[sq[sq.length-1].k];
 }
 
 // ---------- the state ----------
@@ -563,12 +616,13 @@ const sackNeed=()=>30.4+1.65*S.gifts.length;
 const atFork=()=>H.F&&S.d>H.F.stop-.03&&S.d<H.F.stop+.12;
 function ahead(){for(let s=S.d+.24;s<S.d+2.3;s+=.02){const a=H.Wx(s)*H.Wz(s);if(Math.min(H.Wx(s),H.Wz(s))<47.5&&a<=H.Wx(s+.06)*H.Wz(s+.06)+.5&&a<=H.Wx(s-.06)*H.Wz(s-.06)+.5)return{s,w:H.Wx(s),h:H.Wz(s),far:Math.max(0,s-S.d-.52)}}return null}
 
-function roof(n){S.house=n;build(n,HOUSES[n-1].good??0);HOUSES[n-1].tall=H.L-.62;S.bagk=S.below?1:0;S.br=1-(HOUSES[n-1].good??1);build(n,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...HOUSES[n-1].gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
-  upProfile();ui();tell('House '+n+' of 3. Tap the letter to pocket it.',99)}
+function roof(code){const D=gen(code);S.code=D.code;build(D,D.good??0);D.tall=H.L-.62;D.card=D.card.replace('%TALL%',D.tall.toFixed(1));S.bagk=S.below?1:0;S.br=1-(D.good??1);build(D,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...D.gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
+  try{const u=new URLSearchParams(location.search);u.set('c',D.code);history.replaceState(null,'',location.pathname+'?'+u)}catch(e){}
+  upProfile();ui();tell((S.house>1?'Chimney '+S.house+' tonight. ':'')+'Tap the card to pocket it.',99)}
 function enter(){Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
   S.pin=0;S.tight=0;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
-  tell(S.house===1?'Hold to breathe out and slide. Let go to breathe in and wedge.':'This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
-function choose(b){if(!H.F||!atFork())return;S.br=b;S.chosen=1;const d=S.d;build(S.house,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
+  if(S.house===1)tell('Hold to breathe out and slide. Let go to breathe in and wedge.',7);else if(H.F)tell('This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
+function choose(b){if(!H.F||!atFork())return;S.br=b;S.chosen=1;const d=S.d;build(H.D,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
 const learn={};
 const wedged=what=>{grunt();S.panic=Math.min(1,S.panic+.03);if(!(S.pin>0))tell('No room to '+what+' here. You need a wider spot.',4)};
 function setArm(i,v){if(S.mode!=='down'||S.out>0||S.dn[i]===v)return;if(!roomy()){wedged('move your arms');return}S.dn[i]=v;S.pose=S.dn[0]+S.dn[1];rustle();learn[v?'arm':'raise']=1;S.wait=0;ui()}
@@ -577,7 +631,7 @@ function turn(dir=1){if(S.mode!=='down'||S.out>0)return;if(!roomy()){wedged('tur
 // what the next gap needs, for the prompts
 const NEED={a:[0,0],b:[2,0],c:[2,1],e:[0,1],o:[1,-1]};
 function advice(){const A=ahead();if(!A||!roomy()||(H.F&&!S.chosen&&S.d>H.F.top-.5))return null;const b=body(0);if(Math.min(A.w-b[0],A.h-b[1])>-2.2)return null;
-  const q=H.seq.find(x=>x.k!=='P'&&A.s>x.a-.3&&A.s<x.b+.3);if(!q)return null;const n=NEED[q.k];
+  const q=H.seq.find(x=>x.k!=='P'&&x.k!=='C'&&A.s>x.a-.3&&A.s<x.b+.3);if(!q)return null;const n=NEED[q.k];
   S.needTurn=0;
   if(S.pose<n[0])return(n[0]-S.pose>1?'Your arms are in the way. The red brick is where you’d hit. Swipe down to lower one arm.':S.pose?'Now the other arm. Swipe down again.':'One arm is in the way. Swipe down to lower it.');
   if(S.pose>n[0])return(n[0]?'You need one arm up and one down here. Swipe up to raise one.':'You need both arms up here. Swipe up to raise '+(S.pose>1?'one, then the other.':'it.'));
@@ -683,7 +737,7 @@ function land(k){S.shake=k;thud(k);S.panic=Math.min(1,S.panic+.08*k)}
 // ---------- what happens to you in there ----------
 // one plain line that always says what is in your way and what to do about it
 function guide(){
-  const F=H.F,cm=x=>Math.max(1,Math.round(x))+' cm',e=fit(S.d+.02,0),c=fit(S.d,S.lung);
+  const F=H.F,cm=x=>Math.max(1,Math.round(x))+' cm',e=Math.min(fit(S.d+.02,0),fit(S.d,0)),c=fit(S.d,S.lung);
   if(S.lis>0)return S.lis<4.6?'Someone is walking to the fireplace. Let go and stay still.':S.lis<11?'Hold until they walk away.':'They’re leaving.';
   if(S.pin>0)return'You’re pinned. Don’t fight it. Let go, stay still and breathe until the brick lets you go.';
   if(S.taut)return S.below?'The bag is stuck in the gap under you. Hold and drag side to side to stamp it through, or look down at it and drag up to pull a present out.':'The bag is stuck in the gap above you. Hold and drag side to side to pull it through, or look up at it and drag down to take a present out.';
@@ -711,7 +765,7 @@ function cue(){const c=$('cue'),t=say.textContent;let k='';
   cueA=c.animate(K[k],{duration:k==='h'?3200:k==='c'?2600:k==='w'?900:1700,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
 let guT=0;function guideOn(dt){if(S.hold&&!S.wh)S.ht=S.t;if(!S.hold&&S.wh&&S.mode==='down'){S.short=S.t-S.ht<1.6?(S.short||0)+1:0}S.wh=S.hold;if((guT-=dt)>0)return;guT=.2;cue();
   const st=$('status');show('status',S.mode==='down');if(S.mode!=='down')return;
-  const a=cap1(H.D.want)+' for '+H.D.who.split(',')[0]+(S.gifts.length?'':': lost'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+(/[?&]fps/.test(location.search)?'\n'+Math.round(1000/ema)+' fps':'');if(st.textContent!==z)st.textContent=z;
+  const a=S.code+', '+(S.gifts.length?S.gifts.length+' present'+(S.gifts.length>1?'s':''):'the sack is empty'),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+(/[?&]fps/.test(location.search)?'\n'+Math.round(1000/ema)+' fps':'');if(st.textContent!==z)st.textContent=z;
   if(S.out>0||sayT>0)return;const t=guide();if(say.textContent!==t){say.textContent=t;said=''}}
 function happen(dt,c,empty){
   const F=H.F,n=S.house,A=ahead();
@@ -731,7 +785,7 @@ function happen(dt,c,empty){
   if(H.off){
     const dark=S.d>H.off&&S.d<H.on;
     if(dark&&S.lampT){S.lampT=0;buzz();first('dark','The lamp’s dead. You can still feel the gaps: red is where you touch brick.',8)}
-    if(!dark&&!S.lampT){S.lampT=1;buzz();if(S.d>=H.on&&!once.back){once.back=1;S.ghost=1;S.ghostY=-S.d+.035;S.gt=2.3;sting();S.shake=.5;S.panic=Math.min(1,S.panic+.35)}}
+    if(!dark&&!S.lampT){S.lampT=1;buzz();if(H.D.ghost&&S.d>=H.on&&!once.back){once.back=1;S.ghost=1;S.ghostY=-S.d+.035;S.gt=2.3;sting();S.shake=.5;S.panic=Math.min(1,S.panic+.35)}}
     if(S.gt>0){S.gt-=dt;S.ghostY+=dt*.012;if(S.gt<.7&&S.lampT)S.dip=.08;if(S.gt<=0){S.ghost=0;S.dip=.3;tell('Count your hands.',5)}}
     if(S.d>H.other&&S.hold&&S.lung<.12&&first('other','You’re holding your breath. Something else isn’t.',7)){other(.2);other(2.6);other(5);S.panic=Math.min(1,S.panic+.2)}
   }
@@ -750,23 +804,20 @@ function happen(dt,c,empty){
     if(t>11.2&&t-dt<=11.2){for(let i=0;i<7;i++)foot(i*.6+.3,.8-i*.1);if(!S.heard)tell('They’re going back to bed. Breathe.',5)}
     if(t>14.5){S.lis=0;S.shadow=0}}
   if(n>1&&!S.lis&&Math.random()<dt*.022)knock();
-  if(!H.dead&&H.L-S.d<2.3)first('thr','The throat. One arm up, one down. The fire’s right under it.',7);
+  if(!H.dead&&H.L-S.d<2.3)first('thr','The throat. '+H.throat+'. The fire’s right under it.',7);
   if(!H.dead&&S.d>H.L-.62){S.mode='land';S.sack=.5;S.tp=-.08;S.ty=0;S.turn=((S.turn+2)%4+4)%4-2;S.tt=0;S.pose=0;S.dn=[0,0];S.landT=S.t;S.hint=null;S.ghost=0;thud(.7);
-    const G=S.gifts,want=H.D.gifts[H.D.gifts.length-1];S.got.push({n,who:H.D.who.split(',')[0],got:[...G],lost:[...S.lost],want});
-    tell(G.length?H.D.who.split(',')[0]+' gets '+list(G)+'.'+(S.lost.length?' The rest didn’t make it.':'')+' Tap the cookies to eat them: calmer, but bigger. Or tap the tree to go.':'You got down with nothing. '+cap1(want)+' didn’t make it. Tap the cookies to eat them: calmer, but bigger. Or tap the tree to go.',99);ui()}
+    const G=S.gifts,all=G.length+S.lost.length;S.got.push({code:S.code,got:G.length,all});
+    tell(S.code+'. '+(G.length===all?'All '+all+' presents made it down.':G.length?G.length+' of '+all+' presents made it down.':'Nothing made it down.')+' Tap the cookies to eat them: calmer, but bigger. Or tap the tree for the next chimney.',99);ui()}
 }
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function next(eat){if(S.mode==='done'){S.extra=0;S.steady=0;S.got=[];once={};roof(1);return}
-  S.steady=eat;S.extra+=eat?.6:0;if(S.house<3){roof(S.house+1);cv.focus({preventScroll:true})}
-  else{S.mode='done';const g=S.got.reduce((a,x)=>a+x.got.length,0),t=S.got.reduce((a,x)=>a+x.got.length+x.lost.length,0),w=S.got.filter(x=>x.got.includes(x.want)).length;
-    tell('Three houses. '+g+' of '+t+' presents. '+(w===3?'Everyone got the thing they asked for.':w?w+' of 3 got the thing they asked for.':'Nobody got what they asked for.')+' Behind you, in the flue, someone breathes out.',999);other(3);other(7);ui()}}
+function next(eat,again){S.steady=eat;S.extra+=eat?.6:0;S.house++;roof(again?S.code:newCode(Math.min(9,parseCode(S.code).lv+1)));cv.focus({preventScroll:true})}
 
 // ---------- controls and the plan your boots draw ----------
 const show=(i,v)=>{$(i).hidden=!v};
-function ui(){const d=S.mode==='down'&&S.help;show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);if(S.letter)$('letter').textContent=H.D.letter;show('rows',d);show('order',S.mode==='roof'&&S.help&&!S.letter);$('me1').setAttribute('aria-pressed',!S.below);$('bag1').setAttribute('aria-pressed',!!S.below);show('plan',d);show('end',S.help&&(S.mode==='land'||S.mode==='done'));
+function ui(){const d=S.mode==='down'&&S.help;show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);if(S.letter)$('letter').textContent=H.D.card;show('rows',d);show('order',S.mode==='roof'&&S.help&&!S.letter);$('me1').setAttribute('aria-pressed',!S.below);$('bag1').setAttribute('aria-pressed',!!S.below);show('plan',d);show('end',S.help&&(S.mode==='land'||S.mode==='done'));
   ['p0','p1','p2'].forEach((i,k)=>$(i).setAttribute('aria-pressed',S.pose===k));$('turn').setAttribute('aria-pressed',!!(S.tt&1));
   $('drop').textContent='Leave a present ('+S.gifts.length+')';$('drop').disabled=!S.gifts.length;
-  $('eat').textContent=S.mode==='done'?'Start again':'Eat the cookies: calmer, bigger';show('leave',S.mode==='land')}
+  $('eat').textContent='Eat the cookies: calmer, bigger';show('leave',S.mode==='land');show('again',S.mode==='land')}
 let forkOn=null;let tautOn=null;function ui2(){const tt=!!S.taut&&S.gifts.length>0;if(tt!==tautOn){tautOn=tt;show('drop',tt)}const f=!!atFork();if(f!==forkOn){forkOn=f;show('fork',f)}if(f){$('fl').setAttribute('aria-pressed',!!S.chosen&&S.br===0);$('fr').setAttribute('aria-pressed',!!S.chosen&&S.br===1)}}
 const pc=$('pc'),px=pc.getContext('2d');
 function plan(){if(S.mode!=='down'||!S.help)return;const Q=2,W=150,G=112;if(pc.height!==G*Q||pc.width!==W*Q){pc.width=W*Q;pc.height=G*Q}
@@ -811,7 +862,7 @@ function draw(){
   size();frame++;const out_=S.mode==="title"||S.mode==="roof";const t=S.t,m=calm?.25:1,bt=Math.exp(-S.beat*7);
   const sway=Math.sin(t*17)*S.wrs+S.side*.5,jx=(Math.sin(t*61)*S.shake*.004)*m;
   const th=S.turn*Math.PI/2,tc=Math.cos(th),ts=Math.sin(th),fz=S.frac||0,fh=mix(H.Wz(S.d),H.Wx(S.d),fz)/200,eo=clamp(fh-mix(.125,.080,S.tight||0),-.01,mix(.075,.13,S.tight||0))+(S.lung-.5)*mix(.004,.020,S.tight||0),lx_=sway*.010*m+jx;
-  let ey=-S.d+(S.lung-.5)*.008*m-(S.shake*.006*Math.abs(Math.sin(t*37)))*m,ex=H.X(S.d)+tc*lx_+ts*eo,ez=-ts*lx_+tc*eo;
+  let ey=-S.d+(S.lung-.5)*.008*m-(S.shake*.006*Math.abs(Math.sin(t*37)))*m,ex=H.X(S.d)+tc*lx_+ts*eo,ez=H.Z(S.d)-ts*lx_+tc*eo;
   let yaw=S.yaw+th+(Math.sin(t*.9)*.006+sway*.02)*m,pit=S.pit+((S.lung-.5)*.022+bt*.0035*S.panic)*m,rol=(Math.sin(t*.6)*.008+sway*.045+S.yaw*.05)*m;
   if(out_){const k=S.k,z0=ss(0,.22,k),a=ss(.1,.45,k),b=ss(.42,1,k);ex=0;ez=mix(mix(mix(-2.45,-1.25,z0),-.42,a),.066,ss(.35,.62,k));ey=mix(mix(mix(.80,.86,z0),.92,a),-.17,b)+Math.abs(Math.sin(k*30))*.012*m*(k<.95?1:0);pit+=-(sw/sh<.82?.26:.42)*(1-z0)-.55*a*(1-b)+.18*b}
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),cr=Math.cos(rol),sr=Math.sin(rol);
@@ -824,9 +875,9 @@ function draw(){
   gl.uniform4fv(s.uHd,S.h.flatMap((h,i)=>[(i?1:-1)*(Math.min(hw,.25)*(S.pose===1?.40:.52)+(i?.004:-.004)),mix(h[1],-.62,S.arm[i]),.12+(i?.07:0)+h[1]*.5,(h.lift||0)*2+(S.hold?1:0)]));
   {const e=S.extra+S.panic*1.4,p=POSE[S.pose];S.bw=mix(S.bw||p[0],p[0],.12);S.bd=mix(S.bd||p[1],p[1],.12);gl.uniform4f(s.uB,(S.bw+e+S.lung*1.5)/200,S.lung,sway,S.in&&!S.below&&S.mode==='down'?S.sack-.15-.05*(S.tight||0)-.012*Math.sin(S.phase):S.sack);gl.uniform4f(s.uQ,(S.bd+e+S.lung*5)/200,S.arm[0],S.arm[1],H.dead?1:0)}
   gl.uniform4f(s.uT,tc,ts,fz,eo);{const A=S.mode==='down'&&S.peer>.01&&!(H.F&&!S.chosen&&atFork())?ahead():null,e=S.extra+S.panic*1.4,p=POSE[S.pose];gl.uniform4f(s.uPk,S.peer,(p[0]+e+S.lung*1.5)/200,(p[1]+e+S.lung*5)/200,A?-(A.s-S.d)-.10:0)}S.puff=mix(S.puff||0,clamp(-S.dl*1.5,0,1),.12);gl.uniform4f(s.uBe,S.yaw,Math.max(0,-Math.sin(S.pit)),S.puff*m,sway);gl.uniform4f(s.uX,-.035,S.ghostY-ey,S.ghost,S.mode==='land'||S.mode==='done'?S.gifts.length:0);
-  if(H.F){const F=H.F;gl.uniform4f(s.uC,-F.top,-F.bot,.525,.265);gl.uniform4f(s.uD,F.alt[0],F.alt[1],F.alt[2],1);gl.uniform2f(s.uG,F.good?1:0,F.good?0:1)}else{gl.uniform4f(s.uD,0,0,0,0);gl.uniform4f(s.uC,9,8,0,0);gl.uniform2f(s.uG,1,0)}gl.uniform4f(s.uL,-H.L,-H.L+H.lintel,H.span,clamp(.10+S.d/8.5*.75,0,.85));
+  if(H.F){const F=H.F;gl.uniform4f(s.uC,-F.top,-F.bot,.525,.265);gl.uniform4f(s.uD,F.alt[0],F.alt[1],F.alt[2],1);gl.uniform2f(s.uG,F.good?1:0,F.good?0:1)}else{gl.uniform4f(s.uD,0,0,0,0);gl.uniform4f(s.uC,9,8,0,0);gl.uniform2f(s.uG,1,0)}gl.uniform4f(s.uL,-H.L,-H.L+H.lintel,H.span,clamp(.10+S.d/8.5*.75,0,.85));gl.uniform4fv(s.uR,H.D.room);
   const fl=(S.fire*(1-.75*(S.shadow||0)))*(.82+.10*Math.sin(t*9.1)+.07*Math.sin(t*23.7+1)+.06*Math.sin(t*5.3)),lamp=S.lamp*(S.flick===false?.12:1)*(S.dip>0?.15:1);
-  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.3)*mix(1,.80,S.tight||0)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,S.house*3.7,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
+  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.3)*mix(1,.80,S.tight||0)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,H.D.roof,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb[2].f);gl.viewport(0,0,sw,sh);tri();
   const o=cur^1;gl.useProgram(P.m.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[o].f);bind(0,fb[2].t);bind(1,fb[cur].t);gl.uniform1i(P.m.u.uC,0);gl.uniform1i(P.m.u.uH,1);gl.uniform1f(P.m.u.uK,hist?.62:0);tri();cur=o;hist=true;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P.p.p);bind(0,fb[cur].t);gl.uniform1i(P.p.u.uC,0);gl.uniform2f(P.p.u.uRes,cv.width,cv.height);gl.uniform2f(P.p.u.uSrc,sw,sh);
@@ -896,11 +947,11 @@ const climbSide=()=>!roomy()||(H.dead&&S.d>H.F.stop+.05&&(once.dead||!S.hint));
 const mayClimb=()=>fit(S.d+.02,0)<-2.2||(H.dead&&S.d>H.F.stop+.05);
 const startClimb=()=>{if(!mayClimb())return;g.kind='climb';S.hold=0;S.heave=.45;S.keep=1;learn.climb=1};
 function gloveAt(x,y){let best=-1,bd=Math.max(74,innerWidth*.17);const th=S.turn*Math.PI/2,c=Math.cos(th),s=Math.sin(th),fz=mix(H.Wz(S.d),H.Wx(S.d),S.frac||0)/200-.03;
-  for(const i of[0,1]){if(S.dn[i])continue;const bx=S.hx?S.hx[i]:0;for(const o of[.03,-.03]){const p=proj([H.X(S.d)+c*bx+s*fz,-S.d+S.h[i][1]+o,-s*bx+c*fz]);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}}}}return best}
+  for(const i of[0,1]){if(S.dn[i])continue;const bx=S.hx?S.hx[i]:0;for(const o of[.03,-.03]){const p=proj([H.X(S.d)+c*bx+s*fz,-S.d+S.h[i][1]+o,H.Z(S.d)-s*bx+c*fz]);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}}}}return best}
 const canHold=()=>(S.mode==='roof'&&!S.letter)||S.mode==='down'&&S.out<=0;
 cv.addEventListener('pointerdown',e=>{if(pt!=null)return;e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(x){}
   audio();const x=e.clientX,y=e.clientY;pt=e.pointerId;g={x,y,lx:x,ly:y,t:performance.now(),ty:S.ty,tp:S.tp,kind:'look',arm:-1,path:0,was:S.mode};
-  if(S.mode==='title'){roof(S.resume?S.resume.h:1);g.kind='none';return}
+  if(S.mode==='title'){roof(S.code);g.kind='none';return}
   if(S.letter){putAway();g.kind='none';return}
   if(S.mode==='down'&&S.out<=0){
     const a=gloveAt(x,y),side=S.hint?(x<innerWidth/2?0:1):x<innerWidth*.34?0:x>innerWidth*.66?1:-1;
@@ -934,16 +985,16 @@ const up=e=>{if(e.pointerId!==pt)return;pt=null;S.pull=[0,0];S.keep=0;if(!kd[' '
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);addEventListener('contextmenu',e=>e.preventDefault());
 // keep the browser, or an app around it, from taking a swipe away halfway through
 for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-const K=[' ','a','d','w','s','1','2','3','t','x','q','e','arrowleft','arrowright','arrowup','arrowdown','enter'];
+const K=[' ','a','d','w','s','1','2','3','t','x','q','e','r','arrowleft','arrowright','arrowup','arrowdown','enter'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='BUTTON'&&(k===' '||k==='enter')||!K.includes(k))return;e.preventDefault();if(e.repeat)return;
-  if(k===' '||k==='enter'){audio();if(S.mode==='title'){roof(S.resume?S.resume.h:1);return}if(S.letter){putAway();return}if(S.mode==='done'){next(0);return}}
-  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w')S.climb=S.mode==='down'?1:0;else if('123'.includes(k))pose(k-1);else if(k==='t'||k==='s')turn(1);else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='x')drop();
+  if(k===' '||k==='enter'){audio();if(S.mode==='title'){roof(S.code);return}if(S.letter){putAway();return}if(S.mode==='done'){next(0);return}}
+  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w')S.climb=S.mode==='down'?1:0;else if('123'.includes(k))pose(k-1);else if(k==='t'||k==='s')turn(1);else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='x')drop();else if(k==='r'&&S.mode==='land')next(0,1);
   else if(k==='a'||k==='d'){S.wr=Math.min(1.5,S.wr+.55);S.side=k==='a'?-1:1}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete kd[k];if(k===' '&&pt==null)S.hold=0;if(k==='w')S.climb=0;if(k==='a'||k==='d')S.side=0});
 addEventListener('blur',()=>{for(const k in kd)delete kd[k];S.hold=S.climb=S.keep=0;pt=null;g=null;S.pull=[0,0]});
 const drop=()=>{if(S.mode==='down'&&S.out<=0&&S.taut&&S.gifts.length){rustle();lose('')}};
 const order=b=>{S.below=b;rustle();ui();tell((b?'The bag goes in under you. Easy to back out, but it meets every gap first, and there’s a fire at the bottom.':'The bag comes in after you, and sits on the way back up.')+' Hold the chimney to climb in.',99)};
-function putAway(){S.letter=0;ui();cv.focus({preventScroll:true});tell(cap1(H.D.want)+' is in the bag. Hold the chimney to climb in, or tap the bag to send it down first.',99)}
+function putAway(){S.letter=0;ui();cv.focus({preventScroll:true});tell(S.gifts.length+' presents in the sack. Hold the chimney to climb in, or tap the bag to send it down first.',99)}
 $('letter').onclick=()=>{audio();putAway()};
 // the buttons are still there for anyone who wants them
 ['p0','p1','p2'].forEach((i,k)=>$(i).onclick=()=>pose(k));$('turn').onclick=()=>turn(1);$('drop').onclick=drop;$('fl').onclick=()=>choose(0);$('fr').onclick=()=>choose(1);$('me1').onclick=()=>order(0);$('bag1').onclick=()=>order(1);
@@ -952,7 +1003,7 @@ const cl=$('climb'),cOn=v=>{S.climb=v&&S.mode==='down'?1:0;cl.setAttribute('aria
 cl.addEventListener('pointerdown',e=>{e.preventDefault();try{cl.setPointerCapture(e.pointerId)}catch(x){}cOn(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])cl.addEventListener(n,()=>cOn(0));
 cl.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cOn(1)}});cl.addEventListener('keyup',()=>cOn(0));
 $('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound);if(sound)audio();if(au)to(au.out.gain,sound?.9:0)};
-$('eat').onclick=()=>next(S.mode==='done'?0:1);$('leave').onclick=()=>next(0);
+$('eat').onclick=()=>next(1);$('leave').onclick=()=>next(0);$('again').onclick=()=>next(0,1);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 
 // ---------- run ----------
@@ -965,13 +1016,14 @@ function loop(n){requestAnimationFrame(loop);const raw=n-last;last=n;const dt=Ma
   if(raw<400){ema=mix(ema,raw,.06);if(++slow>40){if(ema>27&&area>70000){area*=ema>45?.6:.8;slow=0}else if(ema<18.5&&area<620000){area*=1.12;slow=-60}}}
 }
 function start(d){
-  build(1,0);S.resume=d&&d.h>1?d:null;if(S.resume){S.extra=d.x||0;S.steady=d.s||0;S.got=d.g||[]}
+  const u=parseCode(new URLSearchParams(location.search).get('c'));S.code=d&&parseCode(d.c)?d.c:u?u.code:newCode(1);if(d&&d.h){S.house=d.h;S.extra=d.x||0;S.steady=d.s||0;S.got=d.g||[]}
+  build(gen(S.code),0);
   if(!gl){say.textContent='This needs WebGL 2, and this browser doesn’t have it.';return}
   try{initGL()}catch(e){say.textContent='The chimney couldn’t be drawn on this device.';console.error(e.message);return}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();say.textContent='The graphics were interrupted. Reload to go back in.'});
-  upProfile();snowTitle();document.fonts?.load('700 40px Gaegu').then(snowTitle).catch(()=>{});if(qs.keep){self.__s={S,step,draw,roof,enter,choose,pose,turn,next,plan,ui,ui2,fit,roomy,ahead,atFork,lose,build,guide,guideOn,setArm,putAway,advice,learn,upProfile,happen,H:()=>H};return}
-  if(self.__test)self.__s={S,H:()=>H,guide,ahead,advice,roomy,learn,proj};requestAnimationFrame(n=>{last=n;loop(n)})}
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({h:S.house,x:S.extra,s:S.steady,g:S.got.slice(0,S.house-1)}));
+  upProfile();snowTitle();document.fonts?.load('700 40px Gaegu').then(snowTitle).catch(()=>{});if(qs.keep){self.__s={gen,parseCode,newCode,S,step,draw,roof,enter,choose,pose,turn,next,plan,ui,ui2,fit,roomy,ahead,atFork,lose,build,guide,guideOn,setArm,putAway,advice,learn,upProfile,happen,H:()=>H};return}
+  if(self.__test)self.__s={gen,parseCode,newCode,S,H:()=>H,guide,ahead,advice,roomy,learn,proj};requestAnimationFrame(n=>{last=n;loop(n)})}
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({h:S.house,c:S.code,x:S.extra,s:S.steady,g:S.got}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
