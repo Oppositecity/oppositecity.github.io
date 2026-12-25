@@ -64,7 +64,9 @@ def nouns(s):
             for p in l.pertainyms():
                 q = p.synset()
                 out += [q] if q.pos() == 'n' else nouns(q)
-    return out
+    # nltk keeps some of these links in sets, whose order changes from run to
+    # run; sort them so the build is the same everywhere
+    return sorted(set(out), key=lambda x: x.name())
 
 
 def fields(w):
@@ -81,7 +83,7 @@ def fields(w):
                     if n in TS and n != w:
                         near.setdefault(n, (d, si))
                 if d < DEPTH:
-                    for h in x.hypernyms() + x.instance_hypernyms():
+                    for h in sorted(x.hypernyms() + x.instance_hypernyms(), key=lambda y: y.name()):
                         if h not in seen:
                             seen.add(h); todo.append((h, d + 1))
     best = sorted(near, key=lambda n: (near[n][0], near[n][1], -POP[n], n))[:CAP]
@@ -116,7 +118,7 @@ def build():
         for form, bases in wn._exception_map[pos].items():
             if form in words or form in alias or not re.fullmatch(r'[a-z]{2,}', form):
                 continue
-            b = next((b for b in bases if b in words), None)
+            b = next((b for b in sorted(bases) if b in words), None)
             if b:
                 alias[form] = b
     idx = {t: i for i, t in enumerate(T)}
