@@ -17,7 +17,11 @@
 
      node reader.mjs            run (publishes to GitHub)
      node reader.mjs --dry      run, but write the files to ~/.feelhose/out instead
-     node reader.mjs --check    load everything, check the token and the repository, exit
+     node reader.mjs --check    load everything, check it can write to the repository, exit
+
+   It writes with a deploy key (~/.feelhose/deploy_key, an SSH key that can write to
+   the data repository and nothing else) when there is one, and otherwise with a
+   GitHub token in ~/.feelhose/token.
      node reader.mjs --feed F   read Jetstream-shaped events from a file (one JSON per line)
                                 instead of the network, then publish once and exit (tests) */
 
@@ -25,6 +29,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import vm from 'node:vm';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 
 const ARGS = process.argv.slice(2);
 const flag = f => ARGS.includes(f);
@@ -252,10 +258,39 @@ async function main() {
 
 /* ---------- GitHub: replace the data repository's branch with one fresh commit ---------- */
 
+const KEY = process.env.FEELHOSE_KEY || path.join(HOME, 'deploy_key');
+const useKey = () => fs.existsSync(KEY);
+const pushFiles = F => useKey() ? pushFilesSSH(F) : pushFilesAPI(F);
+
+/* deploy key: git over SSH, an orphan commit force-pushed each time */
+const run = promisify(execFile);
+const SSH_URL = () => process.env.FEELHOSE_GIT_URL || `git@github.com:${CFG.repo}.git`;
+async function git(args, cwd) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0',
+    GIT_SSH_COMMAND: `ssh -i "${KEY}" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="${path.join(HOME, 'known_hosts')}"` };
+  try { return (await run('git', args, { cwd, env, timeout: 60000 })).stdout; }
+  catch (e) { throw new Error(`git ${args[0]} failed: ${(e.stderr || e.message).toString().trim().split('\n').slice(-2).join(' ')}`); }
+}
+async function commitDir(F, msg) {
+  const dir = path.join(HOME, 'publish');
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  for (const [p, c] of Object.entries(F)) fs.writeFileSync(path.join(dir, p), c);
+  const who = ['-c', 'user.name=feelhose-reader', '-c', 'user.email=feelhose-reader@users.noreply.github.com', '-c', 'commit.gpgsign=false'];
+  await git(['init', '-q'], dir);
+  await git(['add', '-A'], dir);
+  await git([...who, 'commit', '-q', '-m', msg], dir);
+  return dir;
+}
+async function pushFilesSSH(F) {
+  const dir = await commitDir(F, 'feelhose: data as of ' + new Date().toISOString().slice(0, 16) + 'Z');
+  await git(['push', '-q', '-f', SSH_URL(), 'HEAD:refs/heads/' + CFG.branch], dir);
+}
+
+/* token: the git data API */
 function token() {
   const f = path.join(HOME, 'token');
   if (process.env.FEELHOSE_TOKEN) return process.env.FEELHOSE_TOKEN.trim();
-  if (!fs.existsSync(f)) throw new Error('no token: put a GitHub token in ' + f);
+  if (!fs.existsSync(f)) throw new Error(`no deploy key (${KEY}) and no token (${f})`);
   return fs.readFileSync(f, 'utf8').trim();
 }
 async function gh(method, p, body) {
@@ -267,7 +302,7 @@ async function gh(method, p, body) {
   if (!r.ok) throw new Error(`GitHub ${method} ${p} answered ${r.status}: ${t.slice(0, 200)}`);
   return t ? JSON.parse(t) : {};
 }
-async function pushFiles(F) {
+async function pushFilesAPI(F) {
   const tree = [];
   for (const [p, content] of Object.entries(F)) {
     const b = await gh('POST', '/git/blobs', { content, encoding: 'utf-8' });
@@ -278,14 +313,25 @@ async function pushFiles(F) {
   const c = await gh('POST', '/git/commits', { message: 'feelhose: data as of ' + new Date().toISOString().slice(0, 16) + 'Z', tree: t.sha, parents: [] });
   await gh('PATCH', '/git/refs/heads/' + CFG.branch, { sha: c.sha, force: true });
 }
+
 async function check() {
-  const repo = await fetch('https://api.github.com/repos/' + CFG.repo, { headers: { authorization: 'Bearer ' + token(), 'user-agent': 'feelhose-reader' } });
-  if (!repo.ok) throw new Error(`can't see ${CFG.repo} with this token (GitHub answered ${repo.status})`);
-  const j = await repo.json();
-  if (j.private) log(`warning: ${CFG.repo} is private, so the page won't be able to read it`);
-  if (!j.permissions?.push) throw new Error(`the token can read ${CFG.repo} but can't write to it`);
-  await gh('GET', '/git/ref/heads/' + CFG.branch).catch(() => { throw new Error(`${CFG.repo} has no ${CFG.branch} branch yet: create it with a README first`); });
-  log(`ok: the token can write to ${CFG.repo}`);
+  if (useKey()) {
+    const refs = await git(['ls-remote', SSH_URL()], HOME).catch(e => { throw new Error(`the deploy key can't reach ${CFG.repo}: add ${KEY}.pub to the repository's deploy keys with write access (${e.message})`); });
+    if (!refs.includes('refs/heads/' + CFG.branch)) throw new Error(`${CFG.repo} has no ${CFG.branch} branch yet: create it with a README first`);
+    // a real write: push a scratch branch and delete it again
+    const dir = await commitDir({ 'check.txt': 'reader check ' + new Date().toISOString() + '\n' }, 'reader check');
+    await git(['push', '-q', '-f', SSH_URL(), 'HEAD:refs/heads/reader-check'], dir).catch(e => { throw new Error(`the deploy key can read ${CFG.repo} but can't write: tick "Allow write access" on the key (${e.message})`); });
+    await git(['push', '-q', SSH_URL(), ':refs/heads/reader-check'], dir).catch(() => {});
+  } else {
+    const repo = await fetch('https://api.github.com/repos/' + CFG.repo, { headers: { authorization: 'Bearer ' + token(), 'user-agent': 'feelhose-reader' } });
+    if (!repo.ok) throw new Error(`can't see ${CFG.repo} with this token (GitHub answered ${repo.status})`);
+    const j = await repo.json();
+    if (!j.permissions?.push) throw new Error(`the token can read ${CFG.repo} but can't write to it`);
+    await gh('GET', '/git/ref/heads/' + CFG.branch).catch(() => { throw new Error(`${CFG.repo} has no ${CFG.branch} branch yet: create it with a README first`); });
+  }
+  const pub = await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch}/README.md`, { method: 'HEAD' }).catch(() => null);
+  if (!pub || !pub.ok) log(`warning: ${CFG.repo} can't be read publicly yet (is it private?), so the page won't see the data until it's public`);
+  log(`ok: can write to ${CFG.repo} with the ${useKey() ? 'deploy key' : 'token'}`);
 }
 
 const README = `# FEELHOSE data

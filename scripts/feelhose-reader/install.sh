@@ -27,15 +27,32 @@ mkdir -p "$HOME_DIR" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 curl -fsSL "$SRC/reader.mjs" -o "$HOME_DIR/reader.mjs.new"
 mv "$HOME_DIR/reader.mjs.new" "$HOME_DIR/reader.mjs"
 
-if [ ! -s "$HOME_DIR/token" ]; then
-  echo "No token yet. Copy the GitHub token, then run:"
-  echo "  pbpaste > ~/.feelhose/token && chmod 600 ~/.feelhose/token"
-  echo "and run this installer again."; exit 1
+if ! git --version >/dev/null 2>&1; then
+  echo "git isn't installed. Run:  xcode-select --install  then run this again."; exit 1
 fi
-chmod 600 "$HOME_DIR/token"
 
-echo "Checking the token and the data repository..."
-"$NODE" "$HOME_DIR/reader.mjs" --check
+# The reader writes with a deploy key (an SSH key that can write to the data repository
+# and nothing else). A GitHub token in ~/.feelhose/token works instead, if there is one.
+if [ -s "$HOME_DIR/token" ]; then
+  chmod 600 "$HOME_DIR/token"
+else
+  if [ ! -f "$HOME_DIR/deploy_key" ]; then
+    ssh-keygen -q -t ed25519 -N "" -C "feelhose-reader@$(hostname -s)" -f "$HOME_DIR/deploy_key"
+  fi
+  chmod 600 "$HOME_DIR/deploy_key"
+  echo "Deploy key (public half, safe to share):"
+  echo
+  cat "$HOME_DIR/deploy_key.pub"
+  echo
+fi
+
+echo "Checking it can write to the data repository..."
+if ! "$NODE" "$HOME_DIR/reader.mjs" --check; then
+  echo
+  echo "Add the key above at https://github.com/Oppositecity/feelhose-data/settings/keys/new"
+  echo "with \"Allow write access\" ticked, then run this installer again."
+  exit 1
+fi
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

@@ -22,26 +22,35 @@ history, so the page can open with the last day and week already drawn.
 - If the reader stops for a while, it picks up where it left off: Jetstream
   replays the missed stretch from a cursor, and posts already counted are skipped.
 
-On the Mac mini everything lives in `~/.feelhose/`: the reader, the token,
+On the Mac mini everything lives in `~/.feelhose/`: the reader, the deploy key,
 `state.json`, and `store/` (one file per day of per-minute rows, and
 `hours.ndjson`). The store is the real record; the data repository is a view of it.
 
 ## Setting it up
 
-1. On github.com, make a new **public** repository `Oppositecity/feelhose-data`
-   with "Add a README file" ticked (the reader needs a `main` branch to replace).
-2. Make a fine-grained personal access token: resource owner Oppositecity,
-   only the `feelhose-data` repository, permission Contents: Read and write.
-   Nothing else. It can't touch the site.
-3. On the Mac mini, copy the token and run
-   `mkdir -p ~/.feelhose && pbpaste > ~/.feelhose/token && chmod 600 ~/.feelhose/token`
-4. Check `node -v` prints 22 or newer. If not, install the LTS from https://nodejs.org.
-5. Run the installer (from main once this is merged; until then add
+1. On github.com, signed in as Oppositecity, make a new **public** repository
+   `Oppositecity/feelhose-data` with "Add README" on (the reader needs a `main`
+   branch to replace).
+2. On the Mac mini, check `node -v` prints 22 or newer. If not, install the LTS
+   from https://nodejs.org. `git --version` must work too (`xcode-select --install`
+   if it doesn't).
+3. Run the installer (from main once this is merged; until then add
    `FEELHOSE_REF=feelhose-always-on` before `bash`):
    `curl -fsSL https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash`
+   The first time, it makes a deploy key in `~/.feelhose/deploy_key`, prints its
+   public half and stops.
+4. Add that public key at
+   https://github.com/Oppositecity/feelhose-data/settings/keys/new with "Allow
+   write access" ticked. The key can write to that one repository and nothing
+   else: not the site, not the account.
+5. Run the installer again. It checks the key can write, then starts the reader.
 6. `tail -f ~/Library/Logs/feelhose-reader.log` should show "published" within
    about 5 minutes, and https://github.com/Oppositecity/feelhose-data should hold
    the two files.
+
+A fine-grained token in `~/.feelhose/token` (Contents read and write on
+feelhose-data only) still works instead of the key; the reader uses the key when
+there is one.
 
 The installer runs the reader under launchd with `KeepAlive` (restarted if it
 stops, started again at login) inside `caffeinate -i` (no idle sleep while it runs).
