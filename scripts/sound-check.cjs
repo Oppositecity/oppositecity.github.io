@@ -74,6 +74,8 @@ const SIZES = [['phone', 390, 844, true], ['laptop', 1366, 800, false]];
       take = t.sec.toFixed(1) + ' s'; peak = t.peak; rms = t.rms;
       await pg.locator('.oc-rec').scrollIntoViewIfNeeded();
       await pg.screenshot({path: path.join(OUT, slug + '-' + size + '.png')});
+      await pg.screenshot({path: path.join(OUT, slug + '-' + size + '.jpg'), type: 'jpeg', quality: 60});
+      await pg.screenshot({path: path.join(OUT, slug + '-' + size + '-top.jpg'), type: 'jpeg', quality: 50, clip: {x: 0, y: 0, width: w, height: h}});
       if (size === 'phone') {
         const [pop] = await Promise.all([ctx.waitForEvent('page', {timeout: 10000}),
           pg.click('.oc-rec button[data-oc="xmx"]')]);
