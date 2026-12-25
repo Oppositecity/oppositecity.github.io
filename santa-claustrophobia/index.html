@@ -84,7 +84,7 @@ button[aria-pressed=true]{background:#5cf08a;color:#000}
 <div class="over" id="low">
   <p id="say" aria-live="polite">Tap to start.</p>
   <div class="row" id="order" hidden><button id="me1" aria-pressed="true">You first</button><button id="bag1" aria-pressed="false">Bag first</button></div>
-  <div id="end" hidden><button id="eat"></button><button id="leave">Leave them</button><button id="again">This chimney again</button></div>
+  <div id="end" hidden><button id="eat"></button><button id="leave">Climb back out</button><button id="again">This chimney again</button></div>
   <div id="rows" hidden>
     <div class="row" id="fork" hidden><button id="fl" aria-pressed="false">Left flue</button><button id="fr" aria-pressed="false">Right flue</button></div>
     <div class="row"><button id="p0" aria-pressed="true">Arms up</button><button id="p1" aria-pressed="false">One up</button><button id="p2" aria-pressed="false">Arms down</button><button id="turn" aria-pressed="false">Turn</button></div>
@@ -641,7 +641,7 @@ function ahead(){for(let s=S.d+.24;s<S.d+2.3;s+=.02){const a=H.Wx(s)*H.Wz(s);if(
 function roof(code){const D=gen(code);S.code=D.code;remember(D.code);build(D,D.good??0);D.tall=H.L-.62;D.card=D.card.replace('%TALL%',D.tall.toFixed(1)).replace('%BULBS%',bulbs(D.gifts.length,D.gifts.length));S.bagk=S.below?1:0;S.br=1-(D.good??1);build(D,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...D.gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
   try{const u=new URLSearchParams(location.search);u.set('c',D.code);history.replaceState(null,'',location.pathname+'?'+u)}catch(e){}
   upProfile();ui();tell((S.house>1?(['','','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'][S.house]||S.house+'th')+' chimney of the night. ':'')+'Tap to tuck this in your coat.',99)}
-function enter(){Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
+function enter(){S.left=[];Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
   S.pin=0;S.tight=0;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
   if(S.house===1)tell('Hold to breathe out and slide. Let go to breathe in and wedge.',7);else if(H.F)tell('This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
 function choose(b){if(!H.F||!atFork())return;S.br=b;S.chosen=1;const d=S.d;build(H.D,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
@@ -659,26 +659,28 @@ function advice(){const A=ahead();if(!A||!roomy()||(H.F&&!S.chosen&&S.d>H.F.top-
   if(S.pose>n[0])return(n[0]?'You need one arm up and one down here. Swipe up to raise one.':'You need both arms up here. Swipe up to raise '+(S.pose>1?'one, then the other.':'it.'));
   if(n[1]>=0&&n[1]!==(S.tt&1)){S.needTurn=1;return'You need to be sideways. Drag across the screen and keep going until your shoulders turn.'}return null}
 
-function lose(why,burnt){const g=S.gifts.shift();if(!g)return;S.lost.push(g);S.tug=0;ui();
+function lose(why,burnt){const g=S.gifts.shift();if(!g)return;if(!burnt)(S.left=S.left||[]).push({g,d:S.d});S.lost.push(g);S.tug=0;ui();
   const left=S.gifts.length;tell(why+cap1(g)+(burnt?' caught fire.':(g.endsWith('s')&&g!=='the atlas'?' stay':' stays')+' in the wall.')+(left===1?' Only '+S.gifts[0]+' left.':left?'':' The sack is empty.'),6)}
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 
 function step(dt){
   if(S.heave>0||S.keep){S.heave=Math.max(0,S.heave-dt);S.climb=1;S.hv=1}else if(S.hv){S.hv=0;S.climb=0}
-  S.t+=dt;S.fade=Math.max(0,S.fade-dt*1.3);if(sayT>0&&(sayT-=dt)<=0&&S.mode==='down'){say.textContent='';said=''}
+  S.t+=dt;S.fade=Math.max(0,S.fade-dt*1.3);if(sayT>0&&(sayT-=dt)<=0&&(S.mode==='down'||S.mode==='up')){say.textContent='';said=''}
   const down=S.mode==='down',ol=S.lung;
   if(S.mode==='title'){S.yaw=.16*Math.sin(S.t*.21);S.pit=-.36+.05*Math.sin(S.t*.3)}
   if(S.mode==='roof'){ // lower yourself in
     if(S.hold)S.k=Math.min(1,S.k+dt/5.2);
     if(S.k>=1){enter();return}
     if(S.k>.55)first('r'+S.house,'Take a last look up.',3)}
+  if(S.mode==='up'){climbing(dt);if(S.mode!=='up')return}
+  if(S.mode==='out'){S.k=Math.max(.24,S.k-dt/3.4);if(S.k<.6)S.tp=-.12;if(S.k<=.24){S.house++;roof(newCode(Math.min(9,parseCode(S.code).lv+1)));return}}
   // lungs
   if(S.out>0)S.lung=mix(S.lung,S.out>.6?0:.8,1-Math.exp(-dt*(S.out>.6?1.2:5)));
   else if(S.hold&&down&&!S.hint)S.lung=Math.max(0,S.lung-dt*(.45+S.lung*1.7));
   else{S.phase+=dt*(.24+S.panic*.62+(S.climb?.25:0))*6.283;const cap=down?clamp((fit(S.d,0)+1.4)/5,.16,1):1;S.cap=cap;S.phase+=dt*(1-cap)*2.6;const want=Math.min(cap,.50)+(.17+S.panic*.10)*Math.min(1,cap*1.5)*Math.sin(S.phase);S.lung+=clamp(want-S.lung,-dt*.7,dt*(1+S.panic))}
   S.dl=mix(S.dl,(S.lung-ol)/dt,.25);
   const c=fit(S.d,S.lung),empty=fit(S.d+.02,0),F=H.F;
-  {let w=99;for(const o of[0,.12,.24,.38,.52])w=Math.min(w,H.Wx(S.d+o),H.Wz(S.d+o));S.tight=mix(S.tight||0,down?ss(48,36,w):0,1-Math.exp(-dt*3.5))}
+  {let w=99;for(const o of[0,.12,.24,.38,.52])w=Math.min(w,H.Wx(S.d+o),H.Wz(S.d+o));S.tight=mix(S.tight||0,down||S.mode==='up'?ss(48,36,w):0,1-Math.exp(-dt*3.5))}
   if(down&&S.tight>.5&&c<0&&S.dl>.12&&!S.gr){S.gr=1;strain()}if(S.dl<0)S.gr=0;
   // air and fear
   const cope=S.steady?.65:1;
@@ -694,7 +696,7 @@ function step(dt){
   if(S.out>0){S.out-=dt;if(S.out<=0){S.air=.62;S.panic=clamp(S.panic-.25,.1,.7);S.phase=1.2;if(S.gifts.length)lose('You passed out, and the sack slipped open. ');else tell('You passed out. It’s darker than it was.',5)}}
   // movement: only ever while you breathe out, or fight your way back up
   S.wr=Math.max(0,S.wr-dt*2.2);S.wrs=mix(S.wrs,Math.min(1,S.wr),1-Math.exp(-dt*9));
-  let tv=0;S.auto=0;
+  let tv=S.mode==='up'&&S.hold?-clamp(H.L/7.5,1.1,2.6)*(.84+.16*Math.sin(S.t*8)):0;S.auto=0;
   if(down&&S.out<=0){
     if(S.hold){if(c>0)tv=Math.min(.11+c*.09,.42);
       if(S.lung<.45&&c<=.6&&empty>-2.6)tv=Math.max(tv,S.wrs*Math.max(.05,.12*Math.exp(Math.min(c,0)*.9)))}
@@ -726,7 +728,7 @@ function step(dt){
   S.peer=mix(S.peer,down&&S.out<=0?ss(.80,1.08,-S.pit):0,1-Math.exp(-dt*9));if(S.peer>.7)learn.look=1;S.turn+=clamp(S.tt-S.turn,-dt*1.1,dt*1.1);
   // hands stay on the brick while you slide past them, then find a new hold
   S.h.forEach((h,i)=>{if(h.w==null){h.w=-S.d+h[1];h.to=null}
-    if(h.to!=null){h.w+=(h.to-h.w)*(1-Math.exp(-dt*11));h.lift=Math.min(1,Math.abs(h.to-h.w)*14);if(Math.abs(h.to-h.w)<.003)h.to=null}else h.lift=0;
+    if(h.to!=null){h.w+=(h.to-h.w)*(1-Math.exp(-dt*(S.mode==='up'?24:11)));h.lift=Math.min(1,Math.abs(h.to-h.w)*14);if(Math.abs(h.to-h.w)<.003)h.to=null}else h.lift=0;
     const loc=h.w+S.d,o=S.h[1-i];if(h.to==null&&o.to==null){if(loc>.10){h.to=-S.d-.075-.03*i;tick()}else if(loc<-.13){h.to=-S.d+.07+.02*i;tick()}}
     h[1]=clamp(h.w+S.d,-.14,.16)});
   // look: the tighter it is, the less your head turns
@@ -786,7 +788,7 @@ function cue(){const c=$('cue'),t=say.textContent;let k='';
     t:[P('86vw','48vh',0),P('86vw','48vh'),P('12vw','48vh'),P('12vw','48vh',0)],c:[P(L[1],'36vh',0),P(L[1],'36vh'),P(L[1],'60vh'),P(L[1],'60vh'),P(L[1],'60vh')],w:[P('32vw','48vh'),P('68vw','48vh'),P('32vw','48vh')],h:[P('50vw','52vh',0),P('50vw','52vh'),P('50vw','52vh'),P('50vw','52vh',0)]};
   cueA=c.animate(K[k],{duration:k==='h'?3200:k==='c'?2600:k==='w'?900:1700,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
 let guT=0;function guideOn(dt){if(S.hold&&!S.wh)S.ht=S.t;if(!S.hold&&S.wh&&S.mode==='down'){S.short=S.t-S.ht<1.6?(S.short||0)+1:0}S.wh=S.hold;if((guT-=dt)>0)return;guT=.2;cue();
-  const st=$('status');show('status',S.mode==='down');if(S.mode!=='down')return;
+  const st=$('status');show('status',S.mode==='down'||S.mode==='up');if(S.mode==='up'){const z=S.d.toFixed(1)+' m to the sky';if(st.innerHTML!==z)st.innerHTML=z}if(S.mode!=='down')return;
   const a=H.D.family+' chimney '+bulbs(H.D.gifts.length,S.gifts.length),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+(/[?&]fps/.test(location.search)?'\n'+Math.round(1000/ema)+' fps':'');if(st.innerHTML!==z)st.innerHTML=z;
   if(S.out>0||sayT>0)return;const t=guide();if(say.textContent!==t){say.textContent=t;said=''}}
 function happen(dt,c,empty){
@@ -829,10 +831,24 @@ function happen(dt,c,empty){
   if(!H.dead&&H.L-S.d<2.3)first('thr','The throat. '+H.throat+'. The fire’s right under it.',7);
   if(!H.dead&&S.d>H.L-.62){S.mode='land';S.sack=.5;S.tp=-.08;S.ty=0;S.turn=((S.turn+2)%4+4)%4-2;S.tt=0;S.pose=0;S.dn=[0,0];S.landT=S.t;S.hint=null;S.ghost=0;thud(.7);
     const G=S.gifts,all=G.length+S.lost.length;S.got.push({code:S.code,got:G.length,all});
-    tell('The '+H.D.family+' chimney. '+(G.length===all?'All '+all+' presents are under the tree. Merry Christmas.':G.length?G.length+' of '+all+' presents are under the tree.':'Nothing made it to the tree.')+' Tap the cookies to eat them: calmer, but bigger. Or tap the tree for the next chimney.',99);ui()}
+    tell('The '+H.D.family+' chimney. '+(G.length===all?'All '+all+' presents are under the tree. Merry Christmas.':G.length?G.length+' of '+all+' presents are under the tree.':'Nothing made it to the tree.')+' Tap the cookies to eat them: calmer, but bigger. Or tap the tree to climb back out.',99);ui()}
 }
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function next(eat,again){S.steady=eat;S.extra+=eat?.6:0;S.house++;roof(again?S.code:newCode(Math.min(9,parseCode(S.code).lv+1)));cv.focus({preventScroll:true})}
+function next(eat,again){S.steady=eat;S.extra+=eat?.6:0;cv.focus({preventScroll:true});if(again){S.house++;roof(S.code);return}climbOut()}
+// back up the chimney you came down, with an empty sack: fast, and the sky gets bigger. Then the next roof
+function climbOut(){const lv=parseCode(S.code).lv;Object.assign(S,{mode:'up',hold:0,climb:0,v:0,in:0,sack:3,air:1,pose:0,dn:[0,0],tt:0,ty:0,tp:.95,fade:.35,hint:null,ghost:0,lamp:1,lampT:1,smoke:0,upT:0,gt:0,
+    chase:lv>1&&(H.D.old||H.D.ghost||Math.random()<.35)?1:0,below2:99});
+  S.h.forEach(h=>h.w=null);ui();tell('Hold to climb out. The sack is empty, so you’re quick.',3)}
+function climbing(dt){
+  S.upT+=dt;S.panic=Math.max(S.chase===2?.45:.08,S.panic-dt*.08);
+  for(const x of S.left||[])if(!x.seen&&S.d<x.d){x.seen=1;tell(cap1(x.g)+', still in the wall. You climb past.',2.4)}
+  // some nights you are not the only one going up
+  if(S.chase===1&&S.d<H.L*.62){S.chase=2;S.below2=S.d+3.2;S.dip=.7;thud(.5);other(.1);S.panic=Math.max(S.panic,.6);tell('Something under you is climbing too. Don’t stop.',3.5)}
+  if(S.chase===2){S.below2-=dt*.85;if(S.below2<S.d+.25){S.below2=S.d+2.6;S.d=Math.min(H.L-.5,S.d+.45);S.v=0;S.shake=1;S.panic=1;S.ghost=1;S.ghostY=-S.d+.02;S.gt=1.1;sting();thud(.8);tell('It has your boot. Climb.',2.5)}
+    if(Math.random()<dt*.5)burst(300,1.1,.16,.25)}
+  if(S.gt>0){S.gt-=dt;if(S.gt<.4)S.dip=.1;if(S.gt<=0)S.ghost=0}
+  if(sayT<=0){const t=S.hold?'':'Hold to climb out.';if(say.textContent!==t){say.textContent=t;said=''}}
+  if(S.d<=.2){S.mode='out';S.k=1;S.hold=0;S.ghost=0;S.fade=.8;S.tp=.25;S.v=0;S.chase=0;S.panic=.1;ui();tell('Out. Cold air. There’s another chimney.',99)}}
 
 // ---------- controls and the plan your boots draw ----------
 const show=(i,v)=>{$(i).hidden=!v};
@@ -881,7 +897,7 @@ function size(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||
   const s=Math.min(1,Math.sqrt(area/(W*Hh))),a=Math.max(64,Math.round(W*s)),b=Math.max(64,Math.round(Hh*s));
   if(a!==sw||b!==sh){sw=a;sh=b;fb.forEach(x=>{gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f)});fb=[0,1,2].map(()=>{const t=tex(gl.LINEAR,gl.LINEAR,gl.CLAMP_TO_EDGE);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,a,b);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f}});hist=false}}
 function draw(){
-  size();frame++;const out_=S.mode==="title"||S.mode==="roof";const t=S.t,m=calm?.25:1,bt=Math.exp(-S.beat*7);
+  size();frame++;const out_=S.mode==="title"||S.mode==="roof"||S.mode==="out";const t=S.t,m=calm?.25:1,bt=Math.exp(-S.beat*7);
   const sway=Math.sin(t*17)*S.wrs+S.side*.5,jx=(Math.sin(t*61)*S.shake*.004)*m;
   const th=S.turn*Math.PI/2,tc=Math.cos(th),ts=Math.sin(th),fz=S.frac||0,fh=mix(H.Wz(S.d),H.Wx(S.d),fz)/200,eo=clamp(fh-mix(.125,.080,S.tight||0),-.01,mix(.075,.13,S.tight||0))+(S.lung-.5)*mix(.004,.020,S.tight||0),lx_=sway*.010*m+jx;
   let ey=-S.d+(S.lung-.5)*.008*m-(S.shake*.006*Math.abs(Math.sin(t*37)))*m,ex=H.X(S.d)+tc*lx_+ts*eo,ez=H.Z(S.d)-ts*lx_+tc*eo;
@@ -899,11 +915,11 @@ function draw(){
   gl.uniform4f(s.uT,tc,ts,fz,eo);{const A=S.mode==='down'&&S.peer>.01&&!(H.F&&!S.chosen&&atFork())?ahead():null,e=S.extra+S.panic*1.4,p=POSE[S.pose];gl.uniform4f(s.uPk,S.peer,(p[0]+e+S.lung*1.5)/200,(p[1]+e+S.lung*5)/200,A?-(A.s-S.d)-.10:0)}S.puff=mix(S.puff||0,clamp(-S.dl*1.5,0,1),.12);gl.uniform4f(s.uBe,S.yaw,Math.max(0,-Math.sin(S.pit)),S.puff*m,sway);gl.uniform4f(s.uX,-.035,S.ghostY-ey,S.ghost,S.mode==='land'||S.mode==='done'?S.gifts.length:0);
   if(H.F){const F=H.F;gl.uniform4f(s.uC,-F.top,-F.bot,.525,.265);gl.uniform4f(s.uD,F.alt[0],F.alt[1],F.alt[2],1);gl.uniform2f(s.uG,F.good?1:0,F.good?0:1)}else{gl.uniform4f(s.uD,0,0,0,0);gl.uniform4f(s.uC,9,8,0,0);gl.uniform2f(s.uG,1,0)}gl.uniform4f(s.uL,-H.L,-H.L+H.lintel,H.span,clamp(.10+S.d/8.5*.75,0,.85));gl.uniform4fv(s.uR,H.D.room);
   const fl=(S.fire*(1-.75*(S.shadow||0)))*(.82+.10*Math.sin(t*9.1)+.07*Math.sin(t*23.7+1)+.06*Math.sin(t*5.3)),lamp=S.lamp*(S.flick===false?.12:1)*(S.dip>0?.15:1);
-  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.3)*mix(1,.80,S.tight||0)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,H.D.roof,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
+  gl.uniform4f(s.uS,t%600,fl*(S.below&&S.mode==='down'?.45:1),S.sack<2&&!S.below?.16:.42,lamp*(1+S.peer*1.3)*mix(1,.80,S.tight||0)*(1+.012*Math.sin(t*50))*(S.mode==='land'||S.mode==='done'?.55:1));gl.uniform2f(s.uBr,S.fog,S.foga%60);}else{gl.uniform4f(s.uS,t%600,1,H.D.roof,1);S.bagk=mix(S.bagk||0,S.below?1:0,.12);const q=S.bagk;gl.uniform3f(s.uBag,S.mode==='out'?-40:-.70*(1-q),mix(-.30,.10,q)+.5*Math.sin(q*Math.PI)-(S.below?S.k*3.6:0),-.10*(1-q))}
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb[2].f);gl.viewport(0,0,sw,sh);tri();
   const o=cur^1;gl.useProgram(P.m.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[o].f);bind(0,fb[2].t);bind(1,fb[cur].t);gl.uniform1i(P.m.u.uC,0);gl.uniform1i(P.m.u.uH,1);gl.uniform1f(P.m.u.uK,hist?.62:0);tri();cur=o;hist=true;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P.p.p);bind(0,fb[cur].t);gl.uniform1i(P.p.u.uC,0);gl.uniform2f(P.p.u.uRes,cv.width,cv.height);gl.uniform2f(P.p.u.uSrc,sw,sh);
-  const low=S.mode==='down'?ss(.55,.0,S.air):0,blk=S.out>0?Math.min(ss(4.2,3.4,S.out),ss(0,.9,S.out)):S.mode==='roof'?Math.max(ss(.93,1,S.k),Math.min(1,S.fade)):Math.min(1,S.fade*1.4);
+  const low=S.mode==='down'?ss(.55,.0,S.air):0,blk=S.out>0?Math.min(ss(4.2,3.4,S.out),ss(0,.9,S.out)):S.mode==='roof'?Math.max(ss(.93,1,S.k),Math.min(1,S.fade)):S.mode==='out'?Math.max(Math.min(1,S.fade*1.2),ss(.36,.25,S.k)):Math.min(1,S.fade*1.4);
   gl.uniform4f(P.p.u.uF,t%100,clamp(low*.85+S.panic*.12+bt*(.04+.12*low)*S.panic,0,1),low*.8,blk);tri();
 }
 
@@ -947,13 +963,13 @@ function buzz(){for(let i=0;i<6;i++)burst(5200,6,.10,.02,'bandpass',i*.05+Math.r
 function sting(){if(!au)return;const t=ac.currentTime;for(const r of[1,33/31,31/22,16/11,2.07]){const o=ac.createOscillator(),e=ac.createGain(),b=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(196*r,t);o.frequency.linearRampToValueAtTime(203*r,t+2.2);b.type='lowpass';b.frequency.setValueAtTime(3800,t);b.frequency.exponentialRampToValueAtTime(260,t+2.2);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.085,t+.03);e.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(b).connect(e).connect(au.bus);o.start(t);o.stop(t+2.5)}}
 function tick(){burst(520,1.2,.22,.10);burst(2600,2,.05,.05,'bandpass',.02)}
 function hear(dt){if(!au||ac.state!=='running')return;music();
-  const f=S.dl,inh=Math.max(0,f),ex=Math.max(0,-f),p=S.panic,gone=S.out>.7?.3:1,wh=S.mode==='down'?1:.45;
+  const f=S.dl,inh=Math.max(0,f),ex=Math.max(0,-f),p=S.panic,gone=S.out>.7?.3:1,wh=S.mode==='down'||S.mode==='up'?1:.45;
   to(au.b1.g.gain,(inh*.34+ex*.62)*gone*wh);to(au.b1.b.frequency,inh>ex?820+inh*500:430+S.lung*380);
   to(au.b2.g.gain,(inh*.26*(1+p)+ex*.10)*gone*wh);to(au.b2.b.frequency,inh>ex?2100+p*500:1350);
   to(au.b3.g.gain,ex*(.40+.35*(S.tight||0))*gone*wh);to(au.wetG,.9+1.0*(S.tight||0),.2);
   const r=Math.abs(S.v)*2.6+S.wrs*.30+Math.abs(S.tt-S.turn)*.25,gr=.55+.45*Math.sin(S.t*31)*Math.sin(S.t*13.3);
   to(au.cl.g.gain,Math.min(.55,r*gr),.02);to(au.cl2.g.gain,Math.min(.16,r*.28*(1-gr*.5)),.02);
-  const roofy=S.mode==='title'||S.mode==='roof';to(au.wind.g.gain,roofy?.30*(1-S.k*.6)*(1+.5*Math.sin(S.t*.7)):S.in&&!S.below?.012:.10*Math.exp(-S.d*.9)*(1+.5*Math.sin(S.t*.7)));to(au.wind.b.frequency,300+90*Math.sin(S.t*.43));
+  const roofy=S.mode==='title'||S.mode==='roof'||S.mode==='out';to(au.wind.g.gain,roofy?.30*(1-S.k*.6)*(1+.5*Math.sin(S.t*.7)):S.in&&!S.below?.012:.10*Math.exp(-S.d*.9)*(1+.5*Math.sin(S.t*.7)));to(au.wind.b.frequency,300+90*Math.sin(S.t*.43));
   const gone2=H.dead&&S.d>H.F.stop+.5,near=roofy||gone2?0:ss(0,1,S.d/H.L)*(S.fire>1?1.15:1),fk=H.F&&S.d>H.F.stop-.5&&S.d<H.F.stop+1?1:0;to(au.pan,fk?(H.D.good?.85:-.85):0,.4);to(au.fire.g.gain,near*near*.34);if(Math.random()<dt*near*near*9)burst(900+Math.random()*3800,2.5,.05+Math.random()*.16*near,.02+Math.random()*.03);
   to(au.mg.gain,S.mode==='land'||S.mode==='done'?.16:roofy||gone2?0:fk?.11:.015+near*near*.13,.3);to(au.lp.frequency,S.mode==='land'||S.mode==='done'?3200:fk?620:180+near*near*620,.3);
   if(Math.random()<dt*(S.v*3+S.wrs))burst(3000+Math.random()*3000,4,.05,.03);
@@ -970,7 +986,7 @@ const mayClimb=()=>fit(S.d+.02,0)<-2.2||(H.dead&&S.d>H.F.stop+.05);
 const startClimb=()=>{if(!mayClimb())return;g.kind='climb';S.hold=0;S.heave=.45;S.keep=1;learn.climb=1};
 function gloveAt(x,y){let best=-1,bd=Math.max(74,innerWidth*.17);const th=S.turn*Math.PI/2,c=Math.cos(th),s=Math.sin(th),fz=mix(H.Wz(S.d),H.Wx(S.d),S.frac||0)/200-.03;
   for(const i of[0,1]){if(S.dn[i])continue;const bx=S.hx?S.hx[i]:0;for(const o of[.03,-.03]){const p=proj([H.X(S.d)+c*bx+s*fz,-S.d+S.h[i][1]+o,H.Z(S.d)-s*bx+c*fz]);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}}}}return best}
-const canHold=()=>(S.mode==='roof'&&!S.letter)||S.mode==='down'&&S.out<=0;
+const canHold=()=>(S.mode==='roof'&&!S.letter)||S.mode==='up'||S.mode==='down'&&S.out<=0;
 cv.addEventListener('pointerdown',e=>{if(pt!=null)return;e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(x){}
   audio();const x=e.clientX,y=e.clientY;pt=e.pointerId;g={x,y,lx:x,ly:y,t:performance.now(),ty:S.ty,tp:S.tp,kind:'look',arm:-1,path:0,was:S.mode};
   if(S.mode==='title'){roof(S.code);g.kind='none';return}
@@ -1010,9 +1026,9 @@ for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>{if(e.cancelab
 const K=[' ','a','d','w','s','1','2','3','t','x','q','e','r','arrowleft','arrowright','arrowup','arrowdown','enter'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='BUTTON'&&(k===' '||k==='enter')||!K.includes(k))return;e.preventDefault();if(e.repeat)return;
   if(k===' '||k==='enter'){audio();if(S.mode==='title'){roof(S.code);return}if(S.letter){putAway();return}if(S.mode==='done'){next(0);return}}
-  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w')S.climb=S.mode==='down'?1:0;else if('123'.includes(k))pose(k-1);else if(k==='t'||k==='s')turn(1);else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='x')drop();else if(k==='r'&&S.mode==='land')next(0,1);
+  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w'){if(S.mode==='up')S.hold=1;else S.climb=S.mode==='down'?1:0}else if('123'.includes(k))pose(k-1);else if(k==='t'||k==='s')turn(1);else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='x')drop();else if(k==='r'&&S.mode==='land')next(0,1);
   else if(k==='a'||k==='d'){S.wr=Math.min(1.5,S.wr+.55);S.side=k==='a'?-1:1}});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete kd[k];if(k===' '&&pt==null)S.hold=0;if(k==='w')S.climb=0;if(k==='a'||k==='d')S.side=0});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete kd[k];if(k===' '&&pt==null)S.hold=0;if(k==='w'){S.climb=0;if(S.mode==='up')S.hold=0}if(k==='a'||k==='d')S.side=0});
 addEventListener('blur',()=>{for(const k in kd)delete kd[k];S.hold=S.climb=S.keep=0;pt=null;g=null;S.pull=[0,0]});
 const drop=()=>{if(S.mode==='down'&&S.out<=0&&S.taut&&S.gifts.length){rustle();lose('')}};
 const order=b=>{S.below=b;rustle();ui();tell((b?'The bag goes in under you. Easy to back out, but it meets every gap first, and there’s a fire at the bottom.':'The bag comes in after you, and sits on the way back up.')+' Hold the chimney to climb in.',99)};
