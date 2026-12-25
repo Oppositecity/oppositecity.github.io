@@ -54,7 +54,11 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 .more,.inplay{font-size:11px;line-height:var(--row);height:var(--row);white-space:nowrap}
 .tw{font-size:17px;font-weight:700;height:calc(var(--row) + 10px);line-height:calc(var(--row) + 10px)}
 .col.on .tw{background:#fff;color:#000}
-.col.stale .up,.col.stale .dn{visibility:hidden}
+#strip{font-size:16px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin:0 0 4px}
+#strip .t{cursor:pointer}
+#strip .t.risk{text-decoration:underline;text-underline-offset:4px}
+#strip .t.on{background:#fff;color:#000}
+.old{font-size:11px;line-height:var(--row);height:var(--row);white-space:nowrap;text-decoration:underline}
 .risk{font:inherit;font-size:13px;background:none;border:0;color:#fff;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (min-width:900px){#top{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,1fr);column-gap:14px;align-items:start}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -66,6 +70,8 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 <p class="sub">Every word of a text beat other words. The text runs on one line. Above each word stand the likelier words it passed over; below it hang the words it beat.</p>
 <section class="sec" aria-labelledby="hOut">
 <h2 id="hOut">The weave: what comes out</h2>
+<div id="strip" aria-label="the text; tap a word to go to its column"></div>
+<p class="hint" id="weaveHint">The weave below scrolls sideways. Tap a word in the text above to go to its column.</p>
 <div id="weave" role="group" aria-label="the weave: each word of the text with the likelier words above it and the words it beat below it"><div id="cols"></div></div>
 <p id="read" aria-live="polite"></p>
 <p id="risks"></p>
@@ -116,19 +122,23 @@ function say(t){ $('status').textContent=t; }
    choice of its own in the same way, so the risk list leaves it out and names the first piece with the rest
    of its word in brackets: Imm(ortality). The line still shows every piece, since each is a column. */
 function isCont(s){ if(s<2) return false; var a=nameOf(doc.ids[s-1])||'', b=nameOf(doc.ids[s])||''; return /^[A-Za-z\u00c0-\u024f]/.test(b)&&/[A-Za-z\u00c0-\u024f]$/.test(a); }
+function stemAt(s){ var t=''; if(!doc||s<2) return ''; var prev=nameOf(doc.ids[s-1])||''; if(!/[A-Za-z\u00c0-\u024f]$/.test(prev)) return '';
+  for(var k=s-1;k>=1;k--){ var nm=nameOf(doc.ids[k])||''; t=nm.replace(/^\s+/,'')+t; if(!isCont(k)) break; } return t; }
+function lineWord(s){ var w=shown(nameOf(doc.ids[s])); if(isCont(s)) w='-'+w; if(s+1<doc.ids.length&&isCont(s+1)) w+='-'; return w; }
 function wordLabel(s){ var w=shown(nameOf(doc.ids[s])), rest=''; for(var k=s+1;k<doc.ids.length&&isCont(k);k++) rest+=nameOf(doc.ids[k])||''; return rest?w+'('+rest+')':w; }
 function fieldAt(s){ return doc&&doc.fields?doc.fields[s-1]:null; }   // the field that slot s was drawn from
 
 /* the column at slot s: alternatives merged by spelling (" the" and "the" are one word), best first,
    and where the word that stood sits among them. Its rank is its place in that list; past the 512
    tokens the model hands back, it is the token's own rank over the whole vocabulary. */
-function column(s){
-  var f=fieldAt(s); if(!f) return null;
-  var took=doc.ids[s], tk=(shown(nameOf(took))||'').toLowerCase(), map=new Map(), list=[];
+function column(s,old){
+  var f=old||fieldAt(s); if(!f) return null;
+  var took=doc.ids[s], tk=(shown(nameOf(took))||'').toLowerCase(), map=new Map(), list=[], stem=stemAt(s);
   for(var i=0;i<f.top.length;i++){
     var id=f.top[i], nm=nameOf(id); if(nm==null) continue;
     var k=shown(nm).toLowerCase(), e=map.get(k);
-    if(!e){ e={key:k,text:shown(nm),id:id,p:0}; map.set(k,e); list.push(e); }
+    // a piece that would carry on the word so far is shown whole: after "Imm", "ersed" reads "Immersed"
+    if(!e){ e={key:k,text:stem&&/^[A-Za-z\u00c0-\u024f]/.test(nm)?stem+nm:shown(nm),id:id,p:0}; map.set(k,e); list.push(e); }
     e.p+=f.ps[i];
   }
   list.sort(function(a,b){ return b.p-a.p; });
@@ -153,7 +163,8 @@ function paint(){
   var box=$('cols'); box.textContent='';
   if(!doc) return;
   for(var s=1;s<doc.ids.length;s++){
-    var c=column(s), col=document.createElement('div'); col.className='col'+(s===at?' on':'')+(c?'':' stale'); col.dataset.slot=s;
+    var c=column(s), stale=!c&&doc.old&&doc.old[s-1], col=document.createElement('div'); col.className='col'+(s===at?' on':'')+(c?'':' stale'); col.dataset.slot=s;
+    if(stale) c=column(s,doc.old[s-1]);
     var up=document.createElement('div'); up.className='up';
     var dn=document.createElement('div'); dn.className='dn';
     if(c){
@@ -165,22 +176,36 @@ function paint(){
       // below: the words it beat, as many rows as log2 of the words in play, then the count
       c.below.slice(0,c.tail).forEach(function(e){ dn.appendChild(altButton(e,s)); });
       if(c.deep){ var bt=document.createElement('div'); bt.className='inplay'; bt.textContent='beat '+compact((c.f.total||VOCAB)-c.rank)+' more'; bt.title='beat '+num((c.f.total||VOCAB)-c.rank)+' other tokens'; dn.appendChild(bt); }
+      if(stale){ var od=document.createElement('div'); od.className='old'; od.textContent='before the swap'; dn.appendChild(od); }
       var ip=document.createElement('div'); ip.className='inplay'; ip.textContent=compact(c.inPlay)+' in play'; ip.title=num(c.inPlay)+' words in play'; dn.appendChild(ip);
     }
     var tw=document.createElement('button'); tw.type='button'; tw.className='tw'; tw.dataset.slot=s;
-    var w=shown(nameOf(doc.ids[s])); tw.textContent=w; var tc=colourOf(w); if(tc&&s!==at) tw.style.color=tc;
+    var w=lineWord(s); tw.textContent=w; var tc=colourOf(shown(nameOf(doc.ids[s]))); if(tc&&s!==at) tw.style.color=tc;
     tw.setAttribute('aria-label','slot '+s+': '+w+(c?', rank '+num(c.rank):''));
     col.appendChild(up); col.appendChild(tw); col.appendChild(dn); box.appendChild(col);
   }
-  risks(); readout();
+  risks(); strip(); readout();
 }
+/* the text as it reads, wrapped; a tap goes to that word's column. The words in the risk list are underlined. */
+var riskSlots=[];
+function strip(){
+  var S=$('strip'); S.textContent=''; if(!doc) return;
+  for(var s=1;s<doc.ids.length;s++){
+    var nm=nameOf(doc.ids[s])||'', lead=nm.match(/^\s*/)[0];
+    if(lead) S.appendChild(document.createTextNode(lead));
+    var t=document.createElement('span'); t.className='t'+(s===at?' on':'')+(riskSlots.indexOf(s)>=0?' risk':''); t.dataset.slot=s; t.textContent=nm.slice(lead.length); t.tabIndex=0; t.setAttribute('role','button');
+    S.appendChild(t);
+  }
+}
+$('strip').addEventListener('click',function(e){ var t=e.target.closest('.t'); if(t) select(+t.dataset.slot,true); });
+$('strip').addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var t=e.target.closest('.t'); if(!t) return; e.preventDefault(); select(+t.dataset.slot,true); });
 function risks(){
-  var R=$('risks'); R.textContent='';
+  var R=$('risks'); R.textContent=''; riskSlots=[];
   if(!doc) return;
   var cs=[]; for(var s=1;s<doc.ids.length;s++){ var c=column(s); if(c&&letters(c.word)&&!isCont(s)) cs.push(c); }
   if(!cs.length){ R.textContent=reading?'reading\u2026':''; return; }
   var mean=cs.reduce(function(a,c){ return a+bits(c.p); },0)/cs.length;
-  cs.sort(function(a,b){ return b.rank-a.rank; });
+  cs.sort(function(a,b){ return b.rank-a.rank; }); riskSlots=cs.slice(0,5).map(function(c){ return c.s; });
   R.appendChild(document.createTextNode('Where it took risks (most likelier words passed over): '));
   cs.slice(0,5).forEach(function(c,i){
     var b=document.createElement('button'); b.type='button'; b.className='risk'; b.textContent=wordLabel(c.s)+' ('+num(c.rank)+')';
@@ -193,7 +218,7 @@ function readout(){
   var D=$('read');
   if(!doc||at<1){ D.textContent='Tap a word on the line to see its numbers.'; return; }
   var c=column(at);
-  if(!c){ D.textContent='\u201c'+shown(nameOf(doc.ids[at]))+'\u201d: this part of the text changed and has not been re-read yet.'; return; }
+  if(!c){ D.textContent='\u201c'+shown(nameOf(doc.ids[at]))+'\u201d comes after a swap, and its column is from before it. '+(info?'It is being re-read.':'Press begin to load GPT-2 and re-read it.'); return; }
   var s=(isCont(at)?'This piece carries on the word '+wordLabel(at-1).replace(/\(.*$/,'')+'\u2026 ':'')+'\u201c'+c.word+'\u201d'+(at+1<doc.ids.length&&isCont(at+1)?', the first piece of \u201c'+wordLabel(at).replace(/[()]/g,'')+'\u201d,':'')+' stood at rank '+num(c.rank)+(c.deep?' of '+num(c.f.total||VOCAB)+' tokens':'')+': '+pct(c.p)+', '+bits(c.p).toFixed(1)+' bits of surprise, with '+num(c.inPlay)+' words in play.';
   if(c.rank>1) s+='\n'+(c.rank===2?'One likelier word was':num(c.rank-1)+' likelier words were')+' passed over, led by '+c.above.slice(0,3).map(function(e){ return '\u201c'+e.text+'\u201d ('+pct(e.p)+')'; }).join(', ')+'.';
   else s+='\nIt was the model\u2019s first pick.';
@@ -205,7 +230,8 @@ function readout(){
 function select(s,centre){
   at=s; var cols=$('cols').children;
   for(var i=0;i<cols.length;i++){ var on=+cols[i].dataset.slot===s; cols[i].classList.toggle('on',on);
-    var tw=cols[i].querySelector('.tw'); var c=colourOf(tw.textContent); tw.style.color=on?'':(c||''); }
+    var tw=cols[i].querySelector('.tw'); var c=colourOf(tw.textContent.replace(/^-|-$/g,'')); tw.style.color=on?'':(c||''); }
+  var ts=$('strip').querySelectorAll('.t'); for(var j=0;j<ts.length;j++) ts[j].classList.toggle('on',+ts[j].dataset.slot===s);
   if(centre){ var el=$('cols').querySelector('.col[data-slot="'+s+'"]'), wv=$('weave');
     if(el) wv.scrollLeft=Math.max(0,el.offsetLeft-wv.clientWidth/2+el.offsetWidth/2); }
   readout();
@@ -222,18 +248,23 @@ function setUndo(){ var b=$('undo'); b.disabled=!undoStack.length; b.textContent
 function textOf(ids){ return ids.slice(1).map(function(id){ return nameOf(id)||''; }).join(''); }
 function swap(s,id){
   if(reading){ say('Wait for the reading to finish, then swap.'); return; }
-  undoStack.push({ids:doc.ids.slice(),fields:doc.fields.slice(),text:doc.text,at:at,title:doc.title,credit:doc.credit}); setUndo();
+  undoStack.push({ids:doc.ids.slice(),fields:doc.fields.slice(),old:doc.old?doc.old.slice():null,text:doc.text,at:at,title:doc.title,credit:doc.credit}); setUndo();
+  // keep what the columns after the swap showed, so they stay on screen, marked, until the model re-reads them
+  var old=doc.old?doc.old.slice():new Array(doc.fields.length).fill(null);
+  for(var k=s;k<doc.fields.length;k++) old[k]=doc.fields[k]||old[k];
+  doc.old=old;
   var was=shown(nameOf(doc.ids[s]));
   doc.ids=doc.ids.slice(); doc.ids[s]=id;
   doc.fields=doc.fields.slice(0,s).concat(new Array(doc.ids.length-1-s).fill(null)); // fields at or after s were drawn after the old word
   doc.text=textOf(doc.ids); doc.title='your own'; markPreset(-1); $('credit').textContent='';
   $('ownText').value=doc.text; ownState(); at=s; paint(); select(s,false);
   say('Put \u201c'+shown(nameOf(id))+'\u201d in place of \u201c'+was+'\u201d. The words after it need re-reading.');
-  reread(s);
+  reread();
 }
-function reread(from){
-  if(from>=doc.ids.length-1){ say(''); paint(); return; }
-  if(!info){ pending=function(){ reread(from); }; need('Re-reading the words after a swap needs the model.'); return; }
+function reread(){
+  var from=doc.fields.indexOf(null);   // the earliest column still waiting, after one swap or several
+  if(from<0){ say(''); paint(); return; }
+  if(!info){ pending=function(){ reread(); }; need('The columns after the swap are from before it. Re-reading them needs the model.'); return; }
   var d=doc; reading=true; say('re-reading from the swap\u2026');
   engine.fields(d.ids,from,function(fs,upto,of){ if(doc!==d) return; fs.forEach(function(f){ if(f.at<d.fields.length) d.fields[f.at]=f; }); say('re-reading: '+upto+' of '+of+' tokens'); paint(); select(at,false); })
     .then(function(){ reading=false; if(doc===d){ say(''); paint(); select(at,false); } })
@@ -242,7 +273,7 @@ function reread(from){
 $('undo').onclick=function(){
   if(!undoStack.length||reading) return;
   var u=undoStack.pop(); setUndo();
-  doc.ids=u.ids; doc.fields=u.fields; doc.text=u.text; doc.title=u.title; doc.credit=u.credit; $('ownText').value=doc.text; $('credit').textContent=doc.credit||'';
+  doc.ids=u.ids; doc.fields=u.fields; doc.old=u.old; doc.text=u.text; doc.title=u.title; doc.credit=u.credit; $('ownText').value=doc.text; $('credit').textContent=doc.credit||'';
   var i=presets.findIndex(function(p){ return p.text===doc.text; }); markPreset(i);
   ownState(); paint(); select(u.at,true); say('Undone.');
 };
