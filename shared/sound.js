@@ -142,15 +142,16 @@
   function style(){
     if (styled) return; styled = true;
     const s = document.createElement('style'); s.id = 'oc-sound';
-    /* :where() keeps these below the piece's own button rules, so the
-       recorder takes the piece's look; these are only the floor. */
+    /* First in the head and inside :where(), so the piece's own button
+       rules come after and win: the recorder takes the piece's look, and
+       these are only the floor. */
     s.textContent = `
 :where(.oc-rec){display:flex;flex-wrap:wrap;align-items:center;gap:.5em}
 :where(.oc-rec) button{font:inherit;color:var(--oc-ink,#fff);background:transparent;border:1px solid currentColor;border-radius:0;padding:.3em .65em;cursor:pointer;touch-action:manipulation}
 :where(.oc-rec) button[aria-pressed="true"]{background:var(--oc-ink,#fff);color:var(--oc-ground,#000)}
 :where(.oc-rec) .oc-say{color:var(--oc-ink,#fff)}
 .oc-rec [hidden]{display:none!important}`;
-    document.head.appendChild(s);
+    document.head.insertBefore(s, document.head.firstChild);
   }
   const clock = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0');
   const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'take';
