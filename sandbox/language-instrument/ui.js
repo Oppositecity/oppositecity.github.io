@@ -1,3 +1,7 @@
+/* TUNING (sandbox, 2026-12-25): pitch values are cents (see lang.js:
+   53-EDO maqam/dastgah sets, slendro, 7-limit, free 53-EDO; root 294 Hz,
+   step 22.64 c). Learn feedback reports 53-EDO steps and cents.
+   This deliberately departs from 12-TET at the owner's ask. */
 
 const line = document.getElementById('line');
 const caret = document.getElementById('caret');
@@ -26,14 +30,14 @@ function frame(){
       const life = v.until - now;
       if (life <= 0){
         if (v.el.dataset.live){
-          v.el.style.transform = `translate(0px, ${(-(v.semi||0) * 0.55 * P.scatter.v).toFixed(2)}px)`;
+          v.el.style.transform = `translate(0px, ${(-(v.cents||0) * 0.0055 * P.scatter.v).toFixed(2)}px)`;
           v.el.style.color = '';
           delete v.el.dataset.live;
         }
         continue;
       }
       v.el.dataset.live = '1';
-      const base = -(v.semi || 0) * 0.55 * P.scatter.v;
+      const base = -(v.cents || 0) * 0.0055 * P.scatter.v;
       const strength = Math.min(1, life / Math.max(0.2, P.sustain.v));
 
       let wob = 0, lean = 0;
@@ -296,7 +300,7 @@ function buildKey(){
       const b = document.createElement('button');
       b.className = 'glyph';
       b.innerHTML = '<b>' + ch + '</b><i>' + notate(ch) + '</i><i>' +
-        Math.round(P.root.v * Math.pow(2, k.semi/12)) + 'Hz</i>';
+        Math.round(P.root.v * Math.pow(2, k.cents/1200)) + 'Hz</i>';
       b.addEventListener('click', () => playLetter(ch));
       g.appendChild(b);
     });
@@ -316,7 +320,7 @@ function buildKey(){
     const b = document.createElement('button');
     b.className = 'glyph';
     b.innerHTML = '<b>' + ch + '</b><i>' +
-      Math.round(P.root.v * Math.pow(2, MARKS[ch].semi/12)) + 'Hz</i>';
+      Math.round(P.root.v * Math.pow(2, MARKS[ch].cents/1200)) + 'Hz</i>';
     b.addEventListener('click', () => playLetter(ch));
     g.appendChild(b);
   });
@@ -463,14 +467,15 @@ function explain(want, got){
     ? "' is the tick — the shortest, highest sound. It marks a letter that isn't there."
     : "' " + want + "' is a mark, not a letter: wood timbre, which no letter uses.";
   const w = cipher(want);
-  const hzW = Math.round(P.root.v * Math.pow(2, w.semi/12));
+  const hzW = Math.round(P.root.v * Math.pow(2, w.cents/1200));
   if (!got) return want + ' — ' + w.family + ', ' + w.timbre + ', ' + hzW + 'Hz. You stopped early.';
   const g = markOf(got) ? null : (/[a-z]/.test(got) ? cipher(got) : null);
   if (!g) return want + ' — ' + w.family + ', ' + w.timbre + ', ' + hzW + 'Hz.';
   if (g.family === w.family){
-    const step = w.semi - g.semi;
+    const step = Math.round((w.cents - g.cents) / EDO53);   // 53-EDO steps
     return want + '/' + got + ' — same family (' + w.family + '), so the timbre was right. ' +
-      want + ' is ' + Math.abs(step) + ' semitones ' + (step > 0 ? 'higher' : 'lower') + '.';
+      want + ' is ' + Math.abs(step) + ' steps (' + Math.round(Math.abs(w.cents - g.cents)) + ' cents) ' +
+      (step > 0 ? 'higher' : 'lower') + '.';
   }
   return want + ' is ' + w.family + ' (' + w.timbre + '), you heard ' + g.family +
     ' (' + g.timbre + '). Listen for the timbre before the pitch.';
@@ -570,8 +575,14 @@ function buildParams(){
         if (v === s.v) o.selected = true;
         sel.appendChild(o);
       });
-      sel.addEventListener('change', () => { s.v = sel.value; });
-      paramsEl.appendChild(row(s.name, sel));
+      // the tuning selector also spells out what it plays, in cents
+      const val = key === 'scale' ? document.createElement('div') : null;
+      const show = () => { if (val) val.textContent = scaleCentsText(s.v); };
+      if (val){ val.className = 'val tuning-val'; show(); }
+      sel.addEventListener('change', () => { s.v = sel.value; show(); });
+      const r = row(s.name, sel, val);
+      if (val) r.classList.add('wrap');
+      paramsEl.appendChild(r);
     });
 
     sliders.forEach(([key, p]) => {

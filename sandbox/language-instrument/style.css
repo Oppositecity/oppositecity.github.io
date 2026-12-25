@@ -122,6 +122,9 @@
   .row{ display:flex; align-items:center; gap:12px; }
   .row .name{ font-size:13px; flex:0 0 40%; }
   .row .val{ font-size:13px; flex:0 0 4.5em; text-align:right; }
+  /* TUNING (sandbox, 2026-12-25): the tuning selector's cents line sits on its own line */
+  .row.wrap{ flex-wrap:wrap; }
+  .row .val.tuning-val{ flex:1 0 100%; text-align:left; }
   input[type=range]{
     flex:1 1 auto;
     -webkit-appearance:none; appearance:none;

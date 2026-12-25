@@ -1,3 +1,9 @@
+/* TUNING (sandbox, 2026-12-25): pitch is carried in cents. Letters snap
+   to the chosen tuning (rast / bayati / shur in 53-EDO steps, slendro,
+   7-limit just, or free 53-EDO, see lang.js); the beep cipher and marks
+   use fixed 53-EDO steps (just pentatonic 0 9 17 31 39 53). Root 294 Hz,
+   53-EDO step 22.64 c. A voice/language piece, so maqam/dastgah.
+   This deliberately departs from 12-TET at the owner's ask. */
 
 let ctx = null, master = null, wet = null, busSpeech = null, busTone = null;
 
@@ -176,25 +182,28 @@ function stratum(ch){
        MEMBER  -> step within that family  (heard second, at most 6)
 
    Two cues, both small enough to hold in a head, and a third cue comes
-   free from grain length. No scale quantizing here: quantizing collapses
+   free from grain length. No tuning-set snapping here: quantizing collapses
    different letters onto the same pitch, which is fine for music and
    fatal for a code. Every letter must be recoverable by ear.          */
 
+// register bands in 53-EDO steps (x EDO53 = cents): an octave down, a just
+// fifth down (3/2), a fourth down (4/3), the root, a just minor third up
+// (6/5), a fifth up, an octave up.
 const CIPHER_FAMILY = {
-  nasal:     { timbre:'choir',  base:-12 },
-  glide:     { timbre:'hollow', base:-7  },
-  liquid:    { timbre:'reed',   base:-5  },
+  nasal:     { timbre:'choir',  base:-53 },
+  glide:     { timbre:'hollow', base:-31 },
+  liquid:    { timbre:'reed',   base:-22 },
   plosive:   { timbre:'pluck',  base:0   },
-  vowel:     { timbre:'voice',  base:3   },
-  affricate: { timbre:'code',   base:7   },
-  fricative: { timbre:'glass',  base:12  }
+  vowel:     { timbre:'voice',  base:14  },
+  affricate: { timbre:'code',   base:31  },
+  fricative: { timbre:'glass',  base:53  }
 };
 
 // Steps inside a family, always spread across a full octave. A family of
 // two gets its members an octave apart, not a whole tone — small families
-// should be the EASY ones. Snapped to a pentatonic set so any two letters
-// sounding together still agree.
-const STEPS = [0, 2, 4, 7, 9, 12];
+// should be the EASY ones. A just pentatonic (1 9/8 5/4 3/2 5/3 2) written
+// as 53-EDO steps, so any two letters sounding together still agree.
+const STEPS = [0, 9, 17, 31, 39, 53];
 
 function stepFor(i, n){
   if (n <= 1) return 0;
@@ -206,23 +215,24 @@ function cipher(ch){
   const set = fam === 'vowel' ? VOWELS : ARTIC[fam];
   const idx = set.indexOf(ch);
   const f = CIPHER_FAMILY[fam];
-  return { semi: f.base + stepFor(idx, set.length), timbre: f.timbre, family: fam };
+  return { cents: (f.base + stepFor(idx, set.length)) * EDO53, timbre: f.timbre, family: fam };
 }
 
 /* Marks are not letters and should never be mistaken for one, so they get
    the one timbre no letter uses (wood) and their own registers. The
    apostrophe is the exception: it marks an ELISION — a letter that isn't
    there — so it is the shortest, highest thing in the language, a tick. */
+// registers in 53-EDO steps, converted to cents below
 const MARKS = {
-  "'": { semi:31, timbre:'glass',  len:0.06 },   // elision tick
-  '.': { semi:-17,timbre:'wood',   len:0.60 },   // full stop, the long low one
-  ',': { semi:-10,timbre:'wood',   len:0.18 },
-  '-': { semi:-12,timbre:'wood',   len:0.12 },
-  '?': { semi:19, timbre:'wood',   len:0.38 },
-  '!': { semi:21, timbre:'wood',   len:0.20 }
+  "'": { cents:137*EDO53, timbre:'glass',  len:0.06 },   // elision tick, two octaves and a fifth up
+  '.': { cents:-75*EDO53, timbre:'wood',   len:0.60 },   // full stop, the long low one
+  ',': { cents:-44*EDO53, timbre:'wood',   len:0.18 },
+  '-': { cents:-53*EDO53, timbre:'wood',   len:0.12 },
+  '?': { cents:84*EDO53,  timbre:'wood',   len:0.38 },
+  '!': { cents:92*EDO53,  timbre:'wood',   len:0.20 }
 };
 function digitMark(ch){
-  return { semi:24 + (+ch)*2, timbre:'wood', len:0.16 };
+  return { cents:(106 + (+ch)*9) * EDO53, timbre:'wood', len:0.16 };   // 9 steps = 9/8 each
 }
 function markOf(ch){
   if (MARKS[ch]) return MARKS[ch];
@@ -271,6 +281,13 @@ function decode(str){
 }
 
 /* --- TONE: the letter as a pitch --- */
+// CODE_OFFSET entries are whole units (old semitone numbers). codeCents()
+// reads each unit as a degree of the guideline's 7-limit just set, octave
+// by octave, so code punctuation keeps its own intervals as ratios.
+function codeCents(u){
+  const oct = Math.floor(u / 12), deg = ((u % 12) + 12) % 12;
+  return oct * 1200 + SCALES.limit7[deg];
+}
 const CODE_OFFSET = {
   '(':-12,')':-12,'[':-10,']':-10,'{':-8,'}':-8,'<':-5,'>':-5,
   '=':7,'+':9,'-':5,'*':11,'/':4,'%':14,'!':16,'&':2,'|':3,
@@ -282,24 +299,25 @@ function tone(ch, vel){
   const coded = SEL.mapping.v === 'cipher' && /[a-z]/.test(ch);
   /* marks are handled below and are live in cipher mode only */
 
-  let semi, markLen = null;
+  let cents, markLen = null;
   const mk = coded || SEL.mapping.v === 'cipher' ? markOf(ch) : null;
 
   if (coded) {
     const c = cipher(ch);
-    semi = c.semi;
+    cents = c.cents;
     tName = c.timbre;               // the family IS the timbre — that is the cue
   } else if (mk) {
-    semi = mk.semi; tName = mk.timbre; markLen = mk.len;
+    cents = mk.cents; tName = mk.timbre; markLen = mk.len;
   } else if (/[a-z]/.test(ch)) {
-    semi = quantize(MAPPINGS[SEL.mapping.v](ch), SEL.scale.v)
-         + quantize(Math.round(stratum(ch)), SEL.scale.v);
+    const tun = SEL.scale.v;
+    cents = quantize(unitsToCents(MAPPINGS[SEL.mapping.v](ch), tun), tun)
+          + quantize(stratum(ch) * 100, tun);
   } else if (/[0-9]/.test(ch)) {
-    semi = quantize(+ch * 2, SEL.scale.v);
+    cents = quantize(unitsToCents(+ch * 2, SEL.scale.v), SEL.scale.v);
   } else if (SEL.timbre.v === 'code' && CODE_OFFSET[ch] !== undefined) {
-    semi = CODE_OFFSET[ch];               // punctuation keeps its own intervals
+    cents = codeCents(CODE_OFFSET[ch]);   // punctuation keeps its own intervals
   } else if (CODE_OFFSET[ch] !== undefined) {
-    semi = quantize(((CODE_OFFSET[ch]%12)+12)%12, SEL.scale.v);
+    cents = quantize(unitsToCents(((CODE_OFFSET[ch]%12)+12)%12, SEL.scale.v), SEL.scale.v);
   } else {
     return null;
   }
@@ -309,7 +327,7 @@ function tone(ch, vel){
   let dur = markLen !== null ? markLen : P.sustain.v * (GRAIN_LEN[kind] || 1);
   if (tName === 'pluck') dur = Math.min(dur, 0.9);
 
-  const freq = P.root.v * Math.pow(2, semi/12 + P.octave.v);
+  const freq = P.root.v * Math.pow(2, cents/1200 + P.octave.v);
 
   // one letter is not one note. It is a small cloud of points, sprayed in
   // time and detuned against itself — the letter's own internal clutter.
@@ -322,7 +340,7 @@ function tone(ch, vel){
     const amp   = g === 0 ? 1 : 0.55 / Math.sqrt(g + 1);
     const life  = g === 0 ? dur : dur * (0.4 + Math.random() * 0.5);
     const v = point(ch, freq, vel * amp, late, det, life, t, tName);
-    if (g === 0) { v.semi = semi; primary = v; }
+    if (g === 0) { v.cents = cents; primary = v; }
   }
 
   const now = ctx.currentTime;
