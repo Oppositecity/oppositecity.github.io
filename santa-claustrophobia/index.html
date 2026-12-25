@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Santa Claustrophobia</title>
-<meta name="claude:search" content="A first-person horror puzzle game with no buttons: you are Santa, squeezing down brick chimneys that are generated fresh every time from a code you can share. Breathe out to slide, drag your gloves to move your arms, look past your shoulder to turn, flick down to climb. Photoreal ray-marched brick, soot, beard and snow with synthesized sound. The bare edition of a claustrophobia game, chimney descent, caving squeeze sim.">
+<meta name="claude:search" content="A first-person horror puzzle game with no buttons: you are Santa, squeezing down brick chimneys that are generated fresh every time from a code you can share. Breathe out to slide, and shake yourself loose when you wedge. Photoreal ray-marched brick, soot, beard and snow with synthesized sound. The bare edition of a claustrophobia game, chimney descent, caving squeeze sim.">
 <meta name="description" content="You are Santa. The chimney is 38 cm wide. Breathe out.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OPPOSITE CITY">
@@ -15,38 +15,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/fonts/fonts.css">
 <!--
   SANTA CLAUSTROPHOBIA, 2026-12-24. First person, ray-marched in
   fragment shaders; every sound is synthesized.
   Design rules broken here on purpose (owner's word, 2026-12-24): the brick,
   cloth and snow are realistic because the piece is a realistic simulator; the
-  title in the snow is a child's handwriting (Gaegu, OFL), not Courier; the two corner words have no box, so nothing is brighter than
-  the lamp. Red encodes one thing: brick your body would hit. At the owner's
+  one corner word has no box, so nothing is brighter than the lamp. Red encodes one thing: brick your body would hit. At the owner's
   word (2026-12-24, "more merry"), holly green marks what you can press (the
   card and the buttons), and each present is a coloured bulb, an empty ring
   once it is lost. Each chimney is named for a family; the name is its seed.
   The roof card has no box, at the owner's word (2026-12-24): festive lettering
-  (Mountains of Christmas, Apache 2.0) straight on the picture, the family name
+  (Mountains of Christmas, Apache 2.0, used for every word in the piece since
+  the owner asked, 2026-12-24) straight on the picture, the family name
   striped in white and the green that means "press". The picture dims behind it.
   Since 2026-12-24 every chimney is generated from a code (four letters and
   a level, shown on the roof card, the status line and the address), from rules
   that keep it passable. See gen() below.
+  At the owner's word (2026-12-24) there is one thing to do: hold, and shake
+  yourself loose. Arms and shoulders find each shape by themselves (settle()),
+  and there is no way to drop a present on purpose.
 -->
-<style>@font-face{font-family:"Mountains of Christmas";font-weight:700;src:url(mountains-of-christmas-700.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Gaegu;font-weight:700;src:url(gaegu-700.woff2) format("woff2");font-display:swap}</style>
+<style>@font-face{font-family:"Mountains of Christmas";font-weight:700;src:url(mountains-of-christmas-700.woff2) format("woff2");font-display:swap}</style>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
-body{font:16px/1.4 "Courier Prime","Courier New",monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;text-shadow:0 0 3px #000,0 0 8px #000,0 1px 14px #000}
+body{font:700 20px/1.3 "Mountains of Christmas","Courier Prime",cursive;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;text-shadow:0 0 3px #000,0 0 8px #000,0 1px 14px #000}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
 .over{position:fixed;left:0;right:0;pointer-events:none;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
-#plan{top:0;padding-top:calc(10px + env(safe-area-inset-top));display:flex;gap:12px;align-items:flex-start}
-#plan canvas{width:150px;height:112px;display:block}
-#pl{margin:0;font-weight:700;font-size:16px;max-width:11ch;background:#000;padding:4px 6px;margin-left:-12px}
 #corner{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(4px + env(safe-area-inset-top));display:flex}
-#corner button,#corner button[aria-pressed=true]{background:none;border:0;color:#d8d8d8;font-size:14px;min-height:44px;padding:6px 10px;text-shadow:0 0 3px #000,0 0 8px #000}
+#corner button,#corner button[aria-pressed=true]{background:none;border:0;color:#fff;font-size:18px;min-height:44px;padding:6px 10px;text-shadow:0 0 3px #000,0 0 8px #000}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #letter{position:fixed;left:50%;top:44%;width:min(560px,94vw);transform:translate(-50%,-50%);background:none;border:0;padding:0;color:#fff;text-align:center;font:700 clamp(20px,5.6vw,26px)/1.32 "Mountains of Christmas","Courier Prime",cursive;text-shadow:0 2px 0 #06122b,0 0 6px #06122b,0 0 16px #06122b;text-wrap:balance}
 #letter span{display:block}
@@ -56,42 +54,31 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #letter .facts{margin-top:.7em}
 body.card #view{opacity:.27}
 .bulb{font-size:1.15em;letter-spacing:.12em}
-#plan{top:104px}
 #cue{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;pointer-events:none}
-#status{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(15px + env(safe-area-inset-top));max-width:45%;font-size:14px;line-height:1.3;white-space:pre-line;pointer-events:none}
-.row{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.row button{white-space:nowrap;padding:6px 9px;font-size:15px;flex:0 1 auto;touch-action:manipulation}
-#climb{touch-action:none;-webkit-user-select:none}
-button:disabled{border-style:dashed}
+#status{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(15px + env(safe-area-inset-top));max-width:62%;font-size:18px;line-height:1.25;white-space:pre-line;pointer-events:none}
 #low{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
-#say{margin:0 auto 10px;max-width:36ch;font-size:18px;min-height:2.8em;display:flex;align-items:flex-end;justify-content:center}
+#say{margin:0 auto 10px;max-width:30ch;font-size:23px;line-height:1.2;min-height:2.5em;text-wrap:balance;display:flex;align-items:flex-end;justify-content:center}
 #title{top:15%;text-align:center}
 h1{margin:0;font-size:clamp(34px,9.6vw,64px);line-height:1;font-weight:700}
-button{pointer-events:auto;font:inherit;color:#5cf08a;background:#000;border:1px solid #5cf08a;min-height:46px;padding:8px 16px;text-shadow:none;cursor:pointer}
+button{pointer-events:auto;font:inherit;color:#5cf08a;background:#000;border:1px solid #5cf08a;min-height:46px;padding:6px 14px;text-shadow:none;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 button[aria-pressed=true]{background:#5cf08a;color:#000}
-#end{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+#end{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="View from inside the chimney. Hold Space to breathe out, press A and D to wriggle, arrow keys to look."></canvas>
-<div class="over" id="plan" hidden><canvas id="pc" role="img" aria-label="Plan of the gap under your boots, with your own outline over it. Red parts don’t fit."></canvas><p id="pl"></p></div>
+<canvas id="view" tabindex="0" aria-label="View from inside the chimney. Hold Space to breathe out, press A and D to shake, arrow keys to look."></canvas>
 <div class="over" id="title"><h1>Santa Claustrophobia</h1></div>
 <button id="letter" hidden></button>
 <div id="status" hidden></div>
 <div id="cue" hidden></div>
 <div class="over" id="low">
   <p id="say" aria-live="polite">Tap to start.</p>
-  <div class="row" id="order" hidden><button id="me1" aria-pressed="true">You first</button><button id="bag1" aria-pressed="false">Bag first</button></div>
-  <div id="end" hidden><button id="eat"></button><button id="leave">Climb back out</button><button id="again">This chimney again</button></div>
-  <div id="rows" hidden>
-    <div class="row" id="fork" hidden><button id="fl" aria-pressed="false">Left flue</button><button id="fr" aria-pressed="false">Right flue</button></div>
-    <div class="row"><button id="p0" aria-pressed="true">Arms up</button><button id="p1" aria-pressed="false">One up</button><button id="p2" aria-pressed="false">Arms down</button><button id="turn" aria-pressed="false">Turn</button></div>
-    <div class="row"><button id="climb" aria-pressed="false">Hold to climb</button><button id="drop" hidden>Leave a present</button></div>
-  </div>
+  <div id="end" hidden><button id="eat">Eat the cookies: calmer, bigger</button><button id="leave">Climb back out</button><button id="again">This chimney again</button></div>
+  <button id="order" hidden></button>
 </div>
-<div id="corner"><button id="help" aria-pressed="false">Show buttons</button><button id="snd" aria-pressed="true">Sound on</button></div>
+<div id="corner"><button id="snd" aria-pressed="true">Sound on</button></div>
 
 <script id="common" type="x">#version 300 es
 precision highp float; precision highp int; precision highp sampler3D;
@@ -537,11 +524,10 @@ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'hi
 // ---------- the chimneys ----------
 // Widths are left-right by front-back, in cm. A squeeze is built around one pose:
 //   a: both arms up.  b: arms down, a slot across your chest.  c: the same slot, a quarter turn round.
-//   e: arms up and a quarter turn.  o: one arm up, one down.  P: a pocket, the only place you can move your arms.
+//   e: arms up and a quarter turn.  o: one arm up, one down.  P: a pocket, where your body works itself round to the next shape.
 const SH={a:[43.5,35],b:[50,29.6],c:[29.6,50],e:[35,43.5],o:[38.4,38.4],P:[50.5,50.5]};
 // C: a corridor joining squeezes of one shape. Every pose fits it, but there is no room to change pose in it.
 const C_W=47.8;
-const NAME={a:'Both arms up',b:'Arms down',c:'Arms down and a quarter turn round',e:'Arms up and a quarter turn round',o:'One arm up, one down'};
 const GIFTS=['the telescope','the drum','the kite','the jigsaw','the paint set','the flashlight','the snow globe','the yo-yo','the harmonica','the toy train','the music box','the compass','the rocket','the xylophone','the kaleidoscope','the atlas','the wool socks','the mittens','the marbles','the chocolate coins','the walnuts','the magnets','the puppets','the oranges','the crayons','the dominoes','the walkie-talkies'];
 // ---------- every chimney comes from a code: four letters for the brick, a number for how hard ----------
 // every chimney belongs to a family; the name and the level are the seed, so a chimney can be shared by its address
@@ -558,7 +544,7 @@ const BULB=['#5cf08a','#ffffff','#7cc4ff','#ffd84a','#c9a2ff','#8affd8'];
 const bulbs=(all,left)=>{let h='';for(let i=0;i<all;i++)h+=i<all-left?'<span class="bulb">○</span>':'<span class="bulb" style="color:'+BULB[i%BULB.length]+'">●</span>';return h};
 const segW=(s,D)=>s.k==='P'?[s.w,s.w]:s.k==='C'?[C_W,C_W]:SH[s.k].map(a=>a-D.tight);
 // The rules that keep a chimney passable: every squeeze has one pose that fits it with empty lungs;
-// squeezes of different shapes always have a pocket between them, where there's room to change pose;
+// squeezes of different shapes always have a pocket between them, where there's room to work round to the next shape;
 // a chain of squeezes joined by corridors keeps one shape; the flue jogs only inside a pocket, and is
 // straight again before the fork and before the throat; a dead end is one squeeze and a pocket, short enough to climb back out of.
 function gen(code){
@@ -596,7 +582,7 @@ function gen(code){
   D.hearth=[f2(span(70,80)),f2(span(57,64)),f2(span(86,106)),f2(span(70,82))];
   D.room=[Math.floor(r()*4),span(-1.35,-.95),span(.45,.9),span(.7,1.15)];D.roof=span(1,60);
   const sq=route.filter(s=>s.k!=='P'&&s.k!=='C'),cn=route.filter(s=>s.k==='C').length,narrow=Math.min(...route.filter(s=>s.k!=='P').map(s=>Math.min(...segW(s,D))));
-  D.card=['The '+D.family+' chimney','%TALL%\u00a0m down to the stockings.',sq.length+' squeezes. The tightest is '+Math.round(narrow)+'\u00a0cm.',cn?(cn===1?'One stretch':cn+' stretches')+' with no room to move your arms.':'',fork?'Two flues. Only one ends at a fire and a tree.':'One flue, all the way down.',D.bends?'It jogs sideways '+(D.bends===1?'once.':D.bends===2?'twice.':D.bends+' times.'):'It runs straight.',ng+' presents in the sack %BULBS%'].filter(Boolean).join('\n');
+  D.card=['The '+D.family+' chimney','%TALL%\u00a0m down to the stockings.',sq.length+' squeezes. The tightest is '+Math.round(narrow)+'\u00a0cm.',cn?(cn===1?'One of them runs':cn+' of them run')+' straight into the next.':'',fork?'Two flues. Only one ends at a fire and a tree.':'One flue, all the way down.',D.bends?'It jogs sideways '+(D.bends===1?'once.':D.bends===2?'twice.':D.bends+' times.'):'It runs straight.',ng+' presents in the sack %BULBS%'].filter(Boolean).join('\n');
   return D}
 let H;
 function rnd(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -619,7 +605,6 @@ function build(D,br){
   H.pinAt=D.pin!=null&&inner.length?inner[Math.floor(D.pin*inner.length)].a+.02:0;
   H.ev=D.listen&&inner.length?inner[inner.length-1].a-.18:0;
   if(D.dark!=null){const ok=inner.filter(s=>clear(s)&&s.a!==H.ev+.18);if(ok.length){const s=ok[Math.floor(D.dark*ok.length)],nx=sq[sq.indexOf(s)+1];H.off=s.a-.55;H.on=s.b+.25;H.other=D.ghost&&nx?nx.a-.1:9e9}}
-  H.throat=dead?'':NAME[sq[sq.length-1].k];
 }
 
 // ---------- the state ----------
@@ -641,30 +626,39 @@ function ahead(){for(let s=S.d+.24;s<S.d+2.3;s+=.02){const a=H.Wx(s)*H.Wz(s);if(
 function roof(code){const D=gen(code);S.code=D.code;remember(D.code);build(D,D.good??0);D.tall=H.L-.62;D.card=D.card.replace('%TALL%',D.tall.toFixed(1)).replace('%BULBS%',bulbs(D.gifts.length,D.gifts.length));S.bagk=S.below?1:0;S.br=1-(D.good??1);build(D,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...D.gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
   try{const u=new URLSearchParams(location.search);u.set('c',D.code);history.replaceState(null,'',location.pathname+'?'+u)}catch(e){}
   upProfile();ui();tell((S.house>1?(['','','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'][S.house]||S.house+'th')+' chimney of the night. ':'')+'Tap to tuck this in your coat.',99)}
-function enter(){S.left=[];Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
-  S.pin=0;S.tight=0;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
-  if(S.house===1)tell('Hold to breathe out and slide. Let go to breathe in and wedge.',7);else if(H.F)tell('This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
-function choose(b){if(!H.F||!atFork())return;S.br=b;S.chosen=1;const d=S.d;build(H.D,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
-const learn={};
-const wedged=what=>{grunt();S.panic=Math.min(1,S.panic+.03);if(!(S.pin>0))tell('No room to '+what+' here. You need a wider spot.',4)};
-function setArm(i,v){if(S.mode!=='down'||S.out>0||S.dn[i]===v)return;if(!roomy()){wedged('move your arms');return}S.dn[i]=v;S.pose=S.dn[0]+S.dn[1];rustle();learn[v?'arm':'raise']=1;S.wait=0;ui()}
-function pose(p){if(S.mode!=='down'||S.out>0||p===S.pose)return;if(!roomy()){wedged('move your arms');return}S.dn=p===0?[0,0]:p===1?[1,0]:[1,1];S.pose=p;rustle();S.wait=0;ui()}
-function turn(dir=1){if(S.mode!=='down'||S.out>0)return;if(!roomy()){wedged('turn');return}S.tt+=dir;S.ty=0;rustle();learn.turn=1;S.wait=0;ui()}
-// what the next gap needs, for the prompts
+function enter(){sayT=0;S.left=[];Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
+  S.pin=0;S.tight=0;S.snag=null;S.done={};S.back=0;S.pick=-1;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
+  if(S.house===1)tell('Hold to breathe out and slide. Let go to breathe in.',7);else if(H.F)tell('This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
+function choose(b){if(!H.F||!atFork()||S.chosen)return;S.br=b;S.chosen=1;const d=S.d;build(H.D,b);S.d=d;upProfile();ui();tick();tell('Your boots find the '+(b?'right':'left')+' flue.',4)}
+// your arms and shoulders find the shape of the next squeeze by themselves, in the pocket above it
 const NEED={a:[0,0],b:[2,0],c:[2,1],e:[0,1],o:[1,-1]};
-function advice(){const A=ahead();if(!A||!roomy()||(H.F&&!S.chosen&&S.d>H.F.top-.5))return null;const b=body(0);if(Math.min(A.w-b[0],A.h-b[1])>-2.2)return null;
-  const q=H.seq.find(x=>x.k!=='P'&&x.k!=='C'&&A.s>x.a-.3&&A.s<x.b+.3);if(!q)return null;const n=NEED[q.k];
-  S.needTurn=0;
-  if(S.pose<n[0])return(n[0]-S.pose>1?'Your arms are in the way. The red brick is where you’d hit. Swipe down to lower one arm.':S.pose?'Now the other arm. Swipe down again.':'One arm is in the way. Swipe down to lower it.');
-  if(S.pose>n[0])return(n[0]?'You need one arm up and one down here. Swipe up to raise one.':'You need both arms up here. Swipe up to raise '+(S.pose>1?'one, then the other.':'it.'));
-  if(n[1]>=0&&n[1]!==(S.tt&1)){S.needTurn=1;return'You need to be sideways. Drag across the screen and keep going until your shoulders turn.'}return null}
+function settle(){if(!roomy())return;const F=H.F,q=S.back?null:H.seq.find(x=>x.k!=='P'&&x.k!=='C'&&x.b>S.d+.3);
+  const n=q&&!(F&&!S.chosen&&q.a>F.top-.1)?NEED[q.k]:[0,0],t=n[1]<0?S.tt:n[1];
+  if(S.pose!==n[0]){S.pose=n[0];S.dn=[n[0]>0?1:0,n[0]>1?1:0];rustle()}
+  if(t!==S.tt){S.tt=t;S.ty=0;rustle();first('round','You work your shoulders round to fit.',3)}}
+// ---------- stuck ----------
+// every squeeze catches you. Breathe out and shake to work loose. Sometimes you only slip, and wedge tighter
+let motion=0;const coarse=matchMedia('(pointer:coarse)').matches;
+const how=()=>coarse?motion?'wiggle your finger, or shake the phone':'wiggle your finger':'wiggle the mouse, or tap A and D';
+function snagAt(){if(S.snag||S.back||S.pin>0||S.lis>0)return;
+  const q=H.seq.find(x=>x.k!=='P'&&x.k!=='C'&&!S.done[x.a]&&S.d>=x.a-.22&&S.d<x.b);if(!q)return;S.done[q.a]=1;
+  if(H.pinAt&&Math.abs(q.a+.02-H.pinAt)<.001||H.ev&&Math.abs(q.a-.18-H.ev)<.001)return; // something else stops you here
+  const lv=H.D.lv,n=Object.keys(S.done).length;if(n>1&&Math.random()<.12)return;
+  S.snag={d:S.d,got:0,need:.8+lv*.1+Math.random()*.5,n:0,more:S.house===1&&n<2?0:Math.random()<.24+lv*.045?lv>3&&Math.random()<.4?2:1:0};
+  S.v=0;S.shake=Math.max(S.shake,.45);thud(.35);creak(.05,.12);S.panic=Math.min(1,S.panic+.04)}
+function struggle(dt){const g=S.snag;if(S.hold&&S.lung<.45&&S.wrs>.2){g.got+=dt*S.wrs;S.shake=Math.max(S.shake,S.wrs*.3)}else g.got=Math.max(0,g.got-dt*.12);
+  S.d=mix(S.d,g.d+.045*Math.min(1,g.got/g.need),1-Math.exp(-dt*10));S.v=0;
+  if(g.got<g.need)return;
+  if(g.more>0){g.more--;g.n++;g.d+=.07;g.got=0;g.need*=1.3;S.shake=1;thud(.8);creak(.1,.2);grunt();S.panic=Math.min(1,S.panic+.12);tell(g.n>1?'Tighter again. The brick has your ribs.':'You slip, and wedge tighter.',2.2)}
+  else{S.snag=null;S.v=.4;S.shake=.6;crack();S.panic=Math.max(.08,S.panic-.05);if(g.n)tell('Loose.',1.2)}}
 
 function lose(why,burnt){const g=S.gifts.shift();if(!g)return;if(!burnt)(S.left=S.left||[]).push({g,d:S.d});S.lost.push(g);S.tug=0;ui();
   const left=S.gifts.length;tell(why+cap1(g)+(burnt?' caught fire.':(g.endsWith('s')&&g!=='the atlas'?' stay':' stays')+' in the wall.')+(left===1?' Only '+S.gifts[0]+' left.':left?'':' The sack is empty.'),6)}
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 
-function step(dt){
-  if(S.heave>0||S.keep){S.heave=Math.max(0,S.heave-dt);S.climb=1;S.hv=1}else if(S.hv){S.hv=0;S.climb=0}
+// in a dead end there is only one way to go, so holding climbs instead
+function step(dt){if(S.mode==='down'&&S.back){const h=S.hold;S.climb=h&&S.out<=0?1:0;S.hold=0;live(dt);S.climb=0;S.hold=S.back?h:0}else live(dt)}
+function live(dt){
   S.t+=dt;S.fade=Math.max(0,S.fade-dt*1.3);if(sayT>0&&(sayT-=dt)<=0&&(S.mode==='down'||S.mode==='up')){say.textContent='';said=''}
   const down=S.mode==='down',ol=S.lung;
   if(S.mode==='title'){S.yaw=.16*Math.sin(S.t*.21);S.pit=-.36+.05*Math.sin(S.t*.3)}
@@ -676,19 +670,19 @@ function step(dt){
   if(S.mode==='out'){S.k=Math.max(.24,S.k-dt/3.4);if(S.k<.6)S.tp=-.12;if(S.k<=.24){S.house++;roof(newCode(Math.min(9,parseCode(S.code).lv+1)));return}}
   // lungs
   if(S.out>0)S.lung=mix(S.lung,S.out>.6?0:.8,1-Math.exp(-dt*(S.out>.6?1.2:5)));
-  else if(S.hold&&down&&!S.hint)S.lung=Math.max(0,S.lung-dt*(.45+S.lung*1.7));
+  else if(S.hold&&down)S.lung=Math.max(0,S.lung-dt*(.45+S.lung*1.7));
   else{S.phase+=dt*(.24+S.panic*.62+(S.climb?.25:0))*6.283;const cap=down?clamp((fit(S.d,0)+1.4)/5,.16,1):1;S.cap=cap;S.phase+=dt*(1-cap)*2.6;const want=Math.min(cap,.50)+(.17+S.panic*.10)*Math.min(1,cap*1.5)*Math.sin(S.phase);S.lung+=clamp(want-S.lung,-dt*.7,dt*(1+S.panic))}
   S.dl=mix(S.dl,(S.lung-ol)/dt,.25);
   const c=fit(S.d,S.lung),empty=fit(S.d+.02,0),F=H.F;
-  {let w=99;for(const o of[0,.12,.24,.38,.52])w=Math.min(w,H.Wx(S.d+o),H.Wz(S.d+o));S.tight=mix(S.tight||0,down||S.mode==='up'?ss(48,36,w):0,1-Math.exp(-dt*3.5))}
+  {let w=99;for(const o of[0,.12,.24,.38,.52])w=Math.min(w,H.Wx(S.d+o),H.Wz(S.d+o));S.tight=mix(S.tight||0,down||S.mode==='up'?ss(48,36,w)+(S.snag?S.snag.n*.08:0):0,1-Math.exp(-dt*3.5))}
   if(down&&S.tight>.5&&c<0&&S.dl>.12&&!S.gr){S.gr=1;strain()}if(S.dl<0)S.gr=0;
   // air and fear
   const cope=S.steady?.65:1;
   if(down&&S.out<=0){
-    if(S.hint)S.air+=dt*.25;else if(S.lung<.2&&S.hold)S.air-=dt*((S.house===1?.045:.07)+S.panic*.055+S.wrs*.045);else if(S.hold)S.air-=dt*.03;else S.air+=dt*(S.cap<.6?.22:.30)*(1-S.panic*.35)*(S.smoke?.55:1)*(S.climb?.45:1);
+    if(S.lung<.2&&S.hold)S.air-=dt*((S.house===1?.045:.07)+S.panic*.055+S.wrs*.045);else if(S.hold)S.air-=dt*.03;else S.air+=dt*(S.cap<.6?.22:.30)*(1-S.panic*.35)*(S.smoke?.55:1)*(S.climb?.45:1);
     S.air=clamp(S.air,0,1);
-    const st=S.hold&&!S.hint&&Math.abs(S.v)<.004;S.stuck=st?S.stuck+dt:Math.max(0,S.stuck-dt*2);
-    const fear=(S.air<.35?.15:0)+(S.stuck>3?.035:0)+(S.lamp<.3?.022:0)+(H.dead&&S.d>F.stop+.7?.02:0)+(S.climb&&!S.below?.018:0)-((!S.hold||S.hint)&&!S.climb&&S.air>.55?.06:0);
+    const st=S.hold&&Math.abs(S.v)<.004;S.stuck=st?S.stuck+dt:Math.max(0,S.stuck-dt*2);
+    const fear=(S.air<.35?.15:0)+(S.stuck>3?.035:0)+(S.lamp<.3?.022:0)+(H.dead&&S.d>F.stop+.7?.02:0)+(S.climb&&!S.below?.018:0)-(!S.hold&&!S.climb&&S.air>.55?.06:0);
     S.panic=clamp(S.panic+(fear>0?fear*cope:fear)*dt,.06,1);
     if(S.air<.14&&S.hold&&(S.house===1||!once['gasp'+S.house])){once['gasp'+S.house]=1;S.hold=0;tell('You have to breathe. Let go, wait for your chest to fill, then hold again.',4)} // one warning per chimney, and the first never knocks you out
     if(S.air<=0){S.out=4.2;S.hold=0;S.climb=0}
@@ -699,19 +693,18 @@ function step(dt){
   let tv=S.mode==='up'&&S.hold?-clamp(H.L/7.5,1.1,2.6)*(.84+.16*Math.sin(S.t*8)):0;S.auto=0;
   if(down&&S.out<=0){
     if(S.hold){if(c>0)tv=Math.min(.11+c*.09,.42);
-      if(S.lung<.45&&c<=.6&&empty>-2.6)tv=Math.max(tv,S.wrs*Math.max(.05,.12*Math.exp(Math.min(c,0)*.9)))}
+      if(S.lung<.45&&c<=.6)tv=Math.max(tv,S.wrs*Math.max(.14,.2*Math.exp(Math.min(c,0)*.9)))}
     if(!H.dead&&H.L-S.d<1.08){tv=1.1;S.auto=1}
     if(S.lis>0||S.pin>0)tv=0;
-    if(S.hint)tv=0; // you brace above a gap you don't fit, so you can't jam yourself into it
+    if(S.hold)settle();snagAt();if(S.snag)tv=0;
     if(F&&!S.chosen&&S.d>=F.stop)tv=0;
     if(H.dead&&S.d>=deadAt())tv=0;
     if(S.below&&S.jam&&S.slk>=.139)tv=0;
     // the sack: too full, and it jams in what you just came through
     if(!S.below&&S.jam&&S.sack>=.72)tv=0;
-    if(S.climb&&!S.hold&&S.d>.3)tv=-(S.hv?.19:.14)*(.86+.14*Math.sin(S.t*4.2))*(S.below?1.7:S.gifts.length>4?.8:1);
+    if(S.climb&&!S.hold&&S.d>.3)tv=-.5*(.86+.14*Math.sin(S.t*4.2));
   }
-  S.v=mix(S.v,tv,1-Math.exp(-dt*(tv<0||S.v<-.01?5:tv>S.v?5:14)));const od=S.d;S.d+=S.v*dt;
-  if(down&&S.v<0){let g=0;while(fit(S.d,0)<-3.2&&g++<9)S.d+=.0}
+  S.v=mix(S.v,tv,1-Math.exp(-dt*(tv<0||S.v<-.01?5:tv>S.v?5:14)));const od=S.d;S.d+=S.v*dt;if(down&&S.snag&&S.out<=0)struggle(dt);
   if(c<0&&ol<S.lung&&S.v>.02)S.shake=Math.max(S.shake,.4);
   if(down){
     if(S.below)bagBelow(dt,S.d-od);
@@ -719,13 +712,13 @@ function step(dt){
     else{const sb=S.d-S.sack,q=sb+.05,g=q>.2?Math.sqrt(H.Wx(q)*H.Wz(q)):99,over=sackNeed()-g;const was=S.jam;
       S.jam=over>0&&q>S.free?1:0;
       if(S.jam){S.sack=Math.min(.74,Math.max(.33,S.sack+(S.d-od)));
-        if(S.sack>=.72){if(!was||!S.taut){S.taut=1;creak();S.shake=.6;tell('The rope goes tight. The sack is jammed above you. Wriggle to drag it through. Or look up at it and pull a present out.',8)}
-          if(S.hold&&S.wrs>.25){S.tug+=dt*S.wrs;if(S.tug>2.5+over*4.2){S.free=q+1;S.tug=0;S.jam=0}}}}
+        if(S.sack>=.72){if(!was||!S.taut){S.taut=1;creak();S.shake=.6;tell('The rope goes tight. The sack is jammed above you.',2.5)}
+          if(S.hold&&S.wrs>.25){S.tug+=dt*S.wrs;if(S.tug>Math.min(3,.9+over*.7)){S.free=q+2.5;S.tug=0;S.jam=0}}}}
       if(!S.jam){S.taut=0;if(S.sack>.345){S.sackv+=dt*7;S.sack=S.sack+(S.d-od)-S.sackv*dt;if(S.sack<=.33){S.sack=.33;land(Math.min(1,S.sackv))}}else{S.sackv=0;S.sack=.33+S.wrs*.008*Math.sin(S.t*20)}}}
-    ui2()}
-  for(const i of[0,1])S.arm[i]=mix(S.arm[i],S.dn[i]||S.pull[i],1-Math.exp(-dt*(S.pull[i]?14:5)));
+    }
+  for(const i of[0,1])S.arm[i]=mix(S.arm[i],S.dn[i],1-Math.exp(-dt*5));
   {const n=Math.floor(S.turn),t=S.turn-n;S.frac=n&1?1-t:t}
-  S.peer=mix(S.peer,down&&S.out<=0?ss(.80,1.08,-S.pit):0,1-Math.exp(-dt*9));if(S.peer>.7)learn.look=1;S.turn+=clamp(S.tt-S.turn,-dt*1.1,dt*1.1);
+  S.peer=mix(S.peer,down&&S.out<=0?ss(.80,1.08,-S.pit):0,1-Math.exp(-dt*9));S.turn+=clamp(S.tt-S.turn,-dt*1.1,dt*1.1);
   // hands stay on the brick while you slide past them, then find a new hold
   S.h.forEach((h,i)=>{if(h.w==null){h.w=-S.d+h[1];h.to=null}
     if(h.to!=null){h.w+=(h.to-h.w)*(1-Math.exp(-dt*(S.mode==='up'?24:11)));h.lift=Math.min(1,Math.abs(h.to-h.w)*14);if(Math.abs(h.to-h.w)<.003)h.to=null}else h.lift=0;
@@ -749,8 +742,8 @@ function bagBelow(dt,dd){
   const F=H.F,q=S.d+1.77-S.slk,wait=F&&!S.chosen&&S.d>F.stop-.4,g=q>H.L-1.0&&!H.dead?99:Math.sqrt(H.Wx(q)*H.Wz(q)),over=sackNeed()-g;
   S.jam=!wait&&over>0&&q>S.free?1:0;
   if(S.jam){S.slk=clamp(S.slk+dd,0,.14);
-    if(S.slk>=.139){if(!S.taut){S.taut=1;creak();thud(.35);S.shake=.4;S.panic=Math.min(1,S.panic+.06);tell('The bag’s jammed under your boots, and it’s plugging the only way down. Wriggle to stamp it through. Or look down at it and drag a present up and out.',8)}
-      if(S.hold&&S.wrs>.25){if(Math.random()<dt*7)thud(.12);S.tug+=dt*S.wrs;if(S.tug>2+over*3.6){S.free=q+1;S.tug=0;S.jam=0}}}
+    if(S.slk>=.139){if(!S.taut){S.taut=1;creak();thud(.35);S.shake=.4;S.panic=Math.min(1,S.panic+.06);tell('The bag’s jammed under your boots.',2.5)}
+      if(S.hold&&S.wrs>.25){if(Math.random()<dt*7)thud(.12);S.tug+=dt*S.wrs;if(S.tug>Math.min(3,.9+over*.7)){S.free=q+2.5;S.tug=0;S.jam=0}}}
     else S.taut=0}
   if(!S.jam){if(S.taut){S.taut=0;land(.8);first('yank','It goes, and the rope jerks at your belt.',4)}S.slk=Math.max(0,S.slk-dt*1.2)}
   S.sack=-2.08+S.slk;
@@ -761,48 +754,40 @@ function land(k){S.shake=k;thud(k);S.panic=Math.min(1,S.panic+.08*k)}
 // ---------- what happens to you in there ----------
 // one plain line that always says what is in your way and what to do about it
 function guide(){
-  const F=H.F,cm=x=>Math.max(1,Math.round(x))+' cm',e=Math.min(fit(S.d+.02,0),fit(S.d,0)),c=fit(S.d,S.lung);
+  const F=H.F,c=fit(S.d,S.lung),e=Math.min(fit(S.d+.02,0),fit(S.d,0)),W=how(),Wc=cap1(W);
   if(S.lis>0)return S.lis<4.6?'Someone is walking to the fireplace. Let go and stay still.':S.lis<11?'Hold until they walk away.':'They’re leaving.';
-  if(S.pin>0)return'You’re pinned. Don’t fight it. Let go, stay still and breathe until the brick lets you go.';
-  if(S.taut)return S.below?'The bag is stuck in the gap under you. Hold and drag side to side to stamp it through, or look down at it and drag up to pull a present out.':'The bag is stuck in the gap above you. Hold and drag side to side to pull it through, or look up at it and drag down to take a present out.';
-  if(S.climb)return F&&H.dead&&S.d>F.stop?'The fork is '+Math.max(0,S.d-F.stop).toFixed(1)+' m up.':'';
-  if(H.dead&&once.dead&&S.d>F.stop+.1)return'Dead end. The way out is up. The fork is '+(S.d-F.stop).toFixed(1)+' m up. Swipe down on the left or right side, and keep your finger there to climb.';
-  if(F&&atFork()&&!S.chosen)return'Two flues below you. Only one reaches the fireplace: look for its light. Face left or right, then hold to go down that side.';
-  if(S.panic>.7&&!S.hold)return'You’re panicking, and it makes you '+cm(S.panic*1.4)+' wider. Rest until your heart slows.';
-  if(S.hint){const A=ahead(),b=body(0),o=-Math.min(A.w-b[0],A.h-b[1]);
-    if(S.house===1||S.wait>4)return S.hint;
-    return'The gap '+(A.far>.05?cm(Math.ceil(A.far*10)*10)+' down':'under your boots')+' is '+cm(o)+' too small for you like this. The red brick is what you’d hit. Swipe up or down to move an arm, or drag across to turn.'}
-  if(e<-2.6){let u=0;while(u<2&&!PROBE.every(o=>Math.min(H.Wx(S.d-u+o),H.Wz(S.d-u+o))>48.5))u+=.05;
-    return'You’re '+cm(-e)+' too big for this gap in this position. Swipe down on the left or right side, and keep your finger there to climb '+cm(u*100)+', where there’s room to change it.'}
-  if(e<=0)return S.hold&&S.wrs>.25?'':S.hold&&S.lung>.06?'Keep holding until your lungs are empty.':'You’re '+cm(-e)+' too big, even with no breath in you. Hold, and drag side to side to wriggle through.';
+  if(S.pin>0)return'Shaking won’t help here. Let go, stay still and breathe until the brick lets you go.';
+  if(S.back)return(S.hold?'':'Hold to climb back up. ')+'The fork is '+Math.max(0,S.d-F.stop).toFixed(1)+' m up.';
+  if(S.snag||S.taut){const w=S.snag?S.snag.n?'Wedged tighter. ':'You’re stuck. ':S.below?'The bag is stuck under you. ':'The sack is stuck above you. ';
+    return!S.hold?w+'Hold to breathe out, then '+W+'.':S.lung>.45?w+'Let your breath out.':S.wrs>.35?'':w+Wc+'.'}
+  if(F&&atFork()&&!S.chosen)return'Two flues. Only one reaches the fireplace: look for its light. Then hold the left or right side of the screen.';
+  if(S.panic>.7&&!S.hold)return'You’re panicking, and it makes you bigger. Rest until your heart slows.';
+  if(e<=0&&S.hold&&S.lung<=.06)return S.wrs>.25?'':'It’s tight. '+Wc+'.';
   if(!S.hold)return S.short>1?'Hold longer. You only slide once your lungs are empty.':'Hold to breathe out and slide.';
   return c<=0&&S.lung>.06?'Keep holding until your lungs are empty.':''}
 // a white dot shows the finger movement the line is asking for
 let cueK='',cueA=null;
 function cue(){const c=$('cue'),t=say.textContent;let k='';
-  if(S.mode==='down'&&pt==null&&S.out<=0&&!S.lis){const n=S.hint;
-    if(n&&(S.house===1||S.wait>4))k=/lower|other arm/.test(n)?'d'+(S.dn[0]?1:0):/raise/.test(n)?'u'+(S.dn[0]?0:1):'t';
-    else if(!n&&/to climb/.test(t))k='c';else if(!n&&/side to side/.test(t))k='w';else if(!n&&S.house===1&&/^Hold/.test(t))k='h'}
-  if(k===cueK)return;cueK=k;cueA?.cancel();c.hidden=!k;if(!k)return;const L=['22vw','78vw'],P=(x,y,o=1)=>({transform:'translate('+x+','+y+')',opacity:o});
-  const K={d0:[P(L[0],'38vh',0),P(L[0],'38vh'),P(L[0],'60vh'),P(L[0],'60vh',0)],d1:[P(L[1],'38vh',0),P(L[1],'38vh'),P(L[1],'60vh'),P(L[1],'60vh',0)],u0:[P(L[0],'60vh',0),P(L[0],'60vh'),P(L[0],'38vh'),P(L[0],'38vh',0)],u1:[P(L[1],'60vh',0),P(L[1],'60vh'),P(L[1],'38vh'),P(L[1],'38vh',0)],
-    t:[P('86vw','48vh',0),P('86vw','48vh'),P('12vw','48vh'),P('12vw','48vh',0)],c:[P(L[1],'36vh',0),P(L[1],'36vh'),P(L[1],'60vh'),P(L[1],'60vh'),P(L[1],'60vh')],w:[P('32vw','48vh'),P('68vw','48vh'),P('32vw','48vh')],h:[P('50vw','52vh',0),P('50vw','52vh'),P('50vw','52vh'),P('50vw','52vh',0)]};
-  cueA=c.animate(K[k],{duration:k==='h'?3200:k==='c'?2600:k==='w'?900:1700,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
+  if(S.mode==='down'&&S.out<=0&&!S.lis){if(/iggle/.test(t)&&!(S.wrs>.2))k='w';else if(pt==null&&S.house===1&&/^Hold/.test(t))k='h'}
+  if(k===cueK)return;cueK=k;cueA?.cancel();c.hidden=!k;if(!k)return;const P=(x,y,o=1)=>({transform:'translate('+x+','+y+')',opacity:o});
+  const K={w:[P('32vw','48vh'),P('68vw','48vh'),P('32vw','48vh')],h:[P('50vw','52vh',0),P('50vw','52vh'),P('50vw','52vh'),P('50vw','52vh',0)]};
+  cueA=c.animate(K[k],{duration:k==='h'?3200:520,iterations:Infinity,easing:k==='w'?'ease-in-out':'linear'})}
 let guT=0;function guideOn(dt){if(S.hold&&!S.wh)S.ht=S.t;if(!S.hold&&S.wh&&S.mode==='down'){S.short=S.t-S.ht<1.6?(S.short||0)+1:0}S.wh=S.hold;if((guT-=dt)>0)return;guT=.2;cue();
   const st=$('status');show('status',S.mode==='down'||S.mode==='up');if(S.mode==='up'){const z=S.d.toFixed(1)+' m to the sky';if(st.innerHTML!==z)st.innerHTML=z}if(S.mode!=='down')return;
   const a=H.D.family+' chimney '+bulbs(H.D.gifts.length,S.gifts.length),b=Math.min(S.d,H.D.tall).toFixed(1)+' of '+H.D.tall.toFixed(1)+' m down';const z=a+'\n'+b+(/[?&]fps/.test(location.search)?'\n'+Math.round(1000/ema)+' fps':'');if(st.innerHTML!==z)st.innerHTML=z;
   if(S.out>0||sayT>0)return;const t=guide();if(say.textContent!==t){say.textContent=t;said=''}}
 function happen(dt,c,empty){
-  const F=H.F,n=S.house,A=ahead();
-  const h0=S.hint;S.hint=advice();if(S.hint&&!h0){S.brace=1;S.tp=-1.25;learn.look=1}if(!S.hint&&h0&&S.tp<-.9)S.tp=-.35;if(!S.hold&&S.wait>1.5)S.brace=0;S.wait=S.hint?S.wait+dt:0;S.idle=S.hold||S.climb?0:(S.idle||0)+dt;
+  const F=H.F,n=S.house;
   if(S.air<.30&&S.hold)tell('Let go and breathe. You’re nearly out of air.',2);
   if(S.panic>.6&&!S.hold)first('p'+n,'Panic makes you bigger. Stay still until your heart slows.',6);
-  if(F&&!S.chosen&&S.d>F.stop-.05)first('fork','Two flues. One has a fire and music at the bottom of it. Look down, look left, look right.',9);
-  if(F&&atFork()&&!S.climb){const a=S.yaw+S.turn*Math.PI/2,sx=Math.sin(a),b=sx>.24?1:sx<-.24?0:-1;S.lean=S.hold&&S.wrs<.35&&b>=0&&(!S.chosen||b!==S.br)?(S.lean||0)+dt:0;
-    if(S.lean>.45){choose(b);S.lean=0}else if(S.hold&&b<0&&!S.chosen){S.fk=(S.fk||0)+dt;if(S.fk>.8){S.fk=0;tell('Face the flue you want, then breathe out.',4)}}}
+  if(F&&!S.chosen&&S.d>F.stop-.02&&!once.fork){S.hold=0;S.pick=-1;S.tp=-.9;first('fork','Two flues. One has a fire and music at the bottom of it.',3)}
+  if(F&&atFork()&&!S.chosen&&!S.back){const sx=Math.sin(S.yaw),b=S.pick>=0?S.pick:sx>.24?1:sx<-.24?0:-1;S.lean=S.hold&&b>=0?(S.lean||0)+dt:0;if(S.lean>.35){S.lean=0;choose(b)}}
+  if(S.back&&S.d<=F.stop+.03){S.back=0;S.climb=0;S.v=0;S.d=F.stop;S.chosen=0;choose(1-S.br);tell('Back at the fork. That leaves the other flue.',4)}
   if(H.dead){
     if(S.d>F.stop+.9)first('cold','The music has stopped. No light below either.',5);
     if(S.d>deadAt()-.01){if(H.D.old){if(first('dead',S.below?'The bag has landed on something soft. It’s wearing boots.':'Your boots are on something soft. It’s wearing boots too.',8)){S.shake=.5;S.panic=Math.min(1,S.panic+.3);other(1.2)}}
       else if(first('dead','Bricked up. Nobody lives at the bottom of this one.',8)){S.panic=Math.min(1,S.panic+.2);thud(.5)}}
+    if(once.dead&&!S.back&&S.d>deadAt()-.02){S.back=1;S.hold=0}
     if(H.D.old){S.ghost=1;S.ghostY=-(deadAt()+.05)}}
   else if(!H.off)S.ghost=0;
   // the lamp dies, and comes back
@@ -814,12 +799,12 @@ function happen(dt,c,empty){
     if(S.d>H.other&&S.hold&&S.lung<.12&&first('other','You’re holding your breath. Something else isn’t.',7)){other(.2);other(2.6);other(5);S.panic=Math.min(1,S.panic+.2)}
   }
   // once in every chimney, the brick keeps you. Resting gets you out; so, more slowly, does anything else
-  if(H.pinAt&&S.d>H.pinAt&&!once.pin&&!S.lis&&!S.taut){once.pin=1;S.pin=1;S.pinT=0;S.hold=0;S.shake=.5;thud(.45);creak(.1,.2);S.panic=Math.max(S.panic,.45);tell('You’ve stopped. The brick has you.',1.8)}
+  if(H.pinAt&&S.d>H.pinAt&&S.d<H.pinAt+.3&&!once.pin&&!S.lis&&!S.taut&&!S.snag){once.pin=1;S.pin=1;S.pinT=0;S.hold=0;S.shake=.5;thud(.45);creak(.1,.2);S.panic=Math.max(S.panic,.45);tell('You’ve stopped. The brick has you.',1.8)}
   if(S.pin>0){S.pinT+=dt;S.pin-=dt*(S.hold||S.wrs>.2?.05:.19);if(Math.random()<dt*.5)creak(0,.07);S.panic=Math.max(S.panic,S.hold?.5:.28);
     if(S.pin<=0){S.pin=0;S.shake=.8;S.d+=.03;crack();S.panic=Math.max(.1,S.panic-.15);tell('It lets go.',2.5)}}
   if(n===1&&S.tight>.8&&S.cap<.5&&!S.hold)first('short','Your chest can’t open in here. Short breaths.',4);
   // someone is awake
-  if(H.ev&&S.d>H.ev&&!S.lis&&!once.lis){once.lis=1;S.lis=.001;S.noise=0;S.hold=0;S.climb=0;tell('Someone’s up. Stop moving.',5);for(let i=0;i<7;i++)foot(i*.62+.3,.35+i*.09);creak(4.4)}
+  if(H.ev&&S.d>H.ev&&S.d<H.ev+.4&&!S.lis&&!once.lis){once.lis=1;S.lis=.001;S.noise=0;S.hold=0;S.climb=0;tell('Someone’s up. Stop moving.',5);for(let i=0;i<7;i++)foot(i*.62+.3,.35+i*.09);creak(4.4)}
   if(S.lis>0){S.lis+=dt;const t=S.lis;
     if(t>4.6&&t<5)tell('They’re at the fireplace, listening. Hold, and don’t breathe.',6);
     if(t>6.4&&t<11){if(!S.hold||S.wrs>.45)S.noise+=dt}
@@ -828,15 +813,15 @@ function happen(dt,c,empty){
     if(t>11.2&&t-dt<=11.2){for(let i=0;i<7;i++)foot(i*.6+.3,.8-i*.1);if(!S.heard)tell('They’re going back to bed. Breathe.',5)}
     if(t>14.5){S.lis=0;S.shadow=0}}
   if(n>1&&!S.lis&&Math.random()<dt*.022)knock();
-  if(!H.dead&&H.L-S.d<2.3)first('thr','The throat. '+H.throat+'. The fire’s right under it.',7);
-  if(!H.dead&&S.d>H.L-.62){S.mode='land';S.sack=.5;S.tp=-.08;S.ty=0;S.turn=((S.turn+2)%4+4)%4-2;S.tt=0;S.pose=0;S.dn=[0,0];S.landT=S.t;S.hint=null;S.ghost=0;thud(.7);
+  if(!H.dead&&H.L-S.d<2.3)first('thr','The throat, the last squeeze. The fire’s right under it.',3);
+  if(!H.dead&&S.d>H.L-.62){S.mode='land';S.sack=.5;S.tp=-.08;S.ty=0;S.turn=((S.turn+2)%4+4)%4-2;S.tt=0;S.pose=0;S.dn=[0,0];S.landT=S.t;S.snag=null;S.ghost=0;thud(.7);
     const G=S.gifts,all=G.length+S.lost.length;S.got.push({code:S.code,got:G.length,all});
-    tell('The '+H.D.family+' chimney. '+(G.length===all?'All '+all+' presents are under the tree. Merry Christmas.':G.length?G.length+' of '+all+' presents are under the tree.':'Nothing made it to the tree.')+' Tap the cookies to eat them: calmer, but bigger. Or tap the tree to climb back out.',99);ui()}
+    tell((G.length===all?'All '+all+' presents are under the tree. Merry Christmas.':G.length?G.length+' of '+all+' presents are under the tree.':'Nothing made it to the tree.'),99);ui()}
 }
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function next(eat,again){S.steady=eat;S.extra+=eat?.6:0;cv.focus({preventScroll:true});if(again){S.house++;roof(S.code);return}climbOut()}
 // back up the chimney you came down, with an empty sack: fast, and the sky gets bigger. Then the next roof
-function climbOut(){const lv=parseCode(S.code).lv;Object.assign(S,{mode:'up',hold:0,climb:0,v:0,in:0,sack:3,air:1,pose:0,dn:[0,0],tt:0,ty:0,tp:.95,fade:.35,hint:null,ghost:0,lamp:1,lampT:1,smoke:0,upT:0,gt:0,
+function climbOut(){const lv=parseCode(S.code).lv;Object.assign(S,{mode:'up',hold:0,climb:0,v:0,in:0,sack:3,air:1,pose:0,dn:[0,0],tt:0,ty:0,tp:.95,fade:.35,snag:null,back:0,ghost:0,lamp:1,lampT:1,smoke:0,upT:0,gt:0,
     chase:lv>1&&(H.D.old||H.D.ghost||Math.random()<.35)?1:0,below2:99});
   S.h.forEach(h=>h.w=null);ui();tell('Hold to climb out. The sack is empty, so you’re quick.',3)}
 function climbing(dt){
@@ -850,25 +835,10 @@ function climbing(dt){
   if(sayT<=0){const t=S.hold?'':'Hold to climb out.';if(say.textContent!==t){say.textContent=t;said=''}}
   if(S.d<=.2){S.mode='out';S.k=1;S.hold=0;S.ghost=0;S.fade=.8;S.tp=.25;S.v=0;S.chase=0;S.panic=.1;ui();tell('Out. Cold air. There’s another chimney.',99)}}
 
-// ---------- controls and the plan your boots draw ----------
+// ---------- controls ----------
 const show=(i,v)=>{$(i).hidden=!v};
-function ui(){const d=S.mode==='down'&&S.help;show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);{const on=S.mode==='roof'&&!!S.letter;document.body.classList.toggle('card',on);if(on){const [a,...b]=H.D.card.split('\n'),m=/^The (.+) chimney$/.exec(a),n=m?m[1]:a;$('letter').innerHTML='<span class="fam" style="--n:'+Math.max(4,n.length)+'">The <b>'+n+'</b> chimney</span><span class="facts">'+b.map(x=>'<span>'+x+'</span>').join('')+'</span>'}}show('rows',d);show('order',S.mode==='roof'&&S.help&&!S.letter);$('me1').setAttribute('aria-pressed',!S.below);$('bag1').setAttribute('aria-pressed',!!S.below);show('plan',d);show('end',S.help&&(S.mode==='land'||S.mode==='done'));
-  ['p0','p1','p2'].forEach((i,k)=>$(i).setAttribute('aria-pressed',S.pose===k));$('turn').setAttribute('aria-pressed',!!(S.tt&1));
-  $('drop').textContent='Leave a present ('+S.gifts.length+')';$('drop').disabled=!S.gifts.length;
-  $('eat').textContent='Eat the cookies: calmer, bigger';show('leave',S.mode==='land');show('again',S.mode==='land')}
-let forkOn=null;let tautOn=null;function ui2(){const tt=!!S.taut&&S.gifts.length>0;if(tt!==tautOn){tautOn=tt;show('drop',tt)}const f=!!atFork();if(f!==forkOn){forkOn=f;show('fork',f)}if(f){$('fl').setAttribute('aria-pressed',!!S.chosen&&S.br===0);$('fr').setAttribute('aria-pressed',!!S.chosen&&S.br===1)}}
-const pc=$('pc'),px=pc.getContext('2d');
-function plan(){if(S.mode!=='down'||!S.help)return;const Q=2,W=150,G=112;if(pc.height!==G*Q||pc.width!==W*Q){pc.width=W*Q;pc.height=G*Q}
-  const A=H.F&&!S.chosen&&atFork()?null:ahead(),k=1.72;px.setTransform(Q,0,0,Q,0,0);px.fillStyle='#000';px.fillRect(0,0,W,G);px.translate(W/2,G/2);
-  const w=A?A.w:H.Wx(S.d+.38),h=A?A.h:H.Wz(S.d+.38);
-  const me=()=>{const e=S.extra+S.panic*1.4,p=POSE[S.pose],a=(p[0]+e+S.lung*1.5)/2*k,b=(p[1]+e+S.lung*5)/2*k;px.save();px.rotate(-S.turn*Math.PI/2);px.beginPath();const n=2.8;for(let i=0;i<=60;i++){const t=i/60*6.2832,c=Math.cos(t),s=Math.sin(t);px.lineTo(a*Math.sign(c)*Math.abs(c)**(2/n),b*Math.sign(s)*Math.abs(s)**(2/n))}px.closePath();px.restore()};
-  me();px.fillStyle='#ff3320';px.fill();
-  px.save();px.beginPath();px.rect(-w/2*k,-h/2*k,w*k,h*k);px.clip();px.fillStyle='#000';px.fillRect(-90,-90,180,180);me();px.fillStyle='#fff';px.fill();px.restore();
-  // head, nose and hands, so you can see which way you face
-  px.save();px.rotate(-S.turn*Math.PI/2);px.fillStyle='#000';px.beginPath();px.arc(0,0,8*k*.9,0,7);px.fill();px.beginPath();px.moveTo(-5,-12);px.lineTo(0,-20);px.lineTo(5,-12);px.fill();
-  const p=POSE[S.pose][0]/2*k;[-1,1].forEach((s,i)=>{const dn=S.arm[i];px.beginPath();px.arc(s*mix(p*.62,p*.84,dn),mix(-14,2,dn),4.6,0,7);px.fill()});px.restore();
-  px.strokeStyle='#fff';px.lineWidth=2;px.strokeRect(-w/2*k,-h/2*k,w*k,h*k);
-  const t=H.F&&!S.chosen&&atFork()?'Two ways down':!A?'Open below':A.far>.04?'Gap '+Math.round(A.far*100)+' cm down':'You’re in the gap';if($('pl').textContent!==t)$('pl').textContent=t}
+function ui(){show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);{const on=S.mode==='roof'&&!!S.letter;document.body.classList.toggle('card',on);if(on){const [a,...b]=H.D.card.split('\n'),m=/^The (.+) chimney$/.exec(a),n=m?m[1]:a;$('letter').innerHTML='<span class="fam" style="--n:'+Math.max(4,n.length)+'">The <b>'+n+'</b> chimney</span><span class="facts">'+b.map(x=>'<span>'+x+'</span>').join('')+'</span>'}}show('end',S.mode==='land');
+  show('order',S.mode==='roof'&&!S.letter&&S.k<.04);$('order').textContent=S.below?'Send the bag down after me':'Send the bag down first'}
 
 // ---------- drawing ----------
 const src=i=>$(i).textContent;const VS=src('common').trim()+'\nout vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}';
@@ -889,7 +859,7 @@ function initGL(){
   tP=tex(gl.LINEAR,gl.LINEAR,gl.CLAMP_TO_EDGE);
 }
 function snowTitle(){const c=document.createElement('canvas');c.width=1024;c.height=1069;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,1069);x.textAlign='center';x.fillStyle=x.strokeStyle='#fff';x.lineJoin='round';x.filter='blur(5px)';
-  const w=(t,y,z)=>{x.font='700 '+z+'px Gaegu,"Comic Sans MS",cursive';const k=Math.min(1,960/x.measureText(t).width);x.font='700 '+z*k+'px Gaegu,"Comic Sans MS",cursive';x.lineWidth=13;x.strokeText(t,512,y);x.fillText(t,512,y)};w('Santa',470,400);x.save();x.translate(0,-330);x.scale(1,1.45);w('Claustrophobia',800,330);x.restore();
+  const w=(t,y,z)=>{x.font='700 '+z+'px "Mountains of Christmas","Comic Sans MS",cursive';const k=Math.min(1,960/x.measureText(t).width);x.font='700 '+z*k+'px "Mountains of Christmas","Comic Sans MS",cursive';x.lineWidth=13;x.strokeText(t,512,y);x.fillText(t,512,y)};w('Santa',470,400);x.save();x.translate(0,-330);x.scale(1,1.45);w('Claustrophobia',800,330);x.restore();
   if(!tT)tT=tex(gl.LINEAR,gl.LINEAR,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tT);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);hist=false}
 function upProfile(){if(!gl||!tP)return;const N=1024,a=new Float32Array(N*4);for(let i=0;i<N;i++){const d=(i+.5)/N*H.span-1;a.set([H.X(d),H.Z(d),H.Wx(d)/200,H.Wz(d)/200],i*4)}
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tP);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,N,1,0,gl.RGBA,gl.FLOAT,a);hist=false}
@@ -975,46 +945,21 @@ function hear(dt){if(!au||ac.state!=='running')return;music();
   if(Math.random()<dt*(S.v*3+S.wrs))burst(3000+Math.random()*3000,4,.05,.03);
 }
 
-// ---------- hands on the page: there are no buttons, only the picture ----------
+// ---------- one hand on the page: hold to breathe out, wiggle to shake ----------
 const kd={};let pt=null,g=null;
 const proj=w=>{const c=S.cam;if(!c)return null;const v=w.map((a,i)=>a-c.e[i]),dot=a=>a[0]*v[0]+a[1]*v[1]+a[2]*v[2],z=dot(c.F);const n=c.wide?(Math.hypot(...v)+z)/2:z;if(n<.02)return null;return[(dot(c.R)/n/c.fx*.5+.5)*innerWidth,(.5-dot(c.U)/n/c.fy*.5)*innerHeight]};
 const near=(w,x,y,r)=>{const p=proj(w);return!!p&&Math.hypot(p[0]-x,p[1]-y)<r};
-// where there's no room to move an arm, pushing down on the brick lifts you instead
-const climbSide=()=>!roomy()||(H.dead&&S.d>H.F.stop+.05&&(once.dead||!S.hint));
-// climbing only answers when there's a reason to go up: the wrong shape, or the wrong flue
-const mayClimb=()=>fit(S.d+.02,0)<-2.2||(H.dead&&S.d>H.F.stop+.05);
-const startClimb=()=>{if(!mayClimb())return;g.kind='climb';S.hold=0;S.heave=.45;S.keep=1;learn.climb=1};
-function gloveAt(x,y){let best=-1,bd=Math.max(74,innerWidth*.17);const th=S.turn*Math.PI/2,c=Math.cos(th),s=Math.sin(th),fz=mix(H.Wz(S.d),H.Wx(S.d),S.frac||0)/200-.03;
-  for(const i of[0,1]){if(S.dn[i])continue;const bx=S.hx?S.hx[i]:0;for(const o of[.03,-.03]){const p=proj([H.X(S.d)+c*bx+s*fz,-S.d+S.h[i][1]+o,H.Z(S.d)-s*bx+c*fz]);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}}}}return best}
 const canHold=()=>(S.mode==='roof'&&!S.letter)||S.mode==='up'||S.mode==='down'&&S.out<=0;
 cv.addEventListener('pointerdown',e=>{if(pt!=null)return;e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  audio();const x=e.clientX,y=e.clientY;pt=e.pointerId;g={x,y,lx:x,ly:y,t:performance.now(),ty:S.ty,tp:S.tp,kind:'look',arm:-1,path:0,was:S.mode};
+  audio();const x=e.clientX,y=e.clientY;pt=e.pointerId;g={x,y,lx:x,ly:y,t:performance.now(),kind:'look',path:0,was:S.mode};
   if(S.mode==='title'){roof(S.code);g.kind='none';return}
   if(S.letter){putAway();g.kind='none';return}
-  if(S.mode==='down'&&S.out<=0){
-    const a=gloveAt(x,y),side=S.hint?(x<innerWidth/2?0:1):x<innerWidth*.34?0:x>innerWidth*.66?1:-1;
-    if(S.taut&&S.gifts.length&&(S.below?S.pit<-.75:S.pit>.65))g.kind='bag';
-    else if(side>=0&&climbSide())g.kind='push';
-    else if(roomy()&&(side>=0||a>=0)){g.kind='arm';g.arm=side>=0?side:a}}
-  // wait a moment before breathing out, so a swipe up the flue never starts with a slip down it
-  const q=g;if(S.mode==='roof'){if(canHold())S.hold=1}else if(g.kind!=='bag')setTimeout(()=>{if(g===q&&(q.kind==='look'||q.kind==='arm'||q.kind==='push')&&canHold())S.hold=1},90)});
+  S.pick=x<innerWidth*.45?0:x>innerWidth*.55?1:-1;if(canHold())S.hold=1});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pt||!g||g.kind==='none')return;const dx=e.clientX-g.lx,dy=e.clientY-g.ly,X=e.clientX-g.x,Y=e.clientY-g.y;g.lx=e.clientX;g.ly=e.clientY;g.path+=Math.abs(dx)+Math.abs(dy);const k=2.6/Math.min(innerWidth,700);
-  // the left and right thirds are your left and right arms: down lowers, up raises
-  // while a gap is waiting, a swipe always does something useful: if that arm is already there, the other one goes
-  if(g.kind==='arm'){let i=g.arm;const v=Y>0?1:0;if(S.hint&&S.dn[i]===v)i=1-i;const dn=S.dn[i];if(!dn&&Y>0)S.pull[i]=clamp(Y/260,0,.25);
-    // once you're sliding, a drifting thumb must not move an arm
-    if(S.hold&&!S.hint&&performance.now()-g.t>500){S.pull=[0,0];if(Math.abs(X)>40)g.kind='look';else return}
-    else if(Math.abs(Y)>40&&Math.abs(Y)>Math.abs(X)){S.pull=[0,0];if(v!==dn){setArm(i,v);S.hold=0;g.kind='none';return}if(v&&mayClimb()){startClimb();return}g.kind='look'}
-    else if(Math.abs(X)>40){S.pull[i]=0;g.kind='look'}else return}
-  if(g.kind==='bag'){const want=S.below?-Y:Y;if(want>84){rustle();lose('');g.kind='none'}else if(want<-30||Math.abs(X)>90){g.kind='look';S.hold=1}return}
-  if(g.kind==='push'){if(Y>(S.hold&&performance.now()-g.t>500?95:24)&&Y>Math.abs(X)&&mayClimb())startClimb();else if(Math.abs(X)>34||Y<-34)g.kind='look';else return}
-  if(g.kind==='climb')return;
-  S.ty-=dx*k;S.tp+=dy*k;
-  if(S.mode==='down'){S.wr=Math.min(1.5,S.wr+Math.abs(dx)*k*1.2);
-    // keep looking past where your neck stops, and your shoulders go too
-    const ym=S.ym||1;if(Math.sign(dx)!==g.dir&&Math.abs(dx)>3){g.dir=Math.sign(dx);S.over=0}if((S.house>1||S.needTurn)&&roomy()&&S.out<=0&&Math.abs(S.ty)>ym&&Math.abs(S.yaw)>ym*.8){S.over+=Math.abs(S.ty)-ym;if(S.over>.42&&Math.abs(S.tt-S.turn)<.02){turn(Math.sign(S.ty));S.over=0;S.hold=0;g.kind='none'}}else S.over=Math.max(0,S.over-.01)}
+  // while you're stuck, a wiggle shakes your body more than your head
+  const stuck=S.mode==='down'&&(S.snag||S.taut)?.22:1;S.ty-=dx*k*stuck;S.tp+=dy*k*stuck;if(S.mode==='down')S.wr=Math.min(1.5,S.wr+Math.hypot(dx,dy)*k*1.2);
   S.side=mix(S.side,clamp(dx*.06,-1,1),.3)});
-const up=e=>{if(e.pointerId!==pt)return;pt=null;S.pull=[0,0];S.keep=0;if(!kd[' '])S.hold=0;S.side=0;S.over=0;const q=g;g=null;if(!q||q.kind==='none'||q.was!==S.mode)return;
+const up=e=>{if(e.pointerId!==pt)return;pt=null;if(!kd[' '])S.hold=0;S.side=0;const q=g;g=null;if(!q||q.kind==='none'||q.was!==S.mode)return;
   const ms=performance.now()-q.t,X=q.lx-q.x,Y=q.ly-q.y,tap=ms<320&&q.path<16;
   if(!tap)return;
   if(S.mode==='roof'&&S.k<.04){const b=S.below?[0,.18,0]:[-.70,-.26,-.10];if(near(b,q.x,q.y,Math.max(70,innerWidth*.2)))order(S.below?0:1)}
@@ -1023,23 +968,19 @@ const up=e=>{if(e.pointerId!==pt)return;pt=null;S.pull=[0,0];S.keep=0;if(!kd[' '
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);addEventListener('contextmenu',e=>e.preventDefault());
 // keep the browser, or an app around it, from taking a swipe away halfway through
 for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-const K=[' ','a','d','w','s','1','2','3','t','x','q','e','r','arrowleft','arrowright','arrowup','arrowdown','enter'];
+// where the phone lets a page feel it move, shaking the phone shakes you
+let la=null;addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;motion=1;const v=[a.x,a.y,a.z];if(la&&S.mode==='down'){const j=Math.hypot(...v.map((x,i)=>x-la[i]));if(j>2.5){S.wr=Math.min(1.5,S.wr+Math.min(.3,j*.025));S.side=clamp((v[0]-la[0])*.12,-1,1)}}la=v});
+const K=[' ','a','d','w','q','e','r','arrowleft','arrowright','arrowup','arrowdown','enter'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='BUTTON'&&(k===' '||k==='enter')||!K.includes(k))return;e.preventDefault();if(e.repeat)return;
   if(k===' '||k==='enter'){audio();if(S.mode==='title'){roof(S.code);return}if(S.letter){putAway();return}if(S.mode==='done'){next(0);return}}
-  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w'){if(S.mode==='up')S.hold=1;else S.climb=S.mode==='down'?1:0}else if('123'.includes(k))pose(k-1);else if(k==='t'||k==='s')turn(1);else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='x')drop();else if(k==='r'&&S.mode==='land')next(0,1);
+  kd[k]=1;if(k===' '){if(canHold())S.hold=1}else if(k==='w'){if(S.mode==='up')S.hold=1;else if(canHold())S.hold=1}else if(k==='q')choose(0);else if(k==='e'){if(S.mode==='land')next(1);else choose(1)}else if(k==='r'&&S.mode==='land')next(0,1);
   else if(k==='a'||k==='d'){S.wr=Math.min(1.5,S.wr+.55);S.side=k==='a'?-1:1}});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete kd[k];if(k===' '&&pt==null)S.hold=0;if(k==='w'){S.climb=0;if(S.mode==='up')S.hold=0}if(k==='a'||k==='d')S.side=0});
-addEventListener('blur',()=>{for(const k in kd)delete kd[k];S.hold=S.climb=S.keep=0;pt=null;g=null;S.pull=[0,0]});
-const drop=()=>{if(S.mode==='down'&&S.out<=0&&S.taut&&S.gifts.length){rustle();lose('')}};
-const order=b=>{S.below=b;rustle();ui();tell((b?'The bag goes in under you. Easy to back out, but it meets every gap first, and there’s a fire at the bottom.':'The bag comes in after you, and sits on the way back up.')+' Hold the chimney to climb in.',99)};
-function putAway(){S.letter=0;ui();cv.focus({preventScroll:true});tell(S.gifts.length+' presents in the sack. Hold the chimney to climb in, or tap the bag to send it down first.',99)}
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete kd[k];if(k===' '&&pt==null)S.hold=0;if(k==='w'&&pt==null)S.hold=0;if(k==='a'||k==='d')S.side=0});
+addEventListener('blur',()=>{for(const k in kd)delete kd[k];S.hold=S.climb=0;pt=null;g=null});
+const order=b=>{S.below=b;rustle();ui();tell((b?'The bag goes in under you. Easy to back out, but it meets every gap first, and there’s a fire at the bottom.':'The bag comes in after you, and sits on the way back up.')+' Hold to climb in.',99)};
+function putAway(){S.letter=0;ui();cv.focus({preventScroll:true});tell('Hold anywhere to climb in.',99)}
 $('letter').onclick=()=>{audio();putAway()};
-// the buttons are still there for anyone who wants them
-['p0','p1','p2'].forEach((i,k)=>$(i).onclick=()=>pose(k));$('turn').onclick=()=>turn(1);$('drop').onclick=drop;$('fl').onclick=()=>choose(0);$('fr').onclick=()=>choose(1);$('me1').onclick=()=>order(0);$('bag1').onclick=()=>order(1);
-$('help').onclick=e=>{S.help^=1;e.currentTarget.textContent=S.help?'Hide buttons':'Show buttons';e.currentTarget.setAttribute('aria-pressed',!!S.help);forkOn=tautOn=null;ui();if(S.mode==='down')ui2()};
-const cl=$('climb'),cOn=v=>{S.climb=v&&S.mode==='down'?1:0;cl.setAttribute('aria-pressed',!!v)};
-cl.addEventListener('pointerdown',e=>{e.preventDefault();try{cl.setPointerCapture(e.pointerId)}catch(x){}cOn(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])cl.addEventListener(n,()=>cOn(0));
-cl.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cOn(1)}});cl.addEventListener('keyup',()=>cOn(0));
+$('order').onclick=()=>{audio();order(S.below?0:1)};
 $('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound);if(sound)audio();if(au)to(au.out.gain,sound?.9:0)};
 $('eat').onclick=()=>next(1);$('leave').onclick=()=>next(0);$('again').onclick=()=>next(0,1);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
@@ -1048,7 +989,7 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?
 let last=0,slow=0,lag=0;
 function loop(n){requestAnimationFrame(loop);const raw=n-last;last=n;const dt=Math.min(raw/1000,.3);if(dt<=0)return;
   if(kd.arrowleft)S.ty-=dt*1.4;if(kd.arrowright)S.ty+=dt*1.4;if(kd.arrowup)S.tp+=dt*1.2;if(kd.arrowdown)S.tp-=dt*1.2;
-  for(let left=dt;left>1e-4;left-=.04)step(Math.min(left,.04));guideOn(dt);hear(dt);draw();if(frame%2)plan();
+  for(let left=dt;left>1e-4;left-=.04)step(Math.min(left,.04));guideOn(dt);hear(dt);draw();
   // hold the frame rate by trading render pixels
   if(raw>90&&raw<3000&&area>42000&&++lag>2){area=Math.max(42000,area*.55);lag=0;ema=30;slow=0}else if(raw<=90)lag=0;
   if(raw<400){ema=mix(ema,raw,.06);if(++slow>40){if(ema>27&&area>70000){area*=ema>45?.6:.8;slow=0}else if(ema<18.5&&area<620000){area*=1.12;slow=-60}}}
@@ -1059,8 +1000,8 @@ function start(d){
   if(!gl){say.textContent='This needs WebGL 2, and this browser doesn’t have it.';return}
   try{initGL()}catch(e){say.textContent='The chimney couldn’t be drawn on this device.';console.error(e.message);return}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();say.textContent='The graphics were interrupted. Reload to go back in.'});
-  upProfile();snowTitle();document.fonts?.load('700 40px Gaegu').then(snowTitle).catch(()=>{});if(qs.keep){self.__s={gen,parseCode,newCode,S,step,draw,roof,enter,choose,pose,turn,next,plan,ui,ui2,fit,roomy,ahead,atFork,lose,build,guide,guideOn,setArm,putAway,advice,learn,upProfile,happen,H:()=>H};return}
-  if(self.__test)self.__s={gen,parseCode,newCode,S,H:()=>H,guide,ahead,advice,roomy,learn,proj};requestAnimationFrame(n=>{last=n;loop(n)})}
+  upProfile();snowTitle();document.fonts?.load('700 40px "Mountains of Christmas"').then(snowTitle).catch(()=>{});if(qs.keep){self.__s={gen,parseCode,newCode,S,step,draw,roof,enter,choose,next,ui,fit,roomy,ahead,atFork,lose,build,guide,guideOn,putAway,upProfile,happen,H:()=>H};return}
+  if(self.__test)self.__s={gen,parseCode,newCode,S,H:()=>H,guide,ahead,roomy,proj};requestAnimationFrame(n=>{last=n;loop(n)})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({h:S.house,c:S.code,x:S.extra,s:S.steady,g:S.got}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
