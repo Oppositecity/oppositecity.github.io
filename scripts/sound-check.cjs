@@ -29,12 +29,13 @@ const PAGES = {
     await pg.click('#feed'); await pg.keyboard.type('every letter sounds', {delay: 90}); await pg.waitForTimeout(1200); }},
   alluvium: {path: '/alluvium/?standin', before: async pg => { await pg.click('#go'); await pg.waitForTimeout(3000); },
     play: async pg => { await pg.waitForTimeout(5000); }},
-  idiophone: {path: '/idiophone/', before: async pg => {
-    // the test microphone's beep is the struck object; arm again if one strike was missed
-    for (let i = 0; i < 3; i++){
-      await pg.locator("button:has-text('ARM')").first().click();
-      try{ await pg.locator('#playblk:not(.hide)').waitFor({timeout: 14000}); return; }catch(e){ if (i === 2) throw e; }
-    } },
+  idiophone: {path: '/idiophone/',
+    // an object kept from an earlier visit, so the keys come up without the microphone
+    init: () => localStorage.setItem('idiophone.archive.v1', JSON.stringify([{material:'test bell',
+      struck:'2026-12-25T00:00:00.000Z', modes:[{hz:440,q:900,amp:1},{hz:1210,q:600,amp:.6},{hz:2370,q:400,amp:.4}]}])),
+    before: async pg => {
+      await pg.locator('#arc .arc').first().click();
+      await pg.locator('#playblk:not(.hide)').waitFor({timeout: 8000}); },
     play: async pg => {
       const pads = pg.locator('#pads > *'); const n = await pads.count();
       for (let i = 0; i < Math.min(n, 6); i++){ await pads.nth(i).click(); await pg.waitForTimeout(350); }
@@ -53,6 +54,7 @@ const SIZES = [['phone', 390, 844, true], ['laptop', 1366, 800, false]];
     const ctx = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch,
       permissions: ['microphone']});
     const pg = await ctx.newPage();
+    if (P.init) await pg.addInitScript(P.init);
     const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
