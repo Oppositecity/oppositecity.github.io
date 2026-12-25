@@ -157,16 +157,32 @@ def pentimento(b, model):
 
 
 def apophasis(b):
-    for name, kw in SIZES:
-        lab = 'apophasis ' + name
-        ctx, pg, errs = page(b, kw, 'apophasis/', lab)
+    runs = [(n, kw, '') for n, kw in SIZES] + [('laptop', SIZES[1][1], 'gpt2-medium')]
+    for name, kw, mid in runs:
+        lab = 'apophasis ' + name + (' ' + mid if mid else '')
+        ctx, pg, errs = page(b, kw, 'apophasis/' + ('?model=' + mid if mid else ''), lab)
+        rows = pg.eval_on_selector_all('#models button', 'bs => bs.map(b => [b.textContent, b.classList.contains("on")])')
+        note('%s: model row %s' % (lab, rows))
+        if len(rows) != 6 or sum(o for _, o in rows) != 1: fail('%s: the model row should hold six models, one on' % lab)
         pg.click('#go')
         try:
             pg.wait_for_function('!document.getElementById("controls").classList.contains("hidden")', timeout=600000)
             note('%s: read its sentence on transformers.js 3.8.1; %s' % (lab, pg.text_content('#sheet')[:100]))
         except Exception:
             fail('%s: the sentence was never read (%s)' % (lab, pg.text_content('#status')))
-        overflow(pg, lab); pg.screenshot(path=os.path.join(out, 'apophasis-%s.png' % name)); clean(errs, lab); ctx.close()
+        overflow(pg, lab); pg.screenshot(path=os.path.join(out, 'apophasis-%s%s.png' % (name, '-' + mid if mid else ''))); clean(errs, lab); ctx.close()
+
+
+def three_indexes(b):
+    for name, kw in SIZES:
+        lab = 'three-indexes ' + name
+        ctx, pg, errs = page(b, kw, 'three-indexes/', lab)
+        rows = pg.eval_on_selector_all('#models button', 'bs => bs.map(b => [b.textContent, b.classList.contains("on")])')
+        pg.click('#models button[data-model="claude-sonnet-5-6"]')
+        on = pg.eval_on_selector_all('#models button.on', 'bs => bs.map(b => b.dataset.model)')
+        note('%s: model row %s; after a tap %s' % (lab, rows, on))
+        if len(rows) != 3 or on != ['claude-sonnet-5-6']: fail('%s: the model row does not pick one model' % lab)
+        overflow(pg, lab); clean(errs, lab); ctx.close()
 
 
 TJS = """async () => {
@@ -198,6 +214,7 @@ def tjs(b):
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--js-flags=--max-old-space-size=8192'])
     word_pieces(b)
+    three_indexes(b)
     pentimento(b, '--model' in sys.argv)
     if '--model' in sys.argv: apophasis(b)
     if '--tjs' in sys.argv: tjs(b)

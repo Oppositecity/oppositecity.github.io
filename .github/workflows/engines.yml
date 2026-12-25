@@ -8,7 +8,7 @@ name: engines check
 # Claude in chat can read them with git. Never writes to main.
 on:
   pull_request:
-    paths: ['shared/lm.js', 'shared/lm-worker.js', 'shared/words.js', 'shared/words/**', 'pentimento/**', 'quick/**', 'quick-next/**', 'kith/**', 'lineage/**', 'apophasis/**', 'scripts/lm*', 'scripts/words-build.py', 'scripts/engines-check-page.py', '.github/workflows/engines.yml']
+    paths: ['shared/lm.js', 'shared/lm-worker.js', 'shared/words.js', 'shared/words/**', 'pentimento/**', 'quick/**', 'quick-next/**', 'kith/**', 'lineage/**', 'apophasis/**', 'three-indexes/**', 'crypsis/**', 'slopflag/**', 'scripts/lm*', 'scripts/words-build.py', 'scripts/engines-check-page.py', '.github/workflows/engines.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -43,6 +43,18 @@ jobs:
           python scripts/words-build.py --check | tee -a report.txt
           git diff --stat shared/words/full.js | tee -a report.txt
           git diff --quiet shared/words/full.js
+      - name: every model a page offers exists
+        run: |
+          set -e
+          for r in openai-community/gpt2 openai-community/gpt2-medium openai-community/gpt2-large Xenova/distilgpt2 HuggingFaceTB/SmolLM2-360M-Instruct onnx-community/Qwen2.5-0.5B-Instruct onnx-community/Qwen2.5-1.5B-Instruct; do
+            n=$(curl -sf "https://huggingface.co/api/models/$r" | python -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for f in d.get('siblings',[]) if f['rfilename'].endswith(('.onnx','.safetensors'))))")
+            echo "$r: $n weight files" | tee -a report.txt; [ "$n" -gt 0 ]
+          done
+          curl -sf https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/lib/index.js -o /tmp/webllm.js
+          for m in Qwen2.5-0.5B-Instruct-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC Qwen2.5-3B-Instruct-q4f16_1-MLC; do
+            grep -q "\"$m\"" /tmp/webllm.js && echo "web-llm 0.2.79 lists $m" | tee -a report.txt
+          done
+          for m in Qwen2.5-0.5B-Instruct-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC Qwen2.5-3B-Instruct-q4f16_1-MLC; do grep -q "\"$m\"" /tmp/webllm.js; done
       - name: engine, tiny model
         run: python scripts/lm-check.py | tee -a report.txt
       - name: engine, GPT-2 small
