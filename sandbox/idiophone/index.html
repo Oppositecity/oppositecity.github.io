@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!--
+TUNING (sandbox, 2026-12-25)
+system:  the object's own mode ratios. Each measured mode F[i] over the
+         lowest measured mode F[0] gives a ratio; ratios are folded into one
+         octave, sorted and merged within 15 cents, then laid out across
+         three octaves (x1/2, x1, x2), at most 24 pads, ratio 1 = the object
+         as measured. Fallback (fewer than 3 distinct ratios, or nothing
+         measured yet, or chosen on the pads control): harmonic series 1..16
+         folded into one octave = 1 9/8 5/4 11/8 3/2 13/8 7/4 15/8.
+root Hz: the object's own lowest measured mode (no fixed root).
+step:    none fixed; the steps are the object's own intervals (merge
+         threshold 15 c).
+why:     pitch earned by the material. A struck object already states its
+         intervals in its modes; the pads play the object at those intervals.
+This deliberately departs from 12-TET at the owner's ask.
+-->
 <html lang="en">
 <head>
 <meta name="robots" content="noindex">
@@ -67,6 +83,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 .arow .rm{font-size:13px;padding:9px 0}
 .row{display:flex;gap:6px 26px;flex-wrap:wrap;align-items:baseline;margin-top:12px}
 .tog{font-size:14px;padding:8px 0}
+#tPads{border:1px solid currentColor;padding:8px 12px;background:transparent;color:#fff}
 .tog.on{color:var(--hot);font-weight:700}
 .arc{display:block;width:100%;text-align:left;padding:9px 0;font-size:14px}
 .note{font-size:13px;max-width:46ch}
@@ -100,8 +117,9 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 </div>
 
 <div class="blk hide" id="playblk">
-  <div class="pads" id="pads" role="group" aria-label="the object, a semitone per key"></div>
-  <p class="cap" style="margin:10px 0 0">tap to strike. hold to bow. slide to run along it. 0 is the object as it was measured.</p>
+  <div class="pads" id="pads" role="group" aria-label="the object, tuned to its own modes"></div>
+  <p class="cap" style="margin:10px 0 0">tap to strike. hold to bow. slide to run along it. 1 is the object as it was measured; each pad shows the ratio it plays at.</p>
+  <div class="row"><button class="tog padsrc" id="tPads">pads: harmonic series</button></div>
   <div class="row">
     <button class="tog hide" id="tRaw">hear the recording</button>
     <button class="tog" id="tRec">record what you play</button>
@@ -704,7 +722,7 @@ function draw(){
   $('h1').innerHTML=room?'Hz / half wave':'Hz / &Delta;f'; $('h2').textContent=room?'RT60':'Q';
   $('capfall').textContent=(room?'the clap falling':'the strike falling')+': time downward, frequency across. high modes die first, so it narrows as it goes.';
   $('matl').textContent=room?'Which room?':'What did you strike?'; $('mat').placeholder=room?'the back stairwell':'cast iron sink';
-  $('pads').setAttribute('aria-label',room?'the room, a semitone per key':'the object, a semitone per key');
+  layoutPads();
   const box=$('modes'); box.innerHTML='';
   const span=Math.max(...current.modes.map(m=>m.env?(m.fitE-m.pk)*m.dt:m.tau*3))*1.25;
   current.modes.forEach((m,i)=>{
@@ -811,9 +829,72 @@ function bowOff(v){
 }
 
 /* ---------------- the keyboard ----------------
-   Two octaves, the lower one below the object's own pitch. One gesture, two
+   Earned by the object: the pads play it at the ratios between its own
+   modes (F[i] / lowest mode), folded into one octave and laid across three,
+   so the lower third sits below the object's own pitch. Too few modes, or
+   nothing measured yet: the harmonic series 1..16, folded. One gesture, two
    ways of sounding it: a touch strikes, and a touch that stays becomes a bow. */
-const NPAD=24, OWN=12;
+const MAXPAD=24, MERGE_C=15, MIN_OWN=3;
+let NPAD=0, OWN=0, RATIOS=[], padSrc='own', padSig='';
+const HARM=(()=>{ const o=[]; for(let n=1;n<=16;n++){ let d=1; while(n/d>=2) d*=2; o.push({r:n/d,n,d}); }
+  return dedupe(o); })();
+function cents(a,b){ return Math.abs(1200*Math.log2(a/b)); }
+function dedupe(list){
+  list.sort((a,b)=>a.r-b.r);
+  const out=[];
+  for(const x of list){
+    if(out.some(y=>cents(x.r,y.r)<MERGE_C||cents(x.r*2,y.r)<MERGE_C||cents(x.r,y.r*2)<MERGE_C)) continue;
+    out.push(x);
+  }
+  return out;
+}
+function ownClasses(){
+  if(!current||!current.modes||!current.modes.length) return [];
+  const F=current.modes.map(m=>m.hz).filter(f=>f>0).sort((a,b)=>a-b), base=F[0];
+  return dedupe(F.map(f=>{ let r=f/base; while(r>=2) r/=2; return {r}; }));
+}
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+function ratioLabel(p){
+  if(p.n){ const g=gcd(p.n,p.d); return p.d/g===1?String(p.n/g):(p.n/g)+'/'+(p.d/g); }
+  return p.r<10?p.r.toFixed(2):p.r.toFixed(1);
+}
+/* build the pad set: classes in [1,2) times 1/2, 1, 2, centred on ratio 1 */
+function padSet(){
+  const own=ownClasses(), useOwn=padSrc==='own'&&own.length>=MIN_OWN;
+  const cls=useOwn?own:HARM, all=[];
+  for(const k of [-1,0,1]) for(const c of cls){
+    const m=Math.pow(2,k);   // octave of the folded class, not a 12-TET step
+    const p={r:c.r*m};
+    if(c.n){ p.n=c.n*(k>0?2:1); p.d=c.d*(k<0?2:1); }
+    all.push(p);
+  }
+  all.sort((a,b)=>a.r-b.r);
+  let own1=all.findIndex(p=>Math.abs(p.r-1)<1e-9);
+  let lo=Math.max(0,Math.min(own1-(MAXPAD>>1),all.length-MAXPAD));
+  const set=all.slice(lo,lo+MAXPAD);
+  return {set,own:own1-lo,useOwn,ownCount:own.length};
+}
+function layoutPads(){
+  const ps=padSet();
+  const room=current&&current.kind==='room';
+  const btn=$('tPads');
+  btn.textContent=ps.useOwn?(room?'pads: the room\'s own modes':'pads: the object\'s own modes')
+    :'pads: harmonic series'+(padSrc==='own'&&current?' (too few modes)':'');
+  $('pads').setAttribute('aria-label',(room?'the room':'the object')+
+    (ps.useOwn?', tuned to its own modes':', tuned to the harmonic series')+'; each key is a ratio');
+  const sig=ps.set.map(p=>p.r.toFixed(5)).join(',');
+  if(sig===padSig) return;
+  padSig=sig; liftAll();
+  RATIOS=ps.set.map(p=>p.r); NPAD=RATIOS.length; OWN=ps.own;
+  const box=$('pads'); box.innerHTML=''; padEls.length=0;
+  ps.set.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pad'+(i===OWN?' own':''); d.dataset.i=i;
+    d.appendChild(document.createTextNode(ratioLabel(p)));
+    const k=document.createElement('kbd'); k.textContent=CAPS[i]; d.appendChild(k);
+    box.appendChild(d); padEls.push(d);
+  });
+}
 const CODES=['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','KeyH','KeyN','KeyJ','KeyM',
              'KeyQ','Digit2','KeyW','Digit3','KeyE','KeyR','Digit5','KeyT','Digit6','KeyY','Digit7','KeyU'];
 const CAPS='zsxdcvgbhnjmq2w3er5t6y7u';
@@ -823,7 +904,8 @@ function press(src,i){
   const h=held.get(src);
   if(h){ if(h.i===i) return; lift(src); }
   audio();
-  const r=Math.pow(2,(i-OWN)/12), v={i,bow:null,timer:0};
+  if(i>=NPAD) return;
+  const r=RATIOS[i], v={i,bow:null,timer:0};
   held.set(src,v); padEls[i].classList.add('on');
   strike(r);
   v.timer=setTimeout(()=>{ if(held.get(src)===v&&current) v.bow=bowOn(r); },HOLD_MS);
@@ -842,14 +924,8 @@ function padAt(x,y){
 }
 (function buildPads(){
   const p=$('pads');
-  for(let i=0;i<NPAD;i++){
-    const d=document.createElement('div');
-    d.className='pad'+(i===OWN?' own':''); d.dataset.i=i;
-    const n=i-OWN;
-    d.appendChild(document.createTextNode(n<0?'−'+(-n):String(n)));
-    const k=document.createElement('kbd'); k.textContent=CAPS[i]; d.appendChild(k);
-    p.appendChild(d); padEls.push(d);
-  }
+  layoutPads();
+  $('tPads').onclick=()=>{ padSrc=padSrc==='own'?'harmonic':'own'; layoutPads(); };
   p.addEventListener('pointerdown',e=>{
     if(e.button>0) return;
     e.preventDefault();
