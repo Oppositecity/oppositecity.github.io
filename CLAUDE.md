@@ -386,7 +386,7 @@ Still open
 - [ ] Merged remote branches can be deleted.
 - [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
   failed check. The owner dropped the page, 2026-12-18; it is in git history.
-- [x] `fall/`: the owner dropped it from the yard, 2026-12-25 ("doesn't really show or do anything"); it is in git history. The copy at `sandbox/fall/` is the sandbox's own and was left in place.
+- [x] `fall/`: the owner dropped it from the yard, 2026-12-25 ("doesn't really show or do anything"); it is in git history. The sandbox copy at `sandbox/fall/` went too, at the owner's yes the same day, with its links in `sandbox/` and `sandbox/rig/`.
 
 Not found anywhere on this machine or in the account's repositories
 

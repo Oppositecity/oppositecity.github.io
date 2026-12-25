@@ -69,10 +69,10 @@ button{border-radius:0}
    The live rig at /rig/ is unchanged. A hand-off to a live address (/ximeremix/, /clipper/, /shellac/,
    /chip/, /grid/) lands in the same tab, at its sandbox copy, so the rig stays inside the sandbox. */
 const TABS={find:'/sandbox/shellac/',cut:'/sandbox/clipper/',grid:'/sandbox/grid/',mangle:'/sandbox/ximeremix/',play:'/sandbox/chip/',picture:'/sandbox/wake/'};
-const PATHS=[['/sandbox/shellac/','find'],['/sandbox/clipper/','cut'],['/sandbox/grid/','grid'],['/sandbox/ximeremix/','mangle'],['/sandbox/chip/','play'],['/sandbox/wake/','picture'],['/sandbox/fall/','picture'],
-  ['/shellac/','find'],['/clipper/','cut'],['/grid/','grid'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','play'],['/wake/','picture'],['/fall/','picture']];
+const PATHS=[['/sandbox/shellac/','find'],['/sandbox/clipper/','cut'],['/sandbox/grid/','grid'],['/sandbox/ximeremix/','mangle'],['/sandbox/chip/','play'],['/sandbox/wake/','picture'],
+  ['/shellac/','find'],['/clipper/','cut'],['/grid/','grid'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','play'],['/wake/','picture']];
 /* live addresses that have a sandbox copy are moved into the sandbox; /remix/ and /take/ have none and load as they are */
-const TO_SANDBOX=['/shellac/','/clipper/','/grid/','/ximeremix/','/chip/','/wake/','/fall/'];
+const TO_SANDBOX=['/shellac/','/clipper/','/grid/','/ximeremix/','/chip/','/wake/'];
 const STORE={cut:'clipper',grid:'grid',mangle:'ximeremix'};
 const $=id=>document.getElementById(id);
 const note=t=>{$('note').textContent=t||'';clearTimeout(note.t);if(t)note.t=setTimeout(()=>{$('note').textContent=''},6000)};
