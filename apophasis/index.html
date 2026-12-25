@@ -100,7 +100,7 @@
 ------------------------------------------------------------------ */
 const WORKER_SRC = `
 import { AutoTokenizer, AutoModelForCausalLM, Tensor, env }
-  from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+  from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 
 env.backends.onnx.wasm.numThreads = 1;   // no thread pool: phones hate it
 env.backends.onnx.wasm.simd = true;
