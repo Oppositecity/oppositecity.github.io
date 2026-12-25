@@ -301,6 +301,8 @@ lm.ORDER.filter(function(id){ return lm.MODELS[id].kind==='native'; }).forEach(f
   $('models').appendChild(b);
 });
 showModels();
+// opened with a bigger model already chosen: the texts open as GPT-2 small read them, and begin is offered
+if(MID!=='gpt2') need(MODEL.label+' reads the text once it is loaded.');
 function need(why){
   var b=$('begin'); b.classList.add('need');
   engine.saved().then(function(s){ b.textContent=s?'begin: '+MODEL.label+' is already saved here':'begin: download '+MODEL.label+', '+size(MODEL.mb); });
