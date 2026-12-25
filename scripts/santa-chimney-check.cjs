@@ -3,7 +3,7 @@
 const fs=require('fs');
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const S={house:1};const crypto=require('crypto').webcrypto;
-const page=fs.readFileSync(process.argv[2]||'santa-claustrophobia-next/index.html','utf8'),src=page.slice(page.indexOf('const SH={'),page.indexOf('// ---------- the state ----------'));
+const page=fs.readFileSync(process.argv[2]||'santa-claustrophobia/index.html','utf8'),src=page.slice(page.indexOf('const SH={'),page.indexOf('// ---------- the state ----------'));
 eval(src+';globalThis.G={gen,build,newCode,parseCode,get H(){return H},NAME,SH};');
 const POSE=[[42,33],[35,38],[47,28]];const NEED={a:[0,0],b:[2,0],c:[2,1],e:[0,1],o:[1,-1]};
 const body=(p,t)=>{const b=POSE[p];return t?[b[1],b[0]]:b};
