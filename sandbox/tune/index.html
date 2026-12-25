@@ -1,0 +1,641 @@
+<!doctype html>
+<!--
+TUNING (sandbox, 2026-12-25): TUNE is a tuning lab, so the system is chosen on the page.
+  Default system: undertone series (root × 16/n, n = 16 down to 4, so the string runs 1/1 to 4/1).
+  Root: 220 Hz (changeable). Step size: depends on the system (series and just steps are uneven;
+  31-EDO 38.7c, 53-EDO 22.6c, 19-EDO 63.2c, 22-EDO 54.5c, Bohlen-Pierce 146.3c of the 3/1 tritave;
+  maqam rast, dastgah shur, slendro and pelog are cents tables, each one approximation).
+  Why: the piece exists to hear every system in the Opposite City Sound Guideline before another
+  piece moves into it, so each system is drawn on one string beside 12-TET reference ticks.
+  This deliberately departs from 12-TET at the owner's ask. 12-TET appears only as a reference
+  (the faint ticks, the deviation column, and a "12-TET, reference only" choice for comparison).
+-->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>TUNE</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:'Courier Prime','Courier New',Courier,monospace}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{flex:1 1 58%;min-height:0;display:flex;flex-direction:column;padding:10px 14px 0;padding-top:max(10px,env(safe-area-inset-top))}
+#head{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:.25em;font-weight:700}
+#now{font-size:15px;line-height:1.4}
+#cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;cursor:pointer}
+#panel{flex:0 0 42%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 40px;padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.in{max-width:780px}
+h2{font-size:15px;font-weight:700;margin:20px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+p{font-size:15px;line-height:1.55;margin:0 0 10px;max-width:66ch}
+button,select,input{font:inherit;font-size:15px;background:#000;color:#fff}
+input[type=number],input[type=text]{width:7em;padding:.3em .5em;border-radius:0}
+select{max-width:100%}
+table{border-collapse:collapse;font-size:14px;margin-top:4px}
+th,td{padding:3px 18px 3px 0;text-align:left;vertical-align:top}
+th{font-weight:700}
+td.n,th.n{text-align:right}
+.word{background:none;border:0;padding:0;color:#fff;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#chainList{font-size:15px;line-height:1.9}
+#chainList .word{margin-right:14px}
+#foot{margin-top:28px;font-size:14px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:900px){#stage{flex-basis:60%}#panel{flex-basis:40%}}
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(button:not(.word),select){color:#fff!important;background:#000!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(button:not(.word),select):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(button:not(.word),select)::before,:is(button:not(.word),select)::after{content:none!important}
+input[type=number],input[type=text]{border:1px solid #fff!important;background:#000!important;color:#fff!important}
+select option{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="head"><h1>TUNE</h1><div id="now" aria-live="polite">Touch anywhere to hear the undertone series.</div></div>
+  <canvas id="cv" aria-label="The string. Tap a mark to play it, drag along to strum or glide."></canvas>
+</div>
+<div id="panel"><div class="in">
+
+  <h2>Tuning</h2>
+  <div class="row">
+    <label for="sys">system</label>
+    <select id="sys"></select>
+  </div>
+  <p id="note"></p>
+  <div class="row" id="delRow" hidden>
+    <button id="compass" aria-pressed="true">compass: in use</button>
+    <button id="meso" aria-pressed="false">mesolabe: forbidden</button>
+    <button id="names">labels: words</button>
+  </div>
+  <div class="row">
+    <label for="root">root</label>
+    <input id="root" type="number" inputmode="decimal" min="20" max="4000" step="any" value="220" aria-label="Root in hertz"> Hz
+    <span id="period"></span>
+  </div>
+
+  <h2>Play the string</h2>
+  <div class="row">
+    <button id="drag">drag: strum</button>
+    <button id="arp">play arpeggio</button>
+  </div>
+
+  <h2>Any frequency</h2>
+  <div class="row">
+    <input id="hz" type="number" inputmode="decimal" min="20" max="20000" step="any" placeholder="440" aria-label="Frequency in hertz"> Hz
+    <button id="go">go</button>
+  </div>
+  <div class="row">
+    <button id="stepBy">step by: Hz</button>
+    <button id="down">down</button>
+    <button id="up">up</button>
+    <span id="curOut"></span>
+  </div>
+
+  <h2>Chain</h2>
+  <div class="row">
+    <button id="chainOn" aria-pressed="false">chain: off</button>
+    <button id="chainPlay">play chain: 0 sounds</button>
+    <button id="pace">pace: 360 ms</button>
+    <button id="chainClear">clear</button>
+  </div>
+  <div id="chainList"></div>
+
+  <h2>Steps</h2>
+  <p>Deviation is from the nearest 12-TET step, counted from the root. Tap a step to hear it.</p>
+  <div style="overflow-x:auto"><table id="tab"></table></div>
+
+  <div id="foot">Sound Guideline · after DELIAN and GAMUT</div>
+</div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const cents = r => 1200 * Math.log2(r);
+function gcd(a, b) { while (b) { [a, b] = [b, a % b]; } return a; }
+function frac(n, d) { const g = gcd(n, d); return [n / g, d / g]; }
+const fstr = f => f[0] + '/' + f[1];
+const r1 = x => (Math.round(x * 10) / 10).toFixed(1);
+function devStr(c) {
+  const d = c - 100 * Math.round(c / 100);
+  if (Math.abs(d) < 0.05) return '0.0';
+  return (d > 0 ? '+' : '−') + r1(Math.abs(d));
+}
+
+/* ---------- systems ---------- */
+const JI7 = [[1,1],[8,7],[7,6],[6,5],[5,4],[4,3],[7,5],[3,2],[8,5],[5,3],[7,4],[15,8]];
+const JI11 = [[1,1],[12,11],[9,8],[8,7],[7,6],[6,5],[11,9],[5,4],[9,7],[4,3],[11,8],[7,5],[3,2],[11,7],[8,5],[5,3],[7,4],[11,6],[15,8]];
+
+// DELIAN: the string is stopped only at lengths a construction can find.
+// ruler = whole-number divisions (pure ratios); compass = square roots (mean proportionals);
+// mesolabe = cube roots (Eratosthenes' two means, the Delian problem), "forbidden" to ruler and compass.
+const DEL = [
+  {tool:'ruler', f:[1,1], word:'the whole string'},
+  {tool:'ruler', f:[9,8], word:'eight ninths'},
+  {tool:'ruler', f:[8,7], word:'seven eighths'},
+  {tool:'ruler', f:[7,6], word:'six sevenths'},
+  {tool:'ruler', f:[6,5], word:'five sixths'},
+  {tool:'ruler', f:[5,4], word:'four fifths'},
+  {tool:'ruler', f:[4,3], word:'three quarters'},
+  {tool:'ruler', f:[7,5], word:'five sevenths'},
+  {tool:'ruler', f:[3,2], word:'two thirds'},
+  {tool:'ruler', f:[8,5], word:'five eighths'},
+  {tool:'ruler', f:[5,3], word:'three fifths'},
+  {tool:'ruler', f:[7,4], word:'four sevenths'},
+  {tool:'ruler', f:[15,8], word:'eight fifteenths'},
+  {tool:'compass', v:Math.sqrt(4/3), expr:'√(4/3)', word:'mean of the fourth'},
+  {tool:'compass', v:Math.pow(2, 1/4), expr:'⁴√2', word:'lesser mean'},
+  {tool:'compass', v:Math.sqrt(3/2), expr:'√(3/2)', word:'mean of the fifth'},
+  {tool:'compass', v:Math.SQRT2, expr:'√2', word:'the diagonal'},
+  {tool:'compass', v:Math.pow(2, 3/4), expr:'⁴√8', word:'greater mean'},
+  {tool:'compass', v:Math.sqrt(3), expr:'√3', word:'root of three'},
+  {tool:'mesolabe', v:Math.pow(2, 1/12), expr:'2^(1/12)', word:'first cube mean over lesser mean'},
+  {tool:'mesolabe', v:Math.pow(2, 1/6), expr:'⁶√2', word:'root of the first cube mean'},
+  {tool:'mesolabe', v:Math.cbrt(2), expr:'∛2', word:'first cube mean'},
+  {tool:'mesolabe', v:Math.pow(2, 5/12), expr:'2^(5/12)', word:'lesser mean and root of first cube mean'},
+  {tool:'mesolabe', v:Math.pow(2, 7/12), expr:'2^(7/12)', word:'first cube mean and lesser mean'},
+  {tool:'mesolabe', v:Math.cbrt(4), expr:'∛4', word:'second cube mean'},
+  {tool:'mesolabe', v:Math.pow(2, 5/6), expr:'2^(5/6)', word:'diagonal and first cube mean'},
+  {tool:'mesolabe', v:Math.pow(2, 11/12), expr:'2^(11/12)', word:'second cube mean and lesser mean'}
+];
+
+const SYS = [
+  {id:'undertone', name:'undertone series', kind:'series', dir:-1,
+   note:'The guideline default. Whole-number ratios falling from 4 × root: root × 16/n for n = 16 down to 4, so the string runs from 1/1 (the root) to 4/1. Step names u16 … u4 are the undertone numbers.'},
+  {id:'overtone', name:'overtone series', kind:'series', dir:1,
+   note:'Harmonics 4 to 16 of a fundamental two octaves below the root: root × n/4, from 1/1 to 4/1. Step names h4 … h16 are the harmonic numbers.'},
+  {id:'ji7', name:'7-limit just', kind:'just', set:JI7,
+   note:'The guideline\'s 7-limit set: 1, 8/7, 7/6, 6/5, 5/4, 4/3, 7/5, 3/2, 8/5, 5/3, 7/4, 15/8.'},
+  {id:'ji11', name:'11-limit just', kind:'just', set:JI11,
+   note:'The 7-limit set with the 11th harmonic added: 12/11, 11/9, 11/8, 11/7, 11/6, plus 9/8 and 9/7.'},
+  {id:'edo31', name:'31-EDO', kind:'edo', n:31, note:'31 equal steps of the octave, 38.7c each: 2^(k/31). Its thirds sit close to 5/4 and 6/5, and 7/4 is near step 25.'},
+  {id:'edo53', name:'53-EDO', kind:'edo', n:53, note:'53 equal steps of the octave, 22.6c each: 2^(k/53). Fifths and thirds land within about 1.4c of just.'},
+  {id:'edo19', name:'19-EDO', kind:'edo', n:19, note:'19 equal steps of the octave, 63.2c each: 2^(k/19).'},
+  {id:'edo22', name:'22-EDO', kind:'edo', n:22, note:'22 equal steps of the octave, 54.5c each: 2^(k/22). Good 7/4 and 11/8, unusual fifths.'},
+  {id:'rast', name:'maqam rast', kind:'table',
+   tab:[[0,'rast'],[204,'dukah'],[351,'sikah'],[498,'jaharkah'],[702,'nawa'],[906,'husayni'],[1053,'awj']],
+   note:'Maqam rast as a cents table, with the neutral third (sikah) near 351c and the neutral seventh (awj) near 1053c. One approximation; players place sikah and awj by ear.'},
+  {id:'shur', name:'dastgah shur', kind:'table',
+   tab:[[0,'sol'],[145,'la koron'],[294,'si bemol'],[498,'do'],[702,'re'],[792,'mi bemol'],[996,'fa']],
+   note:'Dastgah shur as a cents table, written on sol. This is one approximation: the koron second sits anywhere from about 130c to 160c between players and gushes.'},
+  {id:'slendro', name:'slendro', kind:'table',
+   tab:[[0,'1 barang'],[240,'2 gulu'],[480,'3 dada'],[720,'5 lima'],[960,'6 nem']],
+   note:'Gamelan slendro, five near-equal steps of about 240c. One approximation; every gamelan is tuned its own way.'},
+  {id:'pelog', name:'pelog', kind:'table',
+   tab:[[0,'1 penunggul'],[120,'2 gulu'],[270,'3 dada'],[540,'4 pelog'],[670,'5 lima'],[785,'6 nem'],[950,'7 barang']],
+   note:'Gamelan pelog, seven uneven steps. One approximation; every gamelan is tuned its own way.'},
+  {id:'bp', name:'Bohlen-Pierce', kind:'edo', n:13, pr:3,
+   note:'13 equal steps of the tritave 3/1, 146.3c each: 3^(k/13). The period is 3/1, not the octave, so there is no 2/1 here.'},
+  {id:'delian', name:'DELIAN constructions', kind:'delian',
+   note:'The string stopped only where a construction can mark it. The ruler divides the string into whole parts and gives pure ratios. The compass finds mean proportionals, square roots, and lands on only 4 of the 12 equal-tempered notes. The mesolabe finds cube roots, which ruler and compass cannot, and unlocks all 12.'},
+  {id:'tet12', name:'12-TET, reference only', kind:'edo', n:12,
+   note:'12-TET, reference only: here to compare against, not to compose in. Every other system is drawn beside these ticks.'}
+];
+
+/* ---------- state ---------- */
+const S = {sys:'undertone', root:220, compass:true, meso:false, words:true, drag:'strum',
+  stepBy:'Hz', chainOn:false, chain:[], pace:360, cur:220, showCur:false};
+let steps = [], total = 2400, periodC = 1200;
+const sysOf = id => SYS.find(s => s.id === id);
+
+function build() {
+  const s = sysOf(S.sys), out = [];
+  periodC = 1200;
+  if (s.kind === 'series') {
+    for (let k = 0; k <= 12; k++) {
+      const n = s.dir < 0 ? 16 - k : 4 + k;
+      const f = s.dir < 0 ? frac(16, n) : frac(n, 4);
+      out.push({c:cents(f[0] / f[1]), step:(s.dir < 0 ? 'u' : 'h') + n, ratio:fstr(f), name:fstr(f)});
+    }
+  } else if (s.kind === 'just') {
+    let i = 0;
+    for (let p = 0; p < 2; p++) for (const f0 of s.set) {
+      const f = frac(f0[0] * Math.pow(2, p), f0[1]);
+      out.push({c:cents(f[0] / f[1]), step:String(i++), ratio:fstr(f), name:fstr(f)});
+    }
+    out.push({c:2400, step:String(i), ratio:'4/1', name:'4/1'});
+  } else if (s.kind === 'edo') {
+    const pr = s.pr || 2; periodC = cents(pr);
+    for (let k = 0; k <= 2 * s.n; k++) {
+      const c = k * periodC / s.n;
+      const ratio = k % s.n === 0 ? Math.pow(pr, k / s.n) + '/1' : pr + '^(' + k + '/' + s.n + ')';
+      out.push({c, step:String(k), ratio, name: k % s.n === 0 ? ratio : 'step ' + k});
+    }
+  } else if (s.kind === 'table') {
+    for (let p = 0; p < 2; p++) for (const [c, nm] of s.tab) {
+      const name = nm + (p ? '′' : '');
+      out.push({c:c + 1200 * p, step:name, ratio:'cents table', name});
+    }
+    out.push({c:2400, step:s.tab[0][1] + '″', ratio:'cents table', name:s.tab[0][1] + '″'});
+  } else { // delian
+    const use = DEL.filter(d => d.tool === 'ruler' || (d.tool === 'compass' && S.compass) || (d.tool === 'mesolabe' && S.meso));
+    const per = [];
+    for (let p = 0; p < 2; p++) for (const d of use) {
+      let v, expr, word;
+      if (d.f) { const f = frac(d.f[0] * Math.pow(2, p), d.f[1]); v = f[0] / f[1]; expr = fstr(f); }
+      else { v = d.v * Math.pow(2, p); expr = (p ? '2·' : '') + d.expr; }
+      word = p ? (d.f && d.f[0] === 1 ? 'the half' : d.word + ' of the half') : d.word;
+      per.push({c:cents(v), expr, word, tool:d.tool});
+    }
+    per.push({c:2400, expr:'4/1', word:'a quarter', tool:'ruler'});
+    per.sort((a, b) => a.c - b.c);
+    per.forEach((d, i) => out.push({c:d.c, step:String(i), ratio:d.expr, word:d.word, tool:d.tool, name:d.expr}));
+  }
+  out.sort((a, b) => a.c - b.c);
+  steps = out;
+  total = out[out.length - 1].c;
+}
+const isDel = () => S.sys === 'delian';
+const nameOf = st => isDel() ? (S.words ? st.word : st.ratio) : st.name;
+function markLabel(st) {
+  if (isDel()) return S.words ? st.word : st.ratio + ' · ' + Math.round(st.c) + 'c';
+  const s = sysOf(S.sys);
+  if (s.kind === 'edo') return st.step + ' · ' + Math.round(st.c) + 'c';
+  return st.name + ' · ' + Math.round(st.c) + 'c';
+}
+const freqOf = c => S.root * Math.pow(2, c / 1200);
+function nearest(c) {
+  let bi = 0, bd = Infinity;
+  for (let i = 0; i < steps.length; i++) { const d = Math.abs(steps[i].c - c); if (d < bd) { bd = d; bi = i; } }
+  return bi;
+}
+
+/* ---------- audio: the guideline's reference voice ---------- */
+let ac = null, master = null;
+const voices = new Set();
+function initAudio() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = 0.12;
+  const clip = ac.createWaveShaper(), N = 1024, curve = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1; curve[i] = Math.tanh(x); }
+  clip.curve = curve;
+  const lowcut = ac.createBiquadFilter(); lowcut.type = 'highpass'; lowcut.frequency.value = 70; lowcut.Q.value = 0.707;
+  master.connect(clip); clip.connect(lowcut); lowcut.connect(ac.destination);
+}
+function rescale() {
+  if (!ac) return;
+  const n = Math.max(1, voices.size), g = 1 / Math.pow(n, 0.35), t = ac.currentTime;
+  for (const v of voices) v.scale.gain.setTargetAtTime(g, t, 0.004);
+}
+function voice(f, dur) { // dur in seconds; null = held until release
+  if (!ac) return null;
+  if (voices.size >= 20) release(voices.values().next().value);
+  const t = ac.currentTime;
+  const env = ac.createGain(), scale = ac.createGain();
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+  const g1 = ac.createGain(), g2 = ac.createGain();
+  o1.type = 'sine'; o2.type = 'triangle';
+  o1.frequency.value = f; o2.frequency.value = f;
+  g1.gain.value = 0.71; g2.gain.value = 0.29; // mostly sine, ~0.29 toward triangle
+  o1.connect(g1); o2.connect(g2); g1.connect(env); g2.connect(env);
+  env.connect(scale); scale.connect(master);
+  scale.gain.value = 1 / Math.pow(voices.size + 1, 0.35);
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(1, t + 0.003); // attack 3 ms
+  o1.start(t); o2.start(t);
+  const v = {o1, o2, env, scale, done:false};
+  voices.add(v); rescale();
+  if (dur) v.timer = setTimeout(() => release(v), dur * 1000);
+  return v;
+}
+function release(v) {
+  if (!v || v.done) return;
+  v.done = true; clearTimeout(v.timer);
+  const t = ac.currentTime;
+  v.env.gain.cancelScheduledValues(t);
+  v.env.gain.setValueAtTime(v.env.gain.value, t);
+  v.env.gain.linearRampToValueAtTime(0, t + 0.092); // release 92 ms
+  v.o1.stop(t + 0.1); v.o2.stop(t + 0.1);
+  voices.delete(v); rescale();
+  setTimeout(() => { try { v.scale.disconnect(); } catch (e) {} }, 200);
+}
+
+/* ---------- canvas ---------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, horiz = true, a0 = 0, a1 = 1, base = 0;
+const hitAt = new Map();
+let glideC = null;
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  horiz = W >= H * 1.05;
+  if (horiz) { a0 = 30; a1 = W - 30; base = Math.round(H * 0.62); }
+  else { a0 = H - 16; a1 = 18; base = Math.round(Math.min(W * 0.34, 170)); }
+  draw();
+}
+const pos = c => a0 + (c / total) * (a1 - a0);
+function centsAt(e) {
+  const r = cv.getBoundingClientRect();
+  const p = horiz ? e.clientX - r.left : e.clientY - r.top;
+  return Math.max(0, Math.min(total, (p - a0) / (a1 - a0) * total));
+}
+const FONT = "13px 'Courier Prime','Courier New',monospace";
+function txt(s, x, y, rot, align, inv) {
+  ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(-Math.PI / 2);
+  ctx.font = FONT; ctx.textBaseline = 'middle'; ctx.textAlign = align || 'left';
+  if (inv) {
+    const w = ctx.measureText(s).width;
+    const x0 = align === 'right' ? -w - 4 : align === 'center' ? -w / 2 - 4 : -4;
+    ctx.fillStyle = '#fff'; ctx.fillRect(x0, -9, w + 8, 18);
+    ctx.fillStyle = '#000';
+  } else ctx.fillStyle = '#fff';
+  ctx.fillText(s, 0, 0); ctx.restore();
+}
+function seg(x1, y1, x2, y2, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+let raf = 0;
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame() { raf = 0; if (draw()) kick(); }
+function draw() {
+  if (!W) return false;
+  const now = performance.now();
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff';
+  // the string
+  if (horiz) seg(a0, base, a1, base, 2); else seg(base, a0, base, a1, 2);
+  // 12-TET reference ticks on the far side: thin and short
+  for (let c = 0; c <= total + 0.01; c += 100) {
+    const p = pos(c);
+    if (horiz) seg(p, base + 5, p, base + 15, 1); else seg(base - 5, p, base - 15, p, 1);
+  }
+  if (horiz) txt('12-TET, reference only', a0, base + 28, false, 'left');
+  else txt('12-TET, reference only', 12, (a0 + a1) / 2, true, 'center');
+  // system marks
+  let anim = false, last = -1e9;
+  const hot = [];
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i], p = pos(st.c), age = now - (hitAt.get(i) || -1e9), isHot = age < 650;
+    if (isHot) { anim = true; hot.push(i); }
+    const len = isHot ? 30 : 15, lw = isHot ? 3 : 2;
+    if (horiz) seg(p, base, p, base - len, lw); else seg(base, p, base + len, p, lw);
+    if (Math.abs(p - last) >= 15 && !isHot) {
+      if (horiz) txt(markLabel(st), p, base - 22, true, 'left');
+      else txt(markLabel(st), base + 22, p, false, 'left');
+      last = p;
+    }
+  }
+  // current frequency (any frequency / glide)
+  const cc = glideC != null ? glideC : (S.showCur ? cents(S.cur / S.root) : null);
+  if (cc != null && cc >= -0.01 && cc <= total + 0.01) {
+    const p = pos(cc), f = glideC != null ? freqOf(glideC) : S.cur;
+    if (horiz) { seg(p, base - 10, p, base + 22, 1); txt(f.toFixed(2) + ' Hz', p, base + 46, false, 'center', true); }
+    else { seg(base - 22, p, base + 10, p, 1); txt(f.toFixed(2) + ' Hz', base - 26, p, false, 'right', true); }
+  }
+  for (const i of hot) {
+    const p = pos(steps[i].c);
+    if (horiz) txt(markLabel(steps[i]), p, base - 36, true, 'left', true);
+    else txt(markLabel(steps[i]), base + 36, p, false, 'left', true);
+  }
+  return anim || glideC != null;
+}
+
+/* ---------- playing ---------- */
+function say(s) { $('#now').textContent = s; }
+function describe(f) {
+  const c = cents(f / S.root), i = nearest(c), d = c - steps[i].c;
+  const sign = Math.abs(d) < 0.05 ? '' : (d > 0 ? ' +' : ' −') + r1(Math.abs(d)) + 'c';
+  return f.toFixed(2) + ' Hz · ' + r1(c) + 'c above root · nearest ' + nameOf(steps[i]) + sign;
+}
+function playStep(i, dur, toChain) {
+  const st = steps[i]; if (!st) return;
+  const f = freqOf(st.c);
+  voice(f, dur || 0.6);
+  hitAt.set(i, performance.now()); kick();
+  S.cur = f; S.showCur = false;
+  say(nameOf(st) + ' · ' + r1(st.c) + 'c · ' + f.toFixed(2) + ' Hz');
+  showCur();
+  if (toChain) addChain(f, nameOf(st));
+}
+function playFreq(f, toChain) {
+  f = Math.max(20, Math.min(20000, f));
+  S.cur = f; S.showCur = true;
+  voice(f, 0.6);
+  const c = cents(f / S.root), i = nearest(c);
+  if (Math.abs(steps[i].c - c) < 0.5) hitAt.set(i, performance.now());
+  kick(); say(describe(f)); showCur();
+  if (toChain) addChain(f, Math.abs(steps[i].c - c) < 0.5 ? nameOf(steps[i]) : f.toFixed(1) + ' Hz');
+}
+function showCur() { $('#curOut').textContent = 'now ' + S.cur.toFixed(2) + ' Hz'; }
+
+let seqToken = 0;
+function arpeggio() {
+  const tok = ++seqToken;
+  let idx = steps.map((_, i) => i);
+  if (idx.length > 27) idx = idx.filter(i => steps[i].c <= periodC + 0.01);
+  const pace = idx.length <= 14 ? 340 : idx.length <= 27 ? 230 : 140;
+  idx.forEach((i, k) => setTimeout(() => { if (tok === seqToken) playStep(i, pace * 1.5 / 1000, false); }, k * pace));
+}
+
+/* ---------- chain ---------- */
+function addChain(f, label) {
+  if (!S.chainOn) return;
+  S.chain.push({f, label}); renderChain();
+}
+function renderChain() {
+  const el = $('#chainList'); el.textContent = '';
+  S.chain.forEach((it, k) => {
+    const b = document.createElement('button'); b.className = 'word'; b.textContent = it.label;
+    b.title = it.f.toFixed(2) + ' Hz';
+    b.onclick = () => { voice(it.f, 0.6); say((k + 1) + ' of ' + S.chain.length + ': ' + describe(it.f)); markIfStep(it.f); };
+    el.appendChild(b);
+  });
+  $('#chainPlay').textContent = 'play chain: ' + S.chain.length + (S.chain.length === 1 ? ' sound' : ' sounds');
+}
+function markIfStep(f) {
+  const c = cents(f / S.root), i = nearest(c);
+  if (Math.abs(steps[i].c - c) < 0.5) { hitAt.set(i, performance.now()); kick(); }
+}
+function playChain() {
+  const tok = ++seqToken;
+  S.chain.forEach((it, k) => setTimeout(() => {
+    if (tok !== seqToken) return;
+    voice(it.f, S.pace * 0.9 / 1000); markIfStep(it.f);
+    say((k + 1) + ' of ' + S.chain.length + ': ' + describe(it.f));
+  }, k * S.pace));
+}
+
+/* ---------- pointer on the string ---------- */
+let started = false, skipTap = false, dragging = false, lastI = -1, glideV = null;
+function start() {
+  if (started) { if (ac && ac.state !== 'running') ac.resume(); return; }
+  started = true; initAudio(); stopIdle();
+  if (ac.state !== 'running') ac.resume();
+  arpeggio();
+}
+document.addEventListener('pointerdown', e => {
+  if (!started) { skipTap = e.target === cv; start(); }
+  else if (ac && ac.state !== 'running') ac.resume();
+}, true);
+document.addEventListener('keydown', e => { if (!started && !e.metaKey && !e.ctrlKey) start(); }, true);
+document.addEventListener('touchend', () => { if (ac && ac.state !== 'running') ac.resume(); }, true);
+
+cv.addEventListener('pointerdown', e => {
+  if (skipTap) { skipTap = false; return; }
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  dragging = true;
+  const c = centsAt(e);
+  if (S.drag === 'strum') { lastI = nearest(c); playStep(lastI, 0.6, true); }
+  else {
+    seqToken++;
+    glideC = c; const f = freqOf(c);
+    glideV = voice(f, null); S.cur = f; say(describe(f)); showCur(); kick();
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const c = centsAt(e);
+  if (S.drag === 'strum') {
+    const i = nearest(c);
+    if (i !== lastI) {
+      const dir = i > lastI ? 1 : -1, between = [];
+      if (Math.abs(i - lastI) <= 8) for (let j = lastI + dir; j !== i; j += dir) between.push(j);
+      between.forEach((j, k) => setTimeout(() => playStep(j, 0.45, false), k * 14));
+      setTimeout(() => playStep(i, 0.6, false), between.length * 14);
+      lastI = i;
+    }
+  } else if (glideV) {
+    glideC = c; const f = freqOf(c), t = ac.currentTime;
+    glideV.o1.frequency.setTargetAtTime(f, t, 0.012); glideV.o2.frequency.setTargetAtTime(f, t, 0.012);
+    S.cur = f; say(describe(f)); showCur(); kick();
+  }
+});
+function endDrag() {
+  if (!dragging) return;
+  dragging = false;
+  if (glideV) {
+    release(glideV); glideV = null;
+    S.showCur = true; glideC = null;
+    addChain(S.cur, S.cur.toFixed(1) + ' Hz');
+    kick();
+  }
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('lostpointercapture', endDrag);
+
+/* ---------- idle: draws and moves before the first touch ---------- */
+let idleT = null, idleI = 0;
+function startIdle() { idleT = setInterval(() => { hitAt.set(idleI % steps.length, performance.now()); idleI++; kick(); }, 700); }
+function stopIdle() { clearInterval(idleT); idleT = null; }
+
+/* ---------- controls ---------- */
+const sel = $('#sys');
+for (const s of SYS) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; sel.appendChild(o); }
+function periodText() {
+  const s = sysOf(S.sys);
+  if (s.kind === 'series') return 'period: none, a series shown from 1/1 to 4/1';
+  if (s.pr === 3) return 'period: 3/1 · 1902.0c, shown twice';
+  return 'period: 2/1 · 1200.0c, shown twice';
+}
+function renderTable() {
+  const del = isDel();
+  const head = '<tr><th>step</th><th>' + (del ? 'construction' : 'ratio') + '</th><th class="n">cents</th><th class="n">deviation</th></tr>';
+  const tb = document.createElement('tbody');
+  steps.forEach((st, i) => {
+    const tr = document.createElement('tr');
+    const td0 = document.createElement('td'), b = document.createElement('button');
+    b.className = 'word'; b.textContent = st.step; b.onclick = () => { start(); playStep(i, 0.6, true); };
+    td0.appendChild(b); tr.appendChild(td0);
+    const td1 = document.createElement('td');
+    td1.textContent = del ? (S.words ? st.word : st.ratio) + ' (' + st.tool + ')' : st.ratio;
+    const td2 = document.createElement('td'); td2.className = 'n'; td2.textContent = r1(st.c);
+    const td3 = document.createElement('td'); td3.className = 'n'; td3.textContent = devStr(st.c);
+    tr.append(td1, td2, td3); tb.appendChild(tr);
+  });
+  const t = $('#tab'); t.innerHTML = head; t.appendChild(tb);
+}
+function refresh(playIt) {
+  build();
+  const s = sysOf(S.sys);
+  $('#note').textContent = s.note;
+  $('#period').textContent = periodText();
+  $('#delRow').hidden = !isDel();
+  hitAt.clear(); idleI = 0;
+  renderTable(); draw();
+  if (playIt && started) arpeggio();
+  else say(started ? s.name : 'Touch anywhere to hear the ' + s.name + '.');
+}
+sel.addEventListener('change', () => { S.sys = sel.value; refresh(true); });
+$('#compass').onclick = () => {
+  S.compass = !S.compass;
+  if (!S.compass) S.meso = false;
+  syncDel(); refresh(true);
+};
+$('#meso').onclick = () => {
+  S.meso = !S.meso;
+  if (S.meso) S.compass = true;
+  syncDel(); refresh(true);
+};
+$('#names').onclick = () => { S.words = !S.words; syncDel(); refresh(false); };
+function syncDel() {
+  const c = $('#compass'), m = $('#meso');
+  c.setAttribute('aria-pressed', S.compass); c.textContent = 'compass: ' + (S.compass ? 'in use' : 'off');
+  m.setAttribute('aria-pressed', S.meso); m.textContent = 'mesolabe: ' + (S.meso ? 'used' : 'forbidden');
+  $('#names').textContent = 'labels: ' + (S.words ? 'words' : 'numbers');
+}
+function setRoot() {
+  const v = parseFloat($('#root').value);
+  if (!isFinite(v) || v < 20 || v > 4000) { $('#root').value = S.root; return; }
+  S.root = v; S.cur = v; S.showCur = false; showCur(); refresh(true);
+}
+$('#root').addEventListener('change', setRoot);
+$('#root').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#root').blur(); setRoot(); } });
+$('#drag').onclick = () => { S.drag = S.drag === 'strum' ? 'glide' : 'strum'; $('#drag').textContent = 'drag: ' + S.drag; };
+$('#arp').onclick = () => { start(); arpeggio(); };
+function go() {
+  const v = parseFloat($('#hz').value);
+  if (!isFinite(v)) return;
+  start(); seqToken++; playFreq(v, true);
+}
+$('#go').onclick = go;
+$('#hz').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+const STEPBY = ['Hz', 'cent', 'system step'];
+$('#stepBy').onclick = () => { S.stepBy = STEPBY[(STEPBY.indexOf(S.stepBy) + 1) % 3]; $('#stepBy').textContent = 'step by: ' + S.stepBy; };
+function stepMove(dir) {
+  start(); seqToken++;
+  let f = S.cur;
+  if (S.stepBy === 'Hz') f += dir;
+  else if (S.stepBy === 'cent') f *= Math.pow(2, dir / 1200);
+  else {
+    const c = cents(f / S.root);
+    let j = -1;
+    if (dir > 0) { for (let i = 0; i < steps.length; i++) if (steps[i].c > c + 0.05) { j = i; break; } }
+    else { for (let i = steps.length - 1; i >= 0; i--) if (steps[i].c < c - 0.05) { j = i; break; } }
+    if (j < 0) j = dir > 0 ? steps.length - 1 : 0;
+    playStep(j, 0.6, true); S.showCur = true; kick(); return;
+  }
+  playFreq(f, true);
+}
+$('#down').onclick = () => stepMove(-1);
+$('#up').onclick = () => stepMove(1);
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); stepMove(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); stepMove(-1); }
+});
+$('#chainOn').onclick = () => {
+  S.chainOn = !S.chainOn;
+  $('#chainOn').setAttribute('aria-pressed', S.chainOn);
+  $('#chainOn').textContent = 'chain: ' + (S.chainOn ? 'on' : 'off');
+};
+$('#chainPlay').onclick = () => { start(); playChain(); };
+const PACES = [180, 360, 720];
+$('#pace').onclick = () => { S.pace = PACES[(PACES.indexOf(S.pace) + 1) % 3]; $('#pace').textContent = 'pace: ' + S.pace + ' ms'; };
+$('#chainClear').onclick = () => { S.chain = []; renderChain(); };
+
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+refresh(false); syncDel(); showCur(); renderChain(); resize(); startIdle();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
