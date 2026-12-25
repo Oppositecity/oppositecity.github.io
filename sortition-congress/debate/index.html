@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<title>Congress by Sortition · Live floor</title>
+<meta name="claude:search" content="A live floor session of a congress drawn by lot. Randomly drawn members debate a motion, caucus, get lobbied and vote while a semicircle chamber, tallies and an aye trail update. Election-night style dark page with a member card and play-money lobbying.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{
+  --bg:#05070c; --ink:#ffffff; --soft:#e8ecf4;
+  --aye:#5ad1ff; --no:#ff6fae; --und:#ffffff;
+  --gov:'Public Sans','Helvetica Neue',Arial,sans-serif;
+  --type:'Courier Prime','Courier New',Courier,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--gov);line-height:1.35;padding:max(10px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+.page{max-width:980px;margin:0 auto}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.mast a{color:var(--ink)}
+.motion{font-weight:900;font-size:clamp(1.25em,4.6vw,2.1em);line-height:1.1;margin:8px 0 2px}
+.phase{font-weight:700;font-size:.95em;letter-spacing:.06em;text-transform:uppercase;min-height:1.4em}
+.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 6px;text-align:center}
+.board .k{font-size:.78em;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.board .v{font-weight:900;font-size:clamp(2em,9vw,3.4em);line-height:1;font-variant-numeric:tabular-nums}
+.board .aye .v,.board .aye .k{color:var(--aye)}
+.board .no .v,.board .no .k{color:var(--no)}
+.need{text-align:center;font-size:.85em;font-weight:700}
+.stage{position:relative;margin-top:4px}
+canvas#hall{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.verdict{text-align:center;min-height:3.2em;margin-top:2px}
+.verdict .big{font-weight:900;font-size:clamp(1.6em,7vw,3em);letter-spacing:.04em}
+.verdict .sub{font-weight:700;font-size:.9em;margin-top:2px}
+.comp{text-align:center;font-size:.82em;font-weight:700;margin:2px 0 8px}
+canvas#trail{display:block;width:100%;height:56px}
+.trailk{display:flex;justify-content:space-between;font-size:.72em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.floor{font-family:var(--type);font-size:.98em;margin-top:12px;min-height:9.5em}
+.line{margin-bottom:10px}
+.line b{font-family:var(--gov);font-size:.82em;letter-spacing:.03em}
+.line .eff{display:block;font-family:var(--gov);font-size:.8em;font-weight:700;margin-top:2px}
+.line.old{opacity:.82}
+.aye-t{color:var(--aye)} .no-t{color:var(--no)}
+h2{font-size:.82em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin:18px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font-family:var(--gov);font-weight:700;font-size:.92em;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:2px;padding:8px 11px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:#000}
+button:disabled{opacity:.5;cursor:default}
+select{background:#000;max-width:100%}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--aye);outline-offset:2px}
+.val{font-weight:700;font-size:.88em;margin-left:4px}
+.card{font-size:.92em;margin-top:6px;min-height:3em}
+.card .who{font-weight:900;font-size:1.1em}
+.card .hist{font-family:var(--type);margin-top:6px}
+.card .hist div{margin-bottom:3px}
+.purse{font-weight:900}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82em;font-weight:700;margin-top:6px}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-1px}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:700;font-size:.95em}
+.how{font-size:.9em;margin-top:8px}
+.how p{margin-top:8px}
+.how a{color:var(--aye)}
+.how table{border-collapse:collapse;margin-top:8px;font-size:.92em;width:100%}
+.how th,.how td{text-align:left;padding:4px 6px 4px 0;vertical-align:top}
+.how td.n,.how th.n{text-align:right;white-space:nowrap}
+.tie{margin-top:8px;font-weight:700}
+.tie .row{margin-top:6px}
+@media (min-width:860px) and (max-width:1099px){
+  .split{display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+}
+@media (min-width:1100px){
+  .page{max-width:1320px}
+  .wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+  .split h2:first-child{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="mast"><span>Congress by Sortition · live floor</span><a href="../">Drawn vs elected table</a></div>
+  <div class="motion" id="motion">&nbsp;</div>
+  <div class="phase" id="phase">&nbsp;</div>
+
+  <div class="wide"><div class="mainc">
+  <div class="board" aria-live="polite">
+    <div class="aye"><div class="k">Aye</div><div class="v" id="nAye">0</div></div>
+    <div class="und"><div class="k">Undecided</div><div class="v" id="nUnd">0</div></div>
+    <div class="no"><div class="k">No</div><div class="v" id="nNo">0</div></div>
+  </div>
+  <div class="need" id="need">&nbsp;</div>
+
+  <div class="stage">
+    <canvas id="hall" width="980" height="540" aria-label="Chamber. Each dot is a drawn member. Members sit in three blocks by where they stand: No on the left, undecided in the middle, Aye on the right. Tap a member to see who they are."></canvas>
+    <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="comp" id="comp">&nbsp;</div>
+  <div class="legend" id="legend"></div>
+
+  <div class="trailk" style="margin-top:10px"><span>Aye count through the session</span><span id="trailv"></span></div>
+  <canvas id="trail" width="980" height="56" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="split">
+    <div>
+      <h2>On the floor</h2>
+      <div class="floor" id="floor" aria-live="polite"></div>
+    </div>
+    <div>
+      <h2>Member <span class="val" id="seatv">none picked</span></h2>
+      <div class="card" id="card">Tap any member in the chamber.</div>
+      <h2>Your lobbying money <span class="val purse" id="purse">$1,000,000</span></h2>
+      <div style="font-size:.85em" id="lobbyNote">Pick a member, then offer $50,000 for Aye or No. Some take it, some refuse, and some report you on the floor.</div>
+    </div>
+  </div>
+  </div>
+
+  <h2>Chamber <span class="val" id="chv">Senate · 100 seats</span></h2>
+  <div class="row">
+    <button id="bSen" aria-pressed="true">Senate 100</button>
+    <button id="bHou" aria-pressed="false">House 435</button>
+    <button id="bDraw">Draw new members</button>
+  </div>
+
+  <h2>Motion <span class="val" id="mv"></span></h2>
+  <div class="row">
+    <select id="sel" aria-label="Motion"></select>
+    <button id="bNext">Next motion</button>
+  </div>
+
+  <h2>Play <span class="val" id="pv">running · 1×</span></h2>
+  <div class="row">
+    <button id="bPause" aria-pressed="false">Pause</button>
+    <button data-sp="1" aria-pressed="true">1×</button>
+    <button data-sp="2" aria-pressed="false">2×</button>
+    <button data-sp="4" aria-pressed="false">4×</button>
+  </div>
+
+  <h2>Colour members by <span class="val" id="lv">vote</span></h2>
+  <div class="row" id="layers"></div>
+
+  <details>
+    <summary>How this is calculated</summary>
+    <div class="how" id="how"></div>
+  </details>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function a(h,t){return '<a href="'+h+'" target="_blank" rel="noopener">'+t+'</a>';}
+
+/* ---------- people: joint sampling (age -> school -> work -> income; race and party by age) ---------- */
+var AGE=["18-29","30-39","40-49","50-64","65+"], EDU=["no degree","some college","bachelor's","graduate degree"],
+    WORK=["full-time","part-time","unemployed","student","retired","caregiving or not working"],
+    INC=["under $25k","$25-50k","$50-75k","$75-100k","over $100k"],
+    RACE=["White","Hispanic","Black","Asian","other race"], SEX=["woman","man"], PARTY=["Independent","Democrat","Republican"],
+    PSHORT=["Ind.","Dem.","Rep."];
+var P_AGE=[.21,.18,.16,.25,.20];
+var P_EDU={0:[.42,.33,.19,.06],1:[.36,.26,.25,.13],2:[.37,.27,.22,.14],3:[.38,.28,.20,.14],4:[.44,.26,.18,.12]};
+var P_WORK={0:[.44,.18,.06,.24,.00,.08],1:[.74,.09,.05,.03,.00,.09],2:[.75,.08,.04,.01,.01,.11],3:[.63,.09,.04,.01,.13,.10],4:[.14,.07,.01,.00,.72,.06]};
+var P_INC={0:[.31,.30,.19,.11,.09],1:[.20,.26,.21,.16,.17],2:[.10,.18,.20,.19,.33],3:[.06,.12,.16,.19,.47]};
+var P_RACE={0:[.52,.24,.14,.07,.03],1:[.56,.21,.13,.07,.03],2:[.60,.19,.12,.06,.03],3:[.66,.15,.11,.05,.03],4:[.74,.10,.09,.05,.02]};
+var P_PARTY={0:[.52,.27,.21],1:[.48,.27,.25],2:[.44,.27,.29],3:[.40,.29,.31],4:[.36,.30,.34]};
+function pick(p){var r=Math.random(),c=0;for(var i=0;i<p.length;i++){c+=p[i];if(r<=c)return i;}return p.length-1;}
+function shift(p,idx,m){var q=p.slice(),s=0,i;for(i=0;i<q.length;i++){if(idx.indexOf(i)>-1)q[i]*=m;s+=q[i];}for(i=0;i<q.length;i++)q[i]/=s;return q;}
+function person(){
+  var ag=pick(P_AGE), e=pick(P_EDU[ag]), w=pick(shift(P_WORK[ag],[0],e>=2?1.18:0.92)), ip=P_INC[e];
+  if(w===2||w===3||w===5)ip=shift(ip,[0,1],2.6);else if(w===1)ip=shift(ip,[0,1],1.7);else if(w===4)ip=shift(ip,[0,1,2],1.5);
+  return {age:ag,edu:e,work:w,income:pick(ip),race:pick(P_RACE[ag]),sex:pick([.51,.49]),party:pick(P_PARTY[ag])};
+}
+var STATES="AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+
+/* ---------- motions: support by party from published polls ---------- */
+// sup = [Independent, Democrat, Republican] share in favour. null independent = midpoint of the two parties.
+var MOTIONS=[
+ {t:"Ban members of Congress from trading individual stocks", sup:[.72,.80,.77],
+  src:a("https://yougov.com/en-us/articles/54851-most-americans-think-congressional-corruption-is-widespread-may-22-26-2026-economist-yougov-poll","Economist/YouGov, May 2026")+": should not be allowed to trade stocks, Dem 80%, Rep 77%, Ind 72%.",
+  real:"The House passed a bill to curb stock trading by government officials, 296–126, on Dec 9, 2026.", realSrc:a("https://www.timesfreepress.com/news/2026/dec/09/house-passes-bill-to-curb-stock-trading-by-government-officials/","AP"),
+  lobby:["Reform groups","Brokerage industry"],
+  pro:["we make the rules for the companies we'd be betting on. That's not a market, that's a head start.","nobody at my job gets to trade on what they hear in the break room. Why should we?","put it in a blind trust or an index fund. Nobody is asking anyone to be poor.","every time a member's stock jumps after a hearing, people stop believing anything we say.","jurors can't have a stake in the case. We shouldn't either.","if we can't give this up, we shouldn't be in this room."],
+  con:["most of us here own a little stock through a retirement plan. Are we criminals now?","the rule will be written by lawyers and dodged by lawyers. It punishes the honest ones.","you'll only get rich people who can afford to sell everything. Is that what we want?","disclosure works. Make it faster and louder, not a ban.","this is a show vote. Our money isn't the problem in this country.","I don't trust a rule that tells me what to do with my own savings."]},
+ {t:"Legalize marijuana nationwide", sup:[.66,.85,.40],
+  src:a("https://norml.org/news/2025/11/13/gallup-nearly-two-thirds-of-adults-favor-legalizing-marijuana-but-support-dips-among-republicans/","Gallup, Oct 2025, via NORML")+": Dem 85%, Ind 66%, Rep 40%.",
+  real:"The House passed the MORE Act in 2020 and 2022. The Senate never voted on it.", realSrc:a("https://www.congress.gov/bill/117th-congress/house-bill/3617","Congress.gov, H.R. 3617"),
+  lobby:["Cannabis industry","Anti-drug coalition"],
+  pro:["half my town already buys it legally across the state line. Federal law just makes criminals out of the rest.","I've watched people lose jobs over a joint while the pharmacy sells worse.","tax it, test it, card people. That's safer than the guy in the parking lot.","we spend police time on this that could go to things that actually hurt people.","it's been legal where I live for years and the sky didn't fall.","let the states keep their rules, but stop pretending it's heroin."],
+  con:["I've seen what it does to kids who start young. Legal means easier.","the stuff sold now isn't what people smoked in 1975.","our roads are bad enough. There's no breath test for this.","the companies selling it want customers for life. So did tobacco.","leave it to the states. Washington doesn't need a vote on this.","I'm not against people, I'm against an industry that wants my grandkids."]},
+ {t:"Raise the federal minimum wage to $15 an hour", sup:[null,.87,.28],
+  src:a("https://www.pewresearch.org/short-reads/2021/04/22/most-americans-support-a-15-federal-minimum-wage/","Pew, April 2021")+": Dem/lean Dem 87% in favour; Rep/lean Rep 72% opposed, so 28% in favour. Pew gives no figure for independents, so they get the midpoint, 57.5%.",
+  real:"The federal minimum has been $7.25 since July 2009. A Senate vote on adding $15 to the 2021 relief bill failed 42–58.", realSrc:a("https://www.senate.gov/legislative/LIS/roll_call_votes/vote1171/vote_117_1_00074.htm","Senate roll call 74, March 2021"),
+  lobby:["Labor unions","Restaurant & retail lobby"],
+  pro:["seven twenty-five doesn't cover a week of groceries where I live.","when we pay people nothing, the rest of you pay for it through food stamps.","I worked two jobs at that wage. Nobody should have to.","people who earn more spend more, and they spend it here, not offshore.","fifteen was the number years ago. It's already behind.","if a business only works at seven dollars an hour, it doesn't work."],
+  con:["fifteen in Manhattan is not fifteen in my county. One number for the whole country is crazy.","the diner I go to has six people. At fifteen it has four.","they'll just buy the kiosks. I've watched it happen.","prices go up and the people you meant to help are back where they started.","let the states set it. Half of them already have.","I hired my first worker last year. I wouldn't have at fifteen."]},
+ {t:"Set term limits for members of Congress", sup:[null,.86,.90],
+  src:a("https://www.pewresearch.org/short-reads/2026/07/28/most-americans-favor-big-changes-to-the-political-system-that-likely-would-require-amending-the-constitution/","Pew, 2023 survey, reported July 2026")+": Rep/lean Rep 90%, Dem/lean Dem 86%. Independents get the midpoint, 88%.",
+  real:"The last House vote on a term-limits amendment, in 1995, got 227–204, short of the two-thirds needed.", realSrc:a("https://www.congress.gov/bill/104th-congress/house-joint-resolution/73","Congress.gov, H.J.Res. 73 (1995)"),
+  lobby:["Term-limits campaign","Incumbents' allies"],
+  pro:["look at us. Most of us will go home in a few weeks. That's the whole point.","after twenty years in that building you work for the building, not for us.","new people ask the questions the old ones stopped asking.","limits don't stop good people. They stop careers.","my mayor has a term limit. My governor does. Why not them?","the longer you stay, the more the lobbyists know your number."],
+  con:["the voters can already fire anyone they want. It's called an election.","you'll hand all the power to the staff and lobbyists who never leave.","it takes years to learn how this place works. We're finding that out right now.","you'd throw out the good ones with the bad.","the problem isn't how long they stay, it's who pays them to stay.","fix the money and the careers fix themselves."]},
+ {t:"Elect the president by nationwide popular vote", sup:[null,.80,.46],
+  src:a("https://www.pewresearch.org/short-reads/2026/07/28/most-americans-favor-big-changes-to-the-political-system-that-likely-would-require-amending-the-constitution/","Pew, Aug–Sept 2024 survey")+": Dem/lean Dem 80%, Rep/lean Rep 46%. Independents get the midpoint, 63%.",
+  real:"The House passed a popular-vote amendment 338–70 in 1969. It died in a Senate filibuster in 1970.", realSrc:a("https://www.archives.gov/electoral-college/faq","National Archives, Electoral College FAQ"),
+  lobby:["Popular-vote campaign","Small-state coalition"],
+  pro:["one person, one vote. I don't know how to make it simpler.","my vote for president hasn't mattered once in my life because of where I live.","candidates fly over my state on the way to the ones that count.","twice in my lifetime the person with fewer votes won.","if it's good enough for every governor, it's good enough for president.","nobody would design it this way today."],
+  con:["without it, nobody running for president ever comes to my state again.","the country is a union of states. That's in the name.","a close national count means recounts in every county at once.","the big cities would pick the president every time.","it's worked for two hundred years. Be careful what you break.","we'd need an amendment, and we all know that's not happening."]},
+ {t:"Limit how much individuals and groups can spend on campaigns", sup:[null,.76,.71],
+  src:a("https://www.pewresearch.org/short-reads/2026/07/28/most-americans-favor-big-changes-to-the-political-system-that-likely-would-require-amending-the-constitution/","Pew, 2023 survey, reported July 2026")+": Dem/lean Dem 76%, Rep/lean Rep 71%. Independents get the midpoint, 73.5%.",
+  real:"A constitutional amendment to allow spending limits got 54–42 on a Senate motion in Sept 2014, short of the 60 needed to advance.", realSrc:a("https://www.congress.gov/bill/113th-congress/senate-joint-resolution/19","Congress.gov, S.J.Res. 19"),
+  lobby:["Reform groups","Super PAC donors"],
+  pro:["half this room has already been offered money this week. Think about that.","a billionaire's voice shouldn't be ten thousand times louder than mine.","they don't spend it because they love democracy. They spend it because it works.","I'd like to hear a candidate talk to me instead of the donors.","cap it, and see how fast the ads get shorter.","the money's the reason the other bills never pass."],
+  con:["spending money to say something is still saying something.","you'll just push it into groups nobody can see.","limits protect whoever is already famous, which is the incumbents.","the people writing the limits are the ones who'd benefit.","I'd rather see more voices than fewer.","the courts will throw it out, and we'll have wasted the session."]}
+,
+ {t:"Raise tariffs on imported goods", sup:[null,.11,.68],
+  src:a("https://www.pewresearch.org/politics/2025/08/14/how-americans-view-the-trump-administrations-tariff-policies-and-the-gops-budget-and-tax-bill/","Pew, Aug 2025")+": approve of increased tariffs, Rep/lean Rep 68%; Dem/lean Dem 89% disapprove, so about 11% approve. Independents get the midpoint, 39.5%.",
+  real:"The tariff increases since 2025 were ordered by the president under trade and emergency laws. Congress has not voted to raise them.", realSrc:"",
+  lobby:["Domestic manufacturers","Importers & retailers"],
+  pro:["the plant in my town closed because we let everyone undersell us. That's the whole story.","if a country cheats on trade, a tariff is the only language it hears.","I'd pay a little more for a fridge if my nephew could build it here.","we can't depend on a rival country for medicine and chips.","it's a tax on them, and it brings the jobs back.","we tried free trade for thirty years. Look around."],
+  con:["a tariff is a tax and we're the ones who pay it at the register.","my shop's parts went up a third last year and I couldn't pass it on.","farmers get hit first, every time, when the other side hits back.","the jobs aren't coming back. The prices are just going up.","I'm on a fixed income. Everything at the store costs more.","raise taxes on purpose if you want to, but call it a tax."]}
+];
+MOTIONS.forEach(function(m){ if(m.sup[0]===null) m.sup[0]=(m.sup[1]+m.sup[2])/2; });
+
+/* ---------- state ---------- */
+var S={chamber:100, mi:0, speed:1, paused:false, layer:"vote", members:[], t:0, script:[], si:0, phaseName:"", log:[],
+       trail:[], purse:1000000, spent:0, bought:0, sel:-1, verdict:null, rollIdx:-1, tie:false, lastTick:0, holdUntil:0};
+
+function draw(){
+  var n=S.chamber; S.members=[];
+  for(var i=0;i<n;i++){
+    var p=person();
+    p.id=i; p.tag = n===100 ? STATES[Math.floor(i/2)]+"-"+(i%2+1) : "Seat "+(i+1);
+    p.oratory=Math.pow(Math.random(),1.4);
+    p.x=0;p.y=0;p.tx=0;p.ty=0;p.placed=false;
+    S.members.push(p);
+  }
+  slots();
+}
+
+function seed(){
+  var m=MOTIONS[S.mi];
+  S.members.forEach(function(p){
+    var yes=Math.random()<m.sup[p.party];
+    var mag=Math.pow(Math.random(),0.75);
+    p.s=(yes?1:-1)*mag;
+    p.start=p.s;
+    // partisans hold firmer than independents (model assumption)
+    p.conv=Math.min(.95,(p.party===0?.15:.3)+.55*mag*Math.random()+.1*Math.random());
+    p.money=0; p.paidBy=null; p.hist=[]; p.vote=null; p.called=false; p.flash=0;
+  });
+}
+
+/* ---------- hemicycle geometry ---------- */
+var hall=$("hall"), ctx=hall.getContext("2d"), SL=[], DPR=1, W=980, H=540, CX, CY, R0, R1, FS=15;
+function slots(){
+  var n=S.chamber, rows = n>200?10:5;
+  FS=Math.round(13*W/Math.max(300,hall.clientWidth||W)); FS=Math.max(14,Math.min(34,FS));
+  CX=W/2; CY=H-FS*1.5-30; R1=Math.min(W*0.46, CY-(24+10+FS*2)); R0=R1*0.38;
+  var radii=[],tot=0; for(var r=0;r<rows;r++){var rr=R0+(R1-R0)*(r/(rows-1));radii.push(rr);tot+=rr;}
+  var per=radii.map(function(rr){return Math.round(n*rr/tot);});
+  var diff=n-per.reduce(function(x,y){return x+y;},0); per[rows-1]+=diff;
+  SL=[];
+  radii.forEach(function(rr,ri){
+    var k=per[ri];
+    for(var j=0;j<k;j++){var ang=Math.PI-(k===1?Math.PI/2:j*Math.PI/(k-1)); SL.push({ang:ang,r:rr});}
+  });
+  SL.sort(function(u,v){return v.ang-u.ang || u.r-v.r;}); // left (pi) to right (0)
+  var sp=(R1-R0)/(rows-1); S.dot = Math.max(2.2, Math.min(sp*0.42, (Math.PI*R0/ (per[0]-1))*0.42));
+}
+function place(){
+  // Members keep their seat unless they change side or their block's range moves past it.
+  var n=S.members.length, cats=S.members.map(cat), cnt=[0,0,0];
+  cats.forEach(function(c){cnt[c]++;});
+  var lo=[0,cnt[0],cnt[0]+cnt[1]], hi=[cnt[0],cnt[0]+cnt[1],n];
+  var taken=new Array(n).fill(false), fresh=S.members.every(function(p){return p.slot==null;});
+  if(fresh){
+    S.members.slice().sort(function(a,b){return a.s-b.s || a.id-b.id;}).forEach(function(p,k){p.slot=k;});
+  } else {
+    var need=[];
+    S.members.forEach(function(p,i){ var c=cats[i];
+      if(p.slot!=null && p.slot>=lo[c] && p.slot<hi[c] && !taken[p.slot]){ taken[p.slot]=true; } else need.push(p); });
+    need.sort(function(a,b){return a.s-b.s;});
+    need.forEach(function(p){ var c=cat(p), best=-1, bd=1e9, cur=p.slot==null?(lo[c]+hi[c])/2:p.slot;
+      for(var k=lo[c];k<hi[c];k++){ if(!taken[k]){ var d=Math.abs(SL[k].ang-(SL[Math.round(cur)]||SL[k]).ang); if(d<bd){bd=d;best=k;} } }
+      if(best<0){ for(k=0;k<n;k++) if(!taken[k]){best=k;break;} }
+      p.slot=best; taken[best]=true; });
+  }
+  S.members.forEach(function(p){
+    var sl=SL[p.slot]; p.tx=CX+sl.r*Math.cos(sl.ang); p.ty=CY-sl.r*Math.sin(sl.ang); p.rank=p.slot;
+    if(!p.placed){p.x=p.tx;p.y=p.ty;p.placed=true;}
+  });
+}
+
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  var cw=hall.clientWidth||W; W=980; H= cw<560 ? 640 : 540;
+  hall.width=W*DPR; hall.height=H*DPR; hall.style.aspectRatio=W+"/"+H;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  var tr=$("trail"); tr.width=W*DPR; tr.height=56*DPR; tr.getContext("2d").setTransform(DPR,0,0,DPR,0,0);
+  slots(); S.members.forEach(function(p){p.placed=false;p.slot=null;}); if(S.members.length&&S.members[0].s!==undefined) place();
+}
+
+/* ---------- colour layers ---------- */
+var LAYERS={
+ vote:{label:"vote", f:function(p){return cat(p);}, keys:["No","Undecided","Aye"], col:["#ff6fae","#ffffff","#5ad1ff"]},
+ party:{label:"party ID", f:function(p){return p.party;}, keys:PARTY, col:["#ffffff","#4f8cff","#ff4b4b"]},
+ age:{label:"age", f:function(p){return p.age;}, keys:AGE, col:["#7dff9a","#d6ff5a","#ffffff","#c79bff","#ff9a5a"]},
+ income:{label:"income", f:function(p){return p.income;}, keys:INC, col:["#ff9a5a","#ffd95a","#ffffff","#7dff9a","#5ad1ff"]},
+ work:{label:"work", f:function(p){return p.work;}, keys:WORK, col:["#ffffff","#d6ff5a","#ff6fae","#7dff9a","#c79bff","#ff9a5a"]},
+ money:{label:"money taken", f:function(p){return p.money>0?1:0;}, keys:["took nothing","took lobby money"], col:["#5b6475","#ffe15a"]}
+};
+function cat(p){ if(p.vote) return p.vote==="aye"?2:0; return p.s>0.2?2:(p.s<-0.2?0:1); }
+
+function render(){
+  ctx.clearRect(0,0,W,H);
+  var L=LAYERS[S.layer], d=S.dot;
+  // majority line: the seat where the needed count from the Aye (right) side begins
+  var need=needed(), k=S.chamber-need;
+  if(SL[k]&&SL[k-1]){
+    var ang=(SL[k].ang+SL[k-1].ang)/2;
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(CX+(R0-d*2)*Math.cos(ang),CY-(R0-d*2)*Math.sin(ang)); ctx.lineTo(CX+(R1+d+6)*Math.cos(ang),CY-(R1+d+6)*Math.sin(ang)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ffffff"; ctx.font="700 "+FS+"px "+getComputedStyle(document.body).fontFamily; ctx.textAlign="center";
+    ctx.fillText(need+" to pass",CX+(R1+d+8)*Math.cos(ang),CY-(R1+d+8)*Math.sin(ang)-4);
+  }
+  // influence lines from the current speaker to those it moved
+  if(S.links&&S.links.alpha>0){
+    var sp=S.members[S.links.from];
+    ctx.lineWidth=1; S.links.to.forEach(function(id){var q=S.members[id];
+      ctx.strokeStyle=(S.links.dir>0?"rgba(90,209,255,":"rgba(255,111,174,")+(S.links.alpha*0.85)+")";
+      ctx.beginPath();ctx.moveTo(sp.x,sp.y);ctx.lineTo(q.x,q.y);ctx.stroke();});
+  }
+  S.members.forEach(function(p){
+    var v=L.f(p), c=L.col[v];
+    var hollow = S.layer==="vote" && v===1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,d,0,Math.PI*2);
+    if(hollow){ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,d*0.35);ctx.stroke();} else {ctx.fillStyle=c;ctx.fill();}
+    if(p.money>0 && S.layer!=="money"){ ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(1,d*0.38),0,Math.PI*2); ctx.fill(); }
+    if(p.flash>0){ ctx.strokeStyle="rgba(255,255,255,"+p.flash+")"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x,p.y,d+3+ (1-p.flash)*6,0,Math.PI*2); ctx.stroke(); }
+    if(p.id===S.sel){ ctx.strokeStyle="#ffffff"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,d+4,0,Math.PI*2); ctx.stroke(); }
+  });
+  if(S.speaker!=null){ var q=S.members[S.speaker]; ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,d+6,0,Math.PI*2); ctx.stroke(); }
+  ctx.fillStyle="#ffffff"; ctx.font="700 "+FS+"px "+getComputedStyle(document.body).fontFamily;
+  ctx.textAlign="left"; ctx.fillText("◀ NO",8,H-FS*0.35); ctx.textAlign="right"; ctx.fillText("AYE ▶",W-8,H-FS*0.35);
+}
+
+function legend(){
+  var L=LAYERS[S.layer], cnt=L.keys.map(function(){return 0;});
+  S.members.forEach(function(p){cnt[L.f(p)]++;});
+  var h=""; L.keys.forEach(function(k,i){
+    var sty = (S.layer==="vote"&&i===1)?'border:1.5px solid #fff;background:transparent':'background:'+L.col[i];
+    h+='<span><i style="'+sty+'"></i>'+k+' '+cnt[i]+' ('+Math.round(cnt[i]/S.chamber*100)+'%)</span>';});
+  if(S.layer!=="money") h+='<span><i style="background:radial-gradient(circle,#000 0 24%,#fff 27%)"></i>dark centre: took lobby money</span>';
+  $("legend").innerHTML=h;
+}
+
+function trail(){
+  var c=$("trail").getContext("2d"), n=S.chamber, th=needed();
+  c.clearRect(0,0,W,56);
+  var y=function(v){return 52-v/n*48;};
+  c.strokeStyle="#ffffff"; c.setLineDash([4,4]); c.lineWidth=1; c.beginPath(); c.moveTo(0,y(th)); c.lineTo(W,y(th)); c.stroke(); c.setLineDash([]);
+  if(S.trail.length<2) return;
+  var tot=Math.max(S.trail.length-1, S.scriptLen||1);
+  c.strokeStyle="#5ad1ff"; c.lineWidth=2.5; c.beginPath();
+  S.trail.forEach(function(v,i){var x=i/tot*W; if(i)c.lineTo(x,y(v)); else c.moveTo(x,y(v));}); c.stroke();
+  c.strokeStyle="#ff6fae"; c.beginPath();
+  S.trailNo.forEach(function(v,i){var x=i/tot*W; if(i)c.lineTo(x,y(v)); else c.moveTo(x,y(v));}); c.stroke();
+}
+
+function needed(){ return Math.floor(S.chamber/2)+1; }
+function tally(){
+  var a=0,u=0,n=0; S.members.forEach(function(p){var c=cat(p); if(c===2)a++; else if(c===0)n++; else u++;});
+  return {a:a,u:u,n:n};
+}
+function board(){
+  var t=tally(); $("nAye").textContent=t.a; $("nUnd").textContent=t.u; $("nNo").textContent=t.n;
+  var need=needed();
+  $("need").textContent = S.rollIdx>=0 ? "Roll call · "+need+" of "+S.chamber+" needed if all vote" :
+     (t.a>=need?"Aye has the votes right now":(t.n>=need?"No has the votes right now":"Neither side has "+need+" yet"));
+}
+
+/* ---------- debate engine ---------- */
+function sim(p,q){ var k=0; ["age","edu","work","income","party","race"].forEach(function(f){ if(p[f]===q[f]) k++; }); return k/6; }
+function clamp(v){return Math.max(-1,Math.min(1,v));}
+function who(p){ return p.tag+" · "+AGE[p.age]+" · "+WORK[p.work]+" · "+EDU[p.edu]+" · "+PSHORT[p.party]; }
+var OPEN={0:"I work full-time, and ",1:"I work part-time, and ",2:"I'm between jobs right now, and ",3:"I'm a student, and ",4:"I'm retired, and ",5:"I'm home caring for family, and "};
+var ret=["I came in undecided, but ","I'll be honest, I moved on this. ","I listened to all of you, and "];
+
+function speechEvent(side, closing){
+  var m=MOTIONS[S.mi], pool=S.members.filter(function(p){return (side>0?p.s>0.25:p.s<-0.25) && !p.spoke;});
+  if(!pool.length) pool=S.members.filter(function(p){return side>0?p.s>0:p.s<0;});
+  if(!pool.length) return null;
+  var tot=0; pool.forEach(function(p){p.w=p.oratory+Math.abs(p.s)*.5+.05; tot+=p.w;});
+  var r=Math.random()*tot, sp=pool[0]; for(var i=0;i<pool.length;i++){r-=pool[i].w; if(r<=0){sp=pool[i];break;}}
+  sp.spoke=true;
+  var lines=side>0?m.pro:m.con, line=lines[Math.floor(Math.random()*lines.length)];
+  var lead, r2=Math.random(), prev=S.lastSpeaker!=null?S.members[S.lastSpeaker]:null;
+  if(closing && Math.sign(sp.start)!==Math.sign(sp.s)) lead=ret[Math.floor(Math.random()*ret.length)];
+  else if(prev && Math.sign(prev.s)!==side && r2<0.4) lead="To "+prev.tag+": with respect, ";
+  else if(r2<0.65) lead=OPEN[sp.work];
+  else if(r2<0.8) lead=(sp.age===0?"I'm the youngest person who's spoken today, and ":(sp.age===4?"I've been voting for fifty years, and ":"Look, "));
+  else lead="";
+  if(!lead){ line=line.charAt(0).toUpperCase()+line.slice(1); }
+  S.lastSpeaker=sp.id;
+  var text=lead+line;
+  return {kind:"speech", sp:sp.id, side:side, text:text};
+}
+
+function applySpeech(ev){
+  var sp=S.members[ev.sp], moved=[], dug=0, to=[];
+  S.members.forEach(function(q){
+    if(q===sp) return;
+    var s0=q.s, sm=sim(sp,q), push=0.24*(0.35+sp.oratory)*(0.25+sm)*(1-q.conv);
+    if(q.s*ev.side < -0.55 && q.party!==sp.party && q.party!==0 && Math.random()<0.25){ q.s=clamp(q.s-ev.side*0.04); dug++; }
+    else { q.s=clamp(q.s+ev.side*push*(0.6+0.4*Math.random())); }
+    var crossed = cat({s:s0})!==cat(q);
+    if(crossed && ev.side*(q.s-s0)>0){ moved.push(q.id); q.hist.push(sp.tag+"'s speech moved them "+(ev.side>0?"toward Aye":"toward No")); }
+    if(ev.side*(q.s-s0)>0.05) to.push(q.id);
+  });
+  sp.flash=1;
+  S.links={from:sp.id,to:to.slice(0,40),dir:ev.side,alpha:1};
+  var sideW=ev.side>0?"AYE":"NO", cls=ev.side>0?"aye-t":"no-t";
+  var eff = moved.length? moved.length+(moved.length===1?" member crosses":" members cross")+" toward "+sideW : "nobody changes sides";
+  if(dug) eff+=" · "+dug+" dig in against";
+  log('<b class="'+cls+'">'+who(sp)+' · '+sideW+'</b><br>“'+ev.text+'”<span class="eff">'+eff+'</span>');
+}
+
+function caucus(){
+  var und=S.members.filter(function(p){return Math.abs(p.s)<0.3;}), a=0, n=0;
+  und.forEach(function(p){
+    var near=S.members.filter(function(q){return q!==p;}).map(function(q){return {q:q,k:sim(p,q)};}).sort(function(x,y){return y.k-x.k;}).slice(0,5);
+    var avg=near.reduce(function(s,o){return s+o.q.s;},0)/near.length, s0=p.s;
+    p.s=clamp(p.s+(avg-p.s)*0.55*(1-p.conv*0.5));
+    if(cat({s:s0})!==cat(p)){ if(p.s>0)a++; else n++; p.hist.push("caucused with members like them and came out "+(p.s>0?"Aye":"No")); }
+  });
+  log('<b>Caucus</b><br>'+und.length+' members near the middle huddle with the members most like them.<span class="eff">'+(a+n? (a?'<span class="aye-t">'+a+' come out Aye</span>':'')+(a&&n?' · ':'')+(n?'<span class="no-t">'+n+' come out No</span>':''):'no one changes sides')+'</span>');
+}
+
+function lobbyRound(side){
+  var m=MOTIONS[S.mi], name=m.lobby[side>0?0:1], targets=S.members.filter(function(p){return Math.abs(p.s)<0.45 && p.s*side<0.3;})
+    .sort(function(x,y){return x.conv-y.conv;}).slice(0,Math.max(3,Math.round(S.chamber*0.06)));
+  var took=0, cash=0, crossed=0, refused=0;
+  targets.forEach(function(p){
+    var amt=25000*(1+Math.floor(Math.random()*5));
+    if(Math.random()<(1-p.conv)*0.7){ var s0=p.s; p.s=clamp(p.s+side*0.4); p.money+=amt; p.paidBy=name; took++; cash+=amt;
+      p.hist.push("took "+money(amt)+" from "+name); if(cat({s:s0})!==cat(p)) crossed++; }
+    else refused++;
+  });
+  var cls=side>0?"aye-t":"no-t";
+  log('<b class="'+cls+'">Lobby · '+name+' (for '+(side>0?"AYE":"NO")+')</b><br>Offers to '+targets.length+' members. '+took+' take '+money(cash)+', '+refused+' refuse.<span class="eff">'+crossed+' cross toward '+(side>0?"AYE":"NO")+'</span>');
+}
+
+function money(v){ return "$"+v.toLocaleString("en-US"); }
+
+function buildScript(){
+  // phases: motion read, straw poll, 12 speeches, caucus, 2 lobby rounds, 4 closing, roll call, result
+  var sc=[{k:"read",d:2.5,ph:"Motion read to the chamber"},{k:"straw",d:2,ph:"Straw poll"}];
+  var nSp= S.chamber===100?12:14;
+  for(var i=0;i<nSp;i++) sc.push({k:"speech",d:3.2,ph:"Floor debate · speech "+(i+1)+" of "+nSp,side:i%2?-1:1});
+  sc.push({k:"caucus",d:3.5,ph:"Members caucus"});
+  sc.push({k:"lobby",d:3.2,ph:"Lobbyists work the floor",side:1});
+  sc.push({k:"lobby",d:3.2,ph:"Lobbyists work the floor",side:-1});
+  for(var j=0;j<4;j++) sc.push({k:"close",d:3,ph:"Closing speeches · "+(j+1)+" of 4",side:j%2?1:-1});
+  sc.push({k:"roll",d:S.chamber===100?7:9,ph:"Roll call"});
+  sc.push({k:"result",d:9,ph:"Result"});
+  return sc;
+}
+
+function startMotion(){
+  seed(); S.members.forEach(function(p){p.slot=null;}); S.members.forEach(function(p){p.spoke=false;});
+  S.script=buildScript(); S.si=-1; S.t=0; S.trail=[]; S.trailNo=[]; S.scriptLen=S.script.length+1;
+  S.verdict=null; S.rollIdx=-1; S.speaker=null; S.lastSpeaker=null; S.links=null; S.tie=false;
+  $("verdict").innerHTML=""; $("floor").innerHTML=""; S.log=[];
+  $("motion").textContent=MOTIONS[S.mi].t; $("sel").value=S.mi; $("mv").textContent=(S.mi+1)+" of "+MOTIONS.length;
+  comp(); place(); stepTrail(); advance();
+}
+
+function stepTrail(){ var t=tally(); S.trail.push(t.a); S.trailNo.push(t.n); var last=S.trail.length-1; $("trailv").textContent="Aye "+t.a+" · No "+t.n; }
+
+function advance(){
+  S.si++; if(S.si>=S.script.length){ nextMotion(); return; }
+  var st=S.script[S.si]; S.t=0; $("phase").textContent=st.ph; S.speaker=null;
+  if(st.k==="read"){ log('<b>The clerk reads the motion</b><br>“'+MOTIONS[S.mi].t+'.” '+S.chamber+' members drawn by lot, none of them elected.'); }
+  if(st.k==="straw"){ var t=tally(); log('<b>Straw poll</b><br>Before anyone speaks: '+t.a+' Aye, '+t.n+' No, '+t.u+' undecided.'); }
+  if(st.k==="speech"||st.k==="close"){ var ev=speechEvent(st.side, st.k==="close"); if(ev){S.speaker=ev.sp; applySpeech(ev);} }
+  if(st.k==="caucus") caucus();
+  if(st.k==="lobby") lobbyRound(st.side);
+  if(st.k==="roll"){ S.rollIdx=0; S.rollOrder=S.members.slice().sort(function(a,b){return a.id-b.id;}); S.members.forEach(function(p){p.vote=null;}); log('<b>Roll call</b><br>The clerk calls every member in order.'); }
+  if(st.k==="result") finish();
+  place(); stepTrail(); board(); legend(); trail(); if(S.sel>=0) card(S.sel);
+}
+
+function rollTick(frac){
+  var n=S.chamber, target=Math.min(n,Math.floor(frac*n));
+  while(S.rollIdx<target){ var p=S.rollOrder[S.rollIdx]; var pa = p.s>0 ? 1 : (p.s<0?0:(Math.random()<.5?1:0)); p.vote=pa?"aye":"no"; p.flash=1; S.rollIdx++; }
+  board(); legend();
+}
+
+function finish(){
+  S.members.forEach(function(p){ if(!p.vote) p.vote = p.s>0 ? "aye" : (p.s<0 ? "no" : (Math.random()<.5?"aye":"no")); });
+  board(); legend();
+  var t=tally(), m=MOTIONS[S.mi];
+  if(t.a===t.n){ S.tie=true; askTie(); return; }
+  verdict(t.a>t.n);
+}
+function verdict(pass){
+  var t=tally(), m=MOTIONS[S.mi], paid=S.members.filter(function(p){return p.money>0;}), cash=paid.reduce(function(s,p){return s+p.money;},0);
+  $("verdict").innerHTML='<div class="big '+(pass?'aye-t':'no-t')+'">'+(pass?'PASSES':'FAILS')+' '+t.a+'–'+t.n+'</div><div class="sub">'+(S.tieBroke?'Tie broken by the public vote · ':'')+paid.length+' members took '+money(cash)+' in lobby money</div>';
+  log('<b>'+(pass?'Passes':'Fails')+' '+t.a+'–'+t.n+'</b><br>The elected Congress: '+m.real+' <span class="eff">'+(S.bought?'Your money moved '+S.bought+' member'+(S.bought>1?'s':'')+' for '+money(S.spent)+'.':'')+'</span>');
+  S.tieBroke=false;
+}
+function askTie(){
+  S.paused=true; pauseUI();
+  $("verdict").innerHTML='<div class="big">TIED '+tally().a+'–'+tally().n+'</div><div class="sub" style="pointer-events:auto"><div class="tie">The public breaks the tie. Your vote:<div class="row" style="justify-content:center"><button id="tA">Aye</button><button id="tN">No</button></div></div></div>';
+  $("tA").onclick=function(){breakTie(true);}; $("tN").onclick=function(){breakTie(false);};
+}
+function breakTie(pass){ S.tieBroke=true; S.paused=false; pauseUI(); verdict(pass); }
+
+function nextMotion(){ S.mi=(S.mi+1)%MOTIONS.length; startMotion(); }
+
+function log(html){ S.log.unshift(html); if(S.log.length>4) S.log.length=4;
+  $("floor").innerHTML=S.log.map(function(h,i){return '<div class="line'+(i?' old':'')+'">'+h+'</div>';}).join(""); }
+
+function comp(){
+  var c=[0,0,0]; S.members.forEach(function(p){c[p.party]++;});
+  var el = S.chamber===100?"2 · 45 · 53":"0 · 215 · 220";
+  $("comp").textContent="This draw: "+c[0]+" Independents · "+c[1]+" Democrats · "+c[2]+" Republicans   (elected "+(S.chamber===100?"Senate":"House")+": "+el+")";
+}
+
+/* ---------- member card and your lobbying ---------- */
+function card(i){
+  S.sel=i; var p=S.members[i], c=cat(p), st=c===2?'<span class="aye-t">Aye</span>':(c===0?'<span class="no-t">No</span>':'undecided');
+  $("seatv").textContent=p.tag;
+  var h='<div class="who">'+p.tag+'</div>'+
+    '<div>'+AGE[p.age]+' · '+SEX[p.sex]+' · '+RACE[p.race]+' · '+EDU[p.edu]+' · '+WORK[p.work]+' · '+INC[p.income]+' · '+PARTY[p.party]+'</div>'+
+    '<div style="margin-top:4px">Now: <b>'+st+'</b> (lean '+(p.s>=0?'+':'')+p.s.toFixed(2)+') · started '+(p.start>0.2?'Aye':(p.start<-0.2?'No':'undecided'))+' · firmness '+Math.round(p.conv*100)+'%'+(p.money?' · took '+money(p.money):'')+'</div>'+
+    '<div class="row" style="margin-top:8px"><button id="oA"'+(S.purse<50000||S.rollIdx>=0?' disabled':'')+'>Offer $50,000 for Aye</button><button id="oN"'+(S.purse<50000||S.rollIdx>=0?' disabled':'')+'>Offer $50,000 for No</button></div>'+
+    '<div class="hist">'+(p.hist.length?p.hist.slice(-4).map(function(x){return '<div>· '+x+'</div>';}).join(''):'<div>· no change yet</div>')+'</div>';
+  $("card").innerHTML=h;
+  $("oA").onclick=function(){offer(i,1);}; $("oN").onclick=function(){offer(i,-1);};
+}
+function offer(i,side){
+  var p=S.members[i]; if(S.purse<50000) return;
+  S.purse-=50000; $("purse").textContent=money(S.purse);
+  var sideW=side>0?"AYE":"NO", s0=p.s, cls=side>0?"aye-t":"no-t";
+  var r=Math.random(), accept=(1-p.conv)*0.75, report=p.conv*0.35;
+  if(r<accept){ p.s=clamp(p.s+side*0.45); p.money+=50000; S.spent+=50000; p.hist.push("took $50,000 from you"); p.flash=1;
+    var crossed=cat({s:s0})!==cat(p); if(crossed) S.bought++;
+    log('<b class="'+cls+'">Your lobby · '+p.tag+'</b><br>Takes your $50,000.<span class="eff">'+(crossed?'Crosses toward '+sideW:'Leans further, but no change of side')+'</span>');
+  } else if(r<accept+report){
+    S.spent+=0; var back=0;
+    S.members.forEach(function(q){ if(q!==p && sim(p,q)>=0.5){ q.s=clamp(q.s-side*0.12); back++; } });
+    p.s=clamp(p.s-side*0.15); p.hist.push("reported your offer on the floor");
+    log('<b>'+p.tag+' reports your offer on the floor</b><br>“Somebody just tried to buy my vote. Write that down.”<span class="eff">Backlash: '+back+' members like them move against '+sideW+' · your $50,000 is gone</span>');
+  } else {
+    p.hist.push("refused your $50,000");
+    log('<b>'+p.tag+' refuses your money</b><br>You keep nothing; the offer is spent.<span class="eff">No change</span>');
+  }
+  place(); board(); legend(); card(i);
+}
+
+hall.addEventListener("click",function(e){
+  var r=hall.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H, best=-1, bd=1e9;
+  S.members.forEach(function(p){var dd=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y); if(dd<bd){bd=dd;best=p.id;}});
+  if(best>=0 && bd<Math.pow(S.dot*4+10,2)) card(best);
+});
+
+/* ---------- loop ---------- */
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(!S.paused && S.script.length){
+    S.t+=dt*S.speed; var st=S.script[S.si];
+    if(st && st.k==="roll") rollTick(Math.min(1,S.t/(st.d*0.85)));
+    if(st && S.t>=st.d && !S.tie) advance();
+  }
+  var ease=1-Math.pow(0.0015,dt);
+  S.members.forEach(function(p){ p.x+=(p.tx-p.x)*ease; p.y+=(p.ty-p.y)*ease; if(p.flash>0)p.flash=Math.max(0,p.flash-dt*1.2); });
+  if(S.links) S.links.alpha=Math.max(0,S.links.alpha-dt*0.6);
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+MOTIONS.forEach(function(m,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+m.t;$("sel").appendChild(o);});
+$("sel").onchange=function(){S.mi=+this.value; startMotion();};
+$("bNext").onclick=nextMotion;
+function setChamber(n){ S.chamber=n; $("bSen").setAttribute("aria-pressed",n===100); $("bHou").setAttribute("aria-pressed",n===435);
+  $("chv").textContent=(n===100?"Senate · 100 seats, 2 per state":"House · 435 seats"); draw(); startMotion(); }
+$("bSen").onclick=function(){setChamber(100);}; $("bHou").onclick=function(){setChamber(435);};
+$("bDraw").onclick=function(){ draw(); S.purse=1000000; S.spent=0; S.bought=0; $("purse").textContent=money(S.purse); S.sel=-1; $("card").textContent="Tap any member in the chamber."; $("seatv").textContent="none picked"; startMotion(); };
+function pauseUI(){ $("bPause").setAttribute("aria-pressed",S.paused); $("bPause").textContent=S.paused?"Resume":"Pause"; $("pv").textContent=(S.paused?"paused":"running")+" · "+S.speed+"×"; }
+$("bPause").onclick=function(){ if(S.tie) return; S.paused=!S.paused; pauseUI(); };
+document.querySelectorAll("[data-sp]").forEach(function(b){ b.onclick=function(){ S.speed=+b.getAttribute("data-sp");
+  document.querySelectorAll("[data-sp]").forEach(function(x){x.setAttribute("aria-pressed",x===b);}); pauseUI(); }; });
+Object.keys(LAYERS).forEach(function(k){ var b=document.createElement("button"); b.textContent=LAYERS[k].label; b.setAttribute("aria-pressed",k===S.layer);
+  b.onclick=function(){ S.layer=k; document.querySelectorAll("#layers button").forEach(function(x){x.setAttribute("aria-pressed",x===b);}); $("lv").textContent=LAYERS[k].label; legend(); };
+  $("layers").appendChild(b); });
+
+$("how").innerHTML=
+ '<p><b>Who sits here.</b> Each member is drawn as a whole person: age first, then schooling given age, work given age and schooling, income given schooling and work, and race, sex and party ID given age. These are the same tables as the drawn-vs-elected page. The Senate has 2 seats per state, as in the show pitch, but everyone is drawn from national figures, so state differences are not modelled. Party ID uses Gallup’s split, where about 45% of adults call themselves independent.</p>'+
+ '<p><b>Where they start.</b> Each member starts Aye with the chance that people of their party ID favour the motion in the poll below, and No otherwise. How strongly they lean is random. Members within 0.2 of the middle count as undecided.</p>'+
+ '<div style="overflow-x:auto"><table><tr><th>Motion</th><th class="n">Ind.</th><th class="n">Dem.</th><th class="n">Rep.</th></tr>'+
+ MOTIONS.map(function(m){return '<tr><td>'+m.t+'</td><td class="n">'+Math.round(m.sup[0]*1000)/10+'%</td><td class="n">'+Math.round(m.sup[1]*100)+'%</td><td class="n">'+Math.round(m.sup[2]*100)+'%</td></tr><tr><td colspan="4">'+m.src+' In the elected Congress: '+m.real+(m.realSrc?' '+m.realSrc:'')+'</td></tr>';}).join('')+
+ '</table></div>'+
+ '<p>Pew counts leaners with the parties; Gallup counts them as independents. Applying Pew’s party figures to Gallup’s party groups is an approximation.</p>'+
+ '<p><b>How they move.</b> This part is a model, not a forecast. Each speech pushes every listener toward the speaker’s side by an amount that grows with the speaker’s skill and with how many of six traits they share (age, schooling, work, income, party, race), and shrinks with the listener’s firmness. Partisans start firmer than independents. A partisan who strongly disagrees sometimes digs in further. In the caucus, members near the middle drift toward the five members most like them. Two invented lobbies each offer $25,000–$125,000 to the least firm members near the middle; whether a member takes it depends on firmness. The money is play money and the lobby names are generic, not real organisations.</p>'+
+ '<p><b>Your money.</b> You start with $1,000,000 of play money. A $50,000 offer is taken with a chance of 75% × (1 − firmness), reported on the floor with a chance of 35% × firmness (members like them then move against you), and refused otherwise.</p>'+
+ '<p><b>The vote.</b> At the roll call every member votes the way they lean. A tie goes to the public vote, as in the show pitch; you cast it. The line in the chamber marks the '+'seat where a majority starts, counted from the Aye side, because members sit by where they stand. A member keeps their seat unless they change side or their block grows past them.</p>';
+
+window.addEventListener("resize",function(){ resize(); });
+resize(); draw(); startMotion(); requestAnimationFrame(frame);
+window.__S=S; S.__adv=advance;
+})();
+</script>
+</body>
+</html>

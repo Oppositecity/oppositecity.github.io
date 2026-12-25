@@ -612,6 +612,20 @@
    "url": "https://opposite.city/sortition-congress/"
   },
   {
+   "slug": "sortition-floor",
+   "name": "Sortition Floor",
+   "district": "atlas",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "sortition",
+    "debate",
+    "lobbying"
+   ],
+   "blurb": "A chamber drawn by lot debates a real motion, live. Speeches, two lobbies and your own offers move the vote, then the roll is called.",
+   "url": "https://opposite.city/sortition-congress/debate/"
+  },
+  {
    "slug": "three-indexes",
    "name": "THREE INDEXES",
    "district": "atlas",
