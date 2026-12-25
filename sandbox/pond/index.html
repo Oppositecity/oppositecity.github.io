@@ -1,4 +1,21 @@
 <!DOCTYPE html>
+<!--
+TUNING (sandbox, 2026-12-25)
+  system: the room picks one of seven microtonal scales for each three-minute window
+    7-limit just      1, 9/8, 7/6, 4/3, 3/2, 14/9, 7/4                 period 2/1
+    harmonic 8-16     8 9 10 11 12 13 14 15 over 8                      period 2/1
+    undertone 16-9    16 over 16 15 14 13 12 11 10 9                    period 2/1
+    slendro           0 240 480 720 960 c (one approximation; gamelans vary)   period 2/1
+    pelog             0 120 270 540 670 785 950 c (one approximation)   period 2/1
+    22-EDO            porcupine mode, steps 0 3 6 9 12 15 18 of 22 (54.5 c per step)   period 2/1
+    Bohlen-Pierce     lambda mode, steps 0 2 3 4 6 7 9 10 12 of 13ED3 (146.3 c per step)  period 3/1
+  root: 110 Hz times one of 1, 8/7, 7/6, 6/5, 5/4, 4/3, 7/5, 3/2, 8/5, 5/3, 7/4, 15/8, 2 (picked per window)
+  step size: varies by scale (see above); registers move by the scale's period (octave, or tritave in Bohlen-Pierce)
+  why: a creature is a count of scale steps (motif 0,2,4,7; phrase numbers). The pitch is earned by that count:
+    the step indexes whatever whole-number ratio set or tuning table the room holds, so the same text sounds in
+    every system and stays in tune with every other creature. 110 Hz is the old room's lowest root.
+  This deliberately departs from 12-TET at the owner's ask.
+-->
 <html lang="en">
 <head>
 <meta name="robots" content="noindex">
@@ -116,13 +133,13 @@ form: a a b a ~ rest</textarea>
     <p>One line: <code>family:name key=value ...</code>. Anything you leave out is filled in from a hash of your line, so the same line always makes the same creature.</p>
     <dl>
       <dt>families</dt><dd>bell (struck metal), pluck (string), fm (glass and keys), breath (pitched wind), drone (slow bowed saw), thump (kick and click)</dd>
-      <dt>reg 2..6</dt><dd>octave register</dd>
+      <dt>reg 2..6</dt><dd>register, a period apart (an octave, or a 3/1 tritave in Bohlen-Pierce)</dd>
       <dt>dens 0..1</dt><dd>chance of a note on each sixteenth</dd>
       <dt>decay .05..8</dt><dd>seconds of ring</dd>
       <dt>bright 0..1</dt><dd>overtones, filter, noise</dd>
       <dt>pan -1..1</dt><dd>left to right</dd>
       <dt>life 20..600</dt><dd>seconds before it goes quiet</dd>
-      <dt>motif</dt><dd>scale steps it wanders through, like 0,2,4,7. The room sets key and scale, so every creature is in tune.</dd>
+      <dt>motif</dt><dd>steps of the room's scale it wanders through, like 0,2,4,7. The room sets the root and the scale (7-limit, harmonic, undertone, slendro, pelog, 22-EDO, Bohlen-Pierce), so every creature is in tune.</dd>
       <dt>phrases</dt><dd>lines under the first, like <code>a: 0 . 2 4_ 7!</code>. Each step is a sixteenth: a scale number plays, <code>.</code> is silence, <code>_</code> holds the note before, <code>!</code> accents. Up to 8 phrases of 64 steps.</dd>
       <dt>form</dt><dd>the order to play them, like <code>form: a a b a ~ rest</code>. <code>~</code> wanders for a bar on the motif, <code>rest</code> sits out a bar. The song loops until the creature's life ends and starts on a bar line.</dd>
       <dt>likes / shy</dt><dd>a family it plays more with, or goes quiet around. Two creatures that like each other may breed; the child takes half of each line.</dd>
@@ -138,8 +155,21 @@ form: a a b a ~ rest</textarea>
 {
 const $=s=>document.querySelector(s);
 const FAMS={bell:'#7fe8ff',pluck:'#b8ff8c',fm:'#ff9de6',breath:'#d6d0ff',drone:'#ffe58a',thump:'#ffb08f'};
-const SCALES={dorian:[0,2,3,5,7,9,10],lydian:[0,2,4,6,7,9,11],aeolian:[0,2,3,5,7,8,10],mixolydian:[0,2,4,5,7,9,10],pentatonic:[0,2,4,7,9],'minor pentatonic':[0,3,5,7,10]};
-const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+/* The room's scales: one period of degrees each, as whole-number ratios (r) or cents (c).
+   A creature's steps index these degrees; past the end they wrap into the next period
+   (2/1, or 3/1 for Bohlen-Pierce). No 12-TET anywhere on the pitch path. */
+const BASE=110;
+const ROOTS=[[1,1],[8,7],[7,6],[6,5],[5,4],[4,3],[7,5],[3,2],[8,5],[5,3],[7,4],[15,8],[2,1]];
+const edc=(n,P,ks)=>ks.map(k=>1200*Math.log2(P)*k/n);
+const SCALES={
+  '7-limit':{per:[2,1],r:[[1,1],[9,8],[7,6],[4,3],[3,2],[14,9],[7,4]]},
+  'harmonic 8-16':{per:[2,1],r:[8,9,10,11,12,13,14,15].map(n=>[n,8])},
+  'undertone 16-9':{per:[2,1],r:[16,15,14,13,12,11,10,9].map(n=>[16,n])},
+  'slendro':{per:[2,1],c:[0,240,480,720,960]},
+  'pelog':{per:[2,1],c:[0,120,270,540,670,785,950]},
+  '22-EDO':{per:[2,1],c:edc(22,2,[0,3,6,9,12,15,18])},
+  'Bohlen-Pierce':{per:[3,1],c:edc(13,3,[0,2,3,4,6,7,9,10,12])}
+};
 const SEEDS=[
  'pluck:wren reg=4 decay=1.4 bright=.75 pan=-.45 likes=bell life=200\na: 0 . 2 4 . 2 0 . 4 _ 5 4 2 . . .\nb: 7 . 6 4 . 2 4 _ _ . 2 0 -1 _ _ .\nform: a a b a ~ rest',
  'drone:salt reg=2 decay=5 bright=.3 pan=.1 life=260\nr: 0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 3 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nform: r r rest r',
@@ -159,8 +189,19 @@ const KEYS=['a','s','d','f','g','h','j','k'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const mtof=m=>440*Math.pow(2,(m-69)/12);
-const nname=m=>NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function frac(n,d){const k=gcd(n,d);return`${n/k}/${d/k}`}
+const rootName=R=>{const [n,d]=ROOTS[R.root];return`root ${frac(n,d)} (${Math.round(BASE*n/d)} Hz)`};
+/* degree d of the room's scale, in register reg, as {f (Hz), i (place in the scale), L (scale length), label} */
+function pitchOf(R,reg,d){
+  const S=SCALES[R.scale],L=(S.r||S.c).length,o=Math.floor(d/L),i=((d%L)+L)%L,[pn,pd]=S.per,P=pn/pd,[rn,rd]=ROOTS[R.root];
+  let f=BASE*rn/rd*Math.pow(P,o+reg-4)*(S.r?S.r[i][0]/S.r[i][1]:Math.pow(2,S.c[i]/1200));
+  while(f<20)f*=P;while(f>12000)f/=P;
+  let lab;
+  if(S.r){let n=S.r[i][0],q=S.r[i][1];if(o>=0){n*=Math.pow(pn,o);q*=Math.pow(pd,o)}else{n*=Math.pow(pd,-o);q*=Math.pow(pn,-o)}lab=frac(n,q)}
+  else lab=Math.round(S.c[i]+o*1200*Math.log2(P))+'c';
+  return{f,i,L,label:`${d} · ${lab}`};
+}
 
 function parse(text){
   const notes=[];const lines=text.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
@@ -216,7 +257,7 @@ function phraseText(g){const n=Object.keys(g.phrases||{});if(!n.length)return'';
 
 /* ---------- audio ---------- */
 let ac=null,bus,noiseBuf,t0=0;
-const room={root:50,scale:'dorian',bpm:84,act:{},step:0,next:0,wx:-1};
+const room={root:0,scale:'7-limit',bpm:84,act:{},step:0,next:0,wx:-1};
 for(const f in FAMS)room.act[f]=0;
 function impulse(sec){const sr=ac.sampleRate,n=Math.floor(sr*sec),b=ac.createBuffer(2,n,sr),r=rng(99);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(r()*2-1)*Math.pow(1-i/n,3.2)*Math.min(1,i/(sr*.012))}return b}
@@ -243,8 +284,8 @@ function ks(f,br,dec){
   ksCache.set(key,b);return b;
 }
 function env(gp,t,a,peak,dec){gp.setValueAtTime(0,t);gp.linearRampToValueAtTime(peak,t+a);gp.exponentialRampToValueAtTime(.0001,t+a+dec)}
-function voice(c,midi,t,vel,dur){
-  const g=c.g,f=mtof(midi),o=c.out,dd=Math.max(g.decay,dur||0);
+function voice(c,p,t,vel,dur){
+  const g=c.g,f=p.f,o=c.out,dd=Math.max(g.decay,dur||0);
   if(g.fam==='bell'){
     [1,2.76,5.4,8.93].forEach((r,k)=>{const os=ac.createOscillator(),ga=ac.createGain();os.frequency.value=f*r;
       env(ga.gain,t,.004,vel*.2*Math.pow(.25+g.bright*.6,k),g.decay/(1+k*.8)+.05);os.connect(ga);ga.connect(o);os.start(t);os.stop(t+g.decay+.3)});
@@ -270,10 +311,10 @@ function voice(c,midi,t,vel,dur){
     if(g.bright>.3){const n=ac.createBufferSource();n.buffer=noiseBuf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;
       const ng=ac.createGain();ng.gain.setValueAtTime(vel*g.bright*.25,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.03);n.connect(hp);hp.connect(ng);ng.connect(o);n.start(t);n.stop(t+.06)}
   }
-  c.notes++;c.lo=Math.min(c.lo,midi);c.hi=Math.max(c.hi,midi);room.act[g.fam]+=1;
-  c.flashes.push({t,m:midi});if(c.flashes.length>40)c.flashes.shift();
+  c.notes++;if(!c.lo||f<c.lo.f)c.lo=p;if(!c.hi||f>c.hi.f)c.hi=p;room.act[g.fam]+=1;
+  c.flashes.push({t,x:p.i/p.L});if(c.flashes.length>40)c.flashes.shift();
 }
-function degMidi(g,d){const sc=SCALES[room.scale],L=sc.length,o=Math.floor(d/L);return room.root+sc[((d%L)+L)%L]+12*o+12*(g.reg-4)}
+function degPitch(g,d){return pitchOf(room,g.reg,d)}
 
 /* ---------- the shared room ----------
    Everyone's page computes the same room from the same records and the same clock.
@@ -285,7 +326,7 @@ const CFG={studio:'at://did:plc:zqnqyt6bn4a5lasbe7pfln6y/city.opposite.slopflag.
 const enc=encodeURIComponent,NSC='city.opposite.slopflag.creature',TOWN_POST='town.delve.feed.post';
 const wxCache=new Map();
 function weather(w){if(wxCache.has(w))return wxCache.get(w);const r=rng(Math.imul(w,2654435761)),sk=Object.keys(SCALES);
-  const R={root:45+Math.floor(r()*13),scale:sk[Math.floor(r()*sk.length)],bpm:66+Math.floor(r()*44)};wxCache.set(w,R);return R}
+  const R={root:Math.floor(r()*ROOTS.length),scale:sk[Math.floor(r()*sk.length)],bpm:66+Math.floor(r()*44)};wxCache.set(w,R);return R}
 let off=0;const wall=()=>Date.now()/1000;
 function gridAfter(T){const w=Math.floor(T/WIN),ws=w*WIN,sd=60/weather(w).bpm/4,k=Math.ceil((T-ws)/sd-1e-7),t=ws+k*sd;return t>=ws+WIN-1e-7?ws+WIN:t}
 let nextT=0;
@@ -305,7 +346,7 @@ function stepAll(T,w,k,R,sd){
       const p=pos%c.flen;c.loops=Math.floor(pos/c.flen);const sg=c.segs.find(s=>p>=s.at&&p<s.at+s.len),i=p-sg.at;
       c.state=`in ${sg.name}, step ${i+1}`;
       if(sg.ph){const e=sg.ph[i];if(e.d!=null&&!e.hold){let h=0;while(sg.ph[i+1+h]&&sg.ph[i+1+h].hold)h++;
-        const v=(e.acc?1:.62+r()*.2)*(1+Math.min(.4,c.likeN*.15))/(1+c.shyN*.5);voice(c,degMidi(g,e.d),t,clamp(v,.15,1),(h+1)*sd)}}
+        const v=(e.acc?1:.62+r()*.2)*(1+Math.min(.4,c.likeN*.15))/(1+c.shyN*.5);voice(c,degPitch(g,e.d),t,clamp(v,.15,1),(h+1)*sd)}}
       else if(sg.name==='~')wander(c,t,k,r);
     }else wander(c,t,k,r);
   }
@@ -316,7 +357,7 @@ function wander(c,t,s,r){
   if(g.fam==='thump')p*=s%4===0?1.4:.25;
   p*=1+c.likeN*.35;p/=1+c.shyN*1.2;
   if(r()<p){const L=g.motif.length,h=fnv(c.def.key);c.mi=(h+Math.floor(s/4)+(r()<.7?0:r()<.5?1:L-1))%L;
-    voice(c,g.fam==='thump'?degMidi(g,0):degMidi(g,g.motif[c.mi]),t,.55+r()*.45)}
+    voice(c,g.fam==='thump'?degPitch(g,0):degPitch(g,g.motif[c.mi]),t,.55+r()*.45)}
 }
 
 /* ---------- creatures: definitions and their lives ---------- */
@@ -330,7 +371,7 @@ function period(d){return d.g.life*(3+fnv(d.key)%5)}
 function makeRT(d,start,L,id){
   const g={...d.g,life:L};
   const c={id:++uid,rid:id,def:d,g,start,L,born:start,age:0,envl:0,mi:fnv(d.key)%8,notes:0,played:0,loops:0,likeN:0,shyN:0,state:'',
-    lo:999,hi:-999,rmsSum:0,rmsN:0,lvl:0,flashes:[],solo:false,quiet:false,dying:false,sprite:sprite(fnv(g.fam+g.name))};
+    lo:null,hi:null,rmsSum:0,rmsN:0,lvl:0,flashes:[],solo:false,quiet:false,dying:false,sprite:sprite(fnv(g.fam+g.name))};
   const names=Object.keys(g.phrases||{});
   if(names.length&&g.form.length){let at=0;c.segs=g.form.map(n=>{const ph=g.phrases[n],len=ph?ph.length:16,s={name:n,ph,at,len};at+=len;return s});c.flen=at}
   c.out=ac.createGain();c.out.gain.value=0;c.an=ac.createAnalyser();c.an.fftSize=512;c.buf=new Uint8Array(512);
@@ -379,7 +420,7 @@ function desired(now){
 let lastW=-1;
 function ecology(){
   const now=wall(),w=Math.floor(now/WIN);
-  if(w!==lastW){const R=weather(w);log(`${lastW<0?'the room is in':'the room moved to'} ${NN[R.root%12]} ${R.scale}, ${R.bpm} bpm`);lastW=w;Object.assign(room,R)}
+  if(w!==lastW){const R=weather(w);log(`${lastW<0?'the room is in':'the room moved to'} ${R.scale}, ${rootName(R)}, ${R.bpm} bpm`);lastW=w;Object.assign(room,R)}
   const want=desired(now),ids=new Set();
   for(const x of want){const id=`${x.d.key}#${x.d.v}@${Math.round(x.start)}`;ids.add(id);if(!creatures.some(c=>c.rid===id))makeRT(x.d,x.start,x.L,id)}
   const solo=creatures.some(c=>c.solo);
@@ -395,7 +436,7 @@ function ecology(){
   renderWho();status();if(sel)report();
 }
 function status(){const R=weather(Math.floor(wall()/WIN)),n=[...defs.values()].filter(d=>d.origin==='record'||d.origin==='reply').length;
-  $('#status').textContent=`${NN[R.root%12]} ${R.scale} · ${R.bpm} bpm · ${live().length} voices · ${n} written into the room`}
+  $('#status').textContent=`${R.scale} · ${rootName(R)} · ${R.bpm} bpm · ${live().length} voices · ${n} written into the room`}
 
 /* ---------- reading the room from the network ---------- */
 const docs=new Map();
@@ -476,7 +517,7 @@ function draw(){
     const rms=Math.sqrt(s/c.buf.length);c.lvl=c.lvl*.85+rms*.15;if(rms>.0005){c.rmsSum+=rms;c.rmsN++}
     const {x,y}=pos(c),col=FAMS[c.g.fam],al=c.dying?.25:Math.max(.25,c.envl);
     for(const f of c.flashes){const dt=now-f.t;if(dt<0||dt>2.4)continue;ctx.globalAlpha=al*(1-dt/2.4);ctx.fillStyle=col;
-      ctx.fillRect(Math.round(x+(((f.m%12)+12)%12-5.5)*4),Math.round(y-22-dt*46),3,3)}
+      ctx.fillRect(Math.round(x+(f.x*12-5.5)*4),Math.round(y-22-dt*46),3,3)}
     const hit=c.flashes.some(f=>now>=f.t&&now-f.t<.09);const cell=Math.round(3+Math.min(5,c.lvl*70));
     ctx.globalAlpha=al;ctx.fillStyle=hit?'#fff':col;
     for(const [px,py] of c.sprite)ctx.fillRect(Math.round(x+(px-3.5)*cell),Math.round(y+(py-3.5)*cell),cell,cell);
@@ -495,7 +536,7 @@ function where(d){if(!d.uri)return'';const {did,rkey}=parseUri(d.uri);
   return d.origin==='reply'?`https://delve.town/profile/${enc(d.handle||did)}/post/${enc(rkey)}`:`https://pdsls.dev/${d.uri}`}
 function origin(c){const d=c.def,h=d.handle?'@'+d.handle:'someone';
   if(d.origin==='seed')return'from the seed list';
-  if(d.origin==='child')return`born from ${d.parents[0]} and ${d.parents[1]}, lives while the room holds this key`;
+  if(d.origin==='child')return`born from ${d.parents[0]} and ${d.parents[1]}, lives while the room holds this root and scale`;
   if(d.origin==='local')return'only you hear this one'+(d.parentName?`, rewritten from ${d.parentName}`:'');
   const par=d.parentUri&&defs.get(d.parentUri);
   return(d.origin==='reply'?`a reply on Delvetown by ${h}`:`written by ${h}`)+(par?`, rewritten from ${par.g.name}`:'');
@@ -516,7 +557,7 @@ function select(c){
   $('#edit').onclick=()=>{$('#spec').value=c.def.origin==='child'?spec(c.g):c.def.text;rewriting=c.def.key;$('#notes').textContent=`rewriting ${c.g.name}. change anything; it enters as a descendant.`;$('#spec').focus();$('#spec').scrollIntoView({block:'center'})};
   $('#copy').onclick=()=>{navigator.clipboard.writeText(c.def.text||spec(c.g)).then(()=>$('#copy').textContent='copied',()=>$('#copy').textContent='select the text above')};
 }
-function hand(i){if(!sel||!ac)return;voice(sel,degMidi(sel.g,i),ac.currentTime+.005,.85);sel.played++;
+function hand(i){if(!sel||!ac)return;voice(sel,degPitch(sel.g,i),ac.currentTime+.005,.85);sel.played++;
   const b=document.querySelector(`#pads [data-i="${i}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}}
 function report(){
   const c=sel,el=$('#rep');if(!c||!el)return;
@@ -525,7 +566,7 @@ function report(){
   const back=(d.origin==='record'||d.origin==='reply')?`\ncomes back about every ${Math.round(period(d)/60)} min`:'';
   el.textContent=`report ${c.g.name}
 here ${Math.max(0,Math.round(c.age))}s of ${Math.round(c.L)}s · ${c.notes} notes · ${f2(c.notes/steps)} per step
-level ${Math.round(lv)} dBFS · range ${c.hi<0?'none yet':nname(c.lo)+' to '+nname(c.hi)} · played by hand ${c.played}`
+level ${Math.round(lv)} dBFS · range ${c.hi?`${c.lo.label} (${Math.round(c.lo.f)} Hz) to ${c.hi.label} (${Math.round(c.hi.f)} Hz)`:'none yet'} · played by hand ${c.played}`
   +(c.segs?`\nsong ${c.g.form.join(' ')} · ${c.state||'waiting for the bar'} · ${c.loops} times through`:'')
   +(c.g.likes?`\nlikes ${c.g.likes} (${cnt(c.g.likes)} in the room)`:'')+(c.g.shy?` · shy of ${c.g.shy} (${cnt(c.g.shy)} in the room)`:'')+back;
 }

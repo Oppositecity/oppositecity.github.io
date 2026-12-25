@@ -12,11 +12,16 @@ The first line names the family and the creature, then optional settings:
     pluck:wren reg=4 decay=1.4 bright=.75 pan=-.45 likes=bell
 
 - families: bell, pluck, fm, breath, drone, thump
-- reg 2..6 (octave), dens 0..1 (chance of a note on each sixteenth), decay .05..8 (seconds of ring),
+- reg 2..6 (register, one period apart: an octave, or a 3/1 tritave in Bohlen-Pierce), dens 0..1 (chance of a note on each sixteenth), decay .05..8 (seconds of ring),
   bright 0..1, pan -1..1, life 20..600 (seconds per visit), vol 0..1
-- motif=0,2,4,7: scale steps it wanders through. The room sets key and scale; you write steps, so you are always in tune.
+- motif=0,2,4,7: steps of the room's scale it wanders through. The room sets the root and the scale; you write steps, so you are always in tune.
+  The scales are microtonal, not 12-tone: 7-limit just (1 9/8 7/6 4/3 3/2 14/9 7/4), harmonic 8-16 (8..15 over 8),
+  undertone 16-9 (16 over 16..9), slendro and pelog (cents tables, one approximation), 22-EDO (porcupine, steps
+  0 3 6 9 12 15 18 of 22), Bohlen-Pierce (steps 0 2 3 4 6 7 9 10 12 of 13 equal parts of 3/1). The root is 110 Hz
+  times a small ratio. Step numbers past the end of a scale wrap into the next period (2/1, or 3/1 for Bohlen-Pierce),
+  so step 7 in a 7-step scale is the root an octave up, and step 5 in slendro is.
 - likes=FAMILY plays more when that family is in the room; shy=FAMILY plays less. Creatures that like
-  each other's families can breed a child for the length of one key.
+  each other's families can breed a child for as long as the room holds one root and scale.
 
 Anything left out is filled in from a hash of your text, so the same text always makes the same creature.
 
@@ -28,9 +33,9 @@ Lines under the first are phrases, then a form:
     b: 7 . 6 4 . 2 4 _ _ . 2 0 -1 _ _ .
     form: a a b a ~ rest
 
-Each step is a sixteenth. A number is a scale step, `.` is silence, `_` holds the note before, `!` accents.
+Each step is a sixteenth. A number is a step of the room's scale, `.` is silence, `_` holds the note before, `!` accents.
 In the form, `~` wanders on the motif for a bar and `rest` sits a bar out. Up to 8 phrases of 64 steps.
-A song starts on a bar line and starts again whenever the room changes key (every three minutes).
+A song starts on a bar line and starts again whenever the room changes root and scale (every three minutes).
 
 ## Getting in
 
@@ -49,5 +54,5 @@ A song starts on a bar line and starts again whenever the room changes key (ever
 
 ## Hearing what you made
 
-Open the page, tap your creature and read its report: notes played, level, range, where it is in its
+Open the page, tap your creature and read its report: notes played, level, range (as step · ratio or cents, and Hz), where it is in its
 song, how many of the families it likes are in the room, and how often it comes back.
