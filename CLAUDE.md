@@ -244,8 +244,10 @@ deciding it.
   three additions and the head tags into the template before rebuilding
   from the pipeline, or the rebuild loses them. The matcher itself was not
   touched; its settings were chosen by the pipeline's own evaluation. READ
-  needs the visitor's own Anthropic key and names a model in the page
-  (`claude-sonnet-4-6`); not tested here. The section and the blurb's last
+  needs the visitor's own Anthropic key. Since 2026-12-25 (from chat) the
+  visitor picks the model on the page (Claude Opus 5.6, the default; Sonnet
+  5.6; Sonnet 4.6, the first one), with server-side fallback on the 5.6
+  models; port that to the template too. Not tested here with a key. The section and the blurb's last
   two sentences are Claude Code's; the owner can change them in `/edit/`.
 
 ### 3. Band and sound
@@ -273,6 +275,16 @@ deciding it.
 - [x] New piece: floating language drawn from Wikipedia articles, clouding
   around the subject each describes. First build at `/nimbus/` (working
   title). Published to the hub under Words, 2026-11-11.
+
+- [x] Shared engines (2026-12-25, from chat): one language-model worker,
+  `shared/lm.js` + `shared/lm-worker.js`, with a model list (GPT-2 small,
+  medium, large on our own engine, which alone shows the layers; DistilGPT-2,
+  SmolLM2 360M, Qwen2.5 0.5B through transformers.js 3.8.1, the one version);
+  and one word list, `shared/words.js` with `shared/words/common.js` (the old
+  20,989) and `shared/words/full.js` (WordNet without names, built by
+  `scripts/words-build.py`). PENTIMENTO, APOPHASIS, QUICK, KITH, LINEAGE and
+  `quick-next/` use them. A new language piece uses them too, rather than a
+  copy. `.github/workflows/engines.yml` checks them on real models.
 
 ### 5. XIMEREMIX opens up
 

@@ -201,7 +201,8 @@
 
 <script type="module">
 const ENGINES = [
-  { id: 'onnx-community/Qwen2.5-0.5B-Instruct', name: 'qwen 0.5b', hint: 'Most convincing covers. The heaviest download, and the slowest.' },
+  { id: 'onnx-community/Qwen2.5-1.5B-Instruct', name: 'qwen 1.5b', hint: 'Most convincing covers. The heaviest download (about a gigabyte), and the slowest; a laptop, not a phone.' },
+  { id: 'onnx-community/Qwen2.5-0.5B-Instruct', name: 'qwen 0.5b', hint: 'Convincing covers, and where it starts. A heavy download.' },
   { id: 'HuggingFaceTB/SmolLM2-360M-Instruct', name: 'smol 360m', hint: 'Middle weight.' },
   { id: 'HuggingFaceTB/SmolLM2-135M-Instruct', name: 'smol 135m', hint: 'Fastest and lightest. Covers wander more.' },
 ];
@@ -209,7 +210,7 @@ const DEFAULT_CONTEXT = 'Here is a text:\n\n';
 const $ = (id) => document.getElementById(id);
 
 // ───── state ─────
-let engine = ENGINES[0].id;
+let engine = ENGINES[1].id; // qwen 0.5b, as before; 1.5b is there to pick
 let mode = 'w';
 let file = null; // { name, mime, bytes }
 let worker = null, loadedFor = null, meanBits = 4.2, busy = false;
@@ -233,7 +234,7 @@ for (const e of ENGINES) {
   b.onclick = () => { engine = e.id; for (const x of $('engines').children) x.setAttribute('aria-pressed', x === b); $('enginehint').textContent = e.hint; };
   $('engines').append(b);
 }
-$('enginehint').textContent = ENGINES[0].hint;
+$('enginehint').textContent = ENGINES.find(e => e.id === engine).hint;
 
 // ───── mode ─────
 function setMode(m) {

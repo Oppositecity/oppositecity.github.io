@@ -6,9 +6,10 @@ const fs = require('fs'), path = require('path');
 const lm = require(path.join(__dirname, '..', 'shared', 'lm-worker.js'));
 (async () => {
   const [model, nHead, jobFile] = process.argv.slice(2);
-  const buf = fs.readFileSync(model);
+  // read in pieces: GPT-2 large is past the 2 GB a single read can return
+  const fd = fs.openSync(model, 'r'), size = fs.fstatSync(fd).size;
   let off = 0;
-  const stream = new ReadableStream({ pull(c) { if (off >= buf.length) { c.close(); return; } const n = Math.min(1 << 20, buf.length - off); c.enqueue(new Uint8Array(buf.buffer, buf.byteOffset + off, n).slice()); off += n; } });
+  const stream = new ReadableStream({ pull(c) { if (off >= size) { fs.closeSync(fd); c.close(); return; } const n = Math.min(1 << 22, size - off), b = new Uint8Array(n); fs.readSync(fd, b, 0, n, off); c.enqueue(b); off += n; } });
   await lm.loadST(stream.getReader());
   lm.setup(+nHead);
   const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
@@ -16,6 +17,17 @@ const lm = require(path.join(__dirname, '..', 'shared', 'lm-worker.js'));
     const v = JSON.parse(fs.readFileSync(job.vocab, 'utf8')), m = fs.readFileSync(job.merges, 'utf8');
     lm.setupTokenizer(v, m);
     console.log(JSON.stringify({ ids: lm.encode(job.text) }));
+  }
+  // the logit lens: a prompt, then tokens one at a time, as pentimento runs it
+  if (job.lens) {
+    lm.reset();
+    const ids = job.lens, k = job.k || 20, out = [];
+    const rows = (st) => { const V = lm.cfg.V, S = lm.cfg.L + 1, r = [];
+      for (let s = 0; s < S; s++) { const row = st.probs.subarray(s * V, (s + 1) * V), idx = Array.from(row.keys()).sort((a, b) => row[b] - row[a] || a - b).slice(0, k);
+        r.push({ top: idx, ps: idx.map(i => row[i]) }); } return r; };
+    out.push(rows(lm.step(ids.slice(0, job.prompt))));
+    for (const t of ids.slice(job.prompt)) out.push(rows(lm.step([t])));
+    console.log(JSON.stringify({ lens: out, L: lm.cfg.L }));
   }
   for (const r of job.runs || []) {
     if (r.fresh) lm.reset();

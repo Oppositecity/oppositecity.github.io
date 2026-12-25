@@ -1,27 +1,38 @@
 'use strict';
-/* Shared language-model worker for Opposite City pages. No build step.
-   Extracted from pentimento/'s verified GPT-2 engine (forward pass, bf16
-   weights, BPE tokenizer), with three changes for LOOM (loom/BRIEF.md):
-   - the forward pass returns the final hidden state at EVERY position;
-   - there is no logit lens: one unembedding per position asked for;
-   - one KV cache, rewound to the longest common prefix on every call.
-   It reads and writes pentimento's own model cache, so the 548 MB file is
-   fetched once across both pieces.
+/* The one language-model worker for Opposite City pages. No build step.
+   From pentimento/'s verified GPT-2 engine (forward pass, bf16 weights, BPE
+   tokenizer). Two backends behind the same messages:
+   - native: our own GPT-2 forward pass, any size (small, medium, large).
+     It is the only one that can show the model's insides: the logit lens
+     at every layer, and a map of every token from the unembedding.
+   - tjs: transformers.js 3.8.1 (the one version the site uses), for newer
+     small models over WebGPU, or wasm where there is no WebGPU. Fields only.
+   Each model keeps its own cache. GPT-2 small keeps pentimento's old cache
+   name, so nobody downloads it twice.
 
    Load through /shared/lm.js. Messages in:
-     {type:'load', base, persist}
+     {type:'load', kind, base, cache, nHead, mb, persist, map}   native
+     {type:'load', kind:'tjs', repo, dtypes, device}             tjs
      {type:'encode', text, run}
      {type:'field',  ids, run}               field after the last id
      {type:'fields', ids, from, run, chunk}  field after every id from `from`
-   Out: 'status', 'progress', 'ready', 'ids', 'field', 'fields', 'error'.
+     native only, the logit lens (pentimento/):
+     {type:'prompt', text, run}  start over from text: 'tokens', then 'step'
+     {type:'next', token, run}   one more token: 'step'
+     {type:'rewind', pos}        forget everything after position pos
+   Out: 'status', 'progress', 'ready', 'ids', 'field', 'fields', 'tokens',
+   'step', 'error'.
    A field: {at, top:Int32Array, ps:Float32Array, entropy, taken, takenRank,
-   takenP, drawnP}. Entropy and rank are over the whole vocabulary. */
+   takenP, drawnP}. Entropy and rank are over the whole vocabulary.
+   A step: {input, pos, text, probs: Float32Array (L+1) x V, ms}; row 0 is
+   the embedding read through the unembedding, row L the model's answer. */
 
 const LUT = new Float32Array(65536);
 { const u = new Uint32Array(1), f = new Float32Array(u.buffer);
   for (let h = 0; h < 65536; h++) { u[0] = h << 16; LUT[h] = f[0]; } }
 
-let W = null, IDX = null, cfg = null, P = {}, KV = null, pos = 0;
+let W = null, IDX = null, cfg = null, P = {}, KV = null, pos = 0, states = null;
+let TJ = null; // the tjs backend, when loaded: {T, tk, model, V}
 let seq = [], lastReuse = 0;
 let vocab = null, enc = null, ranks = null, bdec = null, benc = null, cache = null;
 const TOPK = 512;
@@ -155,7 +166,9 @@ function gelu(X) { for (let i = 0; i < X.length; i++) { const x = X[i]; X[i] = 0
 
 // Runs tokens through the model from the current position. Returns the final
 // hidden state (after ln_f) at every one of the n positions: n x D.
-function forwardAll(tokens) {
+// With `keep`, also keeps the last position's residual stream after the
+// embedding and after every layer in `states` ((L+1) x D), for the lens.
+function forwardAll(tokens, keep) {
   const { L, D, H, C } = cfg, n = tokens.length, hd = D / H, sc = 1 / Math.sqrt(hd);
   if (pos + n > C) throw new Error('context full (' + C + ' tokens)');
   const X = new Float32Array(n * D);
@@ -163,6 +176,7 @@ function forwardAll(tokens) {
     const eo = P.wte + tokens[t] * D, po = P.wpe + (pos + t) * D;
     for (let i = 0; i < D; i++) X[t * D + i] = LUT[W[eo + i]] + LUT[W[po + i]];
   }
+  if (keep) { states = new Float32Array((L + 1) * D); states.set(X.subarray((n - 1) * D, n * D), 0); }
   const att = new Float32Array(C);
   for (let l = 0; l < L; l++) {
     const p = P.layers[l], kv = KV[l];
@@ -197,6 +211,7 @@ function forwardAll(tokens) {
     const F = mm(M, n, D, 4 * D, p.wfc, p.bfc); gelu(F);
     const P2 = mm(F, n, 4 * D, D, p.wpr, p.bpr);
     for (let i = 0; i < X.length; i++) X[i] += P2[i];
+    if (keep) states.set(X.subarray((n - 1) * D, n * D), (l + 1) * D);
   }
   pos += n; seq.push(...tokens);
   return layerNorm(X, n, D, P.lnfg, P.lnfb);
@@ -278,6 +293,100 @@ function fieldsFor(ids, from, chunk, onChunk) {
   return all;
 }
 
+// Logit lens: ln_f then the tied unembedding, applied to every stage. Returns softmax probs (L+1) x V.
+function lens(states) {
+  const { L, D, V } = cfg, S = L + 1;
+  const hn = layerNorm(states, S, D, P.lnfg, P.lnfb);
+  const probs = new Float32Array(S * V), row = new Float32Array(D);
+  for (let v = 0; v < V; v++) {
+    const base = P.wte + v * D;
+    for (let i = 0; i < D; i++) row[i] = LUT[W[base + i]];
+    for (let s = 0; s < S; s++) {
+      let d = 0; const ho = s * D;
+      for (let i = 0; i < D; i++) d += hn[ho + i] * row[i];
+      probs[s * V + v] = d;
+    }
+  }
+  for (let s = 0; s < S; s++) {
+    const o = s * V; let mx = -Infinity, z = 0;
+    for (let v = 0; v < V; v++) if (probs[o + v] > mx) mx = probs[o + v];
+    for (let v = 0; v < V; v++) { const e = Math.exp(probs[o + v] - mx); probs[o + v] = e; z += e; }
+    for (let v = 0; v < V; v++) probs[o + v] /= z;
+  }
+  return probs;
+}
+
+// A fixed 3D map of every token: the top three principal axes of the unembedding,
+// each rank-equalised so the dense core fills the volume. Order is preserved.
+// The third axis is depth: it is semantic, not a restatement of probability.
+function tokenMap() {
+  const { D, V } = cfg, S = Math.min(6000, V), step = V / S;
+  const X = new Float32Array(S * D), mean = new Float64Array(D);
+  for (let r = 0; r < S; r++) {
+    const base = P.wte + Math.floor(r * step) * D;
+    for (let i = 0; i < D; i++) { const x = LUT[W[base + i]]; X[r * D + i] = x; mean[i] += x; }
+  }
+  for (let i = 0; i < D; i++) mean[i] /= S;
+  for (let r = 0; r < S; r++) for (let i = 0; i < D; i++) X[r * D + i] -= mean[i];
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296) - 0.5;
+  const comps = [];
+  for (let c = 0; c < 3; c++) {
+    let v = new Float64Array(D); for (let i = 0; i < D; i++) v[i] = rnd();
+    const Xv = new Float64Array(S);
+    for (let it = 0; it < 64; it++) {
+      for (const u of comps) { let d = 0; for (let i = 0; i < D; i++) d += v[i] * u[i]; for (let i = 0; i < D; i++) v[i] -= d * u[i]; }
+      for (let r = 0; r < S; r++) { let d = 0; const o = r * D; for (let i = 0; i < D; i++) d += X[o + i] * v[i]; Xv[r] = d; }
+      const nv = new Float64Array(D);
+      for (let r = 0; r < S; r++) { const a = Xv[r], o = r * D; for (let i = 0; i < D; i++) nv[i] += a * X[o + i]; }
+      let nrm = 0; for (let i = 0; i < D; i++) nrm += nv[i] * nv[i]; nrm = Math.sqrt(nrm) || 1;
+      for (let i = 0; i < D; i++) v[i] = nv[i] / nrm;
+    }
+    for (const u of comps) { let d = 0; for (let i = 0; i < D; i++) d += v[i] * u[i]; for (let i = 0; i < D; i++) v[i] -= d * u[i]; }
+    comps.push(v);
+  }
+  const pc = [new Float32Array(V), new Float32Array(V), new Float32Array(V)];
+  for (let t = 0; t < V; t++) {
+    const base = P.wte + t * D; let a = 0, b = 0, c2 = 0;
+    for (let i = 0; i < D; i++) {
+      const x = LUT[W[base + i]] - mean[i];
+      a += x * comps[0][i]; b += x * comps[1][i]; c2 += x * comps[2][i];
+    }
+    pc[0][t] = a; pc[1][t] = b; pc[2][t] = c2;
+  }
+  const map = new Float32Array(3 * V), idx = new Uint32Array(V);
+  for (let c = 0; c < 3; c++) {
+    for (let t = 0; t < V; t++) idx[t] = t;
+    idx.sort((x, y) => pc[c][x] - pc[c][y]);
+    for (let r = 0; r < V; r++) map[idx[r] * 3 + c] = (r + 0.5) / V * 2 - 1;
+  }
+  return map;
+}
+
+// The lens for the last token of `tokens`, run on from the current position.
+function step(tokens) {
+  const t0 = Date.now();
+  forwardAll(tokens, true);
+  const probs = lens(states);
+  return { input: tokens[tokens.length - 1], pos: pos - 1, text: vocab ? decodeSeq(seq) : '', probs, ms: Date.now() - t0 };
+}
+
+// ---- tjs backend: fields from transformers.js, no cache to rewind ----
+async function tjsFields(ids, from, chunk, onChunk) {
+  const { T, model, V } = TJ, n = ids.length;
+  from = Math.max(0, Math.min(from | 0, n - 1));
+  const big = BigInt64Array.from(ids.map(BigInt)), one = BigInt64Array.from(ids.map(() => 1n));
+  const out = await model({ input_ids: new T.Tensor('int64', big, [1, n]), attention_mask: new T.Tensor('int64', one, [1, n]) });
+  const lg = out.logits.data, VV = out.logits.dims[2];
+  if (VV < V) throw new Error('the model gave ' + VV + ' scores for ' + V + ' tokens');
+  const all = []; chunk = Math.max(1, chunk | 0 || 16);
+  for (let t0 = from; t0 < n; t0 += chunk) {
+    const fs = [];
+    for (let t = t0; t < Math.min(n, t0 + chunk); t++) fs.push(fieldOf(lg, t * VV, V, t, t + 1 < n ? ids[t + 1] : -1));
+    all.push(...fs); if (onChunk) onChunk(fs, Math.min(n, t0 + chunk));
+  }
+  return all;
+}
+
 // ---- GPT-2 byte-level BPE ----
 function bytesToUnicode() {
   const bs = [];
@@ -340,7 +449,8 @@ function decodeSeq(ids) { const b = []; for (const id of ids) b.push(...bytesOf(
 
 
 // ---- messages ----
-const CACHE = 'pentimento-gpt2-v1'; // pentimento's own cache: one download for both pieces
+let CACHE = 'pentimento-gpt2-v1'; // set per model by load(); this is GPT-2 small's, shared with pentimento's old cache
+const TJ_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 async function cachedText(url) {
   let c = null; try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) return await hit.text(); } catch (e) {}
   const r = await fetch(url); if (!r.ok) throw new Error('could not fetch ' + url + ' (HTTP ' + r.status + ')');
@@ -348,6 +458,8 @@ async function cachedText(url) {
   return t;
 }
 async function load(m) {
+  if (m.kind === 'tjs') return loadTJ(m);
+  if (m.cache) CACHE = m.cache;
   const cfgJson = JSON.parse(await cachedText(m.base + 'config.json'));
   say({ type: 'status', text: 'reading the tokenizer' });
   setupTokenizer(JSON.parse(await cachedText(m.base + 'vocab.json')), await cachedText(m.base + 'merges.txt'));
@@ -371,41 +483,89 @@ async function load(m) {
       const now = Date.now(); if (now - last < 120 && got < total) return; last = now;
       say({ type: 'progress', got, total });
     });
+    // keep it only where the browser has room for it and some to spare
     let room = true;
-    try { const est = await navigator.storage.estimate(); room = (est.quota - est.usage) > 700e6; } catch (e) {}
+    try { const est = await navigator.storage.estimate(); room = (est.quota - est.usage) > W.byteLength * 1.3; } catch (e) {}
     if (m.persist && room) {
       try { const c = await caches.open(CACHE);
         await c.put('/bf16-index', new Response(JSON.stringify(IDX)));
         await c.put('/bf16-arena', new Response(W.buffer)); } catch (e) {}
     }
   }
-  setup(cfgJson.n_head || 12);
+  setup(m.nHead || cfgJson.n_head || 12);
+  let map = null;
+  if (m.map) { say({ type: 'status', text: 'mapping ' + cfg.V.toLocaleString() + ' tokens' }); map = tokenMap(); }
   const names = new Array(cfg.V); for (let i = 0; i < cfg.V; i++) names[i] = decodeOne(i);
-  say({ type: 'ready', V: cfg.V, C: cfg.C, L: cfg.L, names, cached: fromCache });
+  const bos = enc && enc['<|endoftext|>'] !== undefined ? enc['<|endoftext|>'] : null;
+  say({ type: 'ready', kind: 'native', V: cfg.V, C: cfg.C, L: cfg.L, cfg, map, names, cached: fromCache, lens: true, bos }, map ? [map.buffer] : []);
 }
+async function loadTJ(m) {
+  say({ type: 'status', text: 'starting transformers.js' });
+  const T = await import(TJ_URL);
+  T.env.allowLocalModels = false;
+  T.env.backends.onnx.wasm.numThreads = 1; // phones survive it
+  const files = new Map();
+  const progress_callback = (p) => {
+    if (p.status === 'progress' && p.total) {
+      files.set(p.file, [p.loaded, p.total]);
+      let a = 0, b = 0; for (const [x, y] of files.values()) { a += x; b += y; }
+      say({ type: 'progress', got: a, total: b });
+    }
+  };
+  const gpu = m.device !== 'wasm' && typeof navigator !== 'undefined' && !!navigator.gpu && !!(await navigator.gpu.requestAdapter().catch(() => null));
+  const device = gpu ? 'webgpu' : 'wasm';
+  const tk = await T.AutoTokenizer.from_pretrained(m.repo, { progress_callback });
+  let model = null, dtype = null, err = null;
+  for (const dt of (gpu ? m.dtypes.webgpu : m.dtypes.wasm)) {
+    try { model = await T.AutoModelForCausalLM.from_pretrained(m.repo, { dtype: dt, device, progress_callback }); dtype = dt; break; }
+    catch (e) { err = e; }
+  }
+  if (!model) throw err;
+  const V = tk.model.vocab.length;
+  const names = new Array(V);
+  for (let i = 0; i < V; i++) names[i] = tk.decode([i], { skip_special_tokens: false, clean_up_tokenization_spaces: false });
+  TJ = { T, tk, model, V, device, dtype };
+  // the token a text starts from: the model's own beginning, or its end-of-text
+  const st = tk.bos_token || tk.eos_token, bos = st != null && tk.model.tokens_to_ids ? (tk.model.tokens_to_ids.get(st) ?? null) : null;
+  say({ type: 'ready', kind: 'tjs', V, C: m.C || 2048, L: 0, names, cached: false, lens: false, device, dtype, bos });
+}
+function noLens() { if (TJ) throw new Error('this model shows no layers; pick a GPT-2'); }
 function ship(f) { return { at: f.at, top: f.top, ps: f.ps, entropy: f.entropy, taken: f.taken, takenRank: f.takenRank, takenP: f.takenP, drawnP: f.drawnP, total: f.total }; }
+function sendFields(run, of, t0) {
+  return (fs, upto) => {
+    const out = fs.map(ship), tr = [];
+    out.forEach(f => tr.push(f.top.buffer, f.ps.buffer));
+    say({ type: 'fields', run, fields: out, upto, of, ms: Date.now() - t0 }, tr);
+  };
+}
 if (HAS_SELF) self.onmessage = async (e) => {
   const m = e.data;
   try {
     if (m.type === 'load') await load(m);
-    else if (m.type === 'encode') say({ type: 'ids', run: m.run, ids: encode(m.text) });
+    else if (m.type === 'encode') say({ type: 'ids', run: m.run, ids: TJ ? Array.from(TJ.tk.encode(m.text, { add_special_tokens: false })) : encode(m.text) });
     else if (m.type === 'field') {
-      const ids = m.ids; const f = fieldsFor(ids, ids.length - 1, 64)[0];
+      const ids = m.ids, f = (TJ ? await tjsFields(ids, ids.length - 1, 1) : fieldsFor(ids, ids.length - 1, 64))[0];
       say({ type: 'field', run: m.run, field: ship(f) }, [f.top.buffer, f.ps.buffer]);
     }
     else if (m.type === 'fields') {
-      const t0 = Date.now();
-      fieldsFor(m.ids, m.from || 0, m.chunk || 8, (fs, upto) => {
-        const out = fs.map(ship), tr = [];
-        out.forEach(f => tr.push(f.top.buffer, f.ps.buffer));
-        say({ type: 'fields', run: m.run, fields: out, upto, of: m.ids.length, ms: Date.now() - t0 }, tr);
-      });
+      const send = sendFields(m.run, m.ids.length, Date.now());
+      if (TJ) await tjsFields(m.ids, m.from || 0, m.chunk || 8, send);
+      else fieldsFor(m.ids, m.from || 0, m.chunk || 8, send);
     }
+    else if (m.type === 'prompt') {
+      noLens(); reset();
+      const ids = encode(m.text); if (!ids.length) throw new Error('the prompt is empty');
+      say({ type: 'tokens', ids, run: m.run });
+      const r = step(ids); say(Object.assign({ type: 'step', run: m.run }, r), [r.probs.buffer]);
+    }
+    else if (m.type === 'next') { noLens(); const r = step([m.token]); say(Object.assign({ type: 'step', run: m.run }, r), [r.probs.buffer]); }
+    else if (m.type === 'rewind') { noLens(); const n = Math.max(1, Math.min(pos, m.pos | 0)); pos = n; seq.length = n; }
   } catch (err) { say({ type: 'error', run: m.run, text: String(err && err.message || err) }); }
 };
 
 // For checks outside a browser (scripts/lm-check.py runs this file in Node).
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   loadST, setup, reset, forwardAll, unembed, fieldOf, fieldsFor, setupTokenizer, encode, decodeOne,
+  lens, step, tokenMap, get states() { return states; },
   get cfg() { return cfg; }, get pos() { return pos; }, get seq() { return seq; }, get lastReuse() { return lastReuse; }
 };

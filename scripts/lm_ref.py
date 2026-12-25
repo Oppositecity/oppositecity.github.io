@@ -45,10 +45,12 @@ class GPT2:
         v = ((x - m) ** 2).mean(-1, keepdims=True)
         return (x - m) / np.sqrt(v + 1e-5) * g + b
 
-    def logits(self, ids):
+    def logits(self, ids, keep=None):
         w, D, H = self.w, self.D, self.H
         n, hd = len(ids), D // H
         x = w['wte.weight'][ids] + w['wpe.weight'][:n]
+        if keep is not None:
+            keep.append(x[-1].copy())
         mask = np.triu(np.full((n, n), -np.inf), 1)
         for l in range(self.L):
             p = 'h.%d.' % l
@@ -67,6 +69,8 @@ class GPT2:
             f = m @ w[p + 'mlp.c_fc.weight'] + w[p + 'mlp.c_fc.bias']
             f = 0.5 * f * (1 + np.tanh(np.sqrt(2 / np.pi) * (f + 0.044715 * f ** 3)))
             x = x + f @ w[p + 'mlp.c_proj.weight'] + w[p + 'mlp.c_proj.bias']
+            if keep is not None:
+                keep.append(x[-1].copy())
         x = self.ln(x, w['ln_f.weight'], w['ln_f.bias'])
         return x @ w['wte.weight'].T
 
@@ -89,3 +93,14 @@ def field(logit_row, taken=-1, k=512):
 def fields(model, ids, k=512):
     lg = model.logits(ids)
     return [field(lg[t], ids[t + 1] if t + 1 < len(ids) else -1, k) for t in range(len(ids))]
+
+
+def lens(model, ids):
+    """The logit lens at the last position: softmax(ln_f(state) @ wte.T) for
+    the embedding and every layer's output, (L+1) x V."""
+    keep = []
+    model.logits(ids, keep)
+    w = model.w
+    S = model.ln(np.array(keep), w['ln_f.weight'], w['ln_f.bias']) @ w['wte.weight'].T
+    S = np.exp(S - S.max(-1, keepdims=True))
+    return S / S.sum(-1, keepdims=True)

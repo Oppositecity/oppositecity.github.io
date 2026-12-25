@@ -110,6 +110,25 @@ def check(model, n_head, ids, branch_at, branch_tail, k=20):
     return out
 
 
+def check_lens(model, n_head, ids, prompt, k=10):
+    """pentimento's view: the lens after a prompt, then after each token added."""
+    ref = lm_ref.GPT2(model, n_head)
+    out = node(model, n_head, {'lens': ids, 'prompt': prompt, 'k': k})[0]
+    worst = 0.0
+    for i, layers in enumerate(out['lens']):
+        want = lm_ref.lens(ref, ids[:prompt + i])
+        for l, row in enumerate(layers):
+            w = want[l]
+            for t, p in zip(row['top'], row['ps']):
+                worst = max(worst, abs(p - w[t]))
+            best = sorted(range(len(w)), key=lambda v: (-w[v], v))[:3]
+            if row['top'][:3] != best and any(abs(w[a] - w[b]) > 1e-4 for a, b in zip(row['top'][:3], best)):
+                bad('lens step %d layer %d: top %s vs %s' % (i, l, row['top'][:3], best))
+    if worst > 1e-4:
+        bad('lens: chances differ by up to %.2g' % worst)
+    print('lens: %d steps x %d layers, chances agree to %.1e' % (len(out['lens']), out['L'] + 1, worst))
+
+
 def main():
     if '--full' not in sys.argv:
         d = tempfile.mkdtemp()
@@ -118,16 +137,21 @@ def main():
         r = np.random.default_rng(1)
         ids = r.integers(0, 301, 23).tolist()
         check(m, 4, ids, 9, r.integers(0, 301, 6).tolist(), k=40)
+        check_lens(m, 4, ids[:12], 8)
     else:
-        base = 'https://huggingface.co/openai-community/gpt2/resolve/main/'
+        name = sys.argv[sys.argv.index('--model') + 1] if '--model' in sys.argv else 'gpt2'
+        heads = {'gpt2': 12, 'gpt2-medium': 16, 'gpt2-large': 20}[name]
+        base = 'https://huggingface.co/openai-community/%s/resolve/main/' % name
         d = os.environ.get('LM_CACHE', tempfile.mkdtemp())
+        if name != 'gpt2':
+            d = os.path.join(d, name)
         os.makedirs(d, exist_ok=True)
         for f in ('model.safetensors', 'vocab.json', 'merges.txt'):
             p = os.path.join(d, f)
             if not os.path.exists(p):
                 print('fetching', f); urllib.request.urlretrieve(base + f, p)
         text = 'The old man looked out at the sea, and the sea looked back.'
-        got = node(os.path.join(d, 'model.safetensors'), 12, {'text': text, 'vocab': os.path.join(d, 'vocab.json'), 'merges': os.path.join(d, 'merges.txt')})
+        got = node(os.path.join(d, 'model.safetensors'), heads, {'text': text, 'vocab': os.path.join(d, 'vocab.json'), 'merges': os.path.join(d, 'merges.txt')})
         ids = got[0]['ids']
         import tiktoken
         want = tiktoken.get_encoding('gpt2').encode(text)
@@ -136,7 +160,8 @@ def main():
         else:
             print('tokenizer agrees with tiktoken on %d tokens' % len(ids))
         ids = [50256] + ids
-        check(os.path.join(d, 'model.safetensors'), 12, ids, 8, [262, 6766], k=20)
+        check(os.path.join(d, 'model.safetensors'), heads, ids, 8, [262, 6766], k=20)
+        check_lens(os.path.join(d, 'model.safetensors'), heads, ids[:10], 7)
     print('lm-check:', 'FAILED' if fails else 'passed')
     sys.exit(1 if fails else 0)
 
