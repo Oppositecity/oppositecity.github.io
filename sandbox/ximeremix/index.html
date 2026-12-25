@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!--
+TUNING (sandbox, 2026-12-25)
+  system:    31-EDO. The pitch control moves the take in steps of 2^(1/31).
+  root:      the take itself (0 steps = the take as recorded, at its own pitch;
+             there is no fixed root Hz, the strings follow the take).
+  step size: 1200/31 = 38.71 cents. Range -62..+62 steps = two octaves each way.
+  why:       31-EDO holds the small ratios a field-recorded guitar rings with
+             close: 10 steps = 387.1c (5/4 is 386.3c), 18 = 696.8c (3/2 is
+             702.0c), 25 = 967.7c (7/4 is 968.8c), 6 = 232.3c (8/7 is 231.2c).
+             The readout names the ratio whenever a step lands within 6 cents
+             (the 31-EDO fifth is 5.2c flat, so 6 keeps 3/2 and 4/3 named).
+             The sympathetic strings are still tuned to the take's own
+             strongest pitches, untouched.
+  This deliberately departs from 12-TET (the old control moved in semitones)
+  at the owner's ask.
+-->
 <html lang="en">
 <head>
 <meta name="robots" content="noindex">
@@ -458,9 +474,24 @@ const P = { sp:1, pt:0, rv:0, lk:1, tn:0,     // tape: speed (negative = backwar
 const DEF = Object.assign({}, P);
 
 const pc = v => Math.round(v*100) + "%";
+/* pitch moves in 31-EDO steps (38.7 cents each), not semitones. the readout is
+   cents, plus the small whole-number ratio the step lands on, when one is within
+   6 cents: +10 steps reads "+387c ≈ 5/4" */
+const EDO = 31;
+const ptRate = () => Math.pow(2, P.pt/EDO);
+const ptFmt = v => {
+  const c = v*1200/EDO, s = v > 0 ? "+" : v < 0 ? "−" : "";
+  let best = null;
+  for(let n=1;n<=16;n++) for(let d=1;d<=16;d++){
+    let a = n, b = d; for(let g=b; g; ){ const t = a % g; a = g; g = t; } if(a !== 1) continue;   // reduced only
+    const e = Math.abs(1200*Math.log2(n/d) - c);
+    if(e <= 6 && (!best || n + d < best.n + best.d)) best = { n, d };
+  }
+  return s + Math.abs(Math.round(c)) + "c" + (best && v ? " ≈ " + best.n + "/" + best.d : "");
+};
 const DEFS = [
   { k:"sp", tab:"tape",  label:"speed",   lo:-4,   hi:4,   c:"speed", fmt:v => "×" + v.toFixed(2).replace("-","−") },
-  { k:"pt", tab:"tape",  label:"pitch",   lo:-24,  hi:24,  c:"lin", step:1, fmt:v => (v>0?"+":v<0?"−":"") + Math.abs(v) + " st" },
+  { k:"pt", tab:"tape",  label:"pitch",   lo:-EDO*2, hi:EDO*2, c:"lin", step:1, big:EDO, wide:"13ch", fmt:ptFmt },
   { k:"rv", tab:"tape",  label:"flip",    lo:0,    hi:1,   c:"lin", fmt:pc },
   { k:"tn", tab:"tape",  label:"tone",    lo:-1,   hi:1,   c:"lin", fmt:v => Math.abs(v) < 0.03 ? "open" : (v < 0 ? "dark " : "thin ") + pc(Math.abs(v)) },
   { k:"st", tab:"tape",  label:"stretch", lo:1,    hi:64,  c:"log", fmt:v => v < 1.005 ? "none" : "×" + v.toFixed(v < 10 ? 1 : 0) },
@@ -600,7 +631,7 @@ function sync(){
   if(P.fz > 0.001 && !fzp.length && buf && !clean){ fzp.push(Math.round(headNow()*100)/100); }
   syncFreeze();
   fzBus.gain.setTargetAtTime(P.fz*P.fz*1.4, t, 0.08);
-  const fr = Math.pow(2, P.pt/12);
+  const fr = ptRate();
   for(const l of fzLayers) if(l.s) l.s.playbackRate.setTargetAtTime(fr, t, 0.05);
   const fb = P.ss > 0.001 ? 0.88 + 0.115*P.sr : 0;
   strIn.gain.setTargetAtTime(P.ss*1.1*Math.sqrt(1 - fb*fb + 0.0001), t, 0.05);
@@ -669,7 +700,7 @@ function advance(dp){
 
 function grainStep(t, iv){
   const sp = P.sp;
-  let rate = Math.pow(2, P.pt/12);
+  let rate = ptRate();
   if(P.lk) rate *= Math.abs(sp);
   if(!(P.lk && Math.abs(sp) < 0.02)){
     rate = Math.max(0.02, Math.min(16, rate));
@@ -693,7 +724,7 @@ function activeSlices(){
    thin all the way up leaves the strongest hits, never silence. */
 const thinP = q => P.th < 0.005 ? 0 : Math.max(0, Math.min(1, (P.th*0.9 - q)/0.08 + 0.5));
 function sliceRate(){
-  let rate = Math.pow(2, P.pt/12);
+  let rate = ptRate();
   if(P.lk) rate *= Math.abs(P.sp);
   return rate;
 }
@@ -887,7 +918,7 @@ function syncFreeze(){
     freezeBuffer(p).then(b => {
       if(!b || l.dead || l.b0 !== buf){ fzLayers = fzLayers.filter(x => x !== l); return; }
       const t0 = ac.currentTime;
-      const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = Math.pow(2, P.pt/12);
+      const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = ptRate();
       const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, t0, 0.8);
       s.connect(g); g.connect(fzBus); s.start(t0, Math.random()*b.duration);
       s.onended = () => { try{ g.disconnect(); }catch(_){} fzLayers = fzLayers.filter(x => x !== l); };
@@ -1300,6 +1331,7 @@ const sliders = [];
 function mkSlider(d){
   const row = el("div","row"), l = el("span","l",d.label), v = el("span","v"), bar = el("div","bar"), fill = el("div","fill");
   bar.append(fill); row.append(l, v, bar);
+  if(d.wide){ v.style.width = d.wide; v.style.whiteSpace = "nowrap"; }   // pitch reads "+387c ≈ 5/4": room for cents and a ratio
   d.upd = () => {
     const f = Math.min(1, Math.max(0, toF(d, P[d.k])));
     if(d.c === "speed" || d.c === "bip"){ const a = Math.min(f, .5), b = Math.max(f, .5); fill.style.left = a*100 + "%"; fill.style.width = (b-a)*100 + "%"; }
@@ -1320,7 +1352,7 @@ function mkSlider(d){
     if(!dir) return;
     e.preventDefault(); handoff();
     const now = performance.now(); if(now - lastNudge > 800) remember(); lastNudge = now;
-    if(d.step) P[d.k] = Math.max(d.lo, Math.min(d.hi, P[d.k] + dir*d.step*(e.shiftKey ? 12 : 1)));
+    if(d.step) P[d.k] = Math.max(d.lo, Math.min(d.hi, P[d.k] + dir*d.step*(e.shiftKey ? (d.big || 10) : 1)));
     else P[d.k] = fromF(d, Math.min(1, Math.max(0, toF(d, P[d.k]) + dir*(e.shiftKey ? 0.1 : 0.01))), true);
     d.upd(); changed(); words();
   });
@@ -1490,6 +1522,7 @@ function applyParams(q){
   Object.assign(P, DEF);
   undoStack.length = 0;
   for(const k of KEYS) if(q.has(k)){ const v = parseFloat(q.get(k)); if(isFinite(v)) P[k] = v; }
+  P.pt = Math.max(-EDO*2, Math.min(EDO*2, Math.round(P.pt)));   // 31-EDO steps; an old semitone link still opens, just as steps
   P.md = P.md ? 1 : 0; P.lk = P.lk ? 1 : 0; P.tm = P.tm ? 1 : 0; P.ai = P.ai ? 1 : 0;
   fzp = (q.get("fp") || "").split("_").map(parseFloat).filter(x => isFinite(x) && x >= 0).slice(-FZ_MAX);
   pending = { la:q.has("la") ? parseFloat(q.get("la")) : null, lb:q.has("lb") ? parseFloat(q.get("lb")) : null, lo:q.has("lo") ? q.get("lo") !== "0" : (q.has("la") && q.has("lb")) };
