@@ -35,4 +35,4 @@ for(let lv=1;lv<=9;lv++){const st={n:0,tall:0,max:0,min:99,fork:0,bends:0,C:0,na
  }
  stats[lv]={tall:(st.tall/st.n).toFixed(1)+' ('+st.min.toFixed(1)+'-'+st.max.toFixed(1)+')',squeezes:(st.sq/st.n).toFixed(1),corridors:(st.C/st.n).toFixed(2),fork:(st.fork/st.n).toFixed(2),jogs:(st.bends/st.n).toFixed(2),pin:(st.pin/st.n).toFixed(2),dark:(st.dark/st.n).toFixed(2),listen:(st.listen/st.n).toFixed(2),narrowest:st.narrow.toFixed(1)}}
 console.table(stats);console.log('failures',bad,fails);if(bad)process.exitCode=1;
-const D=G.gen('K7QF-3');G.build(D,D.good??0);D.card=D.card.replace('%TALL%',(G.H.L-.62).toFixed(1));console.log(D.card);
+const D=G.gen('okafor-3');G.build(D,D.good??0);D.card=D.card.replace('%TALL%',(G.H.L-.62).toFixed(1));console.log(D.card);
