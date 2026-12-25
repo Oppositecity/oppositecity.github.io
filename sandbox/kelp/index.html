@@ -1,4 +1,25 @@
 <!DOCTYPE html>
+<!--
+TUNING (sandbox, 2026-12-25)
+This deliberately departs from 12-TET at the owner's ask (Opposite City Sound Guideline, 2026-11-27).
+System: each bed (each water) has its own tuning; strands inside a bed play different subsets of it.
+  SHALLOWS  slendro (one approximation; ensembles vary): 0 240 480 720 960 cents, period 2/1.
+            Step 240 c. Strands 2 and 4 play the four-tone subset 0 240 720 960.
+  CANOPY    7-limit just intonation, period 2/1. Uneven steps (e.g. 9/8 = 204 c, 16/15 = 112 c, 21/20 = 84 c).
+            Strands: 1 9/8 5/4 7/5 3/2 5/3 15/8 ; 1 9/8 5/4 3/2 5/3 ; 1 9/8 5/4 4/3 3/2 5/3 7/4.
+  HOLDFAST  pelog (one approximation; ensembles vary): 0 120 270 540 670 785 950 cents, period 2/1.
+            Uneven steps 115-270 c. Strands play all seven, pathet bem (0 120 270 670 785)
+            or pathet barang (120 270 670 785 950).
+  STORM     Bohlen-Pierce, 13 equal steps of the tritave 3/1: step 146.3 c, period 3/1 (1902 c).
+            Strands play the lambda mode (steps 0 2 3 4 6 7 9 10 12) and two of its rotations,
+            plus the odd chord 0 4 6 10 (~ 1, 7/5, 5/3, 7/3). Strand registers move by tritaves (0 1 0 1 1 1 1).
+Root: harmonics 5-9 of 27.5 Hz (137.5 165 192.5 220 247.5 Hz, the same span the old C..B key picker covered);
+      default harmonic 8 = 220 Hz (the old default A). Shown in Hz.
+freq = root Hz x 2^(bed register) x scale ratio x period^(wrap).
+Why it fits: KELP is struck and percussive, and the guideline names slendro and pelog for struck pieces;
+each bed is a different water, so each gets its own tuning: warm gamelan shallows, bright just canopy,
+dark pelog holdfast, and the storm leaves the octave altogether for the tritave.
+-->
 <html lang="en">
 <head>
 <meta name="robots" content="noindex">
@@ -190,7 +211,7 @@
       <span class="pick" id="pickBed"></span></div>
     <div class="row"><span class="key">voice</span>
       <span class="pick" id="pickVoice"></span></div>
-    <div class="row"><span class="key">key</span>
+    <div class="row"><span class="key">root hz</span>
       <span class="pick" id="pickRoot"></span></div>
 
     <div class="row"><span class="key">density</span>
@@ -240,46 +261,63 @@ const PAL = {
   midTip:   "#1a5257"
 };
 
-/* ---------- musical material ---------- */
-const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+/* ---------- musical material ----------
+   Not 12-TET (see the TUNING note at the top of the file). Every scale is a list
+   of ratios above the strand's root, inside one period of its bed. */
+const fromCents  = list => list.map(c => Math.pow(2, c/1200));
+const fromRatios = list => list.map(r => { const [a,b] = r.split("/").map(Number); return a/(b||1); });
+const fromBP     = steps => steps.map(k => Math.pow(3, k/13));   // Bohlen-Pierce: 13 steps of 3/1
 
 const SCALES = {
-  minorPent:  [0,3,5,7,10],
-  majorPent:  [0,2,4,7,9],
-  dorian:     [0,2,3,5,7,9,10],
-  lydian:     [0,2,4,6,7,9,11],
-  mixolydian: [0,2,4,5,7,9,10],
-  aeolian:    [0,2,3,5,7,8,10],
-  blues:      [0,3,5,6,7,10],
-  harmMinor:  [0,2,3,5,7,8,11],
-  phrygian:   [0,1,3,5,7,8,10],
-  wholeTone:  [0,2,4,6,8,10]
+  // slendro, one approximation (gamelan ensembles vary)
+  slendro:     fromCents([0,240,480,720,960]),
+  slendroFour: fromCents([0,240,720,960]),
+  // 7-limit just intonation
+  jiLydian7:   fromRatios(["1","9/8","5/4","7/5","3/2","5/3","15/8"]),
+  jiPent5:     fromRatios(["1","9/8","5/4","3/2","5/3"]),
+  jiMixo7:     fromRatios(["1","9/8","5/4","4/3","3/2","5/3","7/4"]),
+  // pelog, one approximation (gamelan ensembles vary)
+  pelog:       fromCents([0,120,270,540,670,785,950]),
+  pelogBem:    fromCents([0,120,270,670,785]),
+  pelogBarang: fromCents([120,270,670,785,950]),
+  // Bohlen-Pierce
+  bpLambda:    fromBP([0,2,3,4,6,7,9,10,12]),
+  bpLambda2:   fromBP([0,1,2,4,5,7,8,10,11]),
+  bpLambda4:   fromBP([0,2,3,5,6,8,9,11,12]),
+  bpOdd:       fromBP([0,4,6,10])
 };
+
+/* root: harmonics of 27.5 Hz. h8 = 220 Hz in the middle register (baseOct 3). */
+const ROOT_FUND = 27.5;
+const ROOT_HARMONICS = [5,6,7,8,9];   // 137.5 165 192.5 220 247.5 Hz, the old C..B span
+const fmtHz = hz => (Math.round(hz*10)/10).toString();
 
 /* Beds: each is a different water, a different tuning of the whole forest. */
 const BEDS = {
   SHALLOWS: {
-    label:"SHALLOWS",
+    label:"SHALLOWS", tuning:"slendro", rep:2,
     octaves:[0,0,1,1,1,2,2],
-    scales:["majorPent","majorPent","minorPent","majorPent","minorPent","majorPent","majorPent"],
+    scales:["slendro","slendro","slendroFour","slendro","slendroFour","slendro","slendro"],
     w:2.6, z:0.55, period:[2.4,3.6], baseOct:3, cascade:[3,5], decayScale:1
   },
   CANOPY: {
-    label:"CANOPY",
+    label:"CANOPY", tuning:"7-limit just", rep:2,
     octaves:[0,1,1,1,2,2,3],
-    scales:["lydian","majorPent","lydian","mixolydian","lydian","majorPent","lydian"],
+    scales:["jiLydian7","jiPent5","jiLydian7","jiMixo7","jiLydian7","jiPent5","jiLydian7"],
     w:1.9, z:0.62, period:[3.4,5.2], baseOct:3, cascade:[4,7], decayScale:1.35
   },
   HOLDFAST: {
-    label:"HOLDFAST",
+    label:"HOLDFAST", tuning:"pelog", rep:2,
     octaves:[-1,-1,0,0,0,1,1],
-    scales:["dorian","aeolian","dorian","minorPent","dorian","aeolian","minorPent"],
+    scales:["pelog","pelogBem","pelog","pelogBarang","pelog","pelogBem","pelogBarang"],
     w:1.1, z:0.78, period:[5.5,8.5], baseOct:2, cascade:[3,5], decayScale:1.7
   },
   STORM: {
-    label:"STORM",
-    octaves:[0,1,0,2,1,2,3],
-    scales:["blues","harmMinor","phrygian","blues","harmMinor","wholeTone","phrygian"],
+    label:"STORM", tuning:"Bohlen-Pierce", rep:3,
+    // registers in tritaves (3/1), not octaves. The old octave registers 0,1,0,2,1,2,3 would put
+    // the top strand near 6 kHz once the scale spans a whole tritave, so the upper strands share one tritave.
+    octaves:[0,1,0,1,1,1,1],
+    scales:["bpLambda","bpLambda2","bpLambda4","bpLambda","bpLambda2","bpOdd","bpLambda4"],
     w:3.6, z:0.42, period:[1.5,2.6], baseOct:3, cascade:[4,8], decayScale:.8
   }
 };
@@ -291,7 +329,7 @@ const VOICES = ["MARIMBA","KALIMBA","WOODBLOCK","VIBES","XYLO","CHIME"];
 const S = {
   bed:"SHALLOWS",
   voice:"MARIMBA",
-  root:9,            // A
+  root:8,            // harmonic 8 of 27.5 Hz = 220 Hz
   density:0.55,
   current:0.45,
   turb:0.3,
@@ -492,14 +530,15 @@ function scheduleCascade(st, strength){
   const start = Math.floor(Math.random()*scale.length);
   const t0 = AC ? AC.currentTime + 0.02 : 0;
   const step = 0.052 + (1-S.density)*0.075 + Math.random()*0.03*(1+S.turb);
-  const baseMidi = 12*(bed.baseOct + bed.octaves[st.i] + 1) + S.root;
+  // root Hz, moved by the bed's base octave, then by this strand's register in the bed's period
+  const rootHz   = ROOT_FUND * S.root * Math.pow(2, bed.baseOct - 3);
+  const strandHz = rootHz * Math.pow(bed.rep, bed.octaves[st.i]);
 
   for(let k=0;k<n;k++){
     const idx = start + (up? k : -k);
     const oct = Math.floor(idx/scale.length);
     const deg = ((idx % scale.length)+scale.length)%scale.length;
-    const midi = baseMidi + scale[deg] + 12*oct;
-    const freq = 440*Math.pow(2,(midi-69)/12);
+    const freq = strandHz * scale[deg] * Math.pow(bed.rep, oct);
     const amp = (0.28 + 0.38*strength) * (1 - k/(n+2));
     if(AC) strike(freq, t0 + k*step, amp*0.9, S.voice, bed.decayScale);
   }
@@ -850,13 +889,13 @@ function buildPicker(hostId, items, getActive, onPick){
   });
 }
 
-buildPicker("pickBed", BED_ORDER.map(k=>({label:k, value:k})),
+buildPicker("pickBed", BED_ORDER.map(k=>({label:k+" \u00b7 "+BEDS[k].tuning, value:k})),
   ()=>S.bed, v=>{ S.bed=v; buildStrands(); });
 
 buildPicker("pickVoice", VOICES.map(v=>({label:v, value:v})),
   ()=>S.voice, v=>{ S.voice=v; });
 
-buildPicker("pickRoot", NOTE_NAMES.map((n,i)=>({label:n, value:i})),
+buildPicker("pickRoot", ROOT_HARMONICS.map(h=>({label:fmtHz(ROOT_FUND*h), value:h})),
   ()=>S.root, v=>{ S.root=v; });
 
 /* transport */
