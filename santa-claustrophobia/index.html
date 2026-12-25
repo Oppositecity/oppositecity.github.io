@@ -26,11 +26,15 @@
   word (2026-12-24, "more merry"), holly green marks what you can press (the
   card and the buttons), and each present is a coloured bulb, an empty ring
   once it is lost. Each chimney is named for a family; the name is its seed.
+  The roof card has no box, at the owner's word (2026-12-24): festive lettering
+  (Mountains of Christmas, Apache 2.0) straight on the picture, the family name
+  striped in white and the green that means "press". The picture dims behind it.
   Since 2026-12-24 every chimney is generated from a code (four letters and
   a level, shown on the roof card, the status line and the address), from rules
   that keep it passable. See gen() below.
 -->
-<style>@font-face{font-family:Gaegu;font-weight:700;src:url(gaegu-700.woff2) format("woff2");font-display:swap}</style>
+<style>@font-face{font-family:"Mountains of Christmas";font-weight:700;src:url(mountains-of-christmas-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Gaegu;font-weight:700;src:url(gaegu-700.woff2) format("woff2");font-display:swap}</style>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -44,8 +48,13 @@ body{font:16px/1.4 "Courier Prime","Courier New",monospace;-webkit-user-select:n
 #corner{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(4px + env(safe-area-inset-top));display:flex}
 #corner button,#corner button[aria-pressed=true]{background:none;border:0;color:#d8d8d8;font-size:14px;min-height:44px;padding:6px 10px;text-shadow:0 0 3px #000,0 0 8px #000}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#letter{position:fixed;left:50%;top:44%;width:min(340px,88vw);transform:translate(-50%,-50%);background:#000;color:#fff;border:2px solid #5cf08a;text-align:left;text-shadow:none;font:16px/1.5 "Courier Prime","Courier New",monospace;padding:16px 18px;white-space:pre-line}
-#letter::first-line{font-weight:700;font-size:22px;color:#5cf08a}
+#letter{position:fixed;left:50%;top:44%;width:min(560px,94vw);transform:translate(-50%,-50%);background:none;border:0;padding:0;color:#fff;text-align:center;font:700 clamp(20px,5.6vw,26px)/1.32 "Mountains of Christmas","Courier Prime",cursive;text-shadow:0 2px 0 #06122b,0 0 6px #06122b,0 0 16px #06122b;text-wrap:balance}
+#letter span{display:block}
+#letter .bulb{display:inline}
+#letter .fam{font-size:1.5em;line-height:1}
+#letter .fam b{display:block;font-size:min(3.1em,calc(88vw / var(--n) * 2.15),150px);line-height:1.02;padding:.04em .06em .34em;margin-bottom:-.24em;text-shadow:none;color:transparent;background:repeating-linear-gradient(-52deg,#fff 0 .13em,#2fd46a .13em .26em);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 0 #06122b) drop-shadow(0 0 10px #06122b)}
+#letter .facts{margin-top:.7em}
+body.card #view{opacity:.27}
 .bulb{font-size:1.15em;letter-spacing:.12em}
 #plan{top:104px}
 #cue{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;pointer-events:none}
@@ -628,7 +637,7 @@ function ahead(){for(let s=S.d+.24;s<S.d+2.3;s+=.02){const a=H.Wx(s)*H.Wz(s);if(
 
 function roof(code){const D=gen(code);S.code=D.code;build(D,D.good??0);D.tall=H.L-.62;D.card=D.card.replace('%TALL%',D.tall.toFixed(1)).replace('%BULBS%',bulbs(D.gifts.length,D.gifts.length));S.bagk=S.below?1:0;S.br=1-(D.good??1);build(D,S.br);Object.assign(S,{mode:'roof',k:0,yaw:0,pit:-.42,ty:0,tp:-.42,hold:0,climb:0,lamp:1,lampT:1,fade:1,gifts:[...D.gifts],lost:[],air:1,panic:.1,out:0,lung:.5,pose:0,dn:[0,0],arm:[0,0],turn:0,tt:0,fire:1,smoke:0,ghost:0,letter:1,peer:0,heave:0,hv:0,wait:0});
   try{const u=new URLSearchParams(location.search);u.set('c',D.code);history.replaceState(null,'',location.pathname+'?'+u)}catch(e){}
-  upProfile();ui();tell((S.house>1?(['','','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'][S.house]||S.house+'th')+' chimney of the night. ':'')+'Tap the card to tuck it in your coat.',99)}
+  upProfile();ui();tell((S.house>1?(['','','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'][S.house]||S.house+'th')+' chimney of the night. ':'')+'Tap to tuck this in your coat.',99)}
 function enter(){Object.assign(S,{mode:'down',hold:0,d:.17,v:0,sack:3,sackv:0,in:0,stuck:0,tp:-.16,ty:0,chosen:0,lis:0,noise:0,free:0,tug:0,jam:0,fade:.7,stuckHint:0,heard:0});S.taut=0;if(S.below)Object.assign(S,{in:1,sack:-2.08,slk:0,burn:0});S.h[0][1]=.02;S.h[1][1]=-.03;S.h.forEach(h=>h.w=null);
   S.pin=0;S.tight=0;for(const k of['pin','fork','dead','dark','back','other','lis','thr'])delete once[k];ui();
   if(S.house===1)tell('Hold to breathe out and slide. Let go to breathe in and wedge.',7);else if(H.F)tell('This chimney splits in two on the way down. Only one side reaches the fireplace.',7)}
@@ -824,7 +833,7 @@ function next(eat,again){S.steady=eat;S.extra+=eat?.6:0;S.house++;roof(again?S.c
 
 // ---------- controls and the plan your boots draw ----------
 const show=(i,v)=>{$(i).hidden=!v};
-function ui(){const d=S.mode==='down'&&S.help;show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);if(S.letter)$('letter').innerHTML=H.D.card;show('rows',d);show('order',S.mode==='roof'&&S.help&&!S.letter);$('me1').setAttribute('aria-pressed',!S.below);$('bag1').setAttribute('aria-pressed',!!S.below);show('plan',d);show('end',S.help&&(S.mode==='land'||S.mode==='done'));
+function ui(){const d=S.mode==='down'&&S.help;show('title',S.mode==='title');show('letter',S.mode==='roof'&&S.letter);{const on=S.mode==='roof'&&!!S.letter;document.body.classList.toggle('card',on);if(on){const [a,...b]=H.D.card.split('\n'),m=/^The (.+) chimney$/.exec(a),n=m?m[1]:a;$('letter').innerHTML='<span class="fam" style="--n:'+Math.max(4,n.length)+'">The <b>'+n+'</b> chimney</span><span class="facts">'+b.map(x=>'<span>'+x+'</span>').join('')+'</span>'}}show('rows',d);show('order',S.mode==='roof'&&S.help&&!S.letter);$('me1').setAttribute('aria-pressed',!S.below);$('bag1').setAttribute('aria-pressed',!!S.below);show('plan',d);show('end',S.help&&(S.mode==='land'||S.mode==='done'));
   ['p0','p1','p2'].forEach((i,k)=>$(i).setAttribute('aria-pressed',S.pose===k));$('turn').setAttribute('aria-pressed',!!(S.tt&1));
   $('drop').textContent='Leave a present ('+S.gifts.length+')';$('drop').disabled=!S.gifts.length;
   $('eat').textContent='Eat the cookies: calmer, bigger';show('leave',S.mode==='land');show('again',S.mode==='land')}
