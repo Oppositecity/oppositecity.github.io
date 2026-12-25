@@ -23,6 +23,7 @@ button{font:inherit;color:var(--fg);background:none;border:0;padding:6px 0;curso
 .ctl button::before{content:"[ "}.ctl button::after{content:" ]"}
 button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .ctl{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.recrow{gap:4px 18px}
 .ctl b{display:inline-block;min-width:3ch;text-align:center}
 #tape{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px;scrollbar-width:none}
 #tape::-webkit-scrollbar{display:none}
@@ -49,6 +50,7 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 :is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
 :is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch)::before,:is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch)::after{content:none!important}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 <main>
@@ -68,6 +70,8 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 
   <div id="keys" aria-label="keys"></div>
   <div id="pads" aria-label="blips"></div>
+
+  <div id="rec" class="recrow"></div>
 
   <div class="ctl"><span>shelf</span><button id="crunch" aria-pressed="false">crunch off</button></div>
   <div id="sbar"><div id="sempty">Nothing on the shelf yet. Clips land here from the rig.</div></div>
@@ -181,7 +185,7 @@ function start(){
   ready=ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'}))).then(()=>{
     node=new AudioWorkletNode(ctx,'chip',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
     const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=25;
-    out=ctx.createGain();out.gain.value=.85;node.connect(hp).connect(out).connect(ctx.destination);
+    out=ctx.createGain();out.gain.value=.85;node.connect(hp).connect(out).connect(OCSound.out(ctx));
   });
   wake();return ready;
 }
@@ -343,6 +347,7 @@ addEventListener('keyup',e=>{const h=kbd.get(e.key.toLowerCase());if(h){off(h.id
 
 if(S.sound>=SOUNDS.length)S.sound=0;
 drawTape();drawKeys();drawShelf();
+OCSound.recorder({into:'#rec',start,name:()=>'chip '+SOUNDS[S.sound].name});
 </script>
 </body>
 </html>
