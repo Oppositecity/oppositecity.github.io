@@ -8,7 +8,8 @@ LINEAGE, from WordNet 3.0 and the common list (shared/words/common.js).
 
 The common list keeps its own fields exactly, so the words the pieces already
 knew still mean what they meant. Every other single word in WordNet (letters
-only, as the pieces read text) gets fields by the same kind of rule, from the
+only, as the pieces read text; no names of people, places or groups, which
+WordNet writes with a capital, as the common list has none) gets fields by the same kind of rule, from the
 same field names, so a new word can be kin to an old one:
 
   its first two senses; for an adjective or adverb, the nouns it names
@@ -69,6 +70,12 @@ def nouns(s):
     return sorted(set(out), key=lambda x: x.name())
 
 
+def is_name(w):
+    """Every sense of it is written with a capital: a person, place or group."""
+    ls = [l for s in wn.synsets(w) for l in s.lemmas() if l.name().lower() == w]
+    return bool(ls) and all(l.name()[0].isupper() for l in ls)
+
+
 def fields(w):
     syn = wn.synsets(w)[:SENSES]
     near = {}
@@ -108,7 +115,7 @@ def check():
 def build():
     words = dict(OLD)
     for lem in wn.all_lemma_names():
-        if lem in words or not re.fullmatch(r'[a-z]{2,}', lem):
+        if lem in words or not re.fullmatch(r'[a-z]{2,}', lem) or is_name(lem):
             continue
         f = fields(lem)
         if len(f) >= 2:
@@ -126,7 +133,7 @@ def build():
     a = '|'.join(k + ':' + v for k, v in sorted(alias.items()))
     data = json.dumps({'t': T, 'w': w, 'a': a}, separators=(',', ':'))
     head = ('/* The full word list for Opposite City\'s word pieces: every single word in\n'
-            '   WordNet 3.0 (%s words), each with its fields of meaning, and %s forms\n'
+            '   WordNet 3.0 but names (%s words), each with its fields of meaning, and %s forms\n'
             '   that point to a lexicon word. The common list\'s %s words keep their\n'
             '   own fields. Built by scripts/words-build.py; do not edit by hand.\n'
             '   WordNet 3.0 is Princeton University\'s, under its own free licence:\n'

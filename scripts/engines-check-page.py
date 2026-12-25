@@ -67,7 +67,7 @@ def words_button(pg, label):
     t = pg.text_content('#words')
     if '20,989' not in t: fail('%s: the words control reads %r, not the common list' % (label, t))
     pg.click('#words')
-    pg.wait_for_function("document.getElementById('words').textContent.includes('71,305')", timeout=60000)
+    pg.wait_for_function("document.getElementById('words').textContent.includes('57,957')", timeout=60000)
     if 'on' not in (pg.get_attribute('#words', 'class') or ''): fail('%s: the words control is not filled when the full list is in' % label)
     note('%s: words control %r then %r' % (label, t, pg.text_content('#words')))
 
@@ -79,7 +79,7 @@ def quick(b, kw, name, slug):
     for _ in range(3): pg.click('#next')
     a = pg.text_content('#stat')
     words_button(pg, lab)
-    if '71,305' not in pg.text_content('#lexn'): fail('%s: the note still counts the old list' % lab)
+    if '57,957' not in pg.text_content('#lexn'): fail('%s: the note still counts the old list' % lab)
     t0 = time.time()
     for _ in range(8): pg.click('#next')
     note('%s: 8 generations on the full list in %.1fs; %s' % (lab, time.time() - t0, pg.text_content('#stat')[:120]))
@@ -111,7 +111,7 @@ def word_pieces(b):
         pg.screenshot(path=os.path.join(out, 'lineage-%s.png' % name)); clean(errs, lab); ctx.close()
         # the full-list link rebuilds the same page in a fresh tab
         ctx, pg2, errs = page(b, kw, url.replace(BASE, ''), lab + ' link')
-        pg2.wait_for_function("document.getElementById('words').textContent.includes('71,305')", timeout=60000)
+        pg2.wait_for_function("document.getElementById('words').textContent.includes('57,957')", timeout=60000)
         r = pg2.text_content('#recipe')
         if 'rule 90' not in r: fail('%s: the full-list link did not rebuild the page (%r)' % (lab, r))
         note('%s: %s; link rebuilds: %s' % (lab, url.split('/lineage/')[1][:60], r))
