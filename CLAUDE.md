@@ -282,7 +282,16 @@ time, in `ximeremix-next/`, stopping for the owner after each.
 - [x] Phase 0: find out what plyr.fm allows from another site. No code shipped.
   Answered 2026-11-16 in `ximeremix/PHASE0.md`: everything needed works from
   another site. Three decisions there wait on the owner before phase 1.
-- [ ] Phase 1: plyr tracks as a source, opt-in only.
+- [~] Phase 1: plyr tracks as a source, opt-in only. Built in
+  `ximeremix-next/` 2026-12-24 (from chat): a `plyr` word in the front door
+  lists tracks from plyr's `fm.plyr.unspecced.listTracks?tag=remixable`
+  (plyr's api moved to XRPC since phase 0), keeping only downloads `open`,
+  public, ungated, unlabelled, ten minutes or less; the box takes a handle
+  (that artist's tracks) or words (narrows the list). Audio opens from the
+  artist's own server by blob, like a take; a credit line links the track
+  on plyr; the link carries `pl=<rkey>` so the credit survives sharing.
+  Posting a remix of a plyr track is held for phase 2. Waiting on the
+  owner's look on a phone and a laptop.
 - [ ] Phase 2: remixes of sources with no original post, and a lineage record.
 - [ ] Phase 3: publish a remix to plyr, by a deliberate button.
 - [ ] Phase 4: show where a sound came from and what was made from it.
@@ -457,7 +466,7 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   a fixed place. Published under Words at the owner's word, 2026-12-18 (from
   chat), with the yard's blurb; off `/yard/`. Its share image is
   `og/palimpsest.png` (2026-12-19).
-- [ ] XIMEREMIX phase 1. The owner said yes to the recommendations in
+- [~] XIMEREMIX phase 1 (built in the preview 2026-12-24, see part 5). The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
   carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.
 - [ ] Yard pieces the owner says yes to: add to `surfaces.json` with a blurb
