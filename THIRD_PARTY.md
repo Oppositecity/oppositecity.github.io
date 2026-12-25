@@ -4,5 +4,4 @@ Vendored third-party code
 - lode/vendor/xlsx.full.min.js — SheetJS CE 0.20.3, Apache-2.0 (https://cdn.sheetjs.com/xlsx-0.20.3/)
 - signgularity/vendor/three.r128.min.js — three.js r128, MIT (https://github.com/mrdoob/three.js)
 - fonts/ — Courier Prime, Barlow, Barlow Condensed, EB Garamond, Playfair Display, Source Serif 4, DM Mono, all SIL OFL 1.1 (Google Fonts)
-- santa-claustrophobia/gaegu-700.woff2: Gaegu, SIL OFL 1.1 (Google Fonts)
 - santa-claustrophobia/mountains-of-christmas-700.woff2: Mountains of Christmas, Apache License 2.0 (Google Fonts)

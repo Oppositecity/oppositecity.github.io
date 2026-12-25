@@ -475,11 +475,11 @@
    "tags": [
     "first person",
     "horror",
-    "puzzle",
+    "claustrophobia",
     "breath",
     "ray marching"
    ],
-   "blurb": "A first-person horror puzzle in which you are Santa and the chimney is 38 cm wide. Breath is how you move: breathe out and your chest shrinks enough to slide, breathe in and you wedge. Each gap fits only one shape of you, arms up, arms down, one of each, or turned sideways, and red marks the brick you would hit. Every chimney is built fresh from a code you can share: forks, dead ends, stretches with no room to move your arms, a sack that jams, and presents you may have to leave in the wall. Each one is tighter than the last.",
+   "blurb": "A first-person horror game in which you are Santa and the chimney is 38 cm wide. Breath is how you move: hold to breathe out and your chest shrinks enough to slide, let go to breathe in and you wedge. Every squeeze catches you, and you shake yourself loose, or slip and wedge tighter. Every chimney is built fresh from a code you can share: forks, dead ends, a sack that jams, someone awake downstairs, and then the climb back out. Each one is tighter than the last.",
    "url": "https://opposite.city/santa-claustrophobia/"
   },
   {
