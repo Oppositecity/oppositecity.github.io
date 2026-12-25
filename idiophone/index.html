@@ -67,6 +67,9 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 .row{display:flex;gap:6px 26px;flex-wrap:wrap;align-items:baseline;margin-top:12px}
 .tog{font-size:14px;padding:8px 0}
 .tog.on{color:var(--hot);font-weight:700}
+#playrow .tog{border:0;padding:8px 0;background:none;color:var(--ink)}
+#playrow .tog.on{color:var(--hot)}
+#playrow .oc-say{flex-basis:100%;font-size:13px;min-height:1.45em}
 .arc{display:block;width:100%;text-align:left;padding:9px 0;font-size:14px}
 .note{font-size:13px;max-width:46ch}
 .verdict{font-size:15px;font-weight:700;margin-bottom:6px}
@@ -84,6 +87,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 :is(.big,.arc){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 :is(.big,.arc):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 
@@ -100,14 +104,9 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 <div class="blk hide" id="playblk">
   <div class="pads" id="pads" role="group" aria-label="the object, a semitone per key"></div>
   <p class="cap" style="margin:10px 0 0">tap to strike. hold to bow. slide to run along it. 0 is the object as it was measured.</p>
-  <div class="row">
+  <div class="row" id="playrow">
     <button class="tog hide" id="tRaw">hear the recording</button>
-    <button class="tog" id="tRec">record what you play</button>
-    <button class="tog hide" id="tHear">play it back</button>
-    <button class="tog hide" id="tXmx">take it to XIMEREMIX</button>
-    <button class="tog hide" id="tWav">save as wav</button>
   </div>
-  <div class="state" id="pstate" aria-live="polite"></div>
 </div>
 
 <div class="blk hide" id="saveblk">
@@ -236,7 +235,7 @@ function audio(){
     comp=ctx.createDynamicsCompressor();
     comp.threshold.value=-14; comp.knee.value=10; comp.ratio.value=8;
     comp.attack.value=0.003; comp.release.value=0.2;
-    master.connect(comp); comp.connect(ctx.destination);
+    master.connect(comp); comp.connect(OCSound.out(ctx));
   }
   if(ctx.state!=='running'){ try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
   return ctx;
@@ -842,86 +841,15 @@ $('tRaw').onclick=()=>{
 };
 
 /* ---------------- recording what is played ----------------
-   Taken after the limiter, so it is what was heard. It stays on this device
-   unless it is saved or handed to XIMEREMIX, which reads it from this
-   device's storage the same way it takes a clip from the clipper. */
-let rec=null, take=null, takeSrc=null;
-const psay=t=>$('pstate').textContent=t;
-const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function showTake(){
-  ['tHear','tXmx','tWav'].forEach(id=>$(id).classList.toggle('hide',!take||!!rec));
-}
-function recStart(){
-  audio();
-  const p=ctx.createScriptProcessor(4096,1,1), z=ctx.createGain(); z.gain.value=0;
-  comp.connect(p); p.connect(z); z.connect(ctx.destination);
-  const r=rec={p,z,chunks:[],n:0,tick:0};
-  p.onaudioprocess=e=>{
-    if(rec!==r) return;
-    const d=e.inputBuffer.getChannelData(0);
-    r.chunks.push(new Float32Array(d)); r.n+=d.length;
-    if(r.n>=ctx.sampleRate*REC_MAX) recStop();
-  };
-  r.tick=setInterval(()=>psay('recording '+clock(r.n/ctx.sampleRate)),250);
-  $('tRec').textContent='stop recording'; $('tRec').classList.add('on');
-  psay('recording 0:00'); showTake();
-}
-function recStop(){
-  const r=rec; if(!r) return; rec=null;
-  clearInterval(r.tick); r.p.onaudioprocess=null;
-  try{comp.disconnect(r.p);}catch(e){} r.p.disconnect(); r.z.disconnect();
-  $('tRec').textContent='record what you play'; $('tRec').classList.remove('on');
-  const all=new Float32Array(r.n); let o=0;
-  for(const c of r.chunks){ all.set(c,o); o+=c.length; }
-  let a=0, b=all.length; const sr=ctx.sampleRate, TH=2e-4;
-  while(a<b&&Math.abs(all[a])<TH) a++;
-  while(b>a&&Math.abs(all[b-1])<TH) b--;
-  if(b-a<sr*0.05){ psay(take?'Nothing was played. The last recording is still here.':'Nothing was played.'); showTake(); return; }
-  a=Math.max(0,a-Math.floor(sr*0.02)); b=Math.min(all.length,b+Math.floor(sr*0.05));
-  take={data:all.slice(a,b),sr,name:(current&&current.material||'idiophone').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'idiophone'};
-  psay(clock(take.data.length/sr)+' recorded.'); showTake();
-}
-$('tRec').onclick=()=>{ rec?recStop():recStart(); };
-$('tHear').onclick=()=>{
-  if(!take) return; audio();
-  if(takeSrc){ try{takeSrc.stop();}catch(e){} takeSrc=null; return; }
-  const b=ctx.createBuffer(1,take.data.length,take.sr); b.getChannelData(0).set(take.data);
-  const s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination);
-  s.onended=()=>{ if(takeSrc===s) takeSrc=null; };
-  takeSrc=s; s.start();
-};
-function wav(x,sr){
-  const n=x.length, v=new DataView(new ArrayBuffer(44+n*2));
-  const w=(at,str)=>{for(let k=0;k<str.length;k++) v.setUint8(at+k,str.charCodeAt(k));};
-  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true);
-  v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
-  w(36,'data'); v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++){ const s=Math.max(-1,Math.min(1,x[i])); v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true); }
-  return new Blob([v],{type:'audio/wav'});
-}
-function save(blob,name){
-  const u=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),2000);
-}
-$('tWav').onclick=()=>{ if(take) save(wav(take.data,take.sr),take.name+'.wav'); };
-function clipDB(){return new Promise((ok,no)=>{const r=indexedDB.open('ximeremix',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
-$('tXmx').onclick=async()=>{
-  if(!take) return;
-  const win=window.open('about:blank','_blank');
-  try{
-    const db=await clipDB(), key=Date.now().toString(36);
-    await new Promise((ok,no)=>{
-      const st=db.transaction('clips','readwrite').objectStore('clips');
-      st.put({wav:wav(take.data,take.sr),name:take.name},key);
-      const k=st.getAllKeys(); k.onsuccess=()=>{k.result.sort().slice(0,-12).forEach(x=>st.delete(x));};
-      st.transaction.oncomplete=ok; st.transaction.onerror=()=>no(st.transaction.error);
-    });
-    const url='/ximeremix/?clip='+key;
-    if(win) win.location=url; else location.href=url;
-  }catch(e){ if(win) win.close(); psay('Could not hand it over: '+(e.message||e)); }
-};
+   The shared recorder (/shared/sound.js) listens after the limiter, so it is
+   what was heard. It stays on this device unless it is saved or handed to
+   XIMEREMIX, which reads it from this device's storage the same way it takes
+   a clip from the clipper. */
+const save=OCSound.save;
+OCSound.recorder({into:'#playrow', cls:'tog', start:audio,
+  name:()=>(current&&current.material)||'idiophone',
+  words:{record:'record what you play', stop:'stop recording', again:'record again',
+         hear:'play it back', xmx:'take it to XIMEREMIX', wav:'save as wav'}});
 
 /* ---------------- archive ----------------
    What is kept is the numbers, and they stay on this device between visits.
