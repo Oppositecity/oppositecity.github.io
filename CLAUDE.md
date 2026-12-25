@@ -372,9 +372,9 @@ Still open
   After changing `shared/oauth.js`, browsers keep the old copy up to 10 minutes.
   `poemstream/` still uses an app password (its client id waits on its domain).
   The daily plumbing check (`scripts/plumbing.py`) watches all of this.
-- [~] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
+- [x] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
-  Built 2026-12-25 (from chat) as `/shared/sound.js`: a piece connects its
+  Live 2026-12-25 at the owner's word (from chat), as `/shared/sound.js`: a piece connects its
   last node to `OCSound.out(ctx)` in place of `ctx.destination` (a gain of 1,
   so the sound is unchanged) and calls `OCSound.recorder({into, start, name})`
   where its controls are. On `chip/`, `kelp/`, `polyrhythm/`,
