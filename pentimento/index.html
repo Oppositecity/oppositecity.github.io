@@ -56,6 +56,13 @@ h1{font-weight:400;font-size:clamp(46px,13vw,104px);line-height:.9;letter-spacin
 .run #land{display:none}
 body:not(.run) #read,body:not(.run) #ctl,body:not(.run) #line,body:not(.run) #hint,body:not(.run) #lad{display:none}
 </style>
+<style id="controls-box">
+#models{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+#models button{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;padding:8px 12px;cursor:pointer;border-radius:0}
+#models button.on{background:#fff;color:#000}
+#models button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#models button:disabled{cursor:default}
+</style>
 <script>
 // Outside any module so it can report even if everything else fails to parse.
 window.__err=function(msg,fatal){try{var b=document.getElementById('err');if(!b)return;if(!fatal&&b.dataset.fatal)return;b.textContent=msg;b.style.display='block';if(fatal)b.dataset.fatal='1';}catch(e){}};
@@ -68,11 +75,12 @@ window.addEventListener('unhandledrejection',function(e){window.__err(String(e.r
 <canvas id="c"></canvas>
 <div id="land"><div class="col">
 <h1>pentimento</h1>
-<p>A language model does not arrive at a word all at once. It passes a running state through twelve blocks, and a guess condenses out of noise along the way. This puts you inside that state: a horizon of every word still in play, which you turn to read. Drag up and down and you travel the twelve layers, watching the field rearrange itself as the model makes up its mind. Tap a word to write it and the whole thing re-forms around what comes next.</p>
+<p>A language model does not arrive at a word all at once. It passes a running state through <span class="nl">twelve</span> blocks, and a guess condenses out of noise along the way. This puts you inside that state: a horizon of every word still in play, which you turn to read. Drag up and down and you travel the <span class="nl">twelve</span> layers, watching the field rearrange itself as the model makes up its mind. Tap a word to write it and the whole thing re-forms around what comes next.</p>
 <input id="prompt" type="text" value="The opposite of a city is" autocomplete="off" spellcheck="false" aria-label="Opening words">
+<div id="models" role="group" aria-label="Model"></div>
 <button id="go">begin</button>
 <div id="status" aria-live="polite"></div>
-<p id="fine">GPT-2 runs entirely in this tab. The model is fetched once from Hugging Face (548 MB); what you type never leaves your device. build 9</p>
+<p id="fine"><span id="mname">GPT-2</span> runs entirely in this tab. The model is fetched once from Hugging Face (<span id="msize">548 MB</span>); what you type never leaves your device. build 10</p>
 </div></div>
 <div id="read" class="shad"></div>
 <div id="ctl" class="shad"><span id="undo">erase</span><span id="again">new</span></div>
@@ -80,387 +88,14 @@ window.addEventListener('unhandledrejection',function(e){window.__err(String(e.r
 <div id="line" class="shad"><div id="lineInner"></div></div>
 <div id="hint" class="shad"></div>
 <div id="diag" class="shad"></div>
-<script type="text/plain" id="wsrc">
-'use strict';
-// PENTIMENTO worker. GPT-2 forward pass + logit lens, weights held as bf16.
-const LUT = new Float32Array(65536);
-{ const u = new Uint32Array(1), f = new Float32Array(u.buffer);
-  for (let h = 0; h < 65536; h++) { u[0] = h << 16; LUT[h] = f[0]; } }
-
-let W = null, IDX = null, cfg = null, P = {}, KV = null, pos = 0;
-let seq = [];
-let vocab = null, enc = null, ranks = null, bdec = null, benc = null, cache = null;
-
-function say(m, tr) { self.postMessage(m, tr || []); }
-
-function concat(a, b) { const r = new Uint8Array(a.length + b.length); r.set(a, 0); r.set(b, a.length); return r; }
-
-function strip(n) { return n.startsWith('transformer.') ? n.slice(12) : n; }
-
-// Stream a safetensors body, converting every wanted F32 tensor to bf16 as it arrives.
-async function loadST(reader, onProgress) {
-  let head = new Uint8Array(0), hlen = -1, ready = false;
-  let wanted = [], wi = 0, carry = new Uint8Array(0), rel = 0, dataLen = 0, total = 0;
-  for (;;) {
-    const r = await reader.read();
-    if (r.done) break;
-    let chunk = r.value;
-    if (!ready) {
-      head = concat(head, chunk);
-      if (hlen < 0 && head.length >= 8) hlen = Number(new DataView(head.buffer, 0, 8).getBigUint64(0, true));
-      if (hlen < 0 || head.length < 8 + hlen) continue;
-      const hdr = JSON.parse(new TextDecoder().decode(head.subarray(8, 8 + hlen)));
-      const tensors = {};
-      for (const k in hdr) {
-        if (k === '__metadata__') continue;
-        const t = hdr[k], [s, e] = t.data_offsets;
-        dataLen = Math.max(dataLen, e);
-        const n = strip(k);
-        if (/\.attn\.(bias|masked_bias)$/.test(n)) continue;
-        if (t.dtype !== 'F32') throw new Error('tensor ' + n + ' is ' + t.dtype + ', expected F32');
-        if (s % 4) throw new Error('tensor ' + n + ' is not 4-byte aligned');
-        wanted.push({ n, s: s / 4, e: e / 4, shape: t.shape });
-      }
-      wanted.sort((a, b) => a.s - b.s);
-      for (const t of wanted) { t.off = total; total += t.e - t.s; tensors[t.n] = { off: t.off, shape: t.shape }; }
-      W = new Uint16Array(total);
-      IDX = { tensors, total };
-      total = 8 + hlen + dataLen;
-      chunk = head.subarray(8 + hlen); head = null; ready = true;
-    }
-    const pend = carry.length ? concat(carry, chunk) : chunk.slice();
-    const n4 = pend.length >>> 2, u32 = new Uint32Array(pend.buffer, 0, n4);
-    const f0 = rel >>> 2, f1 = f0 + n4;
-    while (wi < wanted.length && wanted[wi].e <= f0) wi++;
-    for (let k = wi; k < wanted.length && wanted[k].s < f1; k++) {
-      const t = wanted[k], a = Math.max(t.s, f0), b = Math.min(t.e, f1);
-      let o = t.off + (a - t.s);
-      for (let i = a - f0, end = b - f0; i < end; i++) { const u = u32[i]; W[o++] = (u + 0x7FFF + ((u >>> 16) & 1)) >>> 16; }
-    }
-    carry = pend.slice(n4 << 2);
-    rel += n4 << 2;
-    if (onProgress) onProgress(8 + hlen + rel, total);
-  }
-  if (!ready || rel < dataLen) throw new Error('model file ended early (' + rel + ' of ' + dataLen + ' bytes)');
-}
-
-function T(n) { const t = IDX.tensors[n]; if (!t) throw new Error('model file is missing ' + n); return t; }
-function vecF32(n) { const t = T(n), len = t.shape.reduce((a, b) => a * b, 1), r = new Float32Array(len);
-  for (let i = 0; i < len; i++) r[i] = LUT[W[t.off + i]]; return r; }
-
-function setup(nHead) {
-  let L = 0; while (IDX.tensors['h.' + L + '.ln_1.weight']) L++;
-  const wte = T('wte.weight'), wpe = T('wpe.weight');
-  cfg = { L, V: wte.shape[0], D: wte.shape[1], C: wpe.shape[0], H: nHead };
-  if (cfg.D % cfg.H) throw new Error('hidden size ' + cfg.D + ' not divisible by ' + cfg.H + ' heads');
-  P = { wte: wte.off, wpe: wpe.off, lnfg: vecF32('ln_f.weight'), lnfb: vecF32('ln_f.bias'), layers: [] };
-  for (let l = 0; l < L; l++) {
-    const p = 'h.' + l + '.';
-    P.layers.push({
-      g1: vecF32(p + 'ln_1.weight'), b1: vecF32(p + 'ln_1.bias'),
-      wqkv: T(p + 'attn.c_attn.weight').off, bqkv: vecF32(p + 'attn.c_attn.bias'),
-      wo: T(p + 'attn.c_proj.weight').off, bo: vecF32(p + 'attn.c_proj.bias'),
-      g2: vecF32(p + 'ln_2.weight'), b2: vecF32(p + 'ln_2.bias'),
-      wfc: T(p + 'mlp.c_fc.weight').off, bfc: vecF32(p + 'mlp.c_fc.bias'),
-      wpr: T(p + 'mlp.c_proj.weight').off, bpr: vecF32(p + 'mlp.c_proj.bias'),
-    });
-  }
-  reset();
-}
-
-function reset() {
-  KV = [];
-  for (let l = 0; l < cfg.L; l++) KV.push({ k: new Float32Array(cfg.C * cfg.D), v: new Float32Array(cfg.C * cfg.D) });
-  pos = 0;
-}
-
-function layerNorm(X, n, D, g, b) {
-  const Y = new Float32Array(n * D);
-  for (let t = 0; t < n; t++) {
-    const o = t * D; let m = 0;
-    for (let i = 0; i < D; i++) m += X[o + i];
-    m /= D; let v = 0;
-    for (let i = 0; i < D; i++) { const d = X[o + i] - m; v += d * d; }
-    const s = 1 / Math.sqrt(v / D + 1e-5);
-    for (let i = 0; i < D; i++) Y[o + i] = (X[o + i] - m) * s * g[i] + b[i];
-  }
-  return Y;
-}
-
-// Y[n,out] = X[n,in] @ W[in,out] + bias   (GPT-2 Conv1D layout, row-major)
-function mm(X, n, din, dout, woff, bias) {
-  const Y = new Float32Array(n * dout);
-  for (let t = 0; t < n; t++) Y.set(bias, t * dout);
-  if (n === 1) {
-    for (let i = 0; i < din; i++) {
-      const xv = X[i]; if (xv === 0) continue;
-      const base = woff + i * dout;
-      for (let j = 0; j < dout; j++) Y[j] += xv * LUT[W[base + j]];
-    }
-    return Y;
-  }
-  const row = new Float32Array(dout);
-  for (let i = 0; i < din; i++) {
-    const base = woff + i * dout;
-    for (let j = 0; j < dout; j++) row[j] = LUT[W[base + j]];
-    for (let t = 0; t < n; t++) {
-      const xv = X[t * din + i]; if (xv === 0) continue;
-      const yo = t * dout;
-      for (let j = 0; j < dout; j++) Y[yo + j] += xv * row[j];
-    }
-  }
-  return Y;
-}
-
-const GC = Math.sqrt(2 / Math.PI);
-function gelu(X) { for (let i = 0; i < X.length; i++) { const x = X[i]; X[i] = 0.5 * x * (1 + Math.tanh(GC * (x + 0.044715 * x * x * x))); } }
-
-// Runs tokens through the model, returns the residual stream at the LAST position
-// after the embedding and after every block: (L+1) x D.
-function forward(tokens) {
-  const { L, D, H, C } = cfg, n = tokens.length, hd = D / H, sc = 1 / Math.sqrt(hd);
-  if (pos + n > C) throw new Error('context full (' + C + ' tokens)');
-  const X = new Float32Array(n * D), states = new Float32Array((L + 1) * D);
-  for (let t = 0; t < n; t++) {
-    const eo = P.wte + tokens[t] * D, po = P.wpe + (pos + t) * D;
-    for (let i = 0; i < D; i++) X[t * D + i] = LUT[W[eo + i]] + LUT[W[po + i]];
-  }
-  states.set(X.subarray((n - 1) * D, n * D), 0);
-  const att = new Float32Array(C);
-  for (let l = 0; l < L; l++) {
-    const p = P.layers[l], kv = KV[l];
-    const A = layerNorm(X, n, D, p.g1, p.b1);
-    const QKV = mm(A, n, D, 3 * D, p.wqkv, p.bqkv);
-    for (let t = 0; t < n; t++) {
-      kv.k.set(QKV.subarray(t * 3 * D + D, t * 3 * D + 2 * D), (pos + t) * D);
-      kv.v.set(QKV.subarray(t * 3 * D + 2 * D, t * 3 * D + 3 * D), (pos + t) * D);
-    }
-    const O = new Float32Array(n * D);
-    for (let t = 0; t < n; t++) {
-      const last = pos + t, qo = t * 3 * D;
-      for (let h = 0; h < H; h++) {
-        const ho = h * hd; let mx = -Infinity;
-        for (let s = 0; s <= last; s++) {
-          let d = 0; const ko = s * D + ho;
-          for (let i = 0; i < hd; i++) d += QKV[qo + ho + i] * kv.k[ko + i];
-          d *= sc; att[s] = d; if (d > mx) mx = d;
-        }
-        let z = 0;
-        for (let s = 0; s <= last; s++) { att[s] = Math.exp(att[s] - mx); z += att[s]; }
-        const oo = t * D + ho;
-        for (let s = 0; s <= last; s++) {
-          const w = att[s] / z, vo = s * D + ho;
-          for (let i = 0; i < hd; i++) O[oo + i] += w * kv.v[vo + i];
-        }
-      }
-    }
-    const Pj = mm(O, n, D, D, p.wo, p.bo);
-    for (let i = 0; i < X.length; i++) X[i] += Pj[i];
-    const M = layerNorm(X, n, D, p.g2, p.b2);
-    const F = mm(M, n, D, 4 * D, p.wfc, p.bfc); gelu(F);
-    const P2 = mm(F, n, 4 * D, D, p.wpr, p.bpr);
-    for (let i = 0; i < X.length; i++) X[i] += P2[i];
-    states.set(X.subarray((n - 1) * D, n * D), (l + 1) * D);
-  }
-  pos += n;
-  return states;
-}
-
-// Logit lens: ln_f then the tied unembedding, applied to every stage. Returns softmax probs (L+1) x V.
-function lens(states) {
-  const { L, D, V } = cfg, S = L + 1;
-  const hn = layerNorm(states, S, D, P.lnfg, P.lnfb);
-  const probs = new Float32Array(S * V), row = new Float32Array(D);
-  for (let v = 0; v < V; v++) {
-    const base = P.wte + v * D;
-    for (let i = 0; i < D; i++) row[i] = LUT[W[base + i]];
-    for (let s = 0; s < S; s++) {
-      let d = 0; const ho = s * D;
-      for (let i = 0; i < D; i++) d += hn[ho + i] * row[i];
-      probs[s * V + v] = d;
-    }
-  }
-  for (let s = 0; s < S; s++) {
-    const o = s * V; let mx = -Infinity, z = 0;
-    for (let v = 0; v < V; v++) if (probs[o + v] > mx) mx = probs[o + v];
-    for (let v = 0; v < V; v++) { const e = Math.exp(probs[o + v] - mx); probs[o + v] = e; z += e; }
-    for (let v = 0; v < V; v++) probs[o + v] /= z;
-  }
-  return probs;
-}
-
-// A fixed 3D map of every token: the top three principal axes of the unembedding,
-// each rank-equalised so the dense core fills the volume. Order is preserved.
-// The third axis is depth: it is semantic, not a restatement of probability.
-function tokenMap() {
-  const { D, V } = cfg, S = Math.min(6000, V), step = V / S;
-  const X = new Float32Array(S * D), mean = new Float64Array(D);
-  for (let r = 0; r < S; r++) {
-    const base = P.wte + Math.floor(r * step) * D;
-    for (let i = 0; i < D; i++) { const x = LUT[W[base + i]]; X[r * D + i] = x; mean[i] += x; }
-  }
-  for (let i = 0; i < D; i++) mean[i] /= S;
-  for (let r = 0; r < S; r++) for (let i = 0; i < D; i++) X[r * D + i] -= mean[i];
-  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296) - 0.5;
-  const comps = [];
-  for (let c = 0; c < 3; c++) {
-    let v = new Float64Array(D); for (let i = 0; i < D; i++) v[i] = rnd();
-    const Xv = new Float64Array(S);
-    for (let it = 0; it < 64; it++) {
-      for (const u of comps) { let d = 0; for (let i = 0; i < D; i++) d += v[i] * u[i]; for (let i = 0; i < D; i++) v[i] -= d * u[i]; }
-      for (let r = 0; r < S; r++) { let d = 0; const o = r * D; for (let i = 0; i < D; i++) d += X[o + i] * v[i]; Xv[r] = d; }
-      const nv = new Float64Array(D);
-      for (let r = 0; r < S; r++) { const a = Xv[r], o = r * D; for (let i = 0; i < D; i++) nv[i] += a * X[o + i]; }
-      let nrm = 0; for (let i = 0; i < D; i++) nrm += nv[i] * nv[i]; nrm = Math.sqrt(nrm) || 1;
-      for (let i = 0; i < D; i++) v[i] = nv[i] / nrm;
-    }
-    for (const u of comps) { let d = 0; for (let i = 0; i < D; i++) d += v[i] * u[i]; for (let i = 0; i < D; i++) v[i] -= d * u[i]; }
-    comps.push(v);
-  }
-  const pc = [new Float32Array(V), new Float32Array(V), new Float32Array(V)];
-  for (let t = 0; t < V; t++) {
-    const base = P.wte + t * D; let a = 0, b = 0, c2 = 0;
-    for (let i = 0; i < D; i++) {
-      const x = LUT[W[base + i]] - mean[i];
-      a += x * comps[0][i]; b += x * comps[1][i]; c2 += x * comps[2][i];
-    }
-    pc[0][t] = a; pc[1][t] = b; pc[2][t] = c2;
-  }
-  const map = new Float32Array(3 * V), idx = new Uint32Array(V);
-  for (let c = 0; c < 3; c++) {
-    for (let t = 0; t < V; t++) idx[t] = t;
-    idx.sort((x, y) => pc[c][x] - pc[c][y]);
-    for (let r = 0; r < V; r++) map[idx[r] * 3 + c] = (r + 0.5) / V * 2 - 1;
-  }
-  return map;
-}
-
-// ---- GPT-2 byte-level BPE ----
-function bytesToUnicode() {
-  const bs = [];
-  for (let i = 33; i <= 126; i++) bs.push(i);
-  for (let i = 161; i <= 172; i++) bs.push(i);
-  for (let i = 174; i <= 255; i++) bs.push(i);
-  const cs = bs.slice(); let n = 0;
-  for (let b = 0; b < 256; b++) if (!bs.includes(b)) { bs.push(b); cs.push(256 + n); n++; }
-  const m = {}; bs.forEach((b, i) => { m[b] = String.fromCharCode(cs[i]); }); return m;
-}
-function setupTokenizer(vocabJson, mergesTxt) {
-  enc = vocabJson; vocab = [];
-  for (const k in enc) vocab[enc[k]] = k;
-  ranks = new Map();
-  const lines = mergesTxt.split('\n');
-  let r = 0;
-  for (const line of lines) {
-    if (!line || line.startsWith('#version')) continue;
-    ranks.set(line, r++);
-  }
-  benc = bytesToUnicode(); bdec = {};
-  for (const b in benc) bdec[benc[b]] = +b;
-  cache = new Map();
-}
-const PAT = /'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu;
-function bpe(tok) {
-  if (cache.has(tok)) return cache.get(tok);
-  let word = Array.from(tok);
-  while (word.length > 1) {
-    let best = -1, br = Infinity;
-    for (let i = 0; i < word.length - 1; i++) {
-      const rk = ranks.get(word[i] + ' ' + word[i + 1]);
-      if (rk !== undefined && rk < br) { br = rk; best = i; }
-    }
-    if (best < 0) break;
-    const a = word[best], b = word[best + 1], nw = [];
-    for (let i = 0; i < word.length;) {
-      if (i < word.length - 1 && word[i] === a && word[i + 1] === b) { nw.push(a + b); i += 2; }
-      else { nw.push(word[i]); i++; }
-    }
-    word = nw;
-  }
-  cache.set(tok, word); return word;
-}
-function encode(text) {
-  const out = [], te = new TextEncoder();
-  for (const m of text.matchAll(PAT)) {
-    const s = Array.from(te.encode(m[0]), b => benc[b]).join('');
-    for (const piece of bpe(s)) { const id = enc[piece]; if (id === undefined) throw new Error('no token for ' + piece); out.push(id); }
-  }
-  return out;
-}
-function bytesOf(id) { return Array.from(vocab[id] || '', c => bdec[c]); }
-function decodeOne(id) {
-  const b = bytesOf(id), txt = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(b));
-  if (txt.includes('\uFFFD')) return b.map(x => x.toString(16).padStart(2, '0')).join(' ');
-  return txt;
-}
-function decodeSeq(ids) { const b = []; for (const id of ids) b.push(...bytesOf(id)); return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(b)); }
-
-// ---- messages ----
-const CACHE = 'pentimento-gpt2-v1';
-async function cachedText(url) {
-  let c = null; try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) return await hit.text(); } catch (e) {}
-  const r = await fetch(url); if (!r.ok) throw new Error('could not fetch ' + url + ' (HTTP ' + r.status + ')');
-  const t = await r.text(); try { if (c) await c.put(url, new Response(t)); } catch (e) {}
-  return t;
-}
-async function load(m) {
-  const cfgJson = JSON.parse(await cachedText(m.base + 'config.json'));
-  say({ type: 'status', text: 'reading the tokenizer' });
-  setupTokenizer(JSON.parse(await cachedText(m.base + 'vocab.json')), await cachedText(m.base + 'merges.txt'));
-  let fromCache = false;
-  if (m.persist) {
-    try {
-      const c = await caches.open(CACHE), idx = await c.match('/bf16-index'), buf = await c.match('/bf16-arena');
-      if (idx && buf) {
-        say({ type: 'status', text: 'opening the saved model' });
-        IDX = await idx.json(); W = new Uint16Array(await buf.arrayBuffer());
-        if (W.length !== IDX.total) throw new Error('stale cache');
-        fromCache = true;
-      }
-    } catch (e) { W = null; IDX = null; }
-  }
-  if (!fromCache) {
-    const r = await fetch(m.base + 'model.safetensors');
-    if (!r.ok || !r.body) throw new Error('could not fetch the model (HTTP ' + r.status + ')');
-    let last = 0;
-    await loadST(r.body.getReader(), (got, total) => {
-      const now = Date.now(); if (now - last < 120 && got < total) return; last = now;
-      say({ type: 'progress', got, total });
-    });
-    let room = true;
-    try { const est = await navigator.storage.estimate(); room = (est.quota - est.usage) > 700e6; } catch (e) {}
-    if (m.persist && room) {
-      try { const c = await caches.open(CACHE);
-        await c.put('/bf16-index', new Response(JSON.stringify(IDX)));
-        await c.put('/bf16-arena', new Response(W.buffer)); } catch (e) {}
-    }
-  }
-  setup(cfgJson.n_head || 12);
-  say({ type: 'status', text: 'mapping ' + cfg.V.toLocaleString() + ' tokens' });
-  const map = tokenMap();
-  const names = new Array(cfg.V); for (let i = 0; i < cfg.V; i++) names[i] = decodeOne(i);
-  say({ type: 'ready', cfg, map, names, cached: fromCache }, [map.buffer]);
-}
-function step(tokens, run) {
-  const t0 = Date.now();
-  const states = forward(tokens), probs = lens(states);
-  seq.push(...tokens);
-  say({ type: 'step', run, input: tokens[tokens.length - 1], pos: pos - 1, text: decodeSeq(seq), probs, ms: Date.now() - t0 }, [probs.buffer]);
-}
-self.onmessage = async (e) => {
-  const m = e.data;
-  try {
-    if (m.type === 'load') await load(m);
-    else if (m.type === 'prompt') { reset(); seq = []; const ids = encode(m.text); if (!ids.length) throw new Error('the prompt is empty'); say({ type: 'tokens', ids, run: m.run }); step(ids, m.run); }
-    else if (m.type === 'next') step([m.token], m.run);
-    else if (m.type === 'rewind') { const n = Math.max(1, Math.min(pos, m.pos | 0)); pos = n; seq.length = n; }
-  } catch (err) { say({ type: 'error', run: m.run, text: String(err && err.message || err) }); }
-};
-</script>
+<script src="/shared/lm.js"></script>
 <script>
 (function(){
 'use strict';
-var BASE='https://huggingface.co/openai-community/gpt2/resolve/main/';
+// The model: GPT-2 at any size, through the shared engine (/shared/lm.js).
+// Only GPT-2 shows its layers, so only GPT-2 is offered here.
+var LENSED=lm.ORDER.filter(function(id){return lm.MODELS[id].kind==='native';});
+var MID=lm.pick('gpt2',function(M){return M.kind==='native';}),MODEL=lm.MODELS[MID];
 var coarse=matchMedia('(pointer:coarse)').matches;
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var $=function(id){return document.getElementById(id)};
@@ -498,17 +133,34 @@ var yaw=0,vyaw=0,glide=false;
 var depth=0,PERLAYER=60;
 
 function startWorker(){
-  var url=URL.createObjectURL(new Blob([$('wsrc').textContent],{type:'text/javascript'}));
-  worker=new Worker(url);
+  worker=new Worker('/shared/lm-worker.js');
   worker.onerror=function(e){window.__err('model worker failed: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':''),true);};
   worker.onmessage=onMsg;
-  worker.postMessage({type:'load',base:BASE,persist:true});
+  worker.postMessage({type:'load',kind:'native',base:MODEL.base,cache:MODEL.cache,nHead:MODEL.nHead,persist:true,map:true});
+  modelsEl.querySelectorAll('button').forEach(function(b){b.disabled=true;});
 }
+// the size of a download, in the unit that reads best
+function size(mbn){return mbn>=1000?(Math.round(mbn/100)/10)+' GB':mbn+' MB';}
+var WORDS={12:'twelve',24:'twenty-four',36:'thirty-six'};
+var modelsEl=$('models');
+function showModel(){
+  modelsEl.querySelectorAll('button').forEach(function(b){var on=b.dataset.id===MID;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  document.querySelectorAll('.nl').forEach(function(e){e.textContent=WORDS[MODEL.layers]||String(MODEL.layers);});
+  $('mname').textContent=MODEL.label;$('msize').textContent=size(MODEL.mb);
+  goB.textContent='begin \u00b7 '+size(MODEL.mb)+', once';
+  try{caches.open(MODEL.cache).then(function(c){return c.match('/bf16-arena')}).then(function(hit){if(hit)goB.textContent='begin';},function(){});}catch(e){}
+}
+LENSED.forEach(function(id){
+  var M=lm.MODELS[id],b=document.createElement('button');
+  b.type='button';b.dataset.id=id;b.textContent=M.label.replace('GPT-2 ','')+' \u00b7 '+M.layers+' layers \u00b7 '+size(M.mb);
+  b.addEventListener('click',function(){if(worker)return;MID=id;MODEL=M;lm.remember(id);showModel();});
+  modelsEl.appendChild(b);
+});
 function mb(n){return Math.round(n/1048576)}
 function onMsg(e){
   var m=e.data;
   if(m.type==='status')statusEl.textContent=m.text;
-  else if(m.type==='progress')statusEl.textContent='downloading GPT-2, '+mb(m.got)+' of '+mb(m.total)+' MB';
+  else if(m.type==='progress')statusEl.textContent='downloading '+MODEL.label+', '+mb(m.got)+' of '+mb(m.total)+' MB';
   else if(m.type==='ready'){ready=true;cfg=m.cfg;map=m.map;names=m.names;K=Math.min(K,cfg.V);N=Math.min(N,K);statusEl.textContent=m.cached?'opened the saved model':'model ready';goB.textContent='begin';begin();}
   else if(m.type==='tokens'){if(m.run===runId){toks=Array.prototype.slice.call(m.ids);promptLen=toks.length;}}
   else if(m.type==='step'){if(m.run===runId)onStep(m);}
@@ -902,7 +554,7 @@ function frameBody(now){
   else paint();
   var r=busy?'working out what could follow'
     :aim?q(show(aim.id))+' '+pct(probOf(card,aim.id))+' here'
-    :(cur===cfg.L?'layer 12, the answer':cur===0?'layer 0, before any thinking':'layer '+cur+' of '+cfg.L)
+    :(cur===cfg.L?'layer '+cfg.L+', the answer':cur===0?'layer 0, before any thinking':'layer '+cur+' of '+cfg.L)
       +(card?'\n'+q(show(card.ids[0]))+' '+pct(card.ps[0])+' \u00b7 '+effR(card.eff)+' words still in play':'');
   if(r!==readKey){readKey=r;readEl.textContent=r;}
   paintLine();
@@ -1048,7 +700,7 @@ addEventListener('keydown',function(e){
 goB.addEventListener('click',function(){
   goB.disabled=true;
   if(ready){begin();goB.disabled=false;return;}
-  statusEl.textContent=coarse?'starting (on a phone this is a 548 MB download and about 300 MB of memory)':'starting';
+  statusEl.textContent=coarse?'starting (on a phone this is a '+size(MODEL.mb)+' download and about '+size(MODEL.memMB)+' of memory)':'starting';
   if(!worker)startWorker();
 });
 undoB.addEventListener('click',erase);
@@ -1059,8 +711,7 @@ againB.addEventListener('click',function(){
 addEventListener('resize',resize);
 resize();
 // Say what pressing begin costs, unless the model is already saved on this device.
-goB.textContent='begin \u00b7 523 MB, once';
-try{caches.open('pentimento-gpt2-v1').then(function(c){return c.match('/bf16-arena')}).then(function(hit){if(hit)goB.textContent='begin';},function(){});}catch(e){}
+showModel();
 function boot(){requestAnimationFrame(tick);}
 if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('20px "Courier Prime"'),new Promise(function(r){setTimeout(r,2500)})]).then(boot,boot);}else boot();
 })();
