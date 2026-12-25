@@ -72,20 +72,25 @@ def words_button(pg, label):
     note('%s: words control %r then %r' % (label, t, pg.text_content('#words')))
 
 
+def quick(b, kw, name, slug):
+    lab = slug + ' ' + name
+    ctx, pg, errs = page(b, kw, slug + '/', lab)
+    pg.fill('#seed', 'bone river light'); pg.click('#typer button')
+    for _ in range(3): pg.click('#next')
+    a = pg.text_content('#stat')
+    words_button(pg, lab)
+    if '71,305' not in pg.text_content('#lexn'): fail('%s: the note still counts the old list' % lab)
+    t0 = time.time()
+    for _ in range(8): pg.click('#next')
+    note('%s: 8 generations on the full list in %.1fs; %s' % (lab, time.time() - t0, pg.text_content('#stat')[:120]))
+    overflow(pg, lab); pg.screenshot(path=os.path.join(out, '%s-%s.png' % (slug, name))); clean(errs, lab); ctx.close()
+
+
 def word_pieces(b):
     for name, kw in SIZES:
-        # QUICK
-        lab = 'quick ' + name
-        ctx, pg, errs = page(b, kw, 'quick/', lab)
-        pg.fill('#seed', 'bone river light'); pg.click('#typer button')
-        for _ in range(3): pg.click('#next')
-        a = pg.text_content('#stat')
-        words_button(pg, lab)
-        if '71,305' not in pg.text_content('#lexn'): fail('%s: the note still counts the old list' % lab)
-        t0 = time.time()
-        for _ in range(8): pg.click('#next')
-        note('%s: 8 generations on the full list in %.1fs; %s' % (lab, time.time() - t0, pg.text_content('#stat')[:120]))
-        overflow(pg, lab); pg.screenshot(path=os.path.join(out, 'quick-%s.png' % name)); clean(errs, lab); ctx.close()
+        # QUICK and its preview
+        for slug in ('quick', 'quick-next'):
+            quick(b, kw, name, slug)
         # KITH
         lab = 'kith ' + name
         ctx, pg, errs = page(b, kw, 'kith/', lab)

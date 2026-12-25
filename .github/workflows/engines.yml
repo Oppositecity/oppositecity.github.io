@@ -8,7 +8,7 @@ name: engines check
 # Claude in chat can read them with git. Never writes to main.
 on:
   pull_request:
-    paths: ['shared/lm.js', 'shared/lm-worker.js', 'shared/words.js', 'shared/words/**', 'pentimento/**', 'quick/**', 'kith/**', 'lineage/**', 'apophasis/**', 'scripts/lm*', 'scripts/words-build.py', 'scripts/engines-check-page.py', '.github/workflows/engines.yml']
+    paths: ['shared/lm.js', 'shared/lm-worker.js', 'shared/words.js', 'shared/words/**', 'pentimento/**', 'quick/**', 'quick-next/**', 'kith/**', 'lineage/**', 'apophasis/**', 'scripts/lm*', 'scripts/words-build.py', 'scripts/engines-check-page.py', '.github/workflows/engines.yml']
   workflow_dispatch:
 permissions:
   contents: write
