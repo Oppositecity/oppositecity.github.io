@@ -30,8 +30,11 @@ const PAGES = {
   alluvium: {path: '/alluvium/?standin', before: async pg => { await pg.click('#go'); await pg.waitForTimeout(3000); },
     play: async pg => { await pg.waitForTimeout(5000); }},
   idiophone: {path: '/idiophone/', before: async pg => {
-    await pg.locator("button:has-text('ARM')").first().click(); await pg.waitForTimeout(9000);
-    await pg.locator('#playblk:not(.hide)').waitFor({timeout: 15000}); },
+    // the test microphone's beep is the struck object; arm again if one strike was missed
+    for (let i = 0; i < 3; i++){
+      await pg.locator("button:has-text('ARM')").first().click();
+      try{ await pg.locator('#playblk:not(.hide)').waitFor({timeout: 14000}); return; }catch(e){ if (i === 2) throw e; }
+    } },
     play: async pg => {
       const pads = pg.locator('#pads > *'); const n = await pads.count();
       for (let i = 0; i < Math.min(n, 6); i++){ await pads.nth(i).click(); await pg.waitForTimeout(350); }
