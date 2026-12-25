@@ -83,12 +83,13 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 <div class="row" id="presets" aria-label="texts"></div>
 <textarea id="ownText" aria-label="the text being read" placeholder="Type or paste a text here"></textarea>
 <div class="row"><button class="w" id="readOwn" type="button" disabled>this is the text being read</button><button class="w" id="begin" type="button">begin</button></div>
+<div class="row" id="models" role="group" aria-label="the model that reads"><span class="lab">read by</span></div>
 <p id="credit"></p>
 <p id="status" aria-live="polite"></p>
 </section>
 <section class="sec" aria-labelledby="hHow">
 <h2 id="hHow">How to read it</h2>
-<p class="hint">GPT-2 small read the text one word at a time and gave every word in its vocabulary a chance. Tap a word on the line to see its numbers. Tap a word in a column to put it into the text; the line re-reads from there.</p>
+<p class="hint"><span class="mname">GPT-2 small</span> read the text one word at a time and gave every word in its vocabulary a chance. Tap a word on the line to see its numbers. Tap a word in a column to put it into the text; the line re-reads from there.</p>
 <div class="row">
   <span class="pair"><span class="lab">colour</span>
   <select class="w" id="lens" aria-label="colour words by a lens"><option value="">none</option></select></span>
@@ -107,7 +108,11 @@ textarea{display:block;width:100%;min-height:84px;background:#000;color:#fff;bor
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var BOS=50256, VOCAB=50257, UP=9, DN=11;
-var engine=lm.create(), info=null, names=null, presetNames=null;
+// The model that reads: GPT-2 small, medium or large, through the shared engine. All three share
+// one vocabulary, so the texts worked out ahead of time (by GPT-2 small) open at once with any of
+// them, and the text is read again by the chosen one once it is loaded.
+var MID=lm.pick('gpt2',function(M){ return M.kind==='native'; }), MODEL=lm.MODELS[MID];
+var engine=lm.create({model:MID}), info=null, names=null, presetNames=null;
 var presets=[], doc=null, at=-1, lens='', lexReady=false, lexLoading=null, undoStack=[], pending=null, reading=false;
 
 function nameOf(id){ if(names&&names[id]!=null) return names[id]; if(presetNames&&presetNames[id]!=null) return presetNames[id]; return null; }
@@ -279,16 +284,36 @@ $('undo').onclick=function(){
 };
 
 /* ---------- the model ---------- */
+function size(n){ return n>=1000?(Math.round(n/100)/10)+' GB':n+' MB'; }
+function showModels(){
+  [].forEach.call(document.querySelectorAll('#models .w'),function(b){ var on=b.dataset.id===MID; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  [].forEach.call(document.querySelectorAll('.mname'),function(e){ e.textContent=info?MODEL.label:(doc&&doc.model&&doc.model!==MID?lm.MODELS[doc.model].label:MODEL.label); });
+}
+lm.ORDER.filter(function(id){ return lm.MODELS[id].kind==='native'; }).forEach(function(id){
+  var M=lm.MODELS[id], b=document.createElement('button'); b.type='button'; b.className='w'; b.dataset.id=id;
+  b.textContent=M.label.replace('GPT-2 ','')+' \u00b7 '+size(M.mb);
+  b.onclick=function(){
+    if(reading||id===MID||$('begin').disabled) return;
+    MID=id; MODEL=M; lm.remember(id); engine=lm.create({model:MID}); info=null; names=null; showModels();
+    if(doc){ var d=doc; pending=function(){ readText(d.text,d.title,d.credit); }; }
+    need(MODEL.label+' reads the text once it is loaded.');
+  };
+  $('models').appendChild(b);
+});
+showModels();
+// opened with a bigger model already chosen: the texts open as GPT-2 small read them, and begin is offered
+if(MID!=='gpt2') need(MODEL.label+' reads the text once it is loaded.');
 function need(why){
   var b=$('begin'); b.classList.add('need');
-  engine.saved().then(function(s){ b.textContent=s?'begin: GPT-2 small is already saved here':'begin: download GPT-2 small, '+engine.sizeMB+' MB'; });
+  engine.saved().then(function(s){ b.textContent=s?'begin: '+MODEL.label+' is already saved here':'begin: download '+MODEL.label+', '+size(MODEL.mb); });
   say(why+' It runs in this tab; nothing you type leaves your device.');
 }
 $('begin').onclick=function(){
   var b=$('begin'); b.disabled=true;
-  engine.load(function(m){ if(m.type==='progress') say('downloading GPT-2 small, '+Math.round(m.got/1048576)+' of '+Math.round(m.total/1048576)+' MB'); else say(m.text); })
-    .then(function(i){ info=i; names=i.names; b.classList.remove('need'); b.disabled=false; say(i.cached?'the model is ready (it was already saved here)':'the model is ready and saved in this browser'); ownState();
-      if(pending){ var p=pending; pending=null; p(); } })
+  engine.load(function(m){ if(m.type==='progress') say('downloading '+MODEL.label+', '+Math.round(m.got/1048576)+' of '+Math.round(m.total/1048576)+' MB'); else say(m.text); })
+    .then(function(i){ info=i; names=i.names; b.classList.remove('need'); b.disabled=false; say(i.cached?'the model is ready (it was already saved here)':'the model is ready and saved in this browser'); ownState(); showModels();
+      if(pending){ var p=pending; pending=null; p(); }
+      else if(doc&&doc.model&&doc.model!==MID){ readText(doc.text,doc.title,doc.credit); } })
     .catch(function(e){ b.disabled=false; say('The model would not load: '+e.message); });
 };
 
@@ -308,7 +333,7 @@ function readText(text,title,credit){
     ids=[BOS].concat(ids);
     if(ids.length<2) throw new Error('the text is empty');
     if(ids.length>info.C) throw new Error('the text is '+(ids.length-1)+' tokens; the model reads '+(info.C-1)+' at most');
-    var d={title:title,credit:credit||'',text:text,ids:ids,fields:new Array(ids.length-1).fill(null)};
+    var d={title:title,credit:credit||'',text:text,ids:ids,fields:new Array(ids.length-1).fill(null),model:MID};
     setDoc(d,false);
     return engine.fields(ids,0,function(fs,upto,of){ if(doc!==d) return; fs.forEach(function(f){ if(f.at<d.fields.length) d.fields[f.at]=f; }); say('reading: '+upto+' of '+of+' tokens'); paint(); })
       .then(function(){ reading=false; if(doc===d){ say(''); setDoc(d); } });
@@ -323,7 +348,7 @@ function paintPresets(){
 function markPreset(i){ var bs=$('presets').querySelectorAll('.w'); for(var k=0;k<bs.length;k++){ var on=k===i||(i===-1&&bs[k].id==='ownB'); bs[k].classList.toggle('on',on); bs[k].setAttribute('aria-pressed',on); } }
 function openPreset(i){
   var p=presets[i]; markPreset(i); $('credit').textContent=p.credit; presetNames=p.names||presetNames;
-  if(p.fields){ setDoc({title:p.title,credit:p.credit,text:p.text,ids:p.ids,fields:p.fields.slice(0,p.ids.length-1)}); return; }
+  if(p.fields&&(MID==='gpt2'||!info)){ setDoc({title:p.title,credit:p.credit,text:p.text,ids:p.ids,fields:p.fields.slice(0,p.ids.length-1),model:'gpt2'}); showModels(); return; }
   readText(p.text,p.title,p.credit);
 }
 function ownState(){

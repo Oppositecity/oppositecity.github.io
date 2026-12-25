@@ -173,6 +173,26 @@ def apophasis(b):
         overflow(pg, lab); pg.screenshot(path=os.path.join(out, 'apophasis-%s%s.png' % (name, '-' + mid if mid else ''))); clean(errs, lab); ctx.close()
 
 
+def shed(b, model):
+    for name, kw in SIZES:
+        lab = 'shed ' + name
+        mid = 'gpt2-medium' if model and '--medium' in sys.argv and name == 'laptop' else ''
+        ctx, pg, errs = page(b, kw, 'shed/' + ('?model=' + mid if mid else ''), lab)
+        pg.wait_for_function('window.__shed && window.__shed.doc', timeout=30000)
+        rows = pg.eval_on_selector_all('#models .w', 'bs => bs.map(b => [b.textContent, b.classList.contains("on")])')
+        note('%s: model row %s; hint names %r' % (lab, rows, pg.text_content('.mname')))
+        if len(rows) != 3 or sum(o for _, o in rows) != 1: fail('%s: the model row should hold three GPT-2s, one on' % lab)
+        if mid:
+            pg.click('#begin')
+            try:
+                pg.wait_for_function('window.__shed.doc.model === %r && window.__shed.doc.fields.every(f => f)' % mid, timeout=900000)
+                note('%s: GPT-2 medium re-read the text; hint names %r' % (lab, pg.text_content('.mname')))
+                if 'medium' not in pg.text_content('.mname'): fail('%s: the hint still names %r' % (lab, pg.text_content('.mname')))
+            except Exception:
+                fail('%s: GPT-2 medium never re-read the text (%s)' % (lab, pg.text_content('#status')))
+        overflow(pg, lab); pg.screenshot(path=os.path.join(out, 'shed-%s.png' % name)); clean(errs, lab); ctx.close()
+
+
 def three_indexes(b):
     for name, kw in SIZES:
         lab = 'three-indexes ' + name
@@ -215,6 +235,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--js-flags=--max-old-space-size=8192'])
     word_pieces(b)
     three_indexes(b)
+    shed(b, '--model' in sys.argv)
     pentimento(b, '--model' in sys.argv)
     if '--model' in sys.argv: apophasis(b)
     if '--tjs' in sys.argv: tjs(b)
