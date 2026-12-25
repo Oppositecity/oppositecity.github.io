@@ -1,0 +1,24 @@
+motifs 45518 types 1553 bytes 2543868
+three-indexes entries 1553 pairs 1437 motifs with a successor 1259 unknown codes dropped 0
+stories entries 2251 pairs 3005 motifs with a successor 2459 unknown codes dropped 8
+motifs with a successor in either 2555 bytes 144811
+prefill: 23 fields, chances agree to 7.4e-07
+branch end: 1 fields, chances agree to 4.2e-07
+branch reused 9 cached positions
+branch fresh: 15 fields, chances agree to 7.4e-07
+one token at a time: 23 fields, chances agree to 7.4e-07
+lens: 5 steps x 3 layers, chances agree to 4.4e-07
+lm-check: passed
+tokenizer agrees with tiktoken on 15 tokens
+prefill: 16 fields, chances agree to 1.2e-06
+branch end: 1 fields, chances agree to 6.1e-07
+branch reused 8 cached positions
+branch fresh: 10 fields, chances agree to 1.1e-06
+one token at a time: 16 fields, chances agree to 1.2e-06
+lens: 4 steps x 13 layers, chances agree to 1.8e-06
+lm-check: passed
+Dickinson 28 tokens
+Moby-Dick 53 tokens
+A tale 47 tokens
+A press release 29 tokens
+wrote 833730 bytes

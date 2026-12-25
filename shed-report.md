@@ -1,0 +1,14 @@
+- phone open: 27 columns for 27 tokens; “Imm”, the first piece of “Immortality”, stood at rank 6,076 of 50,257 tokens: under 0.1%, 17.3 bits of surprise, with 533 words in play.
+- phone risks: Where it took risks (most likelier words passed over): Imm(ortality) (6,076), ourselves (3,063), Death (2,124), kindly (1,982), carriage (632). 3 of 20 words were the model’s first pick; on average a 
+- phone swap: "Because I'm not stop for Death,\nHe kindly stopped ", 24 columns wait for re-reading
+- phone lens: colours ['rgb(140, 255, 106)']
+- laptop open: 27 columns for 27 tokens; “Imm”, the first piece of “Immortality”, stood at rank 6,076 of 50,257 tokens: under 0.1%, 17.3 bits of surprise, with 533 words in play.
+- laptop risks: Where it took risks (most likelier words passed over): Imm(ortality) (6,076), ourselves (3,063), Death (2,124), kindly (1,982), carriage (632). 3 of 20 words were the model’s first pick; on average a 
+- laptop swap: "Because I'm not stop for Death,\nHe kindly stopped ", 24 columns wait for re-reading
+- laptop lens: colours ['rgb(140, 255, 106)']
+- read: 9 fields against numpy, chances agree to 1.2e-06
+- model read: 9 columns for 9 tokens; “old” stood at rank 142: under 0.1%, 10.2 bits of surprise, with 5,522 words in play.
+- after the swap: 9 fields against numpy, chances agree to 1.1e-06
+- swap: The first man looked out at the sea.
+- model swap: 9 columns for 9 tokens; “first” stood at rank 1: 0.9%, 6.7 bits of surprise, with 5,522 words in play.
+- shed page check: passed
