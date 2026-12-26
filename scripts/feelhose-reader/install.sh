@@ -4,6 +4,9 @@
 #
 #   curl -fsSL --retry 5 --retry-all-errors https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash
 #
+# If raw.githubusercontent.com answers 503, the same script comes from GitHub's API:
+#   curl -fsSL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Oppositecity/oppositecity.github.io/contents/scripts/feelhose-reader/install.sh?ref=main" | bash
+#
 # Set FEELHOSE_REF to install from a branch other than main.
 set -euo pipefail
 
@@ -24,7 +27,10 @@ if [ "$MAJOR" -lt 22 ]; then
 fi
 
 mkdir -p "$HOME_DIR" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors "$SRC/reader.mjs" -o "$HOME_DIR/reader.mjs.new"
+# raw.githubusercontent.com can answer 503 for a while from some places; GitHub's API serves the same file.
+API="https://api.github.com/repos/Oppositecity/oppositecity.github.io/contents/scripts/feelhose-reader"
+curl -fsSL --retry 2 --retry-delay 2 "$SRC/reader.mjs" -o "$HOME_DIR/reader.mjs.new" \
+  || curl -fsSL --retry 3 --retry-delay 3 -H "Accept: application/vnd.github.raw" "$API/reader.mjs?ref=$REF" -o "$HOME_DIR/reader.mjs.new"
 mv "$HOME_DIR/reader.mjs.new" "$HOME_DIR/reader.mjs"
 
 if ! git --version >/dev/null 2>&1; then
