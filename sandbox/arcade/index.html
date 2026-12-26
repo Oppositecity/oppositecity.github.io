@@ -208,9 +208,9 @@ var NO3D=false;
    (the kata and ana colours of four.mino.mobi). In a corner of each room one of the six regular 4D solids turns,
    from minor mobius's four.mino.mobi (./four/, MIT). Taps follow the same fold backwards, so doors still work. */
 var FOLD={uR:{value:new THREE.Matrix4()},uCam:{value:new THREE.Vector3()},uOff:{value:new THREE.Vector3()},uL:{value:6},uSoft:{value:0},uTint:{value:0}};
-var FOLDS=['off','drift','deep'], FOLDAMP={off:0,drift:.34,deep:1.05}, FOLDTINT={off:0,drift:.45,deep:.9};
+var FOLDS=['off','drift','deep'], FOLDAMP={off:0,drift:.55,deep:1.3}, FOLDTINT={off:0,drift:.6,deep:1};
 var foldMode=store('arcade-fold'); if(FOLDS.indexOf(foldMode)<0) foldMode=RM0()?'off':'drift';
-var foldA=0, foldT=0, foldPulse=0, R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft4=0;
+var foldA=FOLDAMP[foldMode], foldT=FOLDTINT[foldMode], foldPulse=0, R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft4=0;
 function RM0(){ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function turn4(M,a,b,th){ var c=Math.cos(th),s=Math.sin(th),o=M.slice(); for(var k=0;k<4;k++){ var x=M[a*4+k],y=M[b*4+k]; o[a*4+k]=c*x-s*y; o[b*4+k]=s*x+c*y; } return o; }
 function ap4(M,p){ return [0,1,2,3].map(function(r){ return M[r*4]*p[0]+M[r*4+1]*p[1]+M[r*4+2]*p[2]+M[r*4+3]*p[3]; }); }
@@ -229,7 +229,7 @@ function stepFold(now){
   var t=now/1000, target=FOLDAMP[foldMode]*(1+foldPulse*.9), k=RM0()?1:.03;
   foldA+=(target-foldA)*k; foldT+=(FOLDTINT[foldMode]-foldT)*k; foldPulse*=.985;
   var a=foldA, M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-  M=turn4(M,0,3,a*Math.sin(t*.13)); M=turn4(M,2,3,a*Math.sin(t*.083+1.7)); M=turn4(M,1,3,a*.42*Math.sin(t*.057+.6)); M=turn4(M,0,2,a*.5*Math.sin(t*.041));
+  M=turn4(M,0,3,a*(.55+.45*Math.sin(t*.13+1.1))); M=turn4(M,2,3,a*(.35+.65*Math.sin(t*.083+1.7))); M=turn4(M,1,3,a*.42*Math.sin(t*.057+.6)); M=turn4(M,0,2,a*.5*Math.sin(t*.041+2.2));
   R4=M; soft4=.045*(1-M[15]);
   var m=FOLD.uR.value; m.set(M[0],M[1],M[2],M[3],M[4],M[5],M[6],M[7],M[8],M[9],M[10],M[11],M[12],M[13],M[14],M[15]);
   FOLD.uSoft.value=soft4; FOLD.uTint.value=foldT; FOLD.uCam.value.copy(pos);
@@ -268,17 +268,17 @@ function buildSolid(R,G){
   if(!sd.hopf){ var pl=new THREE.Mesh(new THREE.CylinderGeometry(.26,.3,1.05,32),new THREE.MeshStandardMaterial({color:0x111111,roughness:.4,metalness:.2})); pl.position.set(c[0],.525,c[2]); G.add(pl);
     var tag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.2),new THREE.MeshStandardMaterial({map:textTex([{text:sd.p.name,size:.36,bold:true},{text:sd.p.sym,size:.26}],500,200,{align:'center',pad:14,bg:'#0a0a0a'}),roughness:.6}));
     tag.position.set(c[0]-.215,.75,c[2]-.215); tag.rotation.y=Math.PI*1.25; G.add(tag); }
-  var r=sd.r, sp=[.25+r()*.35,.15+r()*.3,.05+r()*.15], o={line:line,paths:paths,sp:sp,scale:sd.hopf?.62:.3,room:R,name:sd.hopf?'Hopf circles':sd.p.name,sym:sd.hopf?'':sd.p.sym,cousin:sd.hopf?'':sd.p.cousin,cells:sd.hopf?'':sd.p.cellName,nC:sd.hopf?0:sd.p.C.length,hopf:!!sd.hopf};
+  var r=sd.r, sp=[.25+r()*.35,.15+r()*.3,.05+r()*.15], o={line:line,paths:paths,sp:sp,scale:sd.hopf?.62:.26,room:R,name:sd.hopf?'Hopf circles':sd.p.name,sym:sd.hopf?'':sd.p.sym,cousin:sd.hopf?'':sd.p.cousin,cells:sd.hopf?'':sd.p.cellName,nC:sd.hopf?0:sd.p.C.length,hopf:!!sd.hopf};
   R.solid=o; SOLIDS.push(o); drawSolid(o,0);
 }
 function drawSolid(o,t){
   var M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]; M=turn4(M,0,1,t*o.sp[0]); M=turn4(M,2,3,t*o.sp[0]*1.618); M=turn4(M,0,3,t*o.sp[1]); M=turn4(M,1,2,t*o.sp[2]);
-  var P=o.line.geometry.attributes.position.array, C=o.line.geometry.attributes.color.array, j=0, sc=o.scale, LIM=3.2;
+  var P=o.line.geometry.attributes.position.array, C=o.line.geometry.attributes.color.array, j=0, sc=o.scale, LIM=2.6;
   o.paths.forEach(function(pp){ var prev=null;
     pp.forEach(function(q){ var X=ap4(M,q), d=1-X[3], ok=d>1/(LIM*LIM+1)*2, p3=ok?[X[0]/d*sc,X[1]/d*sc,X[2]/d*sc]:null, w=X[3];
       if(prev){ var on=prev.p&&p3; for(var e=0;e<2;e++){ var u=e?{p:p3,w:w}:prev; var pp3=on?u.p:[0,-9,0];
           P[j]=pp3[0]; P[j+1]=pp3[1]; P[j+2]=pp3[2];
-          var tw=u.w, cc=tw<0?[1,.48+.52*(1+tw),.85+.15*(1+tw)]:[1-.51*tw,1,1-.31*tw]; C[j]=cc[0]; C[j+1]=cc[1]; C[j+2]=cc[2]; j+=3; } }
+          var tw=u.w, cc=tw<0?[1,.3+.7*(1+tw)*(1+tw),.8+.2*(1+tw)]:[1-.65*Math.sqrt(tw),1,1-.45*Math.sqrt(tw)]; C[j]=cc[0]; C[j+1]=cc[1]; C[j+2]=cc[2]; j+=3; } }
       prev={p:p3,w:w}; }); });
   o.line.geometry.attributes.position.needsUpdate=true; o.line.geometry.attributes.color.needsUpdate=true;
 }
