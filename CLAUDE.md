@@ -155,9 +155,11 @@ overwriting the other's work.
   `/shop/<slug>/` that opens the shop on it. Refresh from the stores with
   `python3 -I scripts/shop-refresh.py` (runs the shop repo's item listing,
   rebuilds, updates the sitemap), then commit and open a pull request.
-  The build also writes the hub's shoppositecity window (between
-  `<!-- SHOP:BEGIN -->` and `<!-- SHOP:END -->` in `index.html`): one link per
-  shelf into `/shop/?shelf=<name>`. Do not edit that block by hand.
+  The build also writes the hub's SHOPPOSITECITY link (between
+  `<!-- SHOP:BEGIN -->` and `<!-- SHOP:END -->` in `index.html`), which the
+  hub's `chips()` puts last in the row of section buttons, with the design
+  count (owner, 2026-12-26: a small link there, not a big box). Do not edit
+  that block by hand. `/shop/?shelf=<name>` opens a shelf.
   `shop/stores.json` says which stores take orders (checked by hand: a closed
   store's product pages say "This product is coming soon!").
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
