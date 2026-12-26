@@ -90,6 +90,70 @@ def gone_page(it):
 </html>
 """)
 
+# ---- the shelves, the same way shop/shop.js makes them, for the hub's shoppositecity window ----
+BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'}
+ORDER = ['Tee', 'Tote', 'Poster']
+HIDE = {'opposite city', 'merch yard'}
+
+def family_of(base, desc, tags):
+    for t in tags:
+        if t.startswith('family:'):
+            return t[7:].strip()
+    import re
+    m = re.match(r'^([A-Za-z]+): ', base)
+    if m:
+        return m.group(1).lower()
+    if ' → ' in base:
+        return 'path'
+    d = (desc or '').lower()
+    if 'syllable engine' in d or 'syllababbler' in d: return 'coined words'
+    if 'motif index' in d: return 'folk motifs'
+    if 'as a field' in d: return 'fields'
+    if 'football' in d: return 'football'
+    return 'memes'
+
+def shelves(items):
+    designs = {}
+    for it in items:
+        if it.get('gone'):
+            continue
+        t = it['title']
+        base, kind = (t.rsplit(' — ', 1) if ' — ' in t else (t, BLUEPRINT.get(it.get('blueprint_id'), 'Item')))
+        d = designs.setdefault((it['store'], base.strip()), {'tags': [], 'kinds': set(), 'desc': it['description'], 'tags0': it.get('tags', [])})
+        d['kinds'].add(kind.strip().lower() + 's')
+        for tg in it.get('tags', []):
+            if tg not in HIDE and not tg.startswith('family:') and tg not in d['tags']:
+                d['tags'].append(tg)
+    count, sets, fams = {}, [], []
+    for (store, base), d in designs.items():
+        fam = family_of(base, d['desc'], d['tags0'])
+        d['fam'] = fam
+        for k in set(d['tags']) | {fam} | d['kinds']:
+            count[k] = count.get(k, 0) + 1
+        for tg in d['tags']:
+            if tg not in sets: sets.append(tg)
+        if fam not in fams: fams.append(fam)
+    kinds = [k.lower() + 's' for k in ORDER if k.lower() + 's' in count]
+    fams = sorted([f for f in fams if f not in sets], key=lambda f: (-count[f], f))
+    return len(designs), [(k, count[k]) for k in sets + kinds + fams]
+
+def hub_window(items):
+    import urllib.parse
+    n, sh = shelves(items)
+    links = ''.join(f'<a class="chip out" href="/shop/?shelf={urllib.parse.quote(k)}">{E(k)} {c}</a>' for k, c in sh)
+    return (f'<div id="shop"><div class="win out"><div class="tbar"><a href="/shop/" class="tt">shoppositecity</a>'
+            f'<span class="st">{n} designs</span></div><div class="wbody"><div class="shelves">'
+            f'<a class="chip out all" href="/shop/">all {n}</a>{links}</div></div></div></div>')
+
+def write_hub(items):
+    import re
+    hub = ROOT / 'index.html'
+    s = hub.read_text()
+    new = '<!-- SHOP:BEGIN -->' + hub_window(items) + '<!-- SHOP:END -->'
+    s2 = re.sub(r'<!-- SHOP:BEGIN -->.*?<!-- SHOP:END -->', lambda m: new, s, count=1, flags=re.S)
+    if s2 != s:
+        hub.write_text(s2)
+
 def main():
     items = DATA['items']
     slugs = [i['slug'] for i in items]
@@ -111,6 +175,7 @@ def main():
     first = first_image(live[0]) if live else ''
     fb = ''.join(f'<p><a href="/shop/{E(v[0]["slug"])}/">{E(k[1])}</a></p>' for k, v in designs.items())
     (SHOP / 'index.html').write_text(head('shop | opposite.city', 'Every design in the Opposite City stores: search them, browse the shelves, and open one to choose tee, tote or poster.', first, 'https://opposite.city/shop/') + '\n' + body('', fb))
+    write_hub(items)
     print(f"built shop/: {len(designs)} designs, {len(items)} product pages")
 
 if __name__ == '__main__':
