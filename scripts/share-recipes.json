@@ -541,8 +541,8 @@
    ],
    "steps": [
     {
-     "until": "document.querySelector('#tk').innerText.startsWith('REPLAY')",
-     "timeout": 120000
+     "waitFor": "#tk:has-text(\"REPLAY\")",
+     "timeout": 150000
     },
     {
      "wait": 2500
@@ -557,8 +557,8 @@
    ],
    "steps": [
     {
-     "until": "document.querySelector('#an').classList.contains('call')&&!document.querySelector('#an').classList.contains('hide')",
-     "timeout": 150000
+     "waitFor": "#an.call:not(.hide)",
+     "timeout": 180000
     },
     {
      "wait": 2500
@@ -573,8 +573,8 @@
    ],
    "steps": [
     {
-     "until": "document.querySelector('#ps').classList.contains('open')",
-     "timeout": 180000
+     "waitFor": "#ps.open",
+     "timeout": 200000
     },
     {
      "wait": 1500
@@ -589,8 +589,8 @@
    ],
    "steps": [
     {
-     "until": "document.querySelector('#an').classList.contains('call')&&!document.querySelector('#an').classList.contains('hide')",
-     "timeout": 150000
+     "waitFor": "#an.call:not(.hide)",
+     "timeout": 180000
     },
     {
      "wait": 3000
