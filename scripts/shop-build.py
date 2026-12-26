@@ -42,23 +42,6 @@ def size_lines(color):
         lines.append((name, dollars(r[0]['cents'])))
     return lines
 
-def buy_block(it):
-    link, store = E(it['link']), E(it['store'])
-    if OPEN(it['store']):
-        return (f'<p><a class="buy" id="buy" href="{link}" rel="noopener">Buy at the {store} store</a></p>\n'
-                '<p class="note">Made to order. Printify prints it, ships it and takes the payment.</p>')
-    return (f"<p>Not for sale yet. The {store} store isn't taking orders, so its page says coming soon.</p>\n"
-            f'<p><a class="buy" id="buy" href="{link}" rel="noopener">See it in the {store} store</a></p>')
-
-def colour_block(colors):
-    # A choice of one is no control: show the colour as words, or nothing for posters.
-    if len(colors) == 1:
-        name = colors[0]['name']
-        return '' if name == 'One colour' else f'<h2>Colour</h2>\n<p id="colors">{E(name)}</p>'
-    return '<h2>Colour</h2>\n<div id="colors">' + ''.join(
-        f'<button type="button" data-i="{i}" aria-pressed="{str(i == 0).lower()}">{E(c["name"])}</button>'
-        for i, c in enumerate(colors)) + '</div>'
-
 def low(item):
     return min(z['cents'] for c in item['colors'] for z in c['sizes'])
 
@@ -106,7 +89,7 @@ def head(title, desc, image, url):
 
 ITEM_CSS = """<style>
 .pic{display:block;width:100%;max-width:760px;padding:0;margin:0 0 10px;border:0;background:#000;cursor:pointer;min-height:0}
-.pic img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;background:#fff}
+.pic img{display:block;width:100%;aspect-ratio:1/1;height:auto;max-height:72vh;object-fit:contain;background:#fff}
 .count{margin:0 0 4px}
 .sizes{margin:0;padding:0;list-style:none;column-width:11em;column-gap:24px}
 .sizes li{margin:0 0 2px}
@@ -117,96 +100,154 @@ ITEM_CSS = """<style>
 }
 </style>"""
 
-def item_page(it):
+BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'}
+TYPE_ORDER = ['Tee', 'Tote', 'Poster']
+
+def design_of(it):
+    """Split a product title into its design and its object: 'X — Tee' -> ('X', 'Tee')."""
+    t = it['title']
+    if ' — ' in t:
+        base, kind = t.rsplit(' — ', 1)
+    else:
+        base, kind = t, BLUEPRINT.get(it.get('blueprint_id'), 'Item')
+    return base.strip(), kind.strip()
+
+def group(items):
+    """Designs in first-listed order; each holds its products, tee first."""
+    designs, index = [], {}
+    for it in items:
+        if it.get('gone'):
+            continue
+        base, kind = design_of(it)
+        key = (it['store'], base)
+        if key not in index:
+            index[key] = {'store': it['store'], 'title': base, 'products': []}
+            designs.append(index[key])
+        index[key]['products'].append(dict(it, kind=kind))
+    for d in designs:
+        d['products'].sort(key=lambda p: TYPE_ORDER.index(p['kind']) if p['kind'] in TYPE_ORDER else 9)
+    return designs
+
+def first_image(p):
+    return next((c['images'][0] for c in p['colors'] if c['images']), '')
+
+def gone_page(it):
     url = f"https://opposite.city/shop/{it['slug']}/"
-    first = next((c['images'][0] for c in it.get('colors', []) if c['images']), '')
-    desc = it['description'] or f"{it['title']}, from the {it['store']} store."
-    h = [head(f"{it['title']} | shop", desc, first, url), ITEM_CSS, '</head>\n<body>']
-    h.append('<p class="top"><a href="/shop/">shop</a> · <a href="/">opposite.city</a></p>')
-    if it.get('gone'):
-        h.append(f"<h1>{E(it['title'])}</h1><p>This one is no longer for sale.</p>")
-        h.append('<p><a href="/shop/">See what is for sale now</a></p></body></html>\n')
-        return '\n'.join(h)
-    colors = it['colors']
-    data = json.dumps([{'name': c['name'], 'images': c['images'],
-                        'sizes': size_lines(c)} for c in colors], ensure_ascii=False).replace('</', '<\\/')
-    c0 = colors[0]
-    h.append('<main>')
-    h.append(f"""<div>
-<button class="pic" id="pic" type="button" aria-label="Show the next picture"><img id="img" src="{E(c0['images'][0] if c0['images'] else '')}" alt="{E(it['title'])} in {E(c0['name'])}, picture 1"></button>
+    return '\n'.join([head(f"{it['title']} | shop", f"{it['title']} is no longer for sale.", '', url), '</head>\n<body>',
+        '<p class="top"><a href="/shop/">shop</a> · <a href="/">opposite.city</a></p>',
+        f"<h1>{E(it['title'])}</h1><p>This one is no longer for sale.</p>",
+        '<p><a href="/shop/">See what is for sale now</a></p></body></html>\n'])
+
+def product_page(design, sel):
+    """One page per product, showing its whole design: pick the object, colour and size."""
+    p0 = design['products'][sel]
+    url = f"https://opposite.city/shop/{p0['slug']}/"
+    desc = p0['description'] or f"{design['title']}, from the {design['store']} store."
+    data = [{'kind': p['kind'], 'slug': p['slug'], 'title': p['title'], 'link': p['link'],
+             'open': OPEN(p['store']),
+             'colors': [{'name': c['name'], 'images': c['images'], 'sizes': size_lines(c)} for c in p['colors']]}
+            for p in design['products']]
+    js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    store = E(design['store'])
+    kinds = ''.join(f'<button type="button" data-k="{i}" aria-pressed="{str(i == sel).lower()}">{E(p["kind"])}</button>'
+                    for i, p in enumerate(design['products']))
+    if len(design['products']) == 1:
+        kinds = f'<p>{E(p0["kind"])}</p>'  # a choice of one is no control
+    return f"""{head(f"{p0['title']} | shop", desc, first_image(p0), url)}
+{ITEM_CSS}
+</head>
+<body>
+<p class="top"><a href="/shop/">shop</a> · <a href="/">opposite.city</a></p>
+<main>
+<div>
+<button class="pic" id="pic" type="button" aria-label="Show the next picture"><img id="img" src="{E(first_image(p0))}" alt="{E(p0['title'])}"></button>
 <p class="count" id="count" aria-live="polite"></p>
 </div>
 <div class="side">
-<h1>{E(it['title'])}</h1>
-<p>{E(it['description'])}</p>
-""" + colour_block(colors) + """
-<p id="colornote"></p>
+<h1>{E(design['title'])}</h1>
+<p>{E(p0['description'])}</p>
+<h2>Object</h2>
+<div id="kinds">{kinds}</div>
+<div id="colorgroup"><h2>Colour</h2><div id="colors"></div></div>
 <h2>Picture</h2>
 <div><button type="button" id="prev">back</button><button type="button" id="next">next</button></div>
 <h2>Sizes and prices</h2>
 <ul class="sizes" id="sizes"></ul>
 <h2>Buy</h2>
-""" + buy_block(it) + f"""
+<div id="buy"></div>
 </div>
 </main>
 <script>
-const COLORS={data};
-const TITLE={json.dumps(it['title'], ensure_ascii=False).replace('</', '<\\/')};
-let ci=0,pi=0;
-const img=document.getElementById('img'),count=document.getElementById('count'),sizes=document.getElementById('sizes');
+const P={js};
+const STORE={json.dumps(design['store'], ensure_ascii=False)};
+let ki={sel},ci=0,pi=0;
+const $=id=>document.getElementById(id);
+function el(tag,attrs,text){{const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}}
 function draw(){{
-  const c=COLORS[ci],n=c.images.length;
-  if(n){{img.src=c.images[pi];img.alt=TITLE+' in '+c.name+', picture '+(pi+1)+' of '+n;}}
-  count.textContent=(COLORS.length>1||c.name!=='One colour'?c.name+', p':'P')+'icture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
-  sizes.innerHTML='';
-  for(const [name,price] of c.sizes){{const li=document.createElement('li');li.textContent=name+'  '+price;sizes.appendChild(li);}}
-  document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===ci)));
+  const p=P[ki],c=p.colors[ci],n=c.images.length,one=p.colors.length===1;
+  if(n){{$('img').src=c.images[pi];$('img').alt=p.title+(c.name!=='One colour'?' in '+c.name:'')+', picture '+(pi+1)+' of '+n;}}
+  $('count').textContent=p.kind+(c.name!=='One colour'?', '+c.name:'')+', picture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
+  document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===ki)));
+  const cg=$('colors');cg.replaceChildren();
+  $('colorgroup').hidden=one&&c.name==='One colour';
+  if(one){{cg.appendChild(el('p',{{}},c.name));}}
+  else p.colors.forEach((col,i)=>{{const b=el('button',{{type:'button','aria-pressed':String(i===ci)}},col.name);b.onclick=()=>{{ci=i;pi=0;draw();}};cg.appendChild(b);}});
+  $('sizes').replaceChildren(...c.sizes.map(([z,price])=>el('li',{{}},z+'  '+price)));
+  const buy=$('buy');buy.replaceChildren();
+  if(p.open){{
+    buy.appendChild(el('p',{{}})).appendChild(el('a',{{class:'buy',href:p.link,rel:'noopener'}},'Buy the '+p.kind.toLowerCase()+' at the '+STORE+' store'));
+    buy.appendChild(el('p',{{class:'note'}},'Made to order. Printify prints it, ships it and takes the payment.'));
+  }}else{{
+    buy.appendChild(el('p',{{}},"Not for sale yet. The "+STORE+" store isn't taking orders, so its page says coming soon."));
+    buy.appendChild(el('p',{{}})).appendChild(el('a',{{class:'buy',href:p.link,rel:'noopener'}},'See it in the '+STORE+' store'));
+  }}
+  const path='/shop/'+p.slug+'/';
+  if(location.pathname!==path&&history.replaceState)history.replaceState(null,'',path);
+  document.title=p.title+' | shop';
 }}
-function step(d){{const n=COLORS[ci].images.length;if(n){{pi=(pi+d+n)%n;draw();}}}}
-document.getElementById('pic').onclick=()=>step(1);
-document.getElementById('next').onclick=()=>step(1);
-document.getElementById('prev').onclick=()=>step(-1);
-document.querySelectorAll('#colors button').forEach(b=>b.onclick=()=>{{ci=+b.dataset.i;pi=0;draw();}});
+function step(d){{const n=P[ki].colors[ci].images.length;if(n){{pi=(pi+d+n)%n;draw();}}}}
+document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{{ki=+b.dataset.k;ci=0;pi=0;draw();}});
+$('pic').onclick=()=>step(1);$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 document.addEventListener('keydown',e=>{{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);}});
 draw();
 </script>
+<noscript><p><a href="{E(p0['link'])}">Open it in the {store} store</a></p></noscript>
 </body>
 </html>
-""")
-    return '\n'.join(h)
+"""
 
-def index_page(items):
+def index_page(designs):
     url = 'https://opposite.city/shop/'
-    live = [i for i in items if not i.get('gone')]
-    first = next((c['images'][0] for i in live for c in i['colors'] if c['images']), '')
-    h = [head('shop | opposite.city', 'Things to wear from the Opposite City stores, printed to order.', first, url)]
+    first = next((first_image(d['products'][0]) for d in designs), '')
+    h = [head('shop | opposite.city', 'Things to wear and hang from the Opposite City stores, printed to order.', first, url)]
     h.append("""<style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:28px 22px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr));gap:22px 14px;margin:0 0 10px}
 .grid a{text-decoration:none;display:block}
-.grid img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;margin:0 0 8px}
-.grid .t{text-decoration:underline;font-weight:700}
+.grid img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;margin:0 0 6px}
+.grid .t{text-decoration:underline;font-weight:700;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <p class="top"><a href="/">opposite.city</a></p>
 <h1>shop</h1>
-<p>Printed to order and shipped by Printify. Each one opens its own page, with a link to its store.</p>""")
+<p>One square for each design. Open it to pick tee, tote or poster, then colour and size. Printed to order and shipped by Printify.</p>""")
     stores = []
-    for i in live:
-        if i['store'] not in stores: stores.append(i['store'])
+    for d in designs:
+        if d['store'] not in stores: stores.append(d['store'])
     for s in stores:
-        n_s = len([x for x in live if x['store'] == s])
-        h.append(f'<h2>{E(s)}, {n_s} item{"s" if n_s != 1 else ""}</h2>')
+        ds = [d for d in designs if d['store'] == s]
+        h.append(f'<h2>{E(s)}, {len(ds)} design{"s" if len(ds) != 1 else ""}</h2>')
         if not OPEN(s):
-            h.append("<p>Not taking orders yet, so every item here is coming soon.</p>")
+            h.append("<p>Not taking orders yet, so every design here is coming soon.</p>")
         h.append('<div class="grid">')
-        for i in [x for x in live if x['store'] == s]:
-            im = next((c['images'][0] for c in i['colors'] if c['images']), '')
-            n = len(i['colors'])
-            h.append(f'<a href="/shop/{E(i["slug"])}/"><img src="{E(im)}" alt="{E(i["title"])}" loading="lazy">'
-                     f'<span class="t">{E(i["title"])}</span><br>from {dollars(low(i))}, {n} colour{"s" if n != 1 else ""}</a>')
+        for d in ds:
+            p0 = d['products'][0]
+            kinds = ', '.join(p['kind'].lower() for p in d['products'])
+            lo = min(low(p) for p in d['products'])
+            h.append(f'<a href="/shop/{E(p0["slug"])}/"><img src="{E(first_image(p0))}" alt="{E(d["title"])}" loading="lazy">'
+                     f'<span class="t">{E(d["title"])}</span><br>{E(kinds)}, from {dollars(lo)}</a>')
         h.append('</div>')
-    if not live:
+    if not designs:
         h.append('<p>Nothing is for sale right now.</p>')
     h.append('</body>\n</html>\n')
     return '\n'.join(h)
@@ -215,12 +256,19 @@ def main():
     items = DATA['items']
     slugs = [i['slug'] for i in items]
     assert len(slugs) == len(set(slugs)), 'two items share a slug'
+    designs = group(items)
+    for d in designs:
+        for i, p in enumerate(d['products']):
+            out = SHOP / p['slug']
+            out.mkdir(exist_ok=True)
+            (out / 'index.html').write_text(product_page(d, i))
     for it in items:
-        d = SHOP / it['slug']
-        d.mkdir(exist_ok=True)
-        (d / 'index.html').write_text(item_page(it))
-    (SHOP / 'index.html').write_text(index_page(items))
-    print(f"built shop/ with {len(items)} item pages")
+        if it.get('gone'):
+            out = SHOP / it['slug']
+            out.mkdir(exist_ok=True)
+            (out / 'index.html').write_text(gone_page(it))
+    (SHOP / 'index.html').write_text(index_page(designs))
+    print(f"built shop/: {len(designs)} designs, {len(items)} product pages")
 
 if __name__ == '__main__':
     main()
