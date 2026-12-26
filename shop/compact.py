@@ -81,7 +81,7 @@ for s in d['shops']:
                 slug = f'{base}-{n}'; n += 1
             used.add(slug)
         items.append({
-            'slug': slug, 'printify_id': p['id'], 'store': store,
+            'slug': slug, 'printify_id': p['id'], 'store': store, 'blueprint_id': p.get('blueprint_id'),
             'title': p['title'], 'description': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', p['description'] or '')).strip(),
             'tags': p['tags'], 'link': link, 'colors': cols,
             'first_seen': old.get(p['id'], {}).get('first_seen', d['generated_at']),

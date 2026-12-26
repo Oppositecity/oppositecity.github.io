@@ -144,8 +144,12 @@ overwriting the other's work.
   splices the new words in where the old ones were; it refuses if the page's
   code would stop parsing. Its commits then read `words in <slug> edited in
   the editor`. Pull before touching any page for the same reason.
-- `shop/` (2026-12-26, from chat): a page for each item in the Printify
-  Pop-Up Stores, each linking to buy it there. Built by `scripts/shop-build.py`
+- `shop/` (2026-12-26, from chat): one square per design on `/shop/`
+  (owner: "tiled squares that open to selection options"). Each product in the
+  Printify Pop-Up Stores keeps its own page at `/shop/<slug>/`, which shows its
+  whole design: object (tee, tote, poster), colour, size, and a link to buy
+  that product there. Products are grouped into a design by the title before
+  ` — `. Built by `scripts/shop-build.py`
   from `shop/items.json`; never edit the pages by hand. To refresh: in the
   private shop repo run the catalog workflow with deep = `items`, take the
   JSON between `===ITEMS===` and `===END===` in its log, run
