@@ -59,6 +59,7 @@ header button,header .btn{background:rgba(5,7,13,.72)}
 #stick{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border:1.5px solid #fff;border-radius:50%;z-index:2;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;border-radius:50%}
 #call{position:fixed;left:12px;top:calc(58px + env(safe-area-inset-top));z-index:2;font-weight:700;font-size:13px;text-shadow:0 0 6px #000,0 0 2px #000;max-width:calc(100% - 24px)}
+@media (max-width:560px){#call{top:calc(104px + env(safe-area-inset-top))}}
 #tk{position:fixed;left:50%;bottom:calc(14% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;pointer-events:none;background:rgba(0,0,0,.66);color:#fff;font-weight:700;font-size:20px;padding:8px 16px;white-space:nowrap}
 #tk.pop{animation:tkpop .3s ease-out}
 @keyframes tkpop{from{opacity:0;transform:translate(-50%,10px)}}
