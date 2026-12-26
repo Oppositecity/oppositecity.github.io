@@ -9,6 +9,11 @@ every store into its run log; reads the list from the log; turns it into
 shop/items.json with shop/compact.py (every product keeps its slug and address);
 then builds the pages with scripts/shop-build.py and updates sitemap.xml.
 Commit and open a pull request afterwards as usual.
+
+    python3 -I scripts/shop-refresh.py --listing ITEMS.json
+
+skips the run and builds from a listing already made (the shop repo's
+shop-feed workflow does this after every batch and pushes the result here).
 """
 import json, pathlib, re, subprocess, sys, time
 
@@ -19,6 +24,8 @@ def gh(*args):
     return subprocess.run(['gh', 'api', *args], check=True, capture_output=True, text=True).stdout
 
 def main():
+    if '--listing' in sys.argv:
+        return build(pathlib.Path(sys.argv[sys.argv.index('--listing') + 1]).read_text())
     before = json.loads(gh(f'repos/{REPO}/actions/workflows/catalog.yml/runs?branch=items/list&per_page=1'))
     last = before['workflow_runs'][0]['id'] if before['workflow_runs'] else 0
     gh('-X', 'POST', f'repos/{REPO}/actions/workflows/catalog.yml/dispatches', '-f', 'ref=items/list', '-f', 'inputs[deep]=items')
@@ -35,8 +42,11 @@ def main():
     m = re.search(r'===ITEMS===\s*\n(?:\S+ )?(\{.*?\})\s*\n\S* ?===END===', log, re.S)
     if not m:
         sys.exit('no item list in the run log')
+    build(m.group(1))
+
+def build(text):
     listing = ROOT / 'shop' / '.listing.json'
-    listing.write_text(m.group(1))
+    listing.write_text(text)
     out = subprocess.run([sys.executable, '-I', str(ROOT / 'shop' / 'compact.py'), str(listing), str(ROOT / 'shop' / 'items.json')],
                          check=True, capture_output=True, text=True).stdout
     listing.unlink()
