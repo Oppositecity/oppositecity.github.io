@@ -536,22 +536,133 @@ let kept = [];
 try { kept = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { kept = []; }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { } }
 
-function keep(word, gloss) {
+function keep(word, gloss, parts) {
   if (kept.some(k => k.word === word)) return;
-  kept.unshift({ word, gloss });
+  kept.unshift({ word, gloss, parts });
   kept = kept.slice(0, 60);
   persist(); renderKept();
 }
 function renderKept() {
   $("keptWrap").hidden = kept.length === 0;
   $("kept").innerHTML = kept.map((k, i) =>
-    `<div class="row">${esc(k.word)} <span>${esc(k.gloss)}</span><button class="drop" data-i="${i}" aria-label="Remove ${esc(k.word)}">drop</button></div>`
+    `<div class="row">${esc(k.word)} <span>${esc(k.gloss)}</span>${k.parts ? shirtBtn(k.word, k.parts) : ""}<button class="drop" data-i="${i}" aria-label="Remove ${esc(k.word)}">drop</button></div>`
   ).join("");
 }
 $("kept").addEventListener("click", e => {
   const b = e.target.closest(".drop"); if (!b) return;
+  closeShirt();
   kept.splice(+b.dataset.i, 1); persist(); renderKept();
 });
+
+// ---------- shirts ----------
+// Any word built here can go on a shirt. The preview is drawn on the page;
+// the shirt itself is made by the shirt maker (maker/ in the shop repo), which
+// rebuilds the word from the same morphemes before it makes anything. A word
+// already in the store links straight there.
+const MAKER = "https://opposite-city-shirts.netlify.app/api/shirt";
+const slim = entries => entries.map(e => ({ s: e.matched || e.surface, c: e.cls, m: e.meaning }));
+const shirtBtn = (word, parts) =>
+  `<button class="toshirt" data-word="${esc(word)}" data-parts="${esc(JSON.stringify(parts))}" aria-expanded="false" aria-label="${esc(word)} on a shirt">on a shirt</button>`;
+
+const bare = t => t.split(" \u2014 ")[0].trim().toLowerCase();
+const isStoreLink = u => /^https:\/\/[a-z0-9-]+\.printify\.me\/product\/\d+$/.test(u || "");
+let shelf = null;   // coined words already in the store, from the shop's own list
+function loadShelf() {
+  return shelf || (shelf = fetch("/shop/items.json").then(r => r.json()).then(d => d.items
+    .filter(i => !i.gone && isStoreLink(i.link) && /^A word coined by/.test(i.description || "") &&
+      !/ \u2014 (?!Tee$)/.test(i.title))
+    .map(i => ({ word: bare(i.title), title: i.title.split(" \u2014 ")[0], link: i.link,
+      cents: Math.min(...i.colors.flatMap(c => c.sizes.map(z => z.cents))) })))
+    .catch(() => []));
+}
+async function askMaker(opts, query = "") {
+  const r = await fetch(MAKER + query, opts);
+  const d = await r.json();
+  if (!d || typeof d.status !== "string") throw new Error("no answer");
+  return d;
+}
+const money = c => "$" + (c / 100).toFixed(2);
+
+const TEE = "M385 40 C420 92 580 92 615 40 L735 78 C790 100 822 140 842 200 L930 420 L806 474 L752 352 L752 1010 L248 1010 L248 352 L194 474 L70 420 L158 200 C178 140 210 100 265 78 Z";
+function shirtPicture(word, parts) {
+  const a = shirtSVG(word, parts, "#ffffff");
+  const w = 400, k = w / a.w;               // the print runs 10.8 inches across a 12-inch print area
+  return `<svg class="tee" viewBox="50 20 900 1010" role="img" aria-label="Black shirt printed with ${esc(word)} and its parts">
+      <path d="${TEE}" fill="#000" stroke="#e8eaec" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M385 40 C408 118 592 118 615 40" fill="none" stroke="#e8eaec" stroke-width="3"/>
+      <g transform="translate(${500 - w / 2} 200) scale(${k})">${a.body}</g></svg>
+    <svg class="print" viewBox="0 0 ${a.w} ${a.h}" role="img" aria-label="The print, close up">${a.body}</svg>`;
+}
+
+let openPanel = null;
+function closeShirt() {
+  if (!openPanel) return;
+  openPanel.btn.setAttribute("aria-expanded", "false");
+  openPanel.el.remove(); openPanel = null;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".toshirt"); if (!b) return;
+  const same = openPanel && openPanel.btn === b;
+  closeShirt();
+  if (same) return;
+  const word = b.dataset.word, parts = JSON.parse(b.dataset.parts);
+  const el = document.createElement("section");
+  el.className = "shirt";
+  el.innerHTML = `<div class="pics">${shirtPicture(word, parts)}</div><div class="buyline" aria-live="polite"></div>`;
+  (b.closest(".row, .candwrap") || b).after(el);
+  b.setAttribute("aria-expanded", "true");
+  openPanel = { btn: b, el };
+  el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  offer(el.querySelector(".buyline"), word, parts);
+});
+
+const TERMS = "Printed to order. Printify prints it, ships it and takes the payment.";
+function showBuy(box, link, cents, sizes) {
+  box.innerHTML = `<p>${cents ? "From " + money(cents) + ". " : ""}${sizes ? "Black, " + esc(sizes) + ". " : ""}${TERMS}</p>` +
+    `<a class="buy" href="${esc(link)}" target="_blank" rel="noopener">buy this shirt</a>`;
+}
+async function offer(box, word, parts) {
+  const items = await loadShelf();
+  const have = items.find(i => i.word === word.toLowerCase());
+  if (have) return showBuy(box, have.link, have.cents);
+  let d;
+  try { d = await askMaker({}, "?word=" + encodeURIComponent(word.toLowerCase())); }
+  catch (e) { return notYet(box, items); }
+  if (d.status === "ready" && isStoreLink(d.link)) return showBuy(box, d.link, d.cents, d.sizes);
+  if (d.status === "making") return waitFor(box, word, 0);
+  if (d.status === "full") return notYet(box, items, "Today's new shirts have all been made. Come back tomorrow for this one.");
+  if (d.status !== "none") return notYet(box, items);
+  box.innerHTML = `<p>${d.cents ? "About " + money(d.cents) + ". " : ""}Nobody has made this one yet. Making it puts it in the store, and then you can buy it.</p>` +
+    `<button class="buy make">make this shirt</button>`;
+  box.querySelector(".make").addEventListener("click", async () => {
+    box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
+    try {
+      const r = await askMaker({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, parts }) });
+      if (r.status === "full") return notYet(box, items, "Today's new shirts have all been made. Come back tomorrow for this one.");
+      if (r.status === "ready" && isStoreLink(r.link)) return showBuy(box, r.link, r.cents, r.sizes);
+      if (r.status !== "making") throw new Error(r.status);
+      waitFor(box, word, 0);
+    } catch (e) {
+      box.innerHTML = `<p>That didn't go through. Nothing was charged.</p><button class="buy again">try again</button>`;
+      box.querySelector(".again").addEventListener("click", () => offer(box, word, parts));
+    }
+  });
+}
+async function waitFor(box, word, n) {
+  if (!box.isConnected) return;
+  if (!n) box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
+  if (n > 30) { box.innerHTML = `<p>It is made, but the store is slow to list it. Open this again in a few minutes.</p>`; return; }
+  await new Promise(r => setTimeout(r, 4000));
+  let d = null;
+  try { d = await askMaker({}, "?word=" + encodeURIComponent(word.toLowerCase())); } catch (e) { }
+  if (d && d.status === "ready" && isStoreLink(d.link)) return showBuy(box, d.link, d.cents, d.sizes);
+  if (d && d.status === "none") { box.innerHTML = `<p>That didn't go through. Nothing was charged. Close this and try again.</p>`; return; }
+  waitFor(box, word, n + 1);
+}
+function notYet(box, items, why) {
+  box.innerHTML = `<p>${esc(why || "This word isn't in the store yet.")}${items.length ? " In the store now:" : ""}</p>` +
+    items.map(i => `<a class="buy" href="${esc(i.link)}" target="_blank" rel="noopener">buy ${esc(i.title)}, from ${money(i.cents)}</a>`).join("");
+}
 
 // ---------- modes ----------
 const DESCS = {
@@ -572,6 +683,7 @@ $("tabs").addEventListener("click", e => {
 
 function render() {
   $("desc").textContent = DESCS[mode];
+  closeShirt();
   $("out").innerHTML = "";
   const A = $("inputArea");
   if (mode === "compress") A.innerHTML =
@@ -615,6 +727,7 @@ function run() {
   const val = inp ? inp.value.trim() : "";
   if (inp && !val) { inp.focus(); return; }
   const O = $("out");
+  closeShirt();
 
   if (mode === "compress") {
     const r = compress(val, INDEX);
@@ -625,21 +738,22 @@ function run() {
       partsList(r.chain) +
       (r.chain.length === 1 ? `<p class="meta">Only one concept reached a morpheme, so this is a single root rather than a compound. More concrete nouns give it more to work with.</p>` : "") +
       (r.missed.length ? `<p class="meta">no morpheme for: ${esc(r.missed.join(", "))}</p>` : "") +
-      `<button class="go" id="keepBtn">keep it &rarr;</button>`;
-    $("keepBtn").addEventListener("click", () => keep(r.word, r.chain.map(c => c.meaning.split(",")[0]).join(" · ")));
+      `<button class="go" id="keepBtn">keep it &rarr;</button>` +
+      `<div class="candwrap">${shirtBtn(r.word, slim(r.chain))}</div>`;
+    $("keepBtn").addEventListener("click", () => keep(r.word, r.chain.map(c => c.meaning.split(",")[0]).join(" · "), slim(r.chain)));
   }
 
   else if (mode === "name") {
     const list = generateNames(val, INDEX, 8);
     if (!list.length) return empty("No morphemes matched. Try a plainer synonym.");
     O.innerHTML = list.map((n, i) =>
-      `<div class="cand" data-i="${i}" role="button" tabindex="0">
+      `<div class="candwrap"><div class="cand" data-i="${i}" role="button" tabindex="0">
          <div class="n">${stainWord(n.name, n.spans, false)}</div>
          <div class="g">${esc(n.gloss)}</div>
-       </div>`).join("") +
+       </div>${shirtBtn(n.name || n.word, slim(n.parts))}</div>`).join("") +
       `<p class="meta">tap to keep</p>`;
     O.querySelectorAll(".cand").forEach(el => {
-      const pickIt = () => { const n = list[+el.dataset.i]; keep(n.name, n.gloss); el.querySelector(".g").textContent = n.gloss + " — kept"; };
+      const pickIt = () => { const n = list[+el.dataset.i]; keep(n.name, n.gloss, slim(n.parts)); el.querySelector(".g").textContent = n.gloss + " — kept"; };
       el.addEventListener("click", pickIt);
       el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
     });
@@ -651,19 +765,21 @@ function run() {
       `<div class="word">${stainSegs(d.segs, true)}</div>` +
       `<p class="def">${esc(d.definition)}</p>` +
       partsList(d.segs) +
-      `<p class="meta">${Math.round((d.coverage || 0) * 100)}% of the letters accounted for</p>`;
+      `<p class="meta">${Math.round((d.coverage || 0) * 100)}% of the letters accounted for</p>` +
+      (d.segs.length && d.segs.every(s => s.cls !== "unknown")
+        ? `<div class="candwrap">${shirtBtn(d.segs.map(s => s.matched).join(""), slim(d.segs))}</div>` : "");
   }
 
   else {
     const list = discover(INDEX, 6);
     O.innerHTML = list.map((n, i) =>
-      `<div class="cand" data-i="${i}" role="button" tabindex="0">
+      `<div class="candwrap"><div class="cand" data-i="${i}" role="button" tabindex="0">
          <div class="n">${stainWord(n.word, n.spans, false)}</div>
          <div class="g">${esc(n.gloss)}</div>
-       </div>`).join("") +
+       </div>${shirtBtn(n.name || n.word, slim(n.parts))}</div>`).join("") +
       `<p class="meta">tap to keep</p>`;
     O.querySelectorAll(".cand").forEach(el => {
-      const pickIt = () => { const n = list[+el.dataset.i]; keep(n.word, n.gloss); el.querySelector(".g").textContent = n.gloss + " — kept"; };
+      const pickIt = () => { const n = list[+el.dataset.i]; keep(n.word, n.gloss, slim(n.parts)); el.querySelector(".g").textContent = n.gloss + " — kept"; };
       el.addEventListener("click", pickIt);
       el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
     });

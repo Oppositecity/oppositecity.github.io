@@ -115,3 +115,18 @@ footer{color:var(--dim);font-size:13px;margin-top:5em}
 @media (prefers-reduced-motion:reduce){
   .word span{animation:none;opacity:1}
 }
+
+/* shirts --------------------------------------------------- */
+.candwrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2em 1em}
+.candwrap .cand{flex:1 1 60%;min-width:0}
+.toshirt{background:none;font:inherit;font-size:14px;color:var(--none);min-height:40px;white-space:nowrap}
+.kept .toshirt{margin-left:.8em}
+.toshirt:focus-visible,.buy:focus-visible{outline:2px solid var(--gk);outline-offset:3px}
+.shirt{margin:.6em 0 2.6em;scroll-margin:16px}
+.shirt .pics{display:grid;gap:1.4em;align-items:center}
+.shirt svg{display:block;width:100%;height:auto}
+.shirt .tee{max-height:74vh}
+.buyline{margin-top:1.2em}
+.buyline p{margin:0 0 .9em;max-width:46ch}
+.buy{display:inline-block;font:inherit;font-weight:700;color:var(--none);background:none;text-decoration:none;min-height:44px;margin:0 .6em .6em 0}
+@media (min-width:720px){ .shirt .pics{grid-template-columns:1.15fr 1fr} }

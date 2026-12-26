@@ -152,6 +152,13 @@ overwriting the other's work.
   `python3 -I shop/compact.py LISTING.json shop/items.json > new.json`, move
   `new.json` over `shop/items.json`, then build. An item keeps its slug and
   address for good; one that leaves the store keeps a page saying so.
+- `syllababbler/` shirts (2026-12-25, from chat): `shirt.js` draws the print
+  for the page and for the real shirt. The shirt maker is `maker/` in the
+  private shop repo, run by Netlify (`opposite-city-shirts`). It accepts only
+  words its own copy of the engine can rebuild, so after changing
+  `morphemes.js`, `app.js` or `shirt.js` here, run `maker/sync.mjs` there and
+  merge that first. When the maker is off, the page still shows shirts and
+  sells the coined words listed in `shop/items.json`.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 
