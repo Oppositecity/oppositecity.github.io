@@ -16,6 +16,10 @@ import html, json, os, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOP = ROOT / 'shop'
 DATA = json.loads((SHOP / 'items.json').read_text())
+# Which stores take orders. Checked by hand on the store's own product pages:
+# a closed store shows "This product is coming soon!" where the buy button goes.
+STORES = json.loads((SHOP / 'stores.json').read_text())
+OPEN = lambda store: bool(STORES.get(store, {}).get('open'))
 E = lambda s: html.escape(str(s), quote=True)
 
 def dollars(c):
@@ -23,6 +27,9 @@ def dollars(c):
 
 def size_lines(color):
     # Group neighbouring sizes that share a price: "S to XL $21.99".
+    CLOTHING = {'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'}
+    if not all(z['size'] in CLOTHING for z in color['sizes']):
+        return [(z['size'], dollars(z['cents'])) for z in color['sizes']]
     out, run = [], []
     for z in color['sizes']:
         if run and run[-1]['cents'] != z['cents']:
@@ -34,6 +41,14 @@ def size_lines(color):
         name = r[0]['size'] if len(r) == 1 else f"{r[0]['size']} to {r[-1]['size']}"
         lines.append((name, dollars(r[0]['cents'])))
     return lines
+
+def buy_block(it):
+    link, store = E(it['link']), E(it['store'])
+    if OPEN(it['store']):
+        return (f'<p><a class="buy" id="buy" href="{link}" rel="noopener">Buy at the {store} store</a></p>\n'
+                '<p class="note">Made to order. Printify prints it, ships it and takes the payment.</p>')
+    return (f"<p>Not for sale yet. The {store} store isn't taking orders, so its page says coming soon.</p>\n"
+            f'<p><a class="buy" id="buy" href="{link}" rel="noopener">See it in the {store} store</a></p>')
 
 def low(item):
     return min(z['cents'] for c in item['colors'] for z in c['sizes'])
@@ -84,7 +99,7 @@ ITEM_CSS = """<style>
 .pic{display:block;width:100%;max-width:760px;padding:0;margin:0 0 10px;border:0;background:#000;cursor:pointer;min-height:0}
 .pic img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;background:#fff}
 .count{margin:0 0 4px}
-.sizes{margin:0;padding:0;list-style:none}
+.sizes{margin:0;padding:0;list-style:none;column-width:11em;column-gap:24px}
 .sizes li{margin:0 0 2px}
 .note{margin-top:10px}
 @media (min-width:980px){
@@ -124,8 +139,7 @@ def item_page(it):
 <h2>Sizes and prices</h2>
 <ul class="sizes" id="sizes"></ul>
 <h2>Buy</h2>
-<p><a class="buy" id="buy" href=\"""" + E(it['link']) + f"""\" rel="noopener">Buy at the {E(it['store'])} store</a></p>
-<p class="note">Made to order. Printify prints it, ships it and takes the payment.</p>
+""" + buy_block(it) + f"""
 </div>
 </main>
 <script>
@@ -169,12 +183,16 @@ def index_page(items):
 <body>
 <p class="top"><a href="/">opposite.city</a></p>
 <h1>shop</h1>
-<p>Printed to order and shipped by Printify. Each one opens its own page, with a link to buy it.</p>""")
+<p>Printed to order and shipped by Printify. Each one opens its own page, with a link to its store.</p>""")
     stores = []
     for i in live:
         if i['store'] not in stores: stores.append(i['store'])
     for s in stores:
-        h.append(f'<h2>{E(s)}</h2>\n<div class="grid">')
+        n_s = len([x for x in live if x['store'] == s])
+        h.append(f'<h2>{E(s)}, {n_s} item{"s" if n_s != 1 else ""}</h2>')
+        if not OPEN(s):
+            h.append("<p>Not taking orders yet, so every item here is coming soon.</p>")
+        h.append('<div class="grid">')
         for i in [x for x in live if x['store'] == s]:
             im = next((c['images'][0] for c in i['colors'] if c['images']), '')
             n = len(i['colors'])

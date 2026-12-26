@@ -13,6 +13,16 @@ if prev:
         pass
 STORE = {'oppositecity': 'Opposite City', 'legalizepenalties': 'LEGALIZE PENALTIES'}
 ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL']
+def norm_size(z):
+    return re.sub(r'\s*["″]', '″', z) if z else z
+def size_key(z):
+    if z in ORDER:
+        return (0, ORDER.index(z), 0)
+    m = re.match(r'([\d.]+)″ x ([\d.]+)″', z or '')
+    if m:
+        a, b = float(m.group(1)), float(m.group(2))
+        return (1, a * b, a)
+    return (2, 0, z or '')
 def slugify(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 items, used = [], {i['slug'] for i in old.values()}
@@ -39,7 +49,7 @@ for s in d['shops']:
             name = c['title'] if c else 'One colour'
             vcolor[v['id']] = name
             col = colors.setdefault(name, {'name': name, 'hex': ((c or {}).get('colors') or ['#ffffff'])[0], 'sizes': {}, 'images': []})
-            col['sizes'][z or 'One size'] = v['price']
+            col['sizes'][norm_size(z) or 'One size'] = v['price']
         for img in p['images']:
             u = img['src']
             if not u.startswith('https://images-api.printify.com/'):
@@ -52,7 +62,15 @@ for s in d['shops']:
                     break
         cols = []
         for c in colors.values():
-            c['sizes'] = [{'size': k, 'cents': c['sizes'][k]} for k in sorted(c['sizes'], key=lambda x: ORDER.index(x) if x in ORDER else 99)]
+            c['sizes'] = [{'size': k, 'cents': c['sizes'][k]} for k in sorted(c['sizes'], key=size_key)]
+            # One picture per camera view (posters repeat each view for every size).
+            seen, imgs = set(), []
+            for u in c['images']:
+                m = re.search(r'camera_label=([^&]+)', u)
+                k = m.group(1) if m else u
+                if k not in seen:
+                    seen.add(k); imgs.append(u)
+            c['images'] = imgs[:8]
             cols.append(c)
         if p['id'] in old:
             slug = old[p['id']]['slug']
