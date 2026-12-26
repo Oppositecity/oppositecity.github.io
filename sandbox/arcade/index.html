@@ -177,7 +177,7 @@ function noise(g,w,h,base,amp,speck){ var d=g.createImageData(w,h), r=rng('n'+ba
 function floorTex(kind){
   if(texCache['f'+kind]) return texCache['f'+kind];
   var t;
-  if(kind==='concrete') t=canvasTex(512,512,function(g,w,h){ noise(g,w,h,150,26,.004); g.globalAlpha=.08; for(var i=0;i<60;i++){ g.fillStyle=i%2?'#000':'#fff'; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,20+Math.random()*90,0,7); g.fill(); } });
+  if(kind==='concrete') t=canvasTex(512,512,function(g,w,h){ noise(g,w,h,150,22,.004); g.globalAlpha=.035; for(var i=0;i<40;i++){ g.fillStyle=i%2?'#000':'#fff'; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,20+Math.random()*90,0,7); g.fill(); } });
   else if(kind==='oak') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<h;y+=32){ var b=100+Math.random()*40; for(var x=0;x<w;x++){ var v=b+Math.sin(x*.05+y)*8+Math.random()*10; g.fillStyle='rgb('+(v*1.05|0)+','+(v*.78|0)+','+(v*.55|0)+')'; g.fillRect(x,y,1,31); } g.fillStyle='#2a1c10'; g.fillRect(0,y+31,w,1); } });
   else if(kind==='tile') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<8;y++) for(var x=0;x<8;x++){ g.fillStyle=(x+y)%2?'#d8d8d4':'#1d1d1d'; g.fillRect(x*64,y*64,64,64); } g.fillStyle='rgba(0,0,0,.25)'; for(var i=0;i<=8;i++){ g.fillRect(i*64-1,0,2,h); g.fillRect(0,i*64-1,w,2); } });
   else t=canvasTex(1024,1024,function(g,w,h){ var d=g.createImageData(w,h); for(var p=0;p<w*h;p++){ var v=Math.random(); d.data[p*4]=30+v*30; d.data[p*4+1]=105+v*55; d.data[p*4+2]=40+v*25; d.data[p*4+3]=255; } g.putImageData(d,0,0); g.fillStyle='rgba(245,245,240,.92)'; for(var i=0;i<5;i++) g.fillRect(0,i*w/5+w/10-5,w,10); });
@@ -211,7 +211,7 @@ function buildRoom(R){
   var slots=[];
   DIRS.forEach(function(D2,d){
     var wall=new THREE.Group(); wall.rotation.y=D2.yaw; // the wall sits at -z after rotation
-    var z=-S/2;
+    var z=-S/2+T/2+.005; // each room keeps its own wall inside its own cell, so two rooms never draw the same surface
     if(R.doors[d]){
       var side=(S-DW)/2;
       [-1,1].forEach(function(sg){ var m=new THREE.Mesh(new THREE.BoxGeometry(side,H,T),wm); m.position.set(sg*(DW/2+side/2),H/2,z); wall.add(m);
@@ -324,7 +324,7 @@ function hint(t){ $('hint').textContent=t; }
 function show(){
   var R=cur;
   $('name').textContent=R.name;
-  $('where').textContent=WINGS[R.wing].name+(steps(R)?', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors':'')+'.';
+  $('where').textContent=steps(R)?WINGS[R.wing].name+', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors.':'Where you came in. The things in the shop now hang here.';
   var U=$('things'); U.textContent='';
   var hs=R.kind==='made'?[{made:R.made}]:R.kind==='window'?[{window:true}]:R.items.map(function(it){return {item:it};});
   hs.forEach(function(h){
