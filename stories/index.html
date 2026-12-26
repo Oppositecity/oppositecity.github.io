@@ -81,6 +81,8 @@ button:is(.on,.active,[aria-pressed="true"]){background:#fff;color:#000}
 <div id="top"><button id="back" aria-label="Back">‹</button><input id="q" type="search" placeholder="Search stories, motifs, tropes" autocomplete="off" spellcheck="false"><button id="all">All stories</button><button id="trb">Tropes</button></div>
 <div id="res"></div>
 <div id="page">Loading the stories…</div>
+<script src="/shared/shirt/kinds.js"></script>
+<script src="/shared/shirt/panel.js"></script>
 <script>
 (async function(){
 const B='../stories/';
@@ -189,6 +191,12 @@ async function tale(k){
   page.querySelectorAll('.rd').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;page.querySelector(`.tx[data-j="${j}"]`).textContent=tx[j][3];b.remove()});
   document.getElementById('seeall').onclick=()=>{location.hash='#all'};
 }
+// Any motif can go on a shirt: its line and the broader motifs it descends from.
+page.addEventListener('click',e=>{const b=e.target.closest('#toshirt');if(!b||!MA)return;const code=b.dataset.code,ai=MAidx[code];if(ai==null)return;
+  const anc=[];let p=MA[ai][2];while(p>=0){anc.unshift([MA[p][0],MA[p][1]]);p=MA[p][2]}
+  const i=moByCode[code],ks=i!=null?[...new Set(occ[i].map(o=>o[0]))]:[];
+  const foot=ks.length?`ATU ${T[ks[0]][0]}  ${T[ks[0]][1]}`:'';
+  OCShirt.open({recipe:{kind:'motif',code},key:'motif/'+code,art:OCK.motif({code,text:MA[ai][1],anc,foot},'#fff'),label:'Motif '+code});});
 async function motif(code){
   await loadMA();const ai=MAidx[code];if(ai==null){page.innerHTML='<p>That motif is not in the index.</p>';return}
   const i=moByCode[code],L=code[0],li=LET.indexOf(L),col=li>=0?TH[li][1]:'#fff';
@@ -201,6 +209,7 @@ async function motif(code){
   lit={label:`stories with “${MA[ai][1]}” or a narrower motif`,set:new Set([...direct,...viaKids]),focus:null};
   let h=`<div class="kick">${li>=0?`<a href="#th/${li}" style="color:${col};font-weight:700">${esc(TH[li][0])}</a> · Thompson chapter ${L}, ${esc(CHN[L]||'')}`:''}</div><h1>${esc(MA[ai][1])} ${codeTag(code,col)}</h1>`;
   if(det.g)h+=`<p class="told">${esc(det.g)}</p>`;
+  h+=`<p><button id="toshirt" data-code="${esc(code)}">on a shirt</button></p>`;
   const anc=[];let p=MA[ai][2];while(p>=0){anc.unshift(p);p=MA[p][2]}
   if(anc.length)h+='<h2>Where it sits in the motif index</h2><div class="fam">'+anc.map((x,n)=>`<a href="#m/${enc(MA[x][0])}" style="padding-left:${n*14}px">${codeTag(MA[x][0],col)} ${esc(MA[x][1])}</a>`).join('')+`<a style="padding-left:${anc.length*14}px;font-weight:700">${codeTag(code,col)} ${esc(MA[ai][1])}</a></div>`;
   if(i!=null){h+=`<h2>Happens in ${direct.length} stor${direct.length==1?'y':'ies'}</h2><p class="note">Each with the moment before and after it.</p>`;
