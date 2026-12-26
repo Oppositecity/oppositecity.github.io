@@ -55,7 +55,10 @@ header button,header .btn{background:rgba(5,7,13,.72)}
 #an b{display:block;font-size:clamp(26px,7.5vw,44px);line-height:1.05}
 #an span{display:block;color:var(--gold);font-weight:700;font-size:17px;margin-top:6px}
 #an.brand{background:none}
-#an.call{top:15%}
+#an.call{top:auto;bottom:calc(9% + env(safe-area-inset-bottom));transform:translate(-50%,0)}
+#an.call.pop{animation:callpop .35s ease-out}
+@keyframes callpop{from{opacity:0;transform:translate(-50%,14px)}}
+#an span{white-space:pre-line}
 #hint{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;font-weight:700;font-size:15px;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
 #stick{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border:1.5px solid #fff;border-radius:50%;z-index:2;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;border-radius:50%}
@@ -872,7 +875,7 @@ const tmpP=new THREE.Vector3(),tmpL=new THREE.Vector3();
 const updCam=rdt=>{
   const g=G,port=W/H<1;let fov=port?58:48;
   if(g&&g.post==='signal'&&g.R){
-    const r=g.R;tmpP.set(WX(r.x),port?2.2:1.95,WZ(r.y)-(port?8:6.2));tmpL.set(WX(r.x),port?1.05:1.3,WZ(r.y));fov=port?50:40;camera.up.set(0,1,0);
+    const r=g.R;tmpP.set(WX(r.x),port?2.2:1.95,WZ(r.y)-(port?8:6.2));tmpL.set(WX(r.x),port?.6:1.05,WZ(r.y));fov=port?50:40;camera.up.set(0,1,0);
   }else if(VIEW==='overhead'&&g&&!(g.post==='card')){
     const b=ballPos(),fl=g.post==='replay',c=fl?g.focus:null;
     const fx=c?c.x:b.x,fy=c?c.y:b.y-(port?6:4);
@@ -938,7 +941,7 @@ const startSignal=g=>{
   g.post='signal';g.pt=0;g.focus=null;camS.replay=false;tkT=0;tk.classList.add('hide');
   for(const r of g.refs)r.sig=false;g.R.sig=true;g.R.down=0;if(g.R.fig)g.R.fig.tdUp=0;
   const p=byId(g.id),c=g.cul[0],en=enforce(g),num=c&&c.num?c.num:0,multi=g.id==='penalties';
-  g.callA=multi?'MULTIPLE FOULS':p.n;g.callB=(multi?'BOTH TEAMS':p.side+(num?' · #'+num:''))+' · '+en.line;
+  g.callA=multi?'MULTIPLE FOULS':p.n;g.callB=(multi?'BOTH TEAMS':p.side+(num?' · #'+num:''))+'\n'+en.line;
   g.callSay=multi?'We have fouls on both teams. '+en.say:p.n.toLowerCase()+', '+p.side.toLowerCase()+(num?', number '+num:'')+'. '+en.say};
 const postPlay=(g,rdt)=>{
   if(!g.post&&g.flagged&&g.dead){g.post='settle';g.pt=0}
