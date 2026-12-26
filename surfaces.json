@@ -296,6 +296,22 @@
    "url": "https://opposite.city/distance/"
   },
   {
+   "slug": "kissing",
+   "name": "KISSING NUMBERS",
+   "district": "words",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "sphere packing",
+    "word vectors",
+    "dimensions",
+    "e8",
+    "leech lattice"
+   ],
+   "blurb": "How many words can touch a word at once: 2 on a line, 6 on a table, then 12, 24, 240 and 196,560 as the dimensions rise. Set any word and its nearest in meaning crowd around it. Tap one to move it to the middle.",
+   "url": "https://opposite.city/kissing/"
+  },
+  {
    "slug": "titivillus",
    "name": "TITIVILLUS",
    "district": "words",
