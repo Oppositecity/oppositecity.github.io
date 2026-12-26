@@ -2,25 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' wss://jetstream2.us-east.bsky.network https://images-api.printify.com">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' https://images-api.printify.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>ARCADE, a shop you walk through</title>
-<meta name="description" content="A shop you walk through. Every design hangs in a room, every visitor gets a different floor plan, and every room leads to the real shop.">
+<title>ARCADE, a realm of words</title>
+<meta name="description" content="Every word in the shop, floating through four dimensions and folding into each other. Catch a design's words in order and the design opens.">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<!-- ARCADE (working name), sandbox build 2: a lit 3D shop floor in place of the pixel rooms.
-     Design rule note: walls, floors and frames are drawn as real surfaces on purpose (the owner asked
-     for "realistic"); the yard lines on the LEGALIZE PENALTIES floor are the football field. -->
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<!-- ARCADE (working name), build 3: the rooms are gone. Every word from every design in the shop floats in a
+     space with four directions, laid on the corners of four.mino.mobi's 120-cell and 600-cell (MIT) and repeated
+     without end. You see one slice of it; the slice turns through w, so each word folds into its other word as it
+     crosses. The whole slice is then folded again by a turning Möbius transformation. The old rooms: ./rooms/ -->
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <style>
 *{box-sizing:border-box}
 html{background:#000;color:#fff;-webkit-text-size-adjust:100%}
 body{margin:0;font:16px/1.5 "Courier Prime","Courier New",Courier,monospace;background:#000;color:#fff}
-#stage{position:relative;width:100%;height:clamp(360px,66vh,820px);touch-action:pan-y;cursor:grab;background:#000}
+#stage{position:relative;width:100%;height:clamp(420px,74vh,900px);touch-action:none;cursor:crosshair;background:#000;overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%}
-#hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:15px;line-height:1.35;text-shadow:0 0 6px #000,0 0 3px #000;pointer-events:none}
+#goal{position:absolute;left:14px;right:14px;top:12px;font-size:19px;line-height:1.4;font-weight:700;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000}
+#goal .w{margin-right:.55em;white-space:nowrap}
+#goal .got{background:#fff;color:#000;padding:0 3px;text-shadow:none}
+#goal .next{text-decoration:underline;text-underline-offset:5px}
+#hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:15px;line-height:1.35;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}
 main{max-width:46rem;margin:0 auto;padding:18px calc(18px + env(safe-area-inset-right,0px)) calc(72px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px))}
 h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 6px;font-weight:700}
 h2{font-size:17px;margin:30px 0 10px;font-weight:700}
@@ -28,571 +33,276 @@ p{margin:0 0 10px}
 a{color:#fff;text-underline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
 ul.list{list-style:none;margin:0;padding:0}
-ul.list li{margin:0 0 16px}
+ul.list li{margin:0 0 18px}
 ul.list .t{font-weight:700}
-.words{margin:6px 0 2px;line-height:2}
-.words button.w{border:0;padding:2px 4px;margin:0 6px 0 0;min-height:0;text-decoration:underline;text-underline-offset:4px;background:none;color:#fff}
-.words button.w[aria-pressed="true"]{background:#fff;color:#000;text-decoration:none}
-#preview{display:block;width:min(100%,360px);aspect-ratio:1/1;background:#050505;margin:12px 0 0}
+ul.list img{display:block;width:min(100%,280px);margin:8px 0 6px;background:#111}
 </style>
 <style id="controls-box">
 /* controls are thin boxes in their text colour; filled when on */
-button,a.ctl{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;padding:10px 14px;margin:0;cursor:pointer;text-decoration:none;display:inline-block;text-align:left;touch-action:manipulation;line-height:1.3;min-height:44px}
+button,a.ctl{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;padding:10px 14px;margin:0;cursor:pointer;text-decoration:none;display:inline-block;text-align:left;touch-action:manipulation}
 button[aria-pressed="true"]{background:#fff;color:#000}
 button:hover,a.ctl:hover,button:focus-visible,a.ctl:focus-visible{background:#fff;color:#000;outline:none}
 </style>
 </head>
 <body>
-<div id="stage"><div id="hint" aria-live="polite"></div></div>
+<div id="stage"><div id="goal" aria-live="polite"></div><div id="hint" aria-live="polite"></div></div>
 <main>
-<h1 id="name">the doors</h1>
-<p id="where"></p>
+<h1>a realm of words</h1>
+<p id="line">Every word in the shop floats here, in a space with four directions. You see one slice of it. As the slice turns, each word folds through into another word.</p>
 
-<h2>In this room</h2>
-<ul class="list" id="things"></ul>
+<h2>How to play</h2>
+<p>The words of one design are written at the top. Catch them in order by tapping them where they float. A word only counts while it shows itself: the same spot reads as a different word on the other side of the fold. A wrong word turns the slice and drops the last word you caught. Drag to turn your head; you drift forward on your own.</p>
+<div class="row">
+<button id="hintbtn">show the next word: 3 left</button>
+<button id="skip">another design</button>
+</div>
 
-<h2 id="wordshead">Your words</h2>
-<p id="wordsline"></p>
-<div class="words" id="mywords"></div>
-<div class="row" id="layouts"></div>
-<canvas id="preview" width="720" height="720" aria-label="your words set as a design"></canvas>
-<div class="row" id="wordsrow"></div>
+<h2>The fold</h2>
+<div class="row" id="folds"></div>
+<div class="row" id="speeds"></div>
 
-<h2>Ways on</h2>
-<div id="exits" class="row"></div>
-
-<h2 id="baghead">Your bag</h2>
-<ul class="list" id="bag"></ul>
+<h2 id="foundhead">Found</h2>
+<ul class="list" id="found"></ul>
 
 <h2>This shop</h2>
-<p id="mallline"></p>
 <div class="row">
 <a class="ctl" href="/shop/">the plain shop page</a>
-<button id="walk" aria-pressed="true">walks itself: on</button>
-<button id="newmall">new floor plan</button>
-<button id="fold" aria-pressed="true">fold through w: drift</button>
+<a class="ctl" href="rooms/">the old rooms</a>
 </div>
-<p id="foldline" style="margin-top:16px">The fold turns the whole shop through a fourth direction and back, so walls bend and far rooms swell. Off holds it still, drift moves it slowly, deep turns it far. Tapping still works while it moves.</p>
-<p>The four-dimensional solids and the Hopf circles come from <a href="https://four.mino.mobi">four.mino.mobi</a> by minor mobius, used under the MIT licence. For riding through a world in four dimensions, see <a href="https://kata.mino.mobi">kata.mino.mobi</a>.</p>
-<p style="margin-top:16px">Drag to look around. Tap a doorway to walk through it, or tap something on a wall to look at it. The sign over each doorway says where it goes: a wing of the shop, or a word to follow. Words you take from the prints follow you, and every workroom hangs them as your own design.</p>
+<p style="margin-top:16px">The words sit on the corners of the 120-cell and the 600-cell, two solids in four dimensions, repeated without end. Their corners come from <a href="https://four.mino.mobi">four.mino.mobi</a> by minor mobius, used under the MIT licence. For riding through a world in four dimensions, see <a href="https://kata.mino.mobi">kata.mino.mobi</a>.</p>
 </main>
 
-<script src="/shared/words/common.js"></script>
-<script src="/shared/words.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { polytopes } from './four/polytopes.js';
-import { hopfCircle } from './four/geometry.js';
 
-var LOCAL=[{"id":"selenimin","title":"Selenimin","what":"tee","wing":"words","status":"sale","price":"$21.99","buy":"https://oppositecity.printify.me/product/36809170","from":"/syllababbler/","note":"a word the Syllababbler made","w":560,"h":183,"shop":"selenimin"},{"id":"lp-field","title":"LEGALIZE PENALTIES","what":"tee","wing":"field","status":"opening","note":"the first shirt for the LEGALIZE PENALTIES store","w":560,"h":436,"shop":"legalize-penalties-tee"},{"id":"titivillus-poster","title":"44 copies","what":"poster","wing":"words","status":"soon","from":"/titivillus/","note":"a line copied 44 times by the demon of scribes","w":420,"h":560},{"id":"titivillus-tee","title":"The last copies","what":"tee","wing":"words","status":"soon","from":"/titivillus/","w":560,"h":151},{"id":"could-have","title":"This shirt could have said something else","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":377,"h":560},{"id":"sorry","title":"Sorry, and the words beside it","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":381},{"id":"instead","title":"Instead","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":388},{"id":"bag-anything","title":"This bag could have held anything","what":"tote","wing":"words","status":"soon","from":"/semantic-voyage/","w":357,"h":560},{"id":"aesthomelodocrani","title":"Aesthomelodocrani","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":171},{"id":"nihilargentotech","title":"Nihilargentotech","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":176},{"id":"bird-flies","title":"K233.1 Bird flies away without paying","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":547},{"id":"sack-lies","title":"H1045 Sack full of lies","what":"tote","wing":"stories","status":"soon","from":"/stories/","w":560,"h":310},{"id":"mirror","title":"J1795.1 Mirror","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":255},{"id":"fool-repeats","title":"J2671.2 Fool repeats instructions","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":494,"h":560},{"id":"endless-tales","title":"Z11 Endless tales","what":"sticker","wing":"stories","status":"soon","from":"/stories/","w":560,"h":560},{"id":"naked-clad","title":"H1054 Neither naked nor clad","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":172},{"id":"bz-spectra","title":"BZ spectra","what":"poster","wing":"vision","status":"soon","from":"/bz/","w":420,"h":560},{"id":"bz-tote","title":"BZ in one ink","what":"tote","wing":"vision","status":"soon","from":"/bz/","w":560,"h":560},{"id":"somesets","title":"20 sunsets","what":"poster","wing":"vision","status":"soon","from":"/somesets/","w":420,"h":560},{"id":"split-dazzle","title":"Dazzle","what":"tee","wing":"vision","status":"soon","from":"/split/","w":560,"h":417},{"id":"sator","title":"SATOR AREPO TENET OPERA ROTAS","what":"sticker","wing":"vision","status":"soon","from":"/sator/","w":560,"h":560},{"id":"sator-201","title":"201 English squares","what":"poster","wing":"vision","status":"soon","from":"/sator/","w":420,"h":560},{"id":"care-label","title":"Care label","what":"tee","wing":"notions","status":"soon","w":560,"h":369},{"id":"robots","title":"robots.txt","what":"tee","wing":"notions","status":"soon","w":560,"h":221},{"id":"atproto-record","title":"An atproto record","what":"tee","wing":"notions","status":"soon","w":560,"h":268},{"id":"win95","title":"No word for doomscrolling","what":"tee","wing":"notions","status":"soon","w":560,"h":347},{"id":"hat-city","title":"CITY OPPOSITE","what":"cap","wing":"notions","status":"soon","w":560,"h":49},{"id":"hat-closing","title":"Closing tag","what":"cap","wing":"notions","status":"soon","w":560,"h":139},{"id":"hat-luck","title":"N135.3 Luck","what":"cap","wing":"stories","status":"soon","from":"/stories/","w":560,"h":97}];
 var $=function(i){ return document.getElementById(i); };
-
-/* ---------- catalogue: what is in the shops (from /shop/items.json) plus designs not in a shop yet ---------- */
-var CAT=[];
-var WINGS={
-  atlas:{name:'the word atlas',wall:[0.80,0.82,0.85],floor:'concrete',trim:0x23272d},
-  far:{name:'the far-apart words',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
-  coined:{name:'the coined words',wall:[0.30,0.22,0.40],floor:'oak',trim:0x140c1c},
-  stories:{name:'the stories wing',wall:[0.17,0.28,0.24],floor:'oak',trim:0x0d1512},
-  notions:{name:'notions',wall:[0.0,0.42,0.42],floor:'tile',trim:0x003030},
-  words:{name:'the words wing',wall:[0.70,0.74,0.80],floor:'concrete',trim:0x23272d},
-  vision:{name:'the vision wing',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
-  field:{name:'the LEGALIZE PENALTIES field',wall:[0.06,0.20,0.10],floor:'turf',trim:0x04140a},
-  doors:{name:'the doors',wall:[0.86,0.86,0.86],floor:'concrete',trim:0x111111},
-  window:{name:'the window',wall:[0.07,0.09,0.18],floor:'concrete',trim:0x05060c},
-  made:{name:'the workroom',wall:[0.55,0.56,0.58],floor:'concrete',trim:0x1a1a1a}
-};
-var SHOPWINGS=['words','stories','vision','notions','field'], WEIGHT={};
-function money(c){ return '$'+(c/100).toFixed(2); }
-function familyOf(base,desc,tags){
-  for(var i=0;i<tags.length;i++) if(/^family:/.test(tags[i])) return tags[i].slice(7).trim();
-  var m=base.match(/^([A-Za-z]+): /); if(m) return m[1].toLowerCase();
-  if(base.indexOf(' → ')>=0) return 'path';
-  var d=(desc||'').toLowerCase();
-  if(/syllable engine|syllababbler/.test(d)) return 'coined words'; if(/motif index/.test(d)) return 'folk motifs';
-  if(/as a field/.test(d)) return 'fields'; if(/football/.test(d)) return 'football'; return 'memes';
-}
-var WING_OF={'coined words':'coined','folk motifs':'stories',football:'field',memes:'notions',chance:'far',leap:'far',swerve:'far',gap:'far'};
-function loadShop(){
-  return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
-    // one wall piece per design; its tee, tote and poster are the ways to buy it
-    var byDesign={}, order=[];
-    (j.items||[]).forEach(function(s){
-      var base=s.title.replace(/\s+—\s+[^—]+$/,'').trim(), k=s.store+'|'+base;
-      if(!byDesign[k]){ byDesign[k]={base:base,store:s.store,desc:s.description||'',tags:s.tags||[],products:[],seen:''}; order.push(k); }
-      var d=byDesign[k]; d.products.push(s); if((s.first_seen||'')>d.seen) d.seen=s.first_seen||'';
-    });
-    order.forEach(function(k){
-      var d=byDesign[k], fam=familyOf(d.base,d.desc,d.tags), wing=/legalize/i.test(d.store)?'field':WING_OF[fam]||'atlas';
-      var kinds=[], cents=1e9, photo=null, page=null, tee=null;
-      d.products.forEach(function(p){ var kind=/— (.+)$/.exec(p.title); kind=kind?kind[1].toLowerCase():'tee'; if(kinds.indexOf(kind)<0) kinds.push(kind);
-        (p.colors||[]).forEach(function(c){ (c.sizes||[]).forEach(function(z){ if(z.cents<cents) cents=z.cents; }); });
-        var img=((p.colors||[])[0]||{}).images; img=img&&img[0];
-        if(/poster/.test(kind)&&img) photo=img; if(/tee/.test(kind)){ tee=p; if(!photo&&img) photo=img; } if(!page) page=p; });
-      if(!photo){ var c0=((d.products[0].colors||[])[0]||{}).images; photo=c0&&c0[0]; }
-      var pg=tee||page;
-      var local=LOCAL.filter(function(l){ return l.shop&&d.products.some(function(p){return p.slug===l.shop;}); })[0];
-      CAT.push({id:'d-'+pg.slug,title:d.base,what:kinds.join(', '),wing:wing,family:fam,status:'sale',price:'from '+money(cents),page:'/shop/'+pg.slug+'/',
-        photo:photo,local:local?local.id:null,w:local?local.w:1,h:local?local.h:1,note:d.desc,seen:d.seen});
-    });
-    if(CAT.length<20) LOCAL.forEach(function(l){ if(!l.shop||!(j.items||[]).length) CAT.push(l); });
-    // the wings are whichever families the shop holds now, weighted by how much each holds
-    var cnt={}; CAT.forEach(function(c){ cnt[c.wing]=(cnt[c.wing]||0)+1; });
-    SHOPWINGS=Object.keys(cnt).sort(); SHOPWINGS.forEach(function(w){ WEIGHT[w]=Math.sqrt(cnt[w]); });
-  });
-}
-
-/* ---------- seeds: every device gets its own floor plan, rearranged each day ---------- */
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function h32(s){ var h=1779033703^s.length; for(var i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); return (h^h>>>16)>>>0; }
 function rng(s){ var a=h32(s); return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function pick(r,a){ return a[Math.floor(r()*a.length)]; }
-function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
-var vid=store('arcade-id'); if(!vid){ vid=Math.random().toString(36).slice(2,10); store('arcade-id',vid); }
-var reroll=+(store('arcade-reroll')||0), d0=new Date(), SEED, planNo;
-function setSeed(){ SEED=vid+'|'+d0.getFullYear()+'-'+(d0.getMonth()+1)+'-'+d0.getDate()+'|'+reroll; planNo=h32(SEED)%10000; }
-setSeed();
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var stage=$('stage');
+function hint(t){ $('hint').textContent=t; }
 
-/* ---------- words for the signs that follow a word ---------- */
-var D=OCWords.now(), FIELD={}, ALLW=[];
-Object.keys(D.LEX).forEach(function(w){ if(!/^[a-z]{3,12}$/.test(w)) return; ALLW.push(w); D.LEX[w].forEach(function(f){ (FIELD[f]=FIELD[f]||[]).push(w); }); });
-function neighbour(r,w){ var fs=D.LEX[w]; var pool=fs&&fs.length?FIELD[pick(r,fs)]:null; var c=pool&&pool.length>1?pick(r,pool):pick(r,ALLW); return c===w?pick(r,ALLW):c; }
-
-/* ---------- the floor plan: an endless grid of rooms; wings are districts of 3 by 3 rooms ---------- */
-var DIRS=[{k:'N',dx:0,dz:-1,yaw:0},{k:'E',dx:1,dz:0,yaw:-Math.PI/2},{k:'S',dx:0,dz:1,yaw:Math.PI},{k:'W',dx:-1,dz:0,yaw:Math.PI/2}];
-function key(i,j){ return i+','+j; }
-function spine(i,j){ return Math.floor(rng(SEED+'sp'+key(i,j))()*4); }
-function open(i,j,d){ // is the wall between room (i,j) and its neighbour in direction d open?
-  var D2=DIRS[d], ni=i+D2.dx, nj=j+D2.dz, a=key(i,j)<key(ni,nj)?key(i,j)+'|'+key(ni,nj):key(ni,nj)+'|'+key(i,j);
-  if(spine(i,j)===d||spine(ni,nj)===(d+2)%4) return true;
-  return rng(SEED+'e'+a)()<.55;
+/* ---------- the shop: one entry per design, with its words ---------- */
+var DESIGNS=[];
+function wordsOf(title){
+  var t=title.replace(/^[A-Za-z]+: /,'').replace(/\bMotif [A-Z]\d[\d.]*\b/g,'').replace(/→/g,' ');
+  var out=[]; t.split(/[\s,;:—()"“”]+/).forEach(function(w){ w=w.replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g,'').toLowerCase(); if(w.length>1&&w.length<=14&&out.indexOf(w)<0) out.push(w); });
+  return out;
 }
-function wingAt(i,j){ if(i===0&&j===0) return 'doors'; var bi=Math.floor((i+1)/3), bj=Math.floor((j+1)/3), x=rng(SEED+'w'+bi+','+bj)(), tot=0;
-  SHOPWINGS.forEach(function(w){ tot+=WEIGHT[w]||1; }); x*=tot; for(var n=0;n<SHOPWINGS.length;n++){ x-=WEIGHT[SHOPWINGS[n]]||1; if(x<=0) return SHOPWINGS[n]; } return SHOPWINGS[0]; }
-var ROOMS={};
-function room(i,j){
-  var k=key(i,j); if(ROOMS[k]) return ROOMS[k];
-  var r=rng(SEED+'r'+k), R={i:i,j:j,k:k,wing:wingAt(i,j)};
-  R.doors=DIRS.map(function(_,d){ return open(i,j,d); });
-  var x=r();
-  if(R.wing==='doors'){ R.kind='doors'; R.items=CAT.filter(function(c){return c.status==='sale';}).sort(function(a,b){ return (b.seen||'')<(a.seen||'')?-1:1; }).slice(0,3); }
-  else if(x<.1){ R.kind='window'; R.items=[]; }
-  else if(x<.24){ R.kind='made'; var w0=pick(r,ALLW), ws=[w0]; while(ws.length<4) ws.push(neighbour(r,ws[ws.length-1]));
-    R.made=R.wing==='field'?{kind:'legalize',words:['LEGALIZE',pick(r,PEN).toUpperCase()]}:{kind:'stack',words:ws}; R.items=[]; }
-  else { R.kind='stall'; var pool=CAT.filter(function(c){return c.wing===R.wing;}); if(!pool.length) pool=CAT;
-    var n=1+Math.floor(r()*3), sh=pool.slice().sort(function(){return r()-.5;}); R.items=sh.slice(0,Math.min(n,sh.length)); }
-  R.word=R.kind==='made'?R.made.words[1].toLowerCase():R.items[0]?(R.items[0].title.toLowerCase().match(/[a-z]{3,}/g)||['room']).sort(function(a,b){return b.length-a.length;})[0]:R.kind==='window'?'window':'shop';
-  R.name=R.kind==='doors'?'the doors':R.kind==='window'?'the window onto Bluesky':R.kind==='made'?'the workroom':R.items.map(function(it){return it.title;}).join(', ');
-  ROOMS[k]=R; return R;
-}
-var PEN=['holding','offside','pass interference','roughing the passer','delay of game','intentional grounding','false start','encroachment','clipping','spearing','illegal motion','facemask','horse-collar','targeting','too many men','neutral zone infraction','unsportsmanlike conduct','illegal contact','tripping','running into the kicker'];
-function signFor(R,d){ // what the sign over a doorway says: a wing when the wing changes, otherwise a word to follow
-  var D2=DIRS[d], N=room(R.i+D2.dx,R.j+D2.dz);
-  if(N.wing!==R.wing) return 'to '+WINGS[N.wing].name;
-  if(N.kind==='window') return 'the window';
-  if(N.kind==='made') return 'the workroom';
-  return N.word;
+function money(c){ return '$'+(c/100).toFixed(2); }
+function loadShop(){
+  return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
+    var by={}, order=[];
+    (j.items||[]).forEach(function(s){ var base=s.title.replace(/\s+—\s+[^—]+$/,'').trim(), k=s.store+'|'+base; if(!by[k]){ by[k]={title:base,products:[]}; order.push(k); } by[k].products.push(s); });
+    order.forEach(function(k){ var d=by[k], cents=1e9, photo=null, page=null, kinds=[];
+      d.products.forEach(function(p){ var kind=/— (.+)$/.exec(p.title); kind=kind?kind[1].toLowerCase():'tee'; if(kinds.indexOf(kind)<0) kinds.push(kind);
+        (p.colors||[]).forEach(function(c){ (c.sizes||[]).forEach(function(z){ if(z.cents<cents) cents=z.cents; }); });
+        var img=((p.colors||[])[0]||{}).images; img=img&&img[0]; if(/poster/.test(kind)&&img) photo=img; if(/tee/.test(kind)){ page=p; if(!photo&&img) photo=img; } if(!page) page=p; });
+      var ws=wordsOf(d.title); if(ws.length<2) return;
+      DESIGNS.push({title:d.title,words:ws,page:'/shop/'+page.slug+'/',photo:photo,what:kinds.join(', '),price:cents<1e9?'from '+money(cents):''});
+    });
+  });
 }
 
-/* ---------- 3D ---------- */
-var stage=$('stage'), renderer, scene, camera, pmrem, clock=new THREE.Clock();
-var S=8, H=3.3, T=0.2, DW=1.7, DH=2.45, EYE=1.6;
-var cur=null, yaw=0, pos=new THREE.Vector3(), built={}, picks=[], tweening=null;
-var texCache={}, loader=new THREE.TextureLoader(), LAMPS=[], SPOTS=[];
-var NO3D=false;
+/* ---------- words: an atlas of white words on black, 8 across ---------- */
+var ASP=[], CW=256, CH=64, COLS=8, ROWS=64, MAXW=COLS*ROWS, WORDS=[], WIX={}, atlas, atlasCtx, atlasTex;
+function buildAtlas(){
+  // every word of every design, the shorter titles first so whole designs fit
+  var ds=DESIGNS.slice().sort(function(a,b){ return a.words.length-b.words.length; });
+  ds.forEach(function(d){ var add=d.words.filter(function(w){ return WIX[w]===undefined; }); if(WORDS.length+add.length>MAXW) return; add.forEach(function(w){ WIX[w]=WORDS.length; WORDS.push(w); }); });
+  DESIGNS=DESIGNS.filter(function(d){ return d.words.every(function(w){ return WIX[w]!==undefined; }); });
+  if(!WORDS.length){ ['nothing','in','the','shop','yet'].forEach(function(w){ WIX[w]=WORDS.length; WORDS.push(w); }); DESIGNS=[{title:'nothing in the shop yet',words:['nothing','in','the','shop','yet'],page:'/shop/'}]; }
+  atlas=document.createElement('canvas'); atlas.width=CW*COLS; atlas.height=CH*ROWS; atlasCtx=atlas.getContext('2d');
+  atlasCtx.fillStyle='#000'; atlasCtx.fillRect(0,0,atlas.width,atlas.height); atlasCtx.fillStyle='#fff'; atlasCtx.textAlign='center'; atlasCtx.textBaseline='middle';
+  WORDS.forEach(function(w,i){ var x=(i%COLS)*CW, y=Math.floor(i/COLS)*CH, f=44; atlasCtx.font='700 '+f+'px "Courier Prime","Courier New",monospace';
+    var m=atlasCtx.measureText(w).width; if(m>CW-16){ f*= (CW-16)/m; atlasCtx.font='700 '+f+'px "Courier Prime","Courier New",monospace'; }
+    atlasCtx.fillText(w,x+CW/2,y+CH/2+2); });
+  ASP=WORDS.map(function(w,i){ return aspectOf(i); });
+  atlasTex=new THREE.CanvasTexture(atlas); atlasTex.colorSpace=THREE.NoColorSpace; atlasTex.generateMipmaps=true; atlasTex.minFilter=THREE.LinearMipmapLinearFilter; atlasTex.anisotropy=4;
+}
+function aspectOf(i){ atlasCtx.font='700 44px "Courier Prime","Courier New",monospace'; return Math.min(CW-16,atlasCtx.measureText(WORDS[i]).width)/CH+.3; }
 
-/* ---------- the fourth dimension ----------
-   The whole shop is laid on a 3-sphere (inverse stereographic projection about where you stand), turned through a
-   fourth direction, w, and laid back: a Möbius transformation of the space, slowly changing. Walls bend, far rooms
-   swell and close in, and every surface is tinted by how far it was turned: pink one way along w, green the other
-   (the kata and ana colours of four.mino.mobi). In a corner of each room one of the six regular 4D solids turns,
-   from minor mobius's four.mino.mobi (./four/, MIT). Taps follow the same fold backwards, so doors still work. */
-var FOLD={uR:{value:new THREE.Matrix4()},uCam:{value:new THREE.Vector3()},uOff:{value:new THREE.Vector3()},uL:{value:6},uSoft:{value:0},uTint:{value:0}};
-var FOLDS=['off','drift','deep'], FOLDAMP={off:0,drift:.55,deep:1.3}, FOLDTINT={off:0,drift:.6,deep:1};
-var foldMode=store('arcade-fold'); if(FOLDS.indexOf(foldMode)<0) foldMode=RM0()?'off':'drift';
-var foldA=FOLDAMP[foldMode], foldT=FOLDTINT[foldMode], foldPulse=0, R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft4=0;
-function RM0(){ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
-function turn4(M,a,b,th){ var c=Math.cos(th),s=Math.sin(th),o=M.slice(); for(var k=0;k<4;k++){ var x=M[a*4+k],y=M[b*4+k]; o[a*4+k]=c*x-s*y; o[b*4+k]=s*x+c*y; } return o; }
+/* ---------- where the words are: corners of the 120-cell and 600-cell (four.mino.mobi), plus a loose cloud;
+   space repeats every P in all four directions, so the realm has no end ---------- */
+var P=30, INST=[], N=0;
+function buildPoints(){
+  var r=rng('realm'), pts=[];
+  try{ var PT=polytopes(); PT.forEach(function(p){ if(p.key==='120') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*11;})); }); if(p.key==='600') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*5.5;})); }); if(p.key==='24') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*2.4;})); }); }); }catch(e){}
+  for(var i=0;i<700;i++) pts.push([0,0,0,0].map(function(){ return (r()-.5)*P; }));
+  pts.forEach(function(p){ INST.push({p:p,a:0,b:0,s:.55+r()*.5}); });
+  N=INST.length;
+}
+
+/* ---------- the view: a frame of four directions (right, up, back, w), a place in 4D, a slice around it ---------- */
+var E=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], CAM=[0.3,0.2,0.1,0], SLICE=2.2;
+function rotRows(M,a,b,th){ var c=Math.cos(th),s=Math.sin(th),o=M.slice(); for(var k=0;k<4;k++){ var x=M[a*4+k],y=M[b*4+k]; o[a*4+k]=c*x-s*y; o[b*4+k]=s*x+c*y; } return o; }
+function ortho(M){ var rows=[0,1,2,3].map(function(r){ return M.slice(r*4,r*4+4); }), out=[]; rows.forEach(function(v){ out.forEach(function(b){ var d=v[0]*b[0]+v[1]*b[1]+v[2]*b[2]+v[3]*b[3]; v=v.map(function(x,i){ return x-d*b[i]; }); }); var n=Math.hypot(v[0],v[1],v[2],v[3]); out.push(v.map(function(x){ return x/n; })); }); return [].concat.apply([],out); }
+
+/* the second fold: the slice laid on a 3-sphere about your eye, turned, laid back (a Möbius transformation) */
+var FOLDS={low:.45,high:1.0,highest:1.7}, foldName=store('realm-fold')||(RM?'low':'high'); if(!FOLDS[foldName]) foldName='high';
+var SPEEDS={still:0,slow:.7,fast:1.8}, speedName=store('realm-speed')||(RM?'still':'slow'); if(SPEEDS[speedName]===undefined) speedName='slow';
+var R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft=0, OFF=[0,0,0], L=7, foldA=FOLDS[foldName], lurch=0, wTurn=0;
 function ap4(M,p){ return [0,1,2,3].map(function(r){ return M[r*4]*p[0]+M[r*4+1]*p[1]+M[r*4+2]*p[2]+M[r*4+3]*p[3]; }); }
-function apT4(M,p){ return [0,1,2,3].map(function(c){ return M[c]*p[0]+M[4+c]*p[1]+M[8+c]*p[2]+M[12+c]*p[3]; }); }
-// the fold of one point, on the CPU, the same as the shader's (inv: the way back, for taps)
-function foldPt(v,inv){
-  var L=FOLD.uL.value, c=FOLD.uCam.value, o=FOLD.uOff.value, x=(v.x-c.x+(inv?o.x:0))/L, y=(v.y-c.y+(inv?o.y:0))/L, z=(v.z-c.z+(inv?o.z:0))/L;
-  var r=x*x+y*y+z*z, k=2/(r+1), X=[x*k,y*k,z*k,(r-1)/(r+1)]; X=inv?apT4(R4,X):ap4(R4,X);
-  var d=1-X[3]; d=inv?d:Math.sqrt(d*d+soft4); d=Math.max(d,1e-4);
-  return new THREE.Vector3(X[0]/d*L+c.x-(inv?0:o.x),X[1]/d*L+c.y-(inv?0:o.y),X[2]/d*L+c.z-(inv?0:o.z));
+function stepFold(t){
+  foldA+=(FOLDS[foldName]*(1+lurch)-foldA)*.04; var a=foldA, M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  M=rotRows(M,0,3,a*(.5+.5*Math.sin(t*.17+1.1))); M=rotRows(M,1,3,a*(.3+.7*Math.sin(t*.11+.4))); M=rotRows(M,2,3,a*.6*Math.sin(t*.07+2.0)); M=rotRows(M,0,1,a*.4*Math.sin(t*.05));
+  R4=M; soft=.04*(1-M[15]);
+  var Z=ap4(M,[0,0,0,-1]), d=Math.max(Math.sqrt((1-Z[3])*(1-Z[3])+soft),1e-4); OFF=[Z[0]/d*L,Z[1]/d*L,Z[2]/d*L];
 }
-function foldOn(){ return foldA>1e-3; }
-// the way back, made exact near you: the softening near the pole has no closed inverse, so correct a few times
-function unfold(w){ var t=foldPt(w,true), v=t.clone(); for(var k=0;k<5;k++) v.add(t.clone().sub(foldPt(foldPt(v,false),true))); return v; }
-function stepFold(now){
-  var t=now/1000, target=FOLDAMP[foldMode]*(1+foldPulse*.9), k=RM0()?1:.03;
-  foldA+=(target-foldA)*k; foldT+=(FOLDTINT[foldMode]-foldT)*k; foldPulse*=.985;
-  var a=foldA, M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-  M=turn4(M,0,3,a*(.55+.45*Math.sin(t*.13+1.1))); M=turn4(M,2,3,a*(.35+.65*Math.sin(t*.083+1.7))); M=turn4(M,1,3,a*.42*Math.sin(t*.057+.6)); M=turn4(M,0,2,a*.5*Math.sin(t*.041+2.2));
-  R4=M; soft4=.045*(1-M[15]);
-  var m=FOLD.uR.value; m.set(M[0],M[1],M[2],M[3],M[4],M[5],M[6],M[7],M[8],M[9],M[10],M[11],M[12],M[13],M[14],M[15]);
-  FOLD.uSoft.value=soft4; FOLD.uTint.value=foldT; FOLD.uCam.value.copy(pos);
-  // where the spot you stand on lands, so the fold keeps it there
-  var Z=ap4(M,[0,0,0,-1]), d=Math.max(Math.sqrt((1-Z[3])*(1-Z[3])+soft4),1e-4), L=FOLD.uL.value;
-  FOLD.uOff.value.set(Z[0]/d*L,Z[1]/d*L,Z[2]/d*L);
+function foldJS(p){ var x=p[0]/L,y=p[1]/L,z=p[2]/L,r=x*x+y*y+z*z,k=2/(r+1),X=ap4(R4,[x*k,y*k,z*k,(r-1)/(r+1)]),d=1-X[3]; d=Math.max(Math.sqrt(d*d+soft),1e-4); return [X[0]/d*L-OFF[0],X[1]/d*L-OFF[1],X[2]/d*L-OFF[2]]; }
+// one word's place as you see it, the same sums as the shader
+function viewOf(I){
+  var d=[0,1,2,3].map(function(k){ var v=I.p[k]-CAM[k]; return v-P*Math.floor(v/P+.5); }), q=ap4(E,d), wgt=Math.exp(-(q[3]/SLICE)*(q[3]/SLICE));
+  return {p:foldJS([q[0],q[1],q[2]]),w:q[3],wgt:wgt};
 }
-var FOLD_V='uniform mat4 uR;uniform vec3 uCam;uniform vec3 uOff;uniform float uL;uniform float uSoft;varying float vTurn;\n'+
-  'vec3 fold4(vec3 q){vec3 p=(q-uCam)/uL;float r=dot(p,p),k=2./(r+1.);vec4 X=vec4(p*k,(r-1.)/(r+1.));vec4 Y=uR*X;vTurn=Y.w-X.w;float d=1.-Y.w;d=max(sqrt(d*d+uSoft),1e-4);return Y.xyz/d*uL+uCam-uOff;}\n';
-var FOLD_P='vec4 mvPosition=modelMatrix*vec4(transformed,1.0);mvPosition.xyz=fold4(mvPosition.xyz);mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;';
-var FOLD_F='uniform float uTint;varying float vTurn;\n';
-var FOLD_T='#include <dithering_fragment>\n{float a=clamp(abs(vTurn)*1.6,0.,1.)*uTint;vec3 tc=vTurn<0.?vec3(1.,.48,.85):vec3(.49,1.,.69);gl_FragColor.rgb=mix(gl_FragColor.rgb,max(gl_FragColor.rgb,tc*(.35+.65*dot(gl_FragColor.rgb,vec3(.333)))),a);}';
-function foldCompile(sh){ Object.assign(sh.uniforms,FOLD);
-  sh.vertexShader=FOLD_V+sh.vertexShader.replace('#include <project_vertex>',FOLD_P);
-  sh.fragmentShader=FOLD_F+sh.fragmentShader.replace('#include <dithering_fragment>',FOLD_T); }
-function fourify(G){ G.traverse(function(o){ var m=o.material; if(!m) return; (Array.isArray(m)?m:[m]).forEach(function(mm){ if(!mm.userData.four){ mm.userData.four=1; mm.onBeforeCompile=foldCompile; mm.customProgramCacheKey=function(){ return 'four'; }; mm.needsUpdate=true; } }); }); }
-function setFold(v){ foldMode=v; store('arcade-fold',v); var b=$('fold'); if(b){ b.textContent='fold through w: '+v; b.setAttribute('aria-pressed',v==='off'?'false':'true'); } }
 
-/* the solid in the corner: a regular 4D polytope, its edges as arcs on the 3-sphere, turned in two planes at once
-   and projected from the pole; each edge coloured by w */
-var POLY=null, SOLIDS=[];
-function polyList(){ if(!POLY) try{ POLY=polytopes(); }catch(e){ POLY=[]; } return POLY; }
-function solidFor(R){ var P=polyList(); if(!P.length) return null; var r=rng(SEED+'4d'+R.k); if(R.kind==='window') return {hopf:true,r:r}; return {p:P[Math.floor(r()*P.length)],r:r}; }
-function buildSolid(R,G){
-  var sd=solidFor(R); if(!sd) return; var paths=[], n;
-  if(sd.hopf){ [0.42,0.785,1.15].forEach(function(eta,ti){ for(var f=0;f<14;f++) paths.push(hopfCircle(eta,f*2*Math.PI/14,ti*.9,48)); }); }
-  else { var V=sd.p.V; n=sd.p.E.length>700?4:sd.p.E.length>90?6:10;
-    sd.p.E.forEach(function(e){ var a=V[e[0]],b=V[e[1]],pts=[]; for(var i=0;i<=n;i++){ var t=i/n, q=a.map(function(x,k){return x+(b[k]-x)*t;}), l=Math.hypot(q[0],q[1],q[2],q[3]); pts.push(q.map(function(x){return x/l;})); } paths.push(pts); }); }
-  var segs=0; paths.forEach(function(pp){ segs+=pp.length-1; });
-  var pos3=new Float32Array(segs*6), col=new Float32Array(segs*6), g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(pos3,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
-  var line=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.95}));
-  line.frustumCulled=false;
-  var c=sd.hopf?[0,2.05,0]:[S/2-1.35,1.85,S/2-1.35];
-  line.position.set(c[0],c[1],c[2]); G.add(line);
-  if(!sd.hopf){ var pl=new THREE.Mesh(new THREE.CylinderGeometry(.26,.3,1.05,32),new THREE.MeshStandardMaterial({color:0x111111,roughness:.4,metalness:.2})); pl.position.set(c[0],.525,c[2]); G.add(pl);
-    var tag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.2),new THREE.MeshStandardMaterial({map:textTex([{text:sd.p.name,size:.36,bold:true},{text:sd.p.sym,size:.26}],500,200,{align:'center',pad:14,bg:'#0a0a0a'}),roughness:.6}));
-    tag.position.set(c[0]-.215,.75,c[2]-.215); tag.rotation.y=Math.PI*1.25; G.add(tag); }
-  var r=sd.r, sp=[.25+r()*.35,.15+r()*.3,.05+r()*.15], o={line:line,paths:paths,sp:sp,scale:sd.hopf?.62:.26,room:R,name:sd.hopf?'Hopf circles':sd.p.name,sym:sd.hopf?'':sd.p.sym,cousin:sd.hopf?'':sd.p.cousin,cells:sd.hopf?'':sd.p.cellName,nC:sd.hopf?0:sd.p.C.length,hopf:!!sd.hopf};
-  R.solid=o; SOLIDS.push(o); drawSolid(o,0);
-}
-function drawSolid(o,t){
-  var M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]; M=turn4(M,0,1,t*o.sp[0]); M=turn4(M,2,3,t*o.sp[0]*1.618); M=turn4(M,0,3,t*o.sp[1]); M=turn4(M,1,2,t*o.sp[2]);
-  var P=o.line.geometry.attributes.position.array, C=o.line.geometry.attributes.color.array, j=0, sc=o.scale, LIM=2.6;
-  o.paths.forEach(function(pp){ var prev=null;
-    pp.forEach(function(q){ var X=ap4(M,q), d=1-X[3], ok=d>1/(LIM*LIM+1)*2, p3=ok?[X[0]/d*sc,X[1]/d*sc,X[2]/d*sc]:null, w=X[3];
-      if(prev){ var on=prev.p&&p3; for(var e=0;e<2;e++){ var u=e?{p:p3,w:w}:prev; var pp3=on?u.p:[0,-9,0];
-          P[j]=pp3[0]; P[j+1]=pp3[1]; P[j+2]=pp3[2];
-          var tw=u.w, cc=tw<0?[1,.3+.7*(1+tw)*(1+tw),.8+.2*(1+tw)]:[1-.65*Math.sqrt(tw),1,1-.45*Math.sqrt(tw)]; C[j]=cc[0]; C[j+1]=cc[1]; C[j+2]=cc[2]; j+=3; } }
-      prev={p:p3,w:w}; }); });
-  o.line.geometry.attributes.position.needsUpdate=true; o.line.geometry.attributes.color.needsUpdate=true;
-}
+/* ---------- drawing ---------- */
+var renderer, scene, camera, mesh, mat, geo, aA, aB, NO3D=false;
+var VS=[
+'uniform mat4 uE; uniform vec4 uCam; uniform float uP; uniform float uSlice; uniform mat4 uR; uniform float uSoft; uniform float uL; uniform vec3 uOff; uniform float uFlash;',
+'attribute vec4 a4; attribute vec2 aAB; attribute vec2 aAsp; attribute float aS; attribute float aHi;',
+'varying vec2 vUA; varying vec2 vUB; varying float vM; varying float vA; varying vec3 vTint;',
+'const float COLS=8.0; const float ROWS=64.0;',
+'vec2 cell(float i, vec2 uv){ float cx=mod(i,COLS), cy=floor(i/COLS); return vec2((cx+uv.x)/COLS, 1.0-(cy+1.0-uv.y)/ROWS); }',
+'void main(){',
+' vec4 d=a4-uCam; d=d-uP*floor(d/uP+0.5);',
+' vec4 q=uE*d;',
+' float s=q.w/uSlice; float wgt=exp(-s*s);',
+' vec3 p=q.xyz/uL; float r=dot(p,p), k=2.0/(r+1.0); vec4 X=uR*vec4(p*k,(r-1.0)/(r+1.0)); float dn=1.0-X.w; dn=max(sqrt(dn*dn+uSoft),1e-4); p=X.xyz/dn*uL-uOff;',
+' vM=smoothstep(-0.18,0.18,s);',
+' float asp=mix(aAsp.x,aAsp.y,vM);',
+' float sz=aS*(0.55+0.45*wgt)*(1.0+aHi*uFlash*0.8);',
+' vec3 corner=vec3(position.x*asp, position.y, 0.0)*sz;',
+' vec4 mv=vec4(p+corner,1.0);',
+' gl_Position=projectionMatrix*mv;',
+' vUA=cell(aAB.x, uv); vUB=cell(aAB.y, uv);',
+' float fog=clamp(1.0-(-mv.z)/34.0,0.0,1.0); fog*=smoothstep(0.15,0.9,-mv.z);',
+' vA=wgt*fog*(mv.z<0.0?1.0:0.0);',
+' vec3 kata=vec3(1.0,0.45,0.85), ana=vec3(0.45,1.0,0.65);',
+' vTint=mix(vec3(1.0), s<0.0?kata:ana, clamp(abs(s)*1.2,0.0,1.0));',
+' vTint=mix(vTint, vec3(1.0,1.0,0.4), aHi*uFlash);',
+'}'].join('\n');
+var FS=[
+'uniform sampler2D uAtlas; varying vec2 vUA; varying vec2 vUB; varying float vM; varying float vA; varying vec3 vTint;',
+'void main(){ float a=mix(texture2D(uAtlas,vUA).r, texture2D(uAtlas,vUB).r, vM); a*=vA; if(a<0.01) discard; gl_FragColor=vec4(vTint, a); }'].join('\n');
 function setup(){
-  try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ NO3D=true; stage.style.height='auto'; hint('This device can\'t draw the 3D rooms, so walk with the buttons below.'); $('hint').style.position='static'; $('hint').style.padding='14px 18px 0'; setWalk(false); return; }
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
-  stage.insertBefore(renderer.domElement,stage.firstChild);
-  scene=new THREE.Scene(); scene.background=new THREE.Color(0x050505);
-  pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
-  camera=new THREE.PerspectiveCamera(62,1,0.05,60);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x303030,0.35));
-  // a fixed set of lights, moved to whichever rooms are built, so the scene never recompiles mid-walk
-  for(var i=0;i<5;i++){ var l=new THREE.PointLight(0xfff4e8,0,15,1.5); scene.add(l); LAMPS.push(l); }
-  for(var k=0;k<3;k++){ var sp=new THREE.SpotLight(0xffffff,0,8,.4,.55,1.3); var tg=new THREE.Object3D(); scene.add(tg); sp.target=tg; scene.add(sp); SPOTS.push(sp); }
+  try{ renderer=new THREE.WebGLRenderer({antialias:true}); if(!renderer.getContext()) throw 0; }catch(e){ NO3D=true; return; }
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); stage.insertBefore(renderer.domElement,stage.firstChild);
+  scene=new THREE.Scene(); scene.background=new THREE.Color(0x000000);
+  camera=new THREE.PerspectiveCamera(70,1,0.05,80);
+  var base=new THREE.PlaneGeometry(1,1); geo=new THREE.InstancedBufferGeometry(); geo.index=base.index; geo.setAttribute('position',base.attributes.position); geo.setAttribute('uv',base.attributes.uv); geo.instanceCount=N;
+  var a4=new Float32Array(N*4), sz=new Float32Array(N); INST.forEach(function(I,i){ a4.set(I.p,i*4); sz[i]=I.s; });
+  geo.setAttribute('a4',new THREE.InstancedBufferAttribute(a4,4)); geo.setAttribute('aS',new THREE.InstancedBufferAttribute(sz,1));
+  aA=new THREE.InstancedBufferAttribute(new Float32Array(N*2),2); geo.setAttribute('aAB',aA);
+  geo.setAttribute('aAsp',new THREE.InstancedBufferAttribute(new Float32Array(N*2),2));
+  geo.setAttribute('aHi',new THREE.InstancedBufferAttribute(new Float32Array(N),1));
+  mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+    uniforms:{uE:{value:new THREE.Matrix4()},uCam:{value:new THREE.Vector4()},uP:{value:P},uSlice:{value:SLICE},uR:{value:new THREE.Matrix4()},uSoft:{value:0},uL:{value:L},uOff:{value:new THREE.Vector3()},uAtlas:{value:atlasTex},uFlash:{value:0}}});
+  mesh=new THREE.Mesh(geo,mat); mesh.frustumCulled=false; scene.add(mesh);
   resize();
 }
-function resize(){ var w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?72:58; camera.updateProjectionMatrix(); }
-
-function canvasTex(w,h,draw,cs){ var c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); var t=new THREE.CanvasTexture(c); t.colorSpace=cs===false?THREE.NoColorSpace:THREE.SRGBColorSpace; t.anisotropy=4; t.userData.canvas=c; return t; }
-function noise(g,w,h,base,amp,speck){ var d=g.createImageData(w,h), r=rng('n'+base+amp); for(var p=0;p<w*h;p++){ var v=base+(r()-.5)*amp+(r()<speck?-30:0); d.data[p*4]=d.data[p*4+1]=d.data[p*4+2]=v; d.data[p*4+3]=255; } g.putImageData(d,0,0); }
-function floorTex(kind){
-  if(texCache['f'+kind]) return texCache['f'+kind];
-  var t;
-  if(kind==='concrete') t=canvasTex(512,512,function(g,w,h){ noise(g,w,h,150,22,.004); g.globalAlpha=.035; for(var i=0;i<40;i++){ g.fillStyle=i%2?'#000':'#fff'; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,20+Math.random()*90,0,7); g.fill(); } });
-  else if(kind==='oak') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<h;y+=32){ var b=100+Math.random()*40; for(var x=0;x<w;x++){ var v=b+Math.sin(x*.05+y)*8+Math.random()*10; g.fillStyle='rgb('+(v*1.05|0)+','+(v*.78|0)+','+(v*.55|0)+')'; g.fillRect(x,y,1,31); } g.fillStyle='#2a1c10'; g.fillRect(0,y+31,w,1); } });
-  else if(kind==='tile') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<8;y++) for(var x=0;x<8;x++){ g.fillStyle=(x+y)%2?'#d8d8d4':'#1d1d1d'; g.fillRect(x*64,y*64,64,64); } g.fillStyle='rgba(0,0,0,.25)'; for(var i=0;i<=8;i++){ g.fillRect(i*64-1,0,2,h); g.fillRect(0,i*64-1,w,2); } });
-  else t=canvasTex(1024,1024,function(g,w,h){ var d=g.createImageData(w,h); for(var p=0;p<w*h;p++){ var v=Math.random(); d.data[p*4]=30+v*30; d.data[p*4+1]=105+v*55; d.data[p*4+2]=40+v*25; d.data[p*4+3]=255; } g.putImageData(d,0,0); g.fillStyle='rgba(245,245,240,.92)'; for(var i=0;i<5;i++) g.fillRect(0,i*w/5+w/10-5,w,10); });
-  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(kind==='tile'?2:kind==='turf'?1:2,kind==='tile'?2:kind==='turf'?1:2);
-  return texCache['f'+kind]=t;
-}
-function wallMat(R){ var c=WINGS[R.wing].wall; return new THREE.MeshStandardMaterial({color:new THREE.Color(c[0],c[1],c[2]),roughness:.9,metalness:0,envMapIntensity:.45}); }
-function textTex(lines,w,h,opt){
-  opt=opt||{}; return canvasTex(w,h,function(g){ g.fillStyle=opt.bg||'#0b0b0b'; g.fillRect(0,0,w,h); g.fillStyle=opt.fg||'#fff'; g.textAlign=opt.align||'left'; g.textBaseline='top';
-    var y=opt.pad||h*.12; lines.forEach(function(L){ var f=L.size*h; g.font=(L.bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace';
-      wrap(g,L.text,w-(opt.pad||h*.12)*2).forEach(function(s){ g.fillText(s,opt.align==='center'?w/2:(opt.pad||h*.12),y); y+=f*1.18; }); y+=f*.25; }); });
-}
-function wrap(g,t,max){ var out=[],line=''; String(t).split(' ').forEach(function(w){ var tt=(line+' '+w).trim(); if(g.measureText(tt).width>max&&line){ out.push(line); line=w; } else line=tt; }); out.push(line); return out; }
-function madeTex(m,size){ return canvasTex(size,size,function(g,S2){ g.fillStyle=m.kind==='legalize'?'#1d6b2e':'#050505'; g.fillRect(0,0,S2,S2); g.textAlign='center'; g.textBaseline='middle';
-  if(m.kind==='legalize'){ g.fillStyle='#f5d400'; fitFont(g,m.words[0],S2*.86,S2*.16,true); g.fillText(m.words[0],S2/2,S2*.36); fitFont(g,m.words[1],S2*.86,S2*.12,true); g.fillText(m.words[1],S2/2,S2*.56); }
-  else if(m.kind==='diamond'){ g.fillStyle='#fff'; var n=m.words.length, mid=(n-1)/2, fs=m.words.map(function(_,i){ return S2*.15*(1-.45*Math.abs(i-mid)/Math.max(1,mid)); }), tot=fs.reduce(function(a,b){return a+b*1.25;},0), y=(S2-tot)/2;
-    m.words.forEach(function(w,i){ fitFont(g,w,S2*.86,fs[i],Math.abs(i-mid)<.6); y+=fs[i]*.62; g.fillText(w,S2/2,y); y+=fs[i]*.63; }); }
-  else if(m.kind==='path'){ g.fillStyle='#fff'; var t=m.words.join(' → '), f=S2*.1; g.font='400 '+f+'px "Courier Prime","Courier New",monospace'; var ls=wrap(g,t,S2*.84); while(ls.length*f*1.3>S2*.8&&f>S2*.03){ f*=.9; g.font='400 '+f+'px "Courier Prime","Courier New",monospace'; ls=wrap(g,t,S2*.84); }
-    var y0=(S2-ls.length*f*1.3)/2+f*.65; ls.forEach(function(l,i){ g.fillText(l,S2/2,y0+i*f*1.3); }); }
-  else { g.fillStyle='#fff'; var y=S2*.26; m.words.forEach(function(w,i){ var f=S2*.16*Math.pow(.74,i); fitFont(g,w,S2*.86,f,i===0); g.fillText(w,S2/2,y); y+=f*1.3+S2*.03; }); } }); }
-function fitFont(g,t,max,f,bold){ g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; var w=g.measureText(t).width; if(w>max){ f*=max/w; g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; } }
-function itemTex(it,mat,onAspect){
-  function local(){ if(!it.local&&!it.id) return; var src='img/'+(it.local||it.id)+'.webp'; loader.load(src,function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; mat.map=t; mat.color.set(0xffffff); mat.needsUpdate=true; onAspect(t.image.width/t.image.height,false); }); }
-  if(it.photo){ var L2=new THREE.TextureLoader(); L2.setCrossOrigin('anonymous'); L2.load(it.photo,function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; mat.map=t; mat.color.set(0xffffff); mat.needsUpdate=true; onAspect(t.image.width/t.image.height,true); },undefined,local); }
-  else local();
+function resize(){ if(NO3D) return; var w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?78:64; camera.updateProjectionMatrix(); }
+function pushWords(){
+  if(NO3D) return; var ab=aA.array, asp=geo.attributes.aAsp.array, hi=geo.attributes.aHi.array;
+  INST.forEach(function(I,i){ ab[i*2]=I.a; ab[i*2+1]=I.b; asp[i*2]=ASP[I.a]; asp[i*2+1]=ASP[I.b]; hi[i]=I.hi||0; });
+  aA.needsUpdate=true; geo.attributes.aAsp.needsUpdate=true; geo.attributes.aHi.needsUpdate=true;
 }
 
-/* one room: floor, ceiling, four walls with doorways, lights, and what hangs on the walls */
-function buildRoom(R){
-  var G=new THREE.Group(); G.position.set(R.i*S,0,R.j*S); G.userData.room=R;
-  var fm=new THREE.MeshStandardMaterial({map:floorTex(WINGS[R.wing].floor),roughness:WINGS[R.wing].floor==='turf'?1:.42,metalness:0,envMapIntensity:.6});
-  var floor=new THREE.Mesh(new THREE.PlaneGeometry(S,S),fm); floor.rotation.x=-Math.PI/2; G.add(floor);
-  var ceil=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshStandardMaterial({color:0xe9eaec,roughness:1,envMapIntensity:.3})); ceil.rotation.x=Math.PI/2; ceil.position.y=H; G.add(ceil);
-  var wm=wallMat(R), bm=new THREE.MeshStandardMaterial({color:WINGS[R.wing].trim,roughness:.6});
-  var slots=[];
-  DIRS.forEach(function(D2,d){
-    var wall=new THREE.Group(); wall.rotation.y=D2.yaw; // the wall sits at -z after rotation
-    var z=-S/2+T/2+.005; // each room keeps its own wall inside its own cell, so two rooms never draw the same surface
-    if(R.doors[d]){
-      var side=(S-DW)/2;
-      [-1,1].forEach(function(sg){ var m=new THREE.Mesh(new THREE.BoxGeometry(side,H,T),wm); m.position.set(sg*(DW/2+side/2),H/2,z); wall.add(m);
-        var sk=new THREE.Mesh(new THREE.BoxGeometry(side,.12,T+.02),bm); sk.position.set(sg*(DW/2+side/2),.06,z); wall.add(sk); });
-      var lin=new THREE.Mesh(new THREE.BoxGeometry(DW,H-DH,T),wm); lin.position.set(0,DH+(H-DH)/2,z); wall.add(lin);
-      var sign=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.36),new THREE.MeshStandardMaterial({map:textTex([{text:signFor(R,d),size:.42,bold:true}],760,144,{align:'center',pad:20,bg:'#0a0a0a'}),roughness:.5,envMapIntensity:.2}));
-      sign.position.set(0,DH+.3,z+T/2+.01); wall.add(sign);
-      var trig=new THREE.Mesh(new THREE.PlaneGeometry(DW,DH),new THREE.MeshBasicMaterial({visible:false})); trig.position.set(0,DH/2,z); trig.userData={door:d}; wall.add(trig); picks.push(trig);
-      slots.push({wall:wall,x:-DW/2-(side/2),w:side*.8,z:z},{wall:wall,x:DW/2+side/2,w:side*.8,z:z});
-    } else {
-      var m2=new THREE.Mesh(new THREE.BoxGeometry(S,H,T),wm); m2.position.set(0,H/2,z); wall.add(m2);
-      var sk2=new THREE.Mesh(new THREE.BoxGeometry(S,.12,T+.02),bm); sk2.position.set(0,.06,z); wall.add(sk2);
-      slots.unshift({wall:wall,x:0,w:S*.5,z:z,big:true});
-    }
-    G.add(wall);
-  });
-  // what hangs in the room
-  var hang=[];
-  if(R.kind==='made') hang.push({made:R.made,workroom:true});
-  else if(R.kind==='window') hang.push({window:true});
-  else R.items.forEach(function(it){ hang.push({item:it}); });
-  hang.forEach(function(h,n){ var s=slots[n]; if(!s) return; hangOn(s,h,G,R); });
-  // light: a warm-neutral ceiling lamp and a spot for each thing on a wall
-  buildSolid(R,G);
-  var fix=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.05,24),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff6ea,emissiveIntensity:2})); fix.position.set(0,H-.03,0); G.add(fix);
-  return G;
+/* ---------- the game: a design's words, caught in order ---------- */
+var GOAL=null, GOT=0, HINTS=3, found=[]; try{ found=JSON.parse(store('realm-found')||'[]')||[]; }catch(e){ found=[]; }
+function deal(){
+  // every spot holds two words, one on each side of the fold; the goal's words are planted many times over
+  var r=rng('deal'+Date.now()), pool=[];
+  INST.forEach(function(I){ I.a=Math.floor(r()*WORDS.length); I.b=Math.floor(r()*WORDS.length); I.hi=0; });
+  GOAL.words.forEach(function(w){ var ix=WIX[w]; for(var n=0;n<24;n++){ var I=INST[Math.floor(r()*N)]; if(r()<.5) I.a=ix; else I.b=ix; } });
+  pushWords();
 }
-function hangOn(s,h,G,R){
-  var maxW=s.big?2.6:Math.min(1.55,s.w), maxH=1.7, cy=1.65;
-  var mat=new THREE.MeshStandardMaterial({color:0x111111,roughness:.85,envMapIntensity:.25});
-  var art=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);
-  var frame=new THREE.Mesh(new THREE.BoxGeometry(1,1,.05),new THREE.MeshStandardMaterial({color:0x0c0c0c,roughness:.35,metalness:.1}));
-  var grp=new THREE.Group(); grp.position.set(s.x,cy,s.z+T/2+.04); grp.add(frame); art.position.z=.03; grp.add(art);
-  function aspect(a,photo){ var w=maxW,hh=w/a; if(hh>maxH){ hh=maxH; w=hh*a; } var pad=photo?.04:.14; art.scale.set(w,hh,1); frame.scale.set(w+pad*2,hh+pad*2,1); }
-  aspect(1,false);
-  var label;
-  if(h.item){ var it=h.item; if(it.status!=='sale'){ mat.color.set(0x050505); } itemTex(it,mat,aspect); if(!it.photo&&it.w) aspect(it.w/it.h,false); label=[{text:it.title,size:.2,bold:true},{text:it.what+', '+(it.status==='sale'?it.price:'not in the shop yet'),size:.15}]; }
-  else if(h.made){ var mine=h.workroom&&MINE.length>=2, mm=mine?myMade():h.made; mat.map=madeTex(mm,1024); mat.color.set(0xffffff); aspect(1,false); if(h.workroom){ R.workMat=mat; }
-    label=mine?[{text:'your words',size:.18,bold:true},{text:'set as a '+LAYOUT,size:.15}]:[{text:'made for your visit',size:.18,bold:true},{text:'not printed yet',size:.15}]; }
-  else { var lt=madeTex({kind:'stack',words:['listening']},1024); mat.map=lt; mat.color.set(0xffffff); mat.emissive=new THREE.Color(0xffffff); mat.emissiveMap=lt; mat.emissiveIntensity=.6; aspect(1.6,false); R.liveTex=lt; label=[{text:'live from Bluesky',size:.18,bold:true},{text:'one word from each new post',size:.14}]; }
-  art.userData={hang:h}; frame.userData={hang:h}; picks.push(art,frame);
-  var pl=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshStandardMaterial({map:textTex(label,620,310,{pad:26,bg:'#f2f2f0',fg:'#0a0a0a'}),roughness:.8,envMapIntensity:.2}));
-  pl.position.set(s.x+(s.big?1.75:0),s.big?1.2:.5,s.z+T/2+.02); if(!s.big){ pl.position.y=.55; }
-  s.wall.add(grp); s.wall.add(pl);
+function newGoal(){
+  var left=DESIGNS.filter(function(d){ return found.indexOf(d.title)<0&&d.words.length<=6; }); if(!left.length) left=DESIGNS.filter(function(d){ return d.words.length<=6; }); if(!left.length) left=DESIGNS;
+  GOAL=left[Math.floor(Math.random()*left.length)]; GOT=0; deal(); showGoal();
 }
-function ensure(){
-  var need={};
-  need[cur.k]=1; DIRS.forEach(function(D2,d){ if(cur.doors[d]) need[key(cur.i+D2.dx,cur.j+D2.dz)]=1; });
-  Object.keys(built).forEach(function(k){ if(!need[k]){ SOLIDS=SOLIDS.filter(function(o){ return o.room.k!==k; }); scene.remove(built[k]); dispose(built[k]); delete built[k]; } });
-  picks=[];
-  Object.keys(need).forEach(function(k){ if(!built[k]){ var p=k.split(','); built[k]=buildRoom(room(+p[0],+p[1])); fourify(built[k]); scene.add(built[k]); } });
-  var ks=Object.keys(built); LAMPS.forEach(function(l,n){ var g=built[ks[n]]; if(g){ l.position.set(g.position.x,H-.35,g.position.z); l.intensity=g.userData.room===cur?34:20; } else l.intensity=0; });
-  var arts=[]; built[cur.k].traverse(function(o){ if(o.userData&&o.userData.hang&&o.geometry&&o.geometry.type==='PlaneGeometry') arts.push(o); });
-  built[cur.k].updateMatrixWorld(true);
-  SPOTS.forEach(function(sp,n){ var a=arts[n]; if(!a){ sp.intensity=0; return; } var wp=new THREE.Vector3(), nd=new THREE.Vector3(); a.getWorldPosition(wp); a.getWorldDirection(nd);
-    sp.target.position.copy(wp); sp.target.updateMatrixWorld(); sp.position.copy(wp).addScaledVector(nd,1.5); sp.position.y=H-.12; sp.intensity=14; });
-  picks=[]; scene.traverse(function(o){ if(o.userData&&(o.userData.door!==undefined||o.userData.hang)&&o.parent) { var g=o; while(g&&!g.userData.room) g=g.parent; if(g&&g.userData.room===cur) picks.push(o); } });
+function showGoal(){
+  var G=$('goal'); G.textContent='';
+  GOAL.words.forEach(function(w,i){ var s=document.createElement('span'); s.className='w'+(i<GOT?' got':i===GOT?' next':''); s.textContent=w; G.appendChild(s); });
+  $('hintbtn').textContent='show the next word: '+HINTS+' left'; $('hintbtn').disabled=HINTS<=0;
 }
-function dispose(g){ g.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map&&!Object.values(texCache).includes(o.material.map)) o.material.map.dispose(); o.material.dispose(); } }); }
+function caught(I){
+  var v=viewOf(I), shown=v.w<0?I.a:I.b, want=WIX[GOAL.words[GOT]];
+  if(shown===want){
+    GOT++; wTurn+=.9; lurch=.6; clearHi();
+    if(GOT>=GOAL.words.length){ win(); return; }
+    hint('"'+WORDS[shown]+'". Now find "'+GOAL.words[GOT]+'".'); showGoal();
+  } else {
+    var lost=GOT>0?GOAL.words[GOT-1]:null; if(GOT>0) GOT--; wTurn-=1.4; lurch=1.4;
+    hint('"'+WORDS[shown]+'" is not the word.'+(lost?' The slice turns and "'+lost+'" slips away.':' The slice turns.')); showGoal();
+  }
+}
+function win(){
+  if(found.indexOf(GOAL.title)<0){ found.unshift(GOAL.title); store('realm-found',JSON.stringify(found.slice(0,200))); }
+  hint('Found: '+GOAL.title+'. Its shop page is below. A new design begins.'); HINTS=Math.min(HINTS+1,5);
+  showFound(); lurch=2.2; wTurn+=3.1; setTimeout(newGoal,RM?0:1200);
+}
+function showFound(){
+  $('foundhead').textContent='Found, '+found.length+(found.length===1?' design':' designs');
+  var U=$('found'); U.textContent='';
+  found.forEach(function(t){ var d=DESIGNS.filter(function(x){ return x.title===t; })[0]; if(!d) return;
+    var li=document.createElement('li'), tt=document.createElement('div'); tt.className='t'; tt.textContent=d.title; li.appendChild(tt);
+    if(d.photo){ var im=document.createElement('img'); im.src=d.photo; im.alt=d.title; im.loading='lazy'; im.referrerPolicy='no-referrer'; li.appendChild(im); }
+    var s=document.createElement('div'); s.textContent=(d.what||'')+(d.price?', '+d.price:''); li.appendChild(s);
+    var row=document.createElement('div'); row.className='row'; var a=document.createElement('a'); a.className='ctl'; a.href=d.page; a.textContent='open its shop page'; row.appendChild(a); li.appendChild(row);
+    U.appendChild(li); });
+  if(!found.length){ var li=document.createElement('li'); li.textContent='Nothing yet. Each design you catch opens here, with its shop page.'; U.appendChild(li); }
+}
+function clearHi(){ INST.forEach(function(I){ I.hi=0; }); pushWords(); flash=0; }
+var flash=0;
+$('hintbtn').onclick=function(){ if(HINTS<=0||!GOAL) return; HINTS--; var want=WIX[GOAL.words[GOT]], best=null, bd=1e9;
+  INST.forEach(function(I){ I.hi=0; var v=viewOf(I), shown=v.w<0?I.a:I.b; if(shown!==want) return; var dd=Math.hypot(v.p[0],v.p[1],v.p[2])+Math.abs(v.w)*6; if(dd<bd){ bd=dd; best=I; } });
+  if(best){ best.hi=1; pushWords(); flash=1; hint('The next word flashes yellow for a moment.'); } showGoal(); };
+$('skip').onclick=function(){ newGoal(); hint('Another design. Catch its words in order.'); };
+function controls(){
+  var F=$('folds'); F.textContent=''; Object.keys(FOLDS).forEach(function(k){ var b=document.createElement('button'); b.textContent='fold: '+k; b.setAttribute('aria-pressed',k===foldName?'true':'false'); b.onclick=function(){ foldName=k; store('realm-fold',k); controls(); }; F.appendChild(b); });
+  var S=$('speeds'); S.textContent=''; Object.keys(SPEEDS).forEach(function(k){ var b=document.createElement('button'); b.textContent='drift: '+k; b.setAttribute('aria-pressed',k===speedName?'true':'false'); b.onclick=function(){ speedName=k; store('realm-speed',k); controls(); }; S.appendChild(b); });
+}
 
-/* ---------- moving ---------- */
-var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function enter(R,fromDir){
-  if(cur&&cur.kind==='window') closeLive();
-  cur=R; seen[R.k]=1; pos.set(R.i*S,EYE,R.j*S);
-  if(!NO3D) ensure(); if(R.kind==='window') openLive(R);
-  show();
-}
-function walk(d){
-  if(tweening||!cur.doors[d]) return;
-  var D2=DIRS[d], next=room(cur.i+D2.dx,cur.j+D2.dz);
-  var y0=yaw, y1=D2.yaw, dy=((y1-y0+Math.PI*3)%(Math.PI*2))-Math.PI;
-  var p0=pos.clone(), p1=new THREE.Vector3(next.i*S,EYE,next.j*S), t0=performance.now(), dur=RM||NO3D?0:1500;
-  if(NO3D){ yaw=y1; enter(next,d); return; }
-  foldPulse=1; var sg=signFor(cur,d); hint('Walking '+(/^to /.test(sg)?sg:'to '+sg)+'.');
-  tweening=function(now){ var t=dur?Math.min(1,(now-t0)/dur):1, a=Math.min(1,t/.35), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-    yaw=y0+dy*(a<1?a*a*(3-2*a):1); pos.lerpVectors(p0,p1,Math.max(0,(e-.12)/.88));
-    if(t>=1){ tweening=null; yaw=y1; enter(next,d); hint(''); } };
-}
-function lookAt(h){
-  // turn to face the thing and say what it is below
-  if(NO3D) return; var best=null; picks.forEach(function(o){ if(o.userData.hang===h) best=o; });
-  if(!best) return; var wp=new THREE.Vector3(); best.getWorldPosition(wp);
-  var y1=Math.atan2(-(wp.x-pos.x),-(wp.z-pos.z)), y0=yaw, dy=((y1-y0+Math.PI*3)%(Math.PI*2))-Math.PI, t0=performance.now();
-  tweening=function(now){ var t=RM?1:Math.min(1,(now-t0)/700); yaw=y0+dy*(t*t*(3-2*t)); if(t>=1) tweening=null; };
-  var li=document.querySelector('[data-hang="'+cur.k+'|'+hangKey(h)+'"]'); if(li){ li.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}); }
-}
-function hangKey(h){ return h.item?h.item.id:h.made?'made':'window'; }
-
-/* ---------- input: drag to look, tap to walk or look ---------- */
-var down=null, ray=new THREE.Raycaster();
-stage.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,yaw:yaw,moved:false,id:e.pointerId}; stage.setPointerCapture(e.pointerId); user(); });
-stage.addEventListener('pointermove',function(e){ if(!down||tweening) return; var dx=e.clientX-down.x; if(Math.abs(dx)>6) down.moved=true; if(down.moved) yaw=down.yaw+dx*0.006; });
-stage.addEventListener('pointerup',function(e){ if(!down) return; var d=down; down=null; if(d.moved||tweening) return;
-  var r=stage.getBoundingClientRect(), v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-  var hit=pickAt(v); if(!hit) return;
-  var u=hit.object.userData; if(u.door!==undefined) walk(u.door); else if(u.hang) lookAt(u.hang);
+/* ---------- input: drag turns your head, a tap catches a word ---------- */
+var down=null;
+stage.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false}; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-down.lx, dy=e.clientY-down.ly; down.lx=e.clientX; down.ly=e.clientY;
+  if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>8) down.moved=true;
+  if(down.moved){ E=rotRows(E,0,2,dx*.005); E=rotRows(E,1,2,-dy*.005); E=ortho(E); } });
+stage.addEventListener('pointerup',function(e){ if(!down) return; var d=down; down=null; if(d.moved||NO3D) return;
+  var r=stage.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*2-1, y=-(e.clientY-r.top)/r.height*2+1, best=null, bd=1e9;
+  INST.forEach(function(I){ var v=viewOf(I); if(v.wgt<.3) return; var p=new THREE.Vector3(v.p[0],v.p[1],v.p[2]); if(p.z>-.3) return;
+    var shown=v.w<0?I.a:I.b, sz=I.s*(.55+.45*v.wgt), half=ASP[shown]*sz/2, n=p.clone().project(camera), e2=p.clone(); e2.x+=half; e2.y+=sz*.5; var m=e2.project(camera);
+    var hx=Math.abs(m.x-n.x)+.02, hy=Math.abs(m.y-n.y)+.03; if(Math.abs(x-n.x)<hx&&Math.abs(y-n.y)<hy){ var dd=-p.z; if(dd<bd){ bd=dd; best=I; } } });
+  if(best) caught(best);
 });
-document.addEventListener('keydown',function(e){
-  if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) return;
-  if(e.key==='ArrowLeft'){ user(); yaw+=.25; } else if(e.key==='ArrowRight'){ user(); yaw-=.25; }
-  else if(e.key==='ArrowUp'){ user(); var d=facingDoor(); if(d>=0) walk(d); }
-});
-function pickAt(v){
-  ray.setFromCamera(v,camera); if(!foldOn()) return ray.intersectObjects(picks,false)[0];
-  // the ray you see is straight in the folded shop: unfold points along it and test each short stretch
-  var o=ray.ray.origin.clone(), dir=ray.ray.direction.clone(), prev=unfold(o), hit=null;
-  for(var i=1;i<=56&&!hit;i++){ var t=Math.pow(i/56,1.7)*30, q=unfold(o.clone().addScaledVector(dir,t)), sg=q.clone().sub(prev), len=sg.length();
-    if(len>1e-5){ ray.set(prev,sg.divideScalar(len)); ray.far=len; hit=ray.intersectObjects(picks,false)[0]||null; } prev=q; }
-  ray.far=Infinity; return hit;
-}
-function facingDoor(){ var best=-1,bd=9; DIRS.forEach(function(D2,d){ if(!cur.doors[d]) return; var df=Math.abs(((D2.yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI); if(df<bd){ bd=df; best=d; } }); return bd<.8?best:-1; }
-
-/* ---------- the page around the room ---------- */
-var seen={}, bag=[]; try{ bag=JSON.parse(store('arcade-bag2')||'[]')||[]; }catch(e){ bag=[]; }
-function saveBag(){ store('arcade-bag2',JSON.stringify(bag)); }
-function rel(d){ var df=((DIRS[d].yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI; return Math.abs(df)<Math.PI/4?'ahead':Math.abs(df)>3*Math.PI/4?'behind you':df>0?'on your left':'on your right'; }
-function steps(R){ return Math.abs(R.i)+Math.abs(R.j); }
-function hint(t){ $('hint').textContent=t; }
-function show(){
-  var R=cur;
-  $('name').textContent=R.name;
-  $('where').textContent=steps(R)?WINGS[R.wing].name+', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors.':'Where you came in. The newest things in the shop hang here, and every room past them holds more.';
-  var U=$('things'); U.textContent='';
-  var hs=R.kind==='made'?[{made:R.made}]:R.kind==='window'?[{window:true}]:R.items.map(function(it){return {item:it};});
-  hs.forEach(function(h){
-    var h0=h, li=document.createElement('li'); li.setAttribute('data-hang',R.k+'|'+hangKey(h));
-    var t=document.createElement('div'); t.className='t'; var s=document.createElement('div'); var row=document.createElement('div'); row.className='row';
-    if(h.item){ var it=h.item; t.textContent=it.title; s.textContent=it.what+', '+(it.status==='sale'?it.price+', in the shop now':it.status==='opening'?'for the LEGALIZE PENALTIES store, not listed yet':'not in the shop yet')+'.';
-      if(it.page) row.appendChild(link('open its shop page',it.page)); row.appendChild(bagBtn(h)); if(it.from) row.appendChild(link('see the piece it came from',it.from));
-      var wd=document.createElement('div'); wd.className='words'; wd.appendChild(document.createTextNode('take a word: '));
-      wordsOf(it).forEach(function(w){ var b=document.createElement('button'); b.className='w'; b.textContent=w; var on=MINE.indexOf(w)>=0; b.setAttribute('aria-pressed',on?'true':'false'); b.onclick=function(){ user(); takeWord(w); }; wd.appendChild(b); });
-      li.appendChild(t); li.appendChild(s); li.appendChild(wd); }
-    else if(h.made&&h.workroom&&MINE.length>=2){ var mm=myMade(); h={made:mm}; t.textContent=mm.words.join(' '); s.textContent='Your words, set as a '+LAYOUT+' and hung here. Change them below.'; row.appendChild(bagBtn(h)); }
-    else if(h.made){ t.textContent=h.made.words.join(' '); s.textContent=h.workroom?'Made for your visit. Take two or more words from the prints and this wall hangs yours instead.':'Made for your visit, not printed yet.'; row.appendChild(bagBtn(h)); }
-    else { t.textContent=R.live&&R.live.length?R.live.slice(-4).reverse().join(' '):'listening'; s.textContent='One word from each new post on Bluesky, as it is written.'; row.appendChild(bagBtn(h)); R.liveLine=t; }
-    var look=document.createElement('button'); look.textContent='look at it'; look.onclick=function(){ user(); lookAt(h0); }; row.insertBefore(look,row.firstChild);
-    if(!li.firstChild){ li.appendChild(t); li.appendChild(s); } li.appendChild(row); U.appendChild(li);
-  });
-  if(R.solid){ var sli=document.createElement('li'), st=document.createElement('div'), ss=document.createElement('div'); st.className='t';
-    if(R.solid.hopf){ st.textContent='Overhead: Hopf circles'; ss.textContent='Circles on a sphere in four dimensions, no two of them touching, every one linked through every other, projected into this room as they turn.'; }
-    else { st.textContent='In the corner: the '+R.solid.name+' '+R.solid.sym; ss.textContent='A solid in four dimensions, made of '+R.solid.nC+' '+R.solid.cells+', turning in two planes at once and projected into this room. Pink edges lie one way along the fourth direction, green the other.'; }
-    sli.appendChild(st); sli.appendChild(ss); U.appendChild(sli); }
-  showWords();
-  showExits();
-  drawBag();
-  $('mallline').textContent='The shop holds '+CAT.length+' designs right now. Floor plan no. '+planNo+', made for this device and rearranged each day. Rooms seen: '+Object.keys(seen).length+'.';
-}
-/* ---------- collecting words: one tap takes a word from a print; workrooms hang them as your own design ---------- */
-var MINE=[]; try{ MINE=JSON.parse(store('arcade-words')||'[]')||[]; }catch(e){ MINE=[]; }
-var LAYOUT=store('arcade-layout')||'stack', MAXW=8, LAYOUTS=['stack','diamond','path'];
-function myMade(){ return {kind:LAYOUT,words:MINE.slice()}; }
-function wordsOf(it){
-  var t=it.title.replace(/^[A-Za-z]+: /,'').replace(/\bMotif [A-Z]\d[\d.]*\b/,'').replace(/→/g,' ');
-  var out=[]; t.split(/[\s,;:—()]+/).forEach(function(w){ w=w.replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g,''); if(w.length>1&&out.indexOf(w.toLowerCase())<0) out.push(w.toLowerCase()); });
-  return out.slice(0,10);
-}
-function takeWord(w){
-  var i=MINE.indexOf(w); if(i>=0) MINE.splice(i,1); else { if(MINE.length>=MAXW) MINE.shift(); MINE.push(w); }
-  store('arcade-words',JSON.stringify(MINE)); refreshWorkroom(); show();
-}
-function refreshWorkroom(){ Object.keys(built).forEach(function(k){ var R=built[k].userData.room; if(R&&R.workMat&&MINE.length>=2){ var old=R.workMat.map; R.workMat.map=madeTex(myMade(),1024); R.workMat.needsUpdate=true; if(old) old.dispose(); } }); }
-function showWords(){
-  $('wordshead').textContent='Your words, '+MINE.length+' of '+MAXW;
-  $('wordsline').textContent=MINE.length?(MINE.length<2?'Take one more, then any workroom hangs your words on its wall.':'Any room signed "the workroom" hangs these on its wall. Tap a word to put it back.'):'Tap a word under any print to take it. Take a few, then find a room signed "the workroom".';
-  var M=$('mywords'); M.textContent=''; MINE.forEach(function(w){ var b=document.createElement('button'); b.className='w'; b.textContent=w; b.setAttribute('aria-pressed','true'); b.onclick=function(){ user(); takeWord(w); }; M.appendChild(b); });
-  var L=$('layouts'); L.textContent=''; LAYOUTS.forEach(function(k){ var b=document.createElement('button'); b.textContent=k; b.setAttribute('aria-pressed',LAYOUT===k?'true':'false'); b.onclick=function(){ user(); LAYOUT=k; store('arcade-layout',k); refreshWorkroom(); show(); }; L.appendChild(b); });
-  var pv=$('preview'), g=pv.getContext('2d'); g.clearRect(0,0,pv.width,pv.height);
-  if(MINE.length){ g.drawImage(madeTex(myMade(),720).userData.canvas,0,0); pv.style.display=''; } else pv.style.display='none';
-  L.style.display=MINE.length?'':'none';
-  var W=$('wordsrow'); W.textContent='';
-  if(MINE.length){ var sv=document.createElement('button'); sv.textContent='save the picture'; sv.onclick=function(){ savePic(myMade()); }; W.appendChild(sv);
-    var bg=document.createElement('button'); bg.textContent='put it in your bag'; bg.onclick=function(){ user(); bag.push({key:'mine'+Date.now(),made:myMade()}); saveBag(); show(); }; W.appendChild(bg);
-    var cl=document.createElement('button'); cl.textContent='put them all back'; cl.onclick=function(){ user(); MINE=[]; store('arcade-words','[]'); show(); }; W.appendChild(cl); }
-}
-function showExits(){
-  var X=$('exits'); X.textContent='';
-  DIRS.forEach(function(D2,d){ if(!cur.doors[d]) return; var b=document.createElement('button'); b.textContent=rel(d)+': '+signFor(cur,d); b.onclick=function(){ user(); toRoom(); walk(d); }; X.appendChild(b); });
-}
-var lastRel='';
-function link(t,href){ var a=document.createElement('a'); a.className='ctl'; a.textContent=t; a.href=href; return a; }
-function bagKey(h){ return h.item?h.item.id:cur.k+'|'+SEED+'|'+(h.made?'made':Date.now()); }
-function bagBtn(h){ var k=h.item?h.item.id:h.made?cur.k+'|'+SEED+'|made':null, on=k&&bag.some(function(b){return b.key===k;});
-  var b=document.createElement('button'); b.textContent=on?'in your bag':'put it in your bag'; b.setAttribute('aria-pressed',on?'true':'false');
-  b.onclick=function(){ user(); var i=bag.findIndex(function(x){return x.key===k;}); if(k&&i>=0) bag.splice(i,1);
-    else if(h.item) bag.push({key:k,id:h.item.id}); else if(h.made) bag.push({key:k,made:h.made}); else if(cur.live&&cur.live.length) bag.push({key:'live'+Date.now(),made:{kind:'stack',words:cur.live.slice(-4).reverse()}});
-    saveBag(); show(); };
-  return b; }
-function drawBag(){
-  $('baghead').textContent='Your bag, '+(bag.length===1?'1 thing':bag.length+' things');
-  var U=$('bag'); U.textContent='';
-  bag.forEach(function(b,i){ var it=b.id?CAT.filter(function(c){return c.id===b.id;})[0]:null; if(b.id&&!it) return;
-    var li=document.createElement('li'), t=document.createElement('div'); t.className='t'; t.textContent=it?it.title:b.made.words.join(' '); li.appendChild(t);
-    var s=document.createElement('div'); s.textContent=it?(it.status==='sale'?it.price+', in the shop now':'not in the shop yet'):'made for your visit, not printed yet'; li.appendChild(s);
-    var row=document.createElement('div'); row.className='row'; if(it&&it.page) row.appendChild(link('open its shop page',it.page));
-    if(!it){ var sv=document.createElement('button'); sv.textContent='save the picture'; sv.onclick=function(){ savePic(b.made); }; row.appendChild(sv); }
-    var rm=document.createElement('button'); rm.textContent='take it out'; rm.onclick=function(){ bag.splice(i,1); saveBag(); show(); }; row.appendChild(rm);
-    li.appendChild(row); U.appendChild(li); });
-  if(!bag.length){ var li=document.createElement('li'); li.textContent='Nothing yet. Things you put in your bag stay here, with a link to their shop page.'; U.appendChild(li); }
-}
-function savePic(m){ var c=madeTex(m,1800).userData.canvas; c.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=m.words.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-')+'.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800); }); }
-function toRoom(){ var t=stage.getBoundingClientRect().top; if(t<-stage.clientHeight*.4) window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); }
-$('newmall').onclick=function(){ user(); reroll++; store('arcade-reroll',String(reroll)); setSeed(); ROOMS={}; seen={}; if(!NO3D) Object.keys(built).forEach(function(k){ scene.remove(built[k]); dispose(built[k]); }); built={}; SOLIDS=[]; yaw=0; enter(room(0,0)); };
-
-/* ---------- walking by itself: on when the page opens, off at the first touch ---------- */
-var walkOn=!RM, userSet=false, idle=performance.now();
-function setWalk(v){ walkOn=v; $('walk').textContent='walks itself: '+(v?'on':'off'); $('walk').setAttribute('aria-pressed',v?'true':'false'); if(!v) hint(''); }
-function user(){ idle=performance.now(); if(walkOn&&!userSet) setWalk(false); }
-$('walk').onclick=function(){ userSet=true; idle=performance.now(); setWalk(!walkOn); };
-setWalk(walkOn);
-setFold(foldMode);
-$('fold').onclick=function(){ user(); setFold(FOLDS[(FOLDS.indexOf(foldMode)+1)%FOLDS.length]); };
-function autoWalk(now){
-  if(!walkOn||tweening||!cur) return;
-  var el=(now-idle)/1000;
-  if(el<6){ yaw+=0.0018; return; }
-  var ds=[]; DIRS.forEach(function(_,d){ if(cur.doors[d]) ds.push(d); });
-  idle=now; walk(ds[Math.floor(Math.random()*ds.length)]);
-}
-
-/* ---------- the window room: live words from Bluesky's public stream, only while you stand in it ---------- */
-var ws=null, lastWord=0, fbT=null;
-function openLive(R){
-  R.live=R.live||[];
-  try{ ws=new WebSocket('wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post'); }catch(e){ ws=null; }
-  setTimeout(function(){ if(cur===R&&!R.live.length) fallback(R); },4500);
-  if(!ws) return;
-  ws.onmessage=function(m){ var now=performance.now(); if(now-lastWord<1300) return;
-    try{ var j=JSON.parse(m.data), t=j.commit&&j.commit.record&&j.commit.record.text; if(!t) return;
-      var c=(t.match(/(^|\s)[A-Za-z]{5,14}(?=[\s.,!?]|$)/g)||[]).map(function(w){return w.trim().toLowerCase();}); if(!c.length) return;
-      lastWord=now; addLive(R,c[Math.floor(Math.random()*c.length)]); }catch(e){} };
-  ws.onerror=function(){ fallback(R); };
-}
-function addLive(R,w){ R.live.push(w); if(R.live.length>40) R.live.shift(); if(R.liveTex){ var c=madeTex({kind:'stack',words:R.live.slice(-4).reverse()},1024).userData.canvas; var g=R.liveTex.userData.canvas.getContext('2d'); g.drawImage(c,0,0); R.liveTex.needsUpdate=true; } if(R.liveLine) R.liveLine.textContent=R.live.slice(-4).reverse().join(' '); }
-function fallback(R){ if(fbT||cur!==R) return; var r=rng(SEED+'fb'); hint('Bluesky is quiet from here, so these words come from the word list.'); fbT=setInterval(function(){ if(cur!==R){ clearInterval(fbT); fbT=null; return; } addLive(R,pick(r,ALLW)); },1500); }
-function closeLive(){ if(ws){ try{ ws.close(); }catch(e){} ws=null; } if(fbT){ clearInterval(fbT); fbT=null; } }
+document.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft'){ E=ortho(rotRows(E,0,2,-.12)); } else if(e.key==='ArrowRight'){ E=ortho(rotRows(E,0,2,.12)); } else if(e.key==='ArrowUp'){ E=ortho(rotRows(E,1,2,.1)); } else if(e.key==='ArrowDown'){ E=ortho(rotRows(E,1,2,-.1)); } });
 
 /* ---------- run ---------- */
+var last=0;
 function frame(now){
   requestAnimationFrame(frame);
-  if(tweening) tweening(now); else autoWalk(now);
-  if(NO3D){ return; }
-  camera.position.copy(pos); camera.rotation.set(-0.03,yaw,0,'YXZ');
-  stepFold(now); var ts=RM0()?0:now/1000; SOLIDS.forEach(function(o){ if(o.room===cur||!o.drawn){ drawSolid(o,ts); o.drawn=1; } });
-  var r2=Math.round(yaw*2/Math.PI); if(cur&&r2!==lastRel){ lastRel=r2; showExits(); }
+  var dt=Math.min(.05,(now-last)/1000||0); last=now; var t=RM?0:now/1000;
+  // drift forward, and keep turning through w a little; a catch or a miss turns it further
+  var sp=SPEEDS[speedName]; for(var k=0;k<4;k++) CAM[k]-=E[8+k]*sp*dt;
+  var turn=(RM?0:.05)*dt+wTurn*Math.min(1,dt*2); wTurn-=wTurn*Math.min(1,dt*2);
+  E=rotRows(E,2,3,turn); E=rotRows(E,0,3,turn*.6); if(!RM) E=rotRows(E,1,3,Math.sin(t*.13)*.012*dt*60*.1); E=ortho(E);
+  lurch*=Math.pow(.4,dt); flash=Math.max(0,flash-dt*.35);
+  stepFold(t);
+  var m=mat.uniforms; m.uE.value.set(E[0],E[1],E[2],E[3],E[4],E[5],E[6],E[7],E[8],E[9],E[10],E[11],E[12],E[13],E[14],E[15]);
+  m.uCam.value.set(CAM[0],CAM[1],CAM[2],CAM[3]); m.uR.value.set(R4[0],R4[1],R4[2],R4[3],R4[4],R4[5],R4[6],R4[7],R4[8],R4[9],R4[10],R4[11],R4[12],R4[13],R4[14],R4[15]);
+  m.uSoft.value=soft; m.uOff.value.set(OFF[0],OFF[1],OFF[2]); m.uFlash.value=flash;
   renderer.render(scene,camera);
 }
-window.addEventListener('resize',function(){ if(!NO3D) resize(); });
-Promise.all([loadShop(),document.fonts&&document.fonts.load?document.fonts.load('700 16px "Courier Prime"').catch(function(){}):0]).then(function(){
-  setup(); enter(room(0,0)); requestAnimationFrame(frame); if(!NO3D&&!MINE.length) hint('Take a word from each room, then find the workroom.');
-}).catch(function(e){ hint('The shop could not open here: '+e.message); });
+window.addEventListener('resize',resize);
+Promise.all([loadShop(),document.fonts&&document.fonts.load?document.fonts.load('700 44px "Courier Prime"').catch(function(){}):0]).then(function(){
+  buildAtlas(); buildPoints(); controls(); setup(); showFound();
+  if(NO3D){ $('goal').textContent=''; hint('This device can\'t draw the realm in 3D. The plain shop page has every design.'); stage.style.height='auto'; $('hint').style.position='static'; $('hint').style.padding='14px'; return; }
+  newGoal(); hint('Catch "'+GOAL.words[0]+'" first. Drag to turn your head.'); requestAnimationFrame(frame);
+}).catch(function(e){ hint('The realm could not open here: '+e.message); });
 </script>
 </body>
 </html>
