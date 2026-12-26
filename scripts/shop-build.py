@@ -138,12 +138,9 @@ def shelves(items):
     return len(designs), [(k, count[k]) for k in sets + kinds + fams]
 
 def hub_window(items):
-    import urllib.parse
-    n, sh = shelves(items)
-    links = ''.join(f'<a class="chip out" href="/shop/?shelf={urllib.parse.quote(k)}">{E(k)} {c}</a>' for k, c in sh)
-    return (f'<div id="shop"><div class="win out"><div class="tbar"><a href="/shop/" class="tt">shoppositecity</a>'
-            f'<span class="st">{n} designs</span></div><div class="wbody"><div class="shelves">'
-            f'<a class="chip out all" href="/shop/">all {n}</a>{links}</div></div></div></div>')
+    # One link, the last of the hub's section buttons (owner, 2026-12-26: "inside that red circle").
+    n, _ = shelves(items)
+    return f'<a id="shoplink" class="chip out" href="/shop/">SHOPPOSITECITY {n}</a>'
 
 def write_hub(items):
     import re
