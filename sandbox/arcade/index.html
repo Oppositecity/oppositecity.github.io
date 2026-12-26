@@ -75,27 +75,55 @@ var $=function(i){ return document.getElementById(i); };
 /* ---------- catalogue: what is in the shops (from /shop/items.json) plus designs not in a shop yet ---------- */
 var CAT=[];
 var WINGS={
-  words:{name:'the words wing',wall:[0.80,0.82,0.85],floor:'concrete',trim:0x23272d},
+  atlas:{name:'the word atlas',wall:[0.80,0.82,0.85],floor:'concrete',trim:0x23272d},
+  far:{name:'the far-apart words',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
+  coined:{name:'the coined words',wall:[0.30,0.22,0.40],floor:'oak',trim:0x140c1c},
   stories:{name:'the stories wing',wall:[0.17,0.28,0.24],floor:'oak',trim:0x0d1512},
-  vision:{name:'the vision wing',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
   notions:{name:'notions',wall:[0.0,0.42,0.42],floor:'tile',trim:0x003030},
+  words:{name:'the words wing',wall:[0.70,0.74,0.80],floor:'concrete',trim:0x23272d},
+  vision:{name:'the vision wing',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
   field:{name:'the LEGALIZE PENALTIES field',wall:[0.06,0.20,0.10],floor:'turf',trim:0x04140a},
   doors:{name:'the doors',wall:[0.86,0.86,0.86],floor:'concrete',trim:0x111111},
   window:{name:'the window',wall:[0.07,0.09,0.18],floor:'concrete',trim:0x05060c},
   made:{name:'the workroom',wall:[0.55,0.56,0.58],floor:'concrete',trim:0x1a1a1a}
 };
-var SHOPWINGS=['words','stories','vision','notions','field'];
+var SHOPWINGS=['words','stories','vision','notions','field'], WEIGHT={};
 function money(c){ return '$'+(c/100).toFixed(2); }
+function familyOf(base,desc,tags){
+  for(var i=0;i<tags.length;i++) if(/^family:/.test(tags[i])) return tags[i].slice(7).trim();
+  var m=base.match(/^([A-Za-z]+): /); if(m) return m[1].toLowerCase();
+  if(base.indexOf(' → ')>=0) return 'path';
+  var d=(desc||'').toLowerCase();
+  if(/syllable engine|syllababbler/.test(d)) return 'coined words'; if(/motif index/.test(d)) return 'folk motifs';
+  if(/as a field/.test(d)) return 'fields'; if(/football/.test(d)) return 'football'; return 'memes';
+}
+var WING_OF={'coined words':'coined','folk motifs':'stories',football:'field',memes:'notions',chance:'far',leap:'far',swerve:'far',gap:'far'};
 function loadShop(){
   return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
+    // one wall piece per design; its tee, tote and poster are the ways to buy it
+    var byDesign={}, order=[];
     (j.items||[]).forEach(function(s){
-      var col=(s.colors||[])[0]||{}, cents=Math.min.apply(null,(col.sizes||[{cents:0}]).map(function(z){return z.cents;}));
-      var wing=/legalize/i.test(s.store)?'field':(s.tags||[]).indexOf('syllababbler')>=0?'words':'words';
-      var local=LOCAL.filter(function(l){ return l.shop===s.slug; })[0];
-      CAT.push({id:'shop-'+s.slug,title:s.title.replace(/\s+—\s+Tee$/,''),what:'tee',wing:wing,status:'sale',price:'from '+money(cents),page:'/shop/'+s.slug+'/',
-        photo:(col.images||[])[0],local:local?local.id:null,w:local?local.w:1,h:local?local.h:1,note:s.description||''});
+      var base=s.title.replace(/\s+—\s+[^—]+$/,'').trim(), k=s.store+'|'+base;
+      if(!byDesign[k]){ byDesign[k]={base:base,store:s.store,desc:s.description||'',tags:s.tags||[],products:[],seen:''}; order.push(k); }
+      var d=byDesign[k]; d.products.push(s); if((s.first_seen||'')>d.seen) d.seen=s.first_seen||'';
     });
-    LOCAL.forEach(function(l){ if(!l.shop||!(j.items||[]).length) CAT.push(l); });
+    order.forEach(function(k){
+      var d=byDesign[k], fam=familyOf(d.base,d.desc,d.tags), wing=/legalize/i.test(d.store)?'field':WING_OF[fam]||'atlas';
+      var kinds=[], cents=1e9, photo=null, page=null, tee=null;
+      d.products.forEach(function(p){ var kind=/— (.+)$/.exec(p.title); kind=kind?kind[1].toLowerCase():'tee'; if(kinds.indexOf(kind)<0) kinds.push(kind);
+        (p.colors||[]).forEach(function(c){ (c.sizes||[]).forEach(function(z){ if(z.cents<cents) cents=z.cents; }); });
+        var img=((p.colors||[])[0]||{}).images; img=img&&img[0];
+        if(/poster/.test(kind)&&img) photo=img; if(/tee/.test(kind)){ tee=p; if(!photo&&img) photo=img; } if(!page) page=p; });
+      if(!photo){ var c0=((d.products[0].colors||[])[0]||{}).images; photo=c0&&c0[0]; }
+      var pg=tee||page;
+      var local=LOCAL.filter(function(l){ return l.shop&&d.products.some(function(p){return p.slug===l.shop;}); })[0];
+      CAT.push({id:'d-'+pg.slug,title:d.base,what:kinds.join(', '),wing:wing,family:fam,status:'sale',price:'from '+money(cents),page:'/shop/'+pg.slug+'/',
+        photo:photo,local:local?local.id:null,w:local?local.w:1,h:local?local.h:1,note:d.desc,seen:d.seen});
+    });
+    if(CAT.length<20) LOCAL.forEach(function(l){ if(!l.shop||!(j.items||[]).length) CAT.push(l); });
+    // the wings are whichever families the shop holds now, weighted by how much each holds
+    var cnt={}; CAT.forEach(function(c){ cnt[c.wing]=(cnt[c.wing]||0)+1; });
+    SHOPWINGS=Object.keys(cnt).sort(); SHOPWINGS.forEach(function(w){ WEIGHT[w]=Math.sqrt(cnt[w]); });
   });
 }
 
@@ -123,20 +151,20 @@ function open(i,j,d){ // is the wall between room (i,j) and its neighbour in dir
   if(spine(i,j)===d||spine(ni,nj)===(d+2)%4) return true;
   return rng(SEED+'e'+a)()<.55;
 }
-function wingAt(i,j){ if(i===0&&j===0) return 'doors'; var bi=Math.floor((i+1)/3), bj=Math.floor((j+1)/3); return SHOPWINGS[h32(SEED+'w'+bi+','+bj)%SHOPWINGS.length]; }
+function wingAt(i,j){ if(i===0&&j===0) return 'doors'; var bi=Math.floor((i+1)/3), bj=Math.floor((j+1)/3), x=rng(SEED+'w'+bi+','+bj)(), tot=0;
+  SHOPWINGS.forEach(function(w){ tot+=WEIGHT[w]||1; }); x*=tot; for(var n=0;n<SHOPWINGS.length;n++){ x-=WEIGHT[SHOPWINGS[n]]||1; if(x<=0) return SHOPWINGS[n]; } return SHOPWINGS[0]; }
 var ROOMS={};
 function room(i,j){
   var k=key(i,j); if(ROOMS[k]) return ROOMS[k];
   var r=rng(SEED+'r'+k), R={i:i,j:j,k:k,wing:wingAt(i,j)};
   R.doors=DIRS.map(function(_,d){ return open(i,j,d); });
   var x=r();
-  if(R.wing==='doors'){ R.kind='doors'; R.items=CAT.filter(function(c){return c.status==='sale';}).slice(0,3); }
+  if(R.wing==='doors'){ R.kind='doors'; R.items=CAT.filter(function(c){return c.status==='sale';}).sort(function(a,b){ return (b.seen||'')<(a.seen||'')?-1:1; }).slice(0,3); }
   else if(x<.1){ R.kind='window'; R.items=[]; }
   else if(x<.24){ R.kind='made'; var w0=pick(r,ALLW), ws=[w0]; while(ws.length<4) ws.push(neighbour(r,ws[ws.length-1]));
     R.made=R.wing==='field'?{kind:'legalize',words:['LEGALIZE',pick(r,PEN).toUpperCase()]}:{kind:'stack',words:ws}; R.items=[]; }
   else { R.kind='stall'; var pool=CAT.filter(function(c){return c.wing===R.wing;}); if(!pool.length) pool=CAT;
-    var n=1+Math.floor(r()*3), sh=pool.slice().sort(function(){return r()-.5;}); R.items=sh.slice(0,Math.min(n,sh.length));
-    var sale=pool.filter(function(c){return c.status==='sale';}); if(sale.length&&r()<.5&&R.items.indexOf(sale[0])<0) R.items[0]=sale[0]; }
+    var n=1+Math.floor(r()*3), sh=pool.slice().sort(function(){return r()-.5;}); R.items=sh.slice(0,Math.min(n,sh.length)); }
   R.word=R.kind==='made'?R.made.words[1].toLowerCase():R.items[0]?(R.items[0].title.toLowerCase().match(/[a-z]{3,}/g)||['room']).sort(function(a,b){return b.length-a.length;})[0]:R.kind==='window'?'window':'shop';
   R.name=R.kind==='doors'?'the doors':R.kind==='window'?'the window onto Bluesky':R.kind==='made'?'the workroom':R.items.map(function(it){return it.title;}).join(', ');
   ROOMS[k]=R; return R;
@@ -324,7 +352,7 @@ function hint(t){ $('hint').textContent=t; }
 function show(){
   var R=cur;
   $('name').textContent=R.name;
-  $('where').textContent=steps(R)?WINGS[R.wing].name+', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors.':'Where you came in. The things in the shop now hang here.';
+  $('where').textContent=steps(R)?WINGS[R.wing].name+', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors.':'Where you came in. The newest things in the shop hang here, and every room past them holds more.';
   var U=$('things'); U.textContent='';
   var hs=R.kind==='made'?[{made:R.made}]:R.kind==='window'?[{window:true}]:R.items.map(function(it){return {item:it};});
   hs.forEach(function(h){
@@ -339,7 +367,7 @@ function show(){
   });
   showExits();
   drawBag();
-  $('mallline').textContent='Floor plan no. '+planNo+', made for this device and rearranged each day. Rooms seen: '+Object.keys(seen).length+'.';
+  $('mallline').textContent='The shop holds '+CAT.length+' designs right now. Floor plan no. '+planNo+', made for this device and rearranged each day. Rooms seen: '+Object.keys(seen).length+'.';
 }
 function showExits(){
   var X=$('exits'); X.textContent='';
