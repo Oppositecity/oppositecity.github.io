@@ -50,8 +50,8 @@ def body(open_slug='', fallback=''):
 <section id="browse">
   <p id="top"><a href="/">opposite.city</a></p>
   <h1>shop</h1>
-  <p id="lede">Loading the designs…</p>
-  <input id="search" type="search" placeholder="Search a word, a family, tee, tote or poster" aria-label="Search the designs">
+  <p id="lede">Loading…</p>
+  <input id="search" type="search" placeholder="Search" aria-label="Search the designs">
   <div id="shelves" role="group" aria-label="Shelves"></div>
   <p id="count" aria-live="polite"></p>
   <div id="grid"></div>
@@ -166,12 +166,12 @@ def main():
             (out / 'index.html').write_text(gone_page(it))
             continue
         url = f"https://opposite.city/shop/{it['slug']}/"
-        desc = it['description'] or f"{design_title(it['title'])}, from the {it['store']} store."
-        fb = f'<p>{E(it["title"])}. <a href="{E(it["link"])}">Open it in the {E(it["store"])} store</a></p>'
+        desc = design_title(it['title'])
+        fb = f'<p>{E(it["title"])}. <a href="{E(it["link"])}">Buy it</a></p>'
         (out / 'index.html').write_text(head(f"{it['title']} | shop", desc, first_image(it), url) + '\n' + body(it['slug'], fb))
     first = first_image(live[0]) if live else ''
     fb = ''.join(f'<p><a href="/shop/{E(v[0]["slug"])}/">{E(k[1])}</a></p>' for k, v in designs.items())
-    (SHOP / 'index.html').write_text(head('shop | opposite.city', 'Every design in the Opposite City stores: search them, browse the shelves, and open one to choose tee, tote or poster.', first, 'https://opposite.city/shop/') + '\n' + body('', fb))
+    (SHOP / 'index.html').write_text(head('shop | opposite.city', 'Opposite City shop.', first, 'https://opposite.city/shop/') + '\n' + body('', fb))
     write_hub(items)
     print(f"built shop/: {len(designs)} designs, {len(items)} product pages")
 
