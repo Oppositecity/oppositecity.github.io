@@ -536,16 +536,16 @@
   "lpt-replay": {
    "path": "/legalize-penalties/#holding",
    "viewport": [
-    390,
-    780
+    800,
+    420
    ],
    "steps": [
     {
      "waitFor": "#tk:has-text(\"REPLAY\")",
-     "timeout": 150000
+     "timeout": 540000
     },
     {
-     "wait": 2500
+     "wait": 4000
     }
    ]
   },
@@ -558,7 +558,7 @@
    "steps": [
     {
      "waitFor": "#an.call:not(.hide)",
-     "timeout": 180000
+     "timeout": 840000
     },
     {
      "wait": 2500
@@ -568,13 +568,13 @@
   "lpt-card": {
    "path": "/legalize-penalties/#holding",
    "viewport": [
-    390,
-    780
+    800,
+    420
    ],
    "steps": [
     {
      "waitFor": "#ps.open",
-     "timeout": 200000
+     "timeout": 600000
     },
     {
      "wait": 1500
@@ -584,13 +584,13 @@
   "lpt-dpi": {
    "path": "/legalize-penalties/#dpi",
    "viewport": [
-    390,
-    780
+    800,
+    420
    ],
    "steps": [
     {
      "waitFor": "#an.call:not(.hide)",
-     "timeout": 180000
+     "timeout": 600000
     },
     {
      "wait": 3000
