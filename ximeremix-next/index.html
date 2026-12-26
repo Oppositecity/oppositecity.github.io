@@ -42,6 +42,14 @@
   .item{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#fff;background:#000;border:0;
     padding:10px 10px;cursor:pointer;line-height:1.45}
   .item .d{letter-spacing:.14em}
+  #catfind{display:none;padding:4px 10px 6px}
+  #catfind.open{display:block}
+  #catfind input{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;
+    padding:8px 10px;width:100%;-webkit-user-select:text;user-select:text;caret-color:#fff}
+  #catfind input::placeholder{color:#fff;opacity:1}
+  #credit{font-size:13px;letter-spacing:.14em;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #credit[hidden]{display:none}
+  #credit a,.item a{color:#fff;text-decoration:underline}
   .item.cur{background:#fff;color:#000}
   #sheet{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;overflow-y:auto;
     padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
@@ -74,10 +82,12 @@
     <div id="cat">
       <div id="cathead"></div>
       <div class="wr" id="catwords"></div>
+      <div id="catfind"><input id="catq" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="find on plyr: a handle, or words" placeholder="a handle, or words"></div>
       <div id="catlist"></div>
     </div>
   </div>
   <div id="info">
+    <div id="credit" hidden></div>
     <div id="hud"></div>
     <div id="note"></div>
   </div>
@@ -1177,9 +1187,10 @@ const fmtT = s => Math.floor(s/60) + ":" + (s%60 < 10 ? "0" : "") + (s%60).toFix
 let hudLast = "";
 function hud(){
   let s;
-  if(!buf) s = takeLabel || "";
-  else if(clean) s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   as played";
-  else s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   ×" +
+  const label = plyrSrc ? "" : takeLabel;
+  if(!buf) s = label || "";
+  else if(clean) s = (label ? label + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   as played";
+  else s = (label ? label + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   ×" +
            P.sp.toFixed(2).replace("-","−") + "   " + (P.md ? "slices" : "grains") +
            (playing ? "" : "   stopped") + (loopOn ? "   loop" : "") +
            (sbuf ? "   stretched ×" + sk.toFixed(sk < 10 ? 1 : 0) : "") + (P.ag >= 0.5 ? "   pass " + Math.round(P.ag) : "");
@@ -1474,6 +1485,7 @@ function paramString(){
   }
   if(loopOn) q.set("lo", "1");
   if(fzp.length) q.set("fp", fzp.join("_"));
+  if(plyrSrc) q.set("pl", plyrSrc.rkey);
   return q.toString();
 }
 function writeHash(){
@@ -1487,7 +1499,7 @@ function changed(){
 /* every setting back to the take as it was. undo brings the remix back */
 function original(){
   if(!buf) return;
-  if(!paramString()){ say("this is the original"); return; }
+  if(!remixParams()){ say("this is the original"); return; }
   remember();
   Object.assign(P, DEF);
   loopOn = false; reg = { a:0, b:buf.duration }; regionMode = false; fzp = [];
@@ -1496,6 +1508,9 @@ function original(){
   say("the original. undo for the remix");
 }
 
+/* the settings alone, without the source's credit: what makes it a remix */
+function remixParams(){ const q = new URLSearchParams(paramString()); q.delete("pl"); return q.toString(); }
+const hasSettings = q => [...q.keys()].some(k => k !== "pl");
 let pending = null;      // region from the address, applied once the take is loaded
 function parseHash(){
   const h = (location.hash || "").replace(/^#/, "").trim();
@@ -1599,7 +1614,8 @@ function openSheet(){
     if(buf.duration > TAKE_MAX){ say("longer than ten minutes. give a take posts long sounds in parts"); return; }
     sheetMode = "take";
   } else {
-    if(!paramString()){ say("nothing changed yet. this is still the take as it was"); return; }
+    if(!remixParams()){ say("nothing changed yet. this is still the take as it was"); return; }
+    if(plyrSrc){ say("posting remixes of plyr tracks comes next. share the link for now"); return; }
     sheetMode = "remix";
   }
   if(!SH.post) sheetChrome();
@@ -1710,13 +1726,24 @@ async function decodeBytes(bytes){
   }
   return await ac.decodeAudioData(bytes);
 }
+const didDocs = new Map();
+function didDoc(did){
+  if(!didDocs.has(did)) didDocs.set(did, (async () => {
+    const url = /^did:web:/.test(did) ? "https://" + decodeURIComponent(did.slice(8)) + "/.well-known/did.json" : "https://plc.directory/" + did;
+    const r = await fetch(url);
+    if(!r.ok) throw new Error("could not resolve " + did);
+    return r.json();
+  })().catch(e => { didDocs.delete(did); throw e; }));
+  return didDocs.get(did);
+}
 async function pdsFor(did){
-  const r = await fetch("https://plc.directory/" + did);
-  if(!r.ok) throw new Error("could not resolve " + did);
-  const doc = await r.json();
+  const doc = await didDoc(did);
   const svc = (doc.service || []).find(s => String(s.id).endsWith("atproto_pds"));
   if(!svc) throw new Error("no pds in that did document");
   return svc.serviceEndpoint.replace(/\/$/, "");
+}
+async function handleFor(did){
+  try{ const a = ((await didDoc(did)).alsoKnownAs || []).find(x => /^at:\/\//.test(x)); return a ? a.slice(5) : ""; }catch(e){ return ""; }
 }
 
 function makeSlices(){
@@ -1759,7 +1786,8 @@ async function loadBuffer(abuf, label, t, from){
   takeSource = t ? "" : (from || "file");
   stopListen(); clean = false; listenEnded = false;
   playing = false; holding = false; grains.length = 0;
-  buf = null; TL = null; base = null; take = t || null; takeLabel = label || "";
+  buf = null; TL = null; base = null; take = t ? { did:t.did, cid:t.cid } : null; takeLabel = label || "";
+  plyrSrc = (t && t.plyr) || null; showCredit();
   flake = null; syncFreeze();
   words();
   say("listening");
@@ -1816,7 +1844,8 @@ async function playTake(t, label){
     bytes = all.buffer;
   } else bytes = await r.arrayBuffer();
   const ab = await decodeBytes(bytes);
-  await loadBuffer(ab, label || "", { did:t.did, cid:t.cid });
+  if(t.plyr && ab.duration > PLYR_MAX + 1) throw new Error("that track runs longer than ten minutes, so it isn't offered here");
+  await loadBuffer(ab, label || (t.plyr ? t.plyr.title + ", by " + (t.plyr.handle || t.plyr.artist) : ""), { did:t.did, cid:t.cid, plyr:t.plyr || null });
 }
 async function playFile(f){
   resetSettings(); pending = null;
@@ -1875,6 +1904,143 @@ async function readTakes(did, seen, items){
     cursor = j.cursor; if(!cursor) break;
   }
 }
+/* ---------- plyr: other people's tracks, offered only when the artist said yes ---------------------
+   plyr.fm keeps each track as an fm.plyr.track record in the artist's own account, with the audio as a
+   blob beside it. A track is offered here only when its artist opted in twice over: downloads set to
+   open on plyr, and the tag "remixable" on the track. It must also be public, ungated, carry no
+   content labels, keep its audio as a public blob, and run ten minutes or less. The audio then opens
+   exactly as a take does, from the artist's own server, by account id and blob id. Any direct link
+   still opens whatever it points at; this rule is about what the page offers. One list read per
+   open: plyr's api asks clients to go easy on it. */
+const PLYR_API = "https://api.plyr.fm/xrpc/fm.plyr.unspecced.";
+const PLYR_WEB = "https://plyr.fm";
+const PLYR_TAG = "remixable", PLYR_MAX = 10*60;
+let plyrSrc = null, plyrItems = null, plyrBusy = false, plyrFor = "", plyrLeft = 0, plyrMsg = "";
+const plyrTrackId = (did, rkey) => /^did:plc:[a-z2-7]{24}$/.test(did) ? "trk_" + did.slice(8) + "." + rkey :
+  "trk_" + btoa(unescape(encodeURIComponent("at://" + did + "/fm.plyr.track/" + rkey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function plyrOffered(t){
+  const a = t.access || {}, m = t.metadata || {}, mod = t.moderation || {};
+  const tags = (m.tags || []).map(x => String(x).toLowerCase());
+  const labels = [].concat(mod.self_labels || [], mod.operator_labels || [], mod.account_labels || []);
+  if(!tags.includes(PLYR_TAG)) return "tag";
+  if(a.download_policy !== "open") return "downloads";
+  if((a.visibility || "public") !== "public" || a.gate || a.space_uri) return "gated";
+  if(labels.length) return "labels";
+  if(!(m.duration_seconds > 0) || m.duration_seconds > PLYR_MAX + 1) return "long";
+  return "";
+}
+async function plyrList(handle){
+  let q = "tag=" + PLYR_TAG + "&limit=100", did = "";
+  if(handle){
+    const h = handle.replace(/^@/, "").trim().toLowerCase();
+    if(/^did:/.test(h)) did = h;
+    else{
+      const r = await fetch("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + encodeURIComponent(h));
+      if(!r.ok) throw new Error("no account called @" + h);
+      did = (await r.json()).did;
+    }
+    q += "&artistDid=" + encodeURIComponent(did);
+  }
+  const r = await fetch(PLYR_API + "listTracks?" + q);
+  if(!r.ok) throw new Error("plyr didn't answer (" + r.status + ")");
+  const all = (await r.json()).data || [];
+  const items = [], why = {};
+  for(const t of all){ const w = plyrOffered(t); if(w) why[w] = (why[w] || 0) + 1; else items.push(t); }
+  plyrLeft = all.length - items.length;
+  plyrMsg = why.long ? why.long + (why.long === 1 ? " track runs" : " tracks run") + " longer than ten minutes, so " + (why.long === 1 ? "it is" : "they are") + " left out" : "";
+  return items;
+}
+/* the record itself, read from the artist's own server: the blob it holds, and a second look at the yes */
+async function plyrRecord(did, rkey){
+  const pds = await pdsFor(did);
+  const r = await fetch(pds + "/xrpc/com.atproto.repo.getRecord?repo=" + encodeURIComponent(did) + "&collection=fm.plyr.track&rkey=" + encodeURIComponent(rkey));
+  if(!r.ok) throw new Error("that track's record is gone (" + r.status + ")");
+  return (await r.json()).value || {};
+}
+async function plyrCredit(did, cid, rkey){
+  if(!rkey || !/^[A-Za-z0-9._~:-]{1,512}$/.test(rkey)) return null;
+  try{
+    const v = await plyrRecord(did, rkey);
+    if(!v.audioBlob || !v.audioBlob.ref || v.audioBlob.ref.$link !== cid) return null;
+    return { did, rkey, title:String(v.title || "untitled"), artist:String(v.artist || ""), handle:await handleFor(did), id:plyrTrackId(did, rkey) };
+  }catch(e){ return null; }
+}
+async function playPlyr(t){
+  const did = t.artist && t.artist.did, rkey = t.record && t.record.rkey;
+  if(!did || !rkey) throw new Error("that track has no record to open");
+  say("fetching");
+  const v = await plyrRecord(did, rkey);
+  if(v.downloadPolicy !== "open" || v.supportGate || v.audioSpace) throw new Error("that track isn't open to remix any more");
+  if(!v.audioBlob || !v.audioBlob.ref || !v.audioBlob.ref.$link) throw new Error("that track keeps no public audio to open");
+  const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+  const src = { did, rkey, title:String(m.title || v.title || "untitled"), artist:String(prof.display_name || m.artist_name || v.artist || ""),
+                handle:String(prof.handle || ""), id:t.id || plyrTrackId(did, rkey) };
+  await playTake({ did, cid:v.audioBlob.ref.$link, plyr:src }, "");
+}
+/* while a plyr track is loaded, one line says what it is and whose, and links to it on plyr */
+function showCredit(){
+  const c = $("#credit"); c.textContent = "";
+  c.hidden = !plyrSrc;
+  if(!plyrSrc) return;
+  const a = el("a", "", plyrSrc.title);
+  a.href = PLYR_WEB + "/track/" + encodeURIComponent(plyrSrc.id); a.target = "_blank"; a.rel = "noopener";
+  c.append(a, document.createTextNode(", by " + (plyrSrc.handle ? "@" + plyrSrc.handle : plyrSrc.artist) + ", on plyr"));
+}
+function renderPlyr(){
+  const list = $("#catlist"); list.textContent = "";
+  if(plyrBusy){ list.append(el("div","item", "asking plyr...")); return; }
+  if(plyrItems == null) return;
+  const words = ($("#catq").value || "").toLowerCase().trim();
+  const shown = plyrItems.filter(t => {
+    if(!words || plyrFor) return true;
+    const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+    const hay = [m.title, m.artist_name, prof.handle, prof.display_name, m.album, ...(m.tags || [])].join(" ").toLowerCase();
+    return words.split(/\s+/).every(w => hay.includes(w));
+  });
+  if(!shown.length){
+    const p = el("div","item");
+    const who = plyrFor ? "@" + plyrFor.replace(/^@/, "") + " has" : words ? "nothing matches that among the" : "no";
+    p.append(document.createTextNode(plyrFor ? who + " no tracks open to remix. " : words ? who + " tracks open to remix. " : "no plyr tracks are open to remix yet. "));
+    p.append(document.createTextNode("an artist opts in on plyr by setting downloads to open and tagging a track "));
+    const a = el("a", "", PLYR_TAG); a.href = PLYR_WEB + "/tag/" + PLYR_TAG; a.target = "_blank"; a.rel = "noopener";
+    p.append(a, document.createTextNode("."));
+    list.append(p);
+  }
+  for(const t of shown){
+    const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+    const b = el("button","item" + (plyrSrc && t.record && plyrSrc.rkey === t.record.rkey && plyrSrc.did === t.artist.did ? " cur" : ""));
+    b.append(el("div","d", m.title || "untitled"));
+    b.append(el("div","t", "@" + (prof.handle || m.artist_name || "?") + "   " + fmtClock(m.duration_seconds || 0)));
+    b.onclick = async () => {
+      closeCat(); resetSettings(); pending = null; rigOpen = false;
+      try{ await playPlyr(t); }
+      catch(e){ say(String(e.message || e)); }
+    };
+    list.append(b);
+  }
+  if(plyrMsg) list.append(el("div","item", plyrMsg));
+}
+async function openPlyr(handle){
+  plyrFor = handle || "";
+  plyrBusy = true; plyrItems = null; plyrMsg = ""; renderPlyr();
+  try{ plyrItems = await plyrList(plyrFor); }
+  catch(e){ plyrItems = []; plyrMsg = String(e.message || e); }
+  plyrBusy = false; renderPlyr();
+}
+/* the box: a handle (one dot or more, or a leading @) lists that artist; anything else narrows the list as you type */
+const looksLikeHandle = s => /^@/.test(s) || /^did:/.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s);
+$("#catq").addEventListener("input", () => {
+  const v = $("#catq").value.trim();
+  if(plyrFor && !looksLikeHandle(v)){ openPlyr(""); return; }
+  renderPlyr();
+});
+$("#catq").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  const v = $("#catq").value.trim();
+  if(looksLikeHandle(v)) openPlyr(v); else if(plyrFor) openPlyr(""); else renderPlyr();
+});
+
 /* the rig's shelf: clips kept on this device by the rig, chip and this page */
 function shelfDB(){
   return new Promise((ok, no) => {
@@ -1916,6 +2082,7 @@ function renderShelf(){
 }
 function renderCat(){
   if(catMode === "shelf") return renderShelf();
+  if(catMode === "plyr") return renderPlyr();
   const list = $("#catlist"); list.textContent = "";
   if(!catItems || !catItems.length){
     const p = el("div","item", catBusy ? "looking for takes..." : "no takes found there. pick a file instead.");
@@ -1938,7 +2105,7 @@ async function openCat(){
   $("#cat").classList.add("open");
   catWords();
   renderCat();
-  if(catItems == null && !catBusy){
+  if(catMode === "takes" && catItems == null && !catBusy){
     catBusy = true; renderCat();
     try{ catItems = await loadCatalogue(); }catch(e){ catItems = []; $("#cathead").lastChild.textContent = String(e.message || e); }
     catBusy = false; renderCat();
@@ -1957,6 +2124,7 @@ function catChrome(){
   CW.file = word(w, "file", () => $("#file").click());
   CW.shelf = word(w, "shelf", async () => { catMode = "shelf"; catWords(); shelfItems = null; renderCat(); try{ shelfItems = await shelfList(); }catch(e){ shelfItems = []; } renderCat(); });
   CW.takes = word(w, "takes", () => { catMode = "takes"; catWords(); openCat(); });
+  CW.plyr = word(w, "plyr", () => { catMode = "plyr"; catWords(); $("#catq").value = ""; openPlyr(""); });
   CW.records = word(w, "records", () => { const x = window.open(SHELLAC, "_blank"); if(!x) location.href = SHELLAC; });
   CW.clipper = word(w, "clipper", () => { const x = window.open(CLIPPER, "clipper"); if(!x) location.href = CLIPPER; });
   CW.close = word(w, "close", () => closeCat());
@@ -1968,9 +2136,12 @@ function catWords(){
   CW.rec.classList.toggle("on", !!mic);
   CW.shelf.classList.toggle("on", catMode === "shelf");
   CW.takes.classList.toggle("on", catMode === "takes");
+  CW.plyr.classList.toggle("on", catMode === "plyr");
+  $("#catfind").classList.toggle("open", catMode === "plyr");
   CW.close.style.display = buf ? "" : "none";
   const h = $("#cathead").lastChild;
-  if(h) h.textContent = catMode === "shelf" ? "the shelf: clips kept on this device." : BAND + " takes, or bring any sound and take it apart.";
+  if(h) h.textContent = catMode === "shelf" ? "the shelf: clips kept on this device." :
+    catMode === "plyr" ? "tracks on plyr whose artists opened them to remix." : BAND + " takes, or bring any sound and take it apart.";
 }
 
 /* ---------- record straight in: a microphone, or a line in through a usb interface ---------- */
@@ -2088,11 +2259,11 @@ async function begin(){
     openCat(); return;
   }
   const t = parseHash();
-  rigOpen = !!t && [...t.q.keys()].length > 0;
+  rigOpen = !!t && hasSettings(t.q);
   start();
   if(t){
     applyParams(t.q);
-    try{ await playTake({ did:t.did, cid:t.cid }, ""); }
+    try{ await playTake({ did:t.did, cid:t.cid, plyr:await plyrCredit(t.did, t.cid, t.q.get("pl")) }, ""); }
     catch(e){ say(String(e.message || e)); openCat(); }
   } else openCat();
 }
@@ -2101,9 +2272,9 @@ addEventListener("hashchange", async () => {
   if(!started) return;
   const t = parseHash();
   if(t && (!take || take.cid !== t.cid)){
-    rigOpen = [...t.q.keys()].length > 0;
+    rigOpen = hasSettings(t.q);
     applyParams(t.q);
-    try{ await playTake({ did:t.did, cid:t.cid }, ""); }catch(e){ say(String(e.message || e)); }
+    try{ await playTake({ did:t.did, cid:t.cid, plyr:await plyrCredit(t.did, t.cid, t.q.get("pl")) }, ""); }catch(e){ say(String(e.message || e)); }
   }
 });
 let rebuild = null;

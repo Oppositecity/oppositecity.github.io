@@ -8,7 +8,7 @@ name: loom check
 # last run, so Claude in chat can read them with git. Never writes to main.
 on:
   pull_request:
-    paths: ['loom/**', 'shared/lm.js', 'shared/lm-worker.js', 'shared/match.js', 'scripts/lm*', 'scripts/loom*', 'stories/data.json', 'three-indexes/index.html', '.github/workflows/loom.yml']
+    paths: ['loom/**', 'shed/**', 'shared/lm.js', 'shared/lm-worker.js', 'shared/match.js', 'scripts/lm*', 'scripts/loom*', 'scripts/shed*', 'stories/data.json', 'three-indexes/index.html', '.github/workflows/loom.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -59,6 +59,10 @@ jobs:
         id: page
         continue-on-error: true
         run: python scripts/loom-check-page.py /tmp/loom-out --model
+      - name: shed page
+        id: shed
+        continue-on-error: true
+        run: python scripts/shed-check-page.py /tmp/loom-out --model
       - name: keep the report
         if: always()
         run: |
@@ -67,7 +71,7 @@ jobs:
           git -c user.name=loom-check -c user.email=actions@github.com add -A
           git -c user.name=loom-check -c user.email=actions@github.com commit -q -m "loom check ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" loom-checks
-          cat report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          cat report.md shed-report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - name: verdict
-        if: steps.page.outcome == 'failure'
+        if: steps.page.outcome == 'failure' || steps.shed.outcome == 'failure'
         run: exit 1

@@ -544,6 +544,9 @@ button('Clear', () => {
 }, tapeEl);
 tapeEl.querySelectorAll('.layer').forEach(b => b.style.setProperty('--c','var(--ink)'));
 
+// record what is heard and take it to XIMEREMIX: the shared recorder in /shared/sound.js
+OCSound.recorder({into:'#rec', cls:'layer', start:audio, name:() => 'language instrument ' + String(seen || '').slice(-40)});
+
 function buildParams(){
   paramsEl.innerHTML = '';
 

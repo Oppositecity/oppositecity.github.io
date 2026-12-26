@@ -486,7 +486,7 @@ async function save(){
       catch(e){ if(e.status === 422 && attempt < 2) continue; throw e; }   // the site moved while saving: read again and retry
       remember(slugs, pslugs);
       S = sd; M = md; changes.clear(); pages.clear(); draw();
-      say('Saved. Live on the hub within a minute or two. Check with ?v=2 on the address if it looks unchanged.');
+      say('Saved. Live on the hub within a few minutes. If a page looks unchanged, reload it in a few minutes.');
       return;
     }
   }catch(e){

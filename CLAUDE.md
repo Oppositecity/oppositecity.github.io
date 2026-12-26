@@ -26,18 +26,22 @@ them: for one task, for one piece, or for good. The design rules are included.
   look on a phone and a laptop before the next one starts. When the owner
   asks for a batch ("do it all"), work through it and give one summary at
   the end: still one commit per surface.
-- Pushing. Anything that changes a live, listed piece is pushed only when
-  the owner says so. Unlisted things may be pushed and merged without asking
-  (standing permission, 2026-11-16): previews in `-next` folders, `/yard/`,
-  `/edit/`, `scripts/`, `shared/` files not yet used by a live piece, and
-  this file. Say afterwards what went up.
+- Pushing (owner, 2026-12-24: "push always ... only don't push if there are
+  safety concerns, otherwise let's iterate live"). A change the owner asked
+  for goes live once its checks pass, listed pieces included, without asking
+  again. Say afterwards what went up. Stop and ask only for a safety concern:
+  something that could expose private data or keys, delete work, cost money,
+  or harm a visitor. Every change still arrives as its own merged pull
+  request, so it can be reverted alone.
 - If a pushed fix looks wrong live, revert that one commit; do not patch on
   top of it.
 - Never put the owner's personal name in any page, file or commit message.
 - Do not rewrite a piece's copy or concept. Fix what is asked. When a change
   leaves a blurb or a line of copy untrue, propose the new sentence with the
   change for the owner's yes or no; the owner can also write it in `/edit/`.
-- Pages caches hard. Tell the owner to check with `?v=2` on the URL.
+- Pages caches for up to ten minutes. Send the owner clean links, never with a
+  `?v=` tag (owner, 2026-12-26). If a page still looks old, say to reload it
+  in a few minutes.
 - When a change alters how a piece behaves or what it shows, update its blurb
   and tags in `surfaces.json` and `registry-master.json` in the same change,
   so no blurb describes something the piece no longer does. Then resync
@@ -94,6 +98,13 @@ overwriting the other's work.
   server, feed it a test file, read the console, and measure the output
   level. A page that throws an error or goes silent is not merged.
 - Commits that come from chat end their message with `(from chat)`.
+- Link previews (2026-12-19): each piece's `og:image` is `og/<slug>.png`, a
+  picture of the piece at work. `scripts/share-images.cjs` takes them, using
+  the steps for each piece in `scripts/share-recipes.json`. On any branch but
+  `main`, `.github/workflows/share-images.yml` runs it on GitHub and commits
+  the pictures back to the branch; put `[share: slug slug]` in the commit
+  message to remake only those. A new piece gets a recipe and its share tags
+  when it is published.
 - Since 2026-11-21 chat can also attach this repo and work in a git clone
   (the owner calls it "the conduit"): edit on disk, serve locally, check
   headless, push a branch, open a pull request through `gh api`. That is now
@@ -235,8 +246,10 @@ deciding it.
   three additions and the head tags into the template before rebuilding
   from the pipeline, or the rebuild loses them. The matcher itself was not
   touched; its settings were chosen by the pipeline's own evaluation. READ
-  needs the visitor's own Anthropic key and names a model in the page
-  (`claude-sonnet-4-6`); not tested here. The section and the blurb's last
+  needs the visitor's own Anthropic key. Since 2026-12-25 (from chat) the
+  visitor picks the model on the page (Claude Opus 5.6, the default; Sonnet
+  5.6; Sonnet 4.6, the first one), with server-side fallback on the 5.6
+  models; port that to the template too. Not tested here with a key. The section and the blurb's last
   two sentences are Claude Code's; the owner can change them in `/edit/`.
 
 ### 3. Band and sound
@@ -265,6 +278,16 @@ deciding it.
   around the subject each describes. First build at `/nimbus/` (working
   title). Published to the hub under Words, 2026-11-11.
 
+- [x] Shared engines (2026-12-25, from chat): one language-model worker,
+  `shared/lm.js` + `shared/lm-worker.js`, with a model list (GPT-2 small,
+  medium, large on our own engine, which alone shows the layers; DistilGPT-2,
+  SmolLM2 360M, Qwen2.5 0.5B through transformers.js 3.8.1, the one version);
+  and one word list, `shared/words.js` with `shared/words/common.js` (the old
+  20,989) and `shared/words/full.js` (WordNet without names, built by
+  `scripts/words-build.py`). PENTIMENTO, APOPHASIS, QUICK, KITH, LINEAGE and
+  `quick-next/` use them. A new language piece uses them too, rather than a
+  copy. `.github/workflows/engines.yml` checks them on real models.
+
 ### 5. XIMEREMIX opens up
 
 The brief is `ximeremix/BRIEF.md`. Read it before starting. One phase at a
@@ -273,7 +296,16 @@ time, in `ximeremix-next/`, stopping for the owner after each.
 - [x] Phase 0: find out what plyr.fm allows from another site. No code shipped.
   Answered 2026-11-16 in `ximeremix/PHASE0.md`: everything needed works from
   another site. Three decisions there wait on the owner before phase 1.
-- [ ] Phase 1: plyr tracks as a source, opt-in only.
+- [~] Phase 1: plyr tracks as a source, opt-in only. Built in
+  `ximeremix-next/` 2026-12-24 (from chat): a `plyr` word in the front door
+  lists tracks from plyr's `fm.plyr.unspecced.listTracks?tag=remixable`
+  (plyr's api moved to XRPC since phase 0), keeping only downloads `open`,
+  public, ungated, unlabelled, ten minutes or less; the box takes a handle
+  (that artist's tracks) or words (narrows the list). Audio opens from the
+  artist's own server by blob, like a take; a credit line links the track
+  on plyr; the link carries `pl=<rkey>` so the credit survives sharing.
+  Posting a remix of a plyr track is held for phase 2. Waiting on the
+  owner's look on a phone and a laptop.
 - [ ] Phase 2: remixes of sources with no original post, and a lineage record.
 - [ ] Phase 3: publish a remix to plyr, by a deliberate button.
 - [ ] Phase 4: show where a sound came from and what was made from it.
@@ -342,11 +374,21 @@ Still open
   After changing `shared/oauth.js`, browsers keep the old copy up to 10 minutes.
   `poemstream/` still uses an app password (its client id waits on its domain).
   The daily plumbing check (`scripts/plumbing.py`) watches all of this.
-- [ ] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
+- [x] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
+  Live 2026-12-25 at the owner's word (from chat), as `/shared/sound.js`: a piece connects its
+  last node to `OCSound.out(ctx)` in place of `ctx.destination` (a gain of 1,
+  so the sound is unchanged) and calls `OCSound.recorder({into, start, name})`
+  where its controls are. On `chip/`, `kelp/`, `polyrhythm/`,
+  `language-instrument/`, `alluvium/` and `idiophone/` (whose own recorder it
+  replaces); `shellac/` uses its `OCSound.toXimeremix`. `scripts/sound-check.cjs`
+  (run by `.github/workflows/sound-check.yml` on pull requests) records on
+  each and hands the take to XIMEREMIX. The sandbox copies are not on it yet:
+  a sandbox piece that replaces a live one needs the same two lines.
 - [ ] Merged remote branches can be deleted.
 - [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
   failed check. The owner dropped the page, 2026-12-18; it is in git history.
+- [x] `fall/`: the owner dropped it from the yard, 2026-12-25 ("doesn't really show or do anything"); it is in git history. The sandbox copy at `sandbox/fall/` went too, at the owner's yes the same day, with its links in `sandbox/` and `sandbox/rig/`.
 
 Not found anywhere on this machine or in the account's repositories
 
@@ -456,11 +498,19 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
 - [x] `palimpsest/`: new piece (2026-11-16). A Wikipedia article's opening
   sentence on about two dozen dates, every word that ever stood in it kept in
   a fixed place. Published under Words at the owner's word, 2026-12-18 (from
-  chat), with the yard's blurb; off `/yard/`. Share image is the site's
-  default until `scripts/share-images.py` makes `og/palimpsest.png`.
-- [ ] XIMEREMIX phase 1. The owner said yes to the recommendations in
+  chat), with the yard's blurb; off `/yard/`. Its share image is
+  `og/palimpsest.png` (2026-12-19).
+- [~] XIMEREMIX phase 1 (built in the preview 2026-12-24, see part 5). The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
   carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.
+- [~] `feelhose-next/` and `scripts/feelhose-reader/` (2026-12-18, from chat):
+  an always-on reader on the Mac mini keeps FEELHOSE's history and publishes
+  per-minute and per-hour lens levels to the public repo
+  `Oppositecity/feelhose-data`; the preview reads them from
+  raw.githubusercontent.com on open and adds 24h and 7d spans. Setup in
+  `scripts/feelhose-reader/README.md`. On promotion, the About copy ("only word
+  counts, in this browser, until you close it") needs the owner's sentence about
+  the stored levels.
 - [ ] Yard pieces the owner says yes to: add to `surfaces.json` with a blurb
   the owner approves, resync the hub, the fallback list and the sitemap, and
   take them off `/yard/`. `scripts/check.sh` confirms the sync.

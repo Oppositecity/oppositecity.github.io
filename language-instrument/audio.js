@@ -33,7 +33,7 @@ function audio(){
 
   master.connect(limiter);
   master.connect(wet); wet.connect(conv); conv.connect(limiter);
-  limiter.connect(ctx.destination);
+  limiter.connect(OCSound.out(ctx));
   return ctx;
 }
 

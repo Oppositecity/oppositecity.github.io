@@ -467,6 +467,22 @@
    "url": "https://opposite.city/wind/"
   },
   {
+   "slug": "santa-claustrophobia",
+   "name": "SANTA CLAUSTROPHOBIA",
+   "district": "vision",
+   "status": "live",
+   "finish": 80,
+   "tags": [
+    "first person",
+    "horror",
+    "claustrophobia",
+    "breath",
+    "ray marching"
+   ],
+   "blurb": "A first-person horror game in which you are Santa and the chimney is 38 cm wide. Breath is how you move: hold to breathe out and your chest shrinks enough to slide, let go to breathe in and you wedge. Every squeeze catches you, and you shake yourself loose, or slip and wedge tighter. Every chimney is built fresh from a code you can share: forks, dead ends, a sack that jams, someone awake downstairs, and then the climb back out. Pass out three times in one spot and you stay there; go back down that chimney and your glove is still on the brick. Each one is tighter than the last.",
+   "url": "https://opposite.city/santa-claustrophobia/"
+  },
+  {
    "slug": "descent",
    "name": "THE DESCENT",
    "district": "atlas",
@@ -594,6 +610,20 @@
    ],
    "blurb": "A legislature chosen by lot instead of election. A working model of government by random sample.",
    "url": "https://opposite.city/sortition-congress/"
+  },
+  {
+   "slug": "sortition-floor",
+   "name": "Sortition Floor",
+   "district": "atlas",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "sortition",
+    "debate",
+    "lobbying"
+   ],
+   "blurb": "A chamber drawn by lot debates a real motion, live. Speeches, two lobbies and your own offers move the vote, then the roll is called.",
+   "url": "https://opposite.city/sortition-congress/debate/"
   },
   {
    "slug": "three-indexes",

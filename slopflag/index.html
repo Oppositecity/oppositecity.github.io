@@ -56,6 +56,7 @@
 </style>
 </head>
 <body>
+<p id="retired" style="max-width:980px;margin:0 auto 18px">Retired for now. Slop Flag isn't taking new parts or answering replies on Delvetown. What's here still plays, and every part stays in its player's own repository.</p>
 <main id="app"><h1>Slop Flag practice space</h1><p>Plugging in.</p></main>
 
 <script src="/shared/oauth.js"></script>
@@ -653,7 +654,7 @@ async function viewProject(uri) {
         <label for="ei">Instrument (when no sound is chosen)</label><input id="ei" value="${esc(rv.instrument || 'triangle')}"></div>
       <div id="eaudio"><label for="ef">Audio file, under 5 MB</label><input id="ef" type="file" accept="audio/*"></div>
       <label for="ecm">Say something to the band (optional)</label><input id="ecm">
-      <p class="row"><button class="act" id="eaud">hear it in the mix</button><button class="act" id="ehouse">ask the house player</button>${navigator.gpu ? '<button class="act" id="emodel">ask the house player, with a model in this tab</button>' : ''}${S ? '<button class="act" id="epub">publish</button>' : '<button class="act" id="ecopy">copy as a Delvetown reply</button>'}</p><div id="emsg"></div>
+      <p class="row"><button class="act" id="eaud">hear it in the mix</button><button class="act" id="ehouse">ask the house player</button>${navigator.gpu ? '<button class="act" id="emodel">ask the house player, with a model in this tab</button><button class="act" id="emsize"></button>' : ''}${S ? '<button class="act" id="epub">publish</button>' : '<button class="act" id="ecopy">copy as a Delvetown reply</button>'}</p><div id="emsg"></div>
       ${S ? '' : `<p>No account needed to try an idea. To put it in the room, reply to the room's thread on Delvetown with the copied line${project.value.anchor?.uri ? ` (<a id="elink" target="_blank" rel="noopener">open the thread</a>)` : ''}, or <a href="#/signin">sign in</a> to publish here.</p>`}`;
     if (!S) { $('#ek').innerHTML = '<option value="strudel">Strudel code</option>' }
     const kind = $('#ek');
@@ -682,13 +683,19 @@ async function viewProject(uri) {
       say($('#emsg'), `House player: ${out.why}. Hear it, change it, or ask again.`);
     };
     $('#ehouse').onclick = () => askHouse().catch((e) => say($('#emsg'), e.message, true));
+    // Which model answers: Qwen2.5 at 0.5B, 1.5B or 3B parameters, kept for next time. Bigger is
+    // a bigger download and needs more of the graphics card; 3B is the most a Mac mini's 8 GB holds.
+    const WEBLLM = [['Qwen2.5-0.5B-Instruct-q4f16_1-MLC', 'Qwen2.5 0.5B'], ['Qwen2.5-1.5B-Instruct-q4f16_1-MLC', 'Qwen2.5 1.5B'], ['Qwen2.5-3B-Instruct-q4f16_1-MLC', 'Qwen2.5 3B']];
+    let wl = Math.max(0, WEBLLM.findIndex((m) => m[0] === localStorage.getItem('oc-webllm-model')));
+    const showSize = () => { if ($('#emsize')) $('#emsize').textContent = 'model: ' + WEBLLM[wl][1]; };
+    if ($('#emsize')) { showSize(); $('#emsize').onclick = () => { wl = (wl + 1) % WEBLLM.length; try { localStorage.setItem('oc-webllm-model', WEBLLM[wl][0]); } catch {} showSize(); }; }
     if ($('#emodel')) $('#emodel').onclick = async () => {
       // Experimental. A small model runs in this tab on WebGPU, slowly, and only suggests a melody shape (digits);
       // the house player's rules turn it into code, and fall back to their own line if the answer does not fit.
       try {
-        say($('#emsg'), 'Loading a small model into this tab (a few hundred MB the first time). This can take a while.');
+        say($('#emsg'), `Loading ${WEBLLM[wl][1]} into this tab (from a few hundred MB to about 2 GB the first time). This can take a while.`);
         const webllm = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
-        const eng = await webllm.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC', { initProgressCallback: (p) => say($('#emsg'), `Loading the model: ${p.text}`) });
+        const eng = await webllm.CreateMLCEngine(WEBLLM[wl][0], { initProgressCallback: (p) => say($('#emsg'), `Loading the model: ${p.text}`) });
         say($('#emsg'), 'Thinking.');
         const r = await eng.chat.completions.create({ max_tokens: 24, temperature: 0.9, messages: [{ role: 'user',
           content: 'Write one short melody as 8 steps. Use digits 0-7 for scale degrees and ~ for a rest, separated by spaces. Reply with only the 8 steps.' }] });
