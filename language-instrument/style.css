@@ -87,13 +87,15 @@
   #feed::placeholder{ color:var(--ink); opacity:.85; }
 
   /* ---------- layers ---------- */
-  #layers, #presets, #tape{
+  #layers, #presets, #tape, #rec{
     flex:0 0 auto;
     display:flex;
     flex-wrap:wrap;
     gap:6px;
   }
   #presets .layer{ --c:var(--ink); letter-spacing:.14em; }
+  #rec .layer{ --c:var(--ink); }
+  #rec .oc-say{ font-size:12px; letter-spacing:.08em; color:var(--ink); }
   .layer{
     font-family:inherit;
     font-size:12px;

@@ -214,6 +214,12 @@
   <button class="ghost" id="browsebtn">or open the index without reading anything</button>
 </div>
 
+<div class="row" id="models" role="group" aria-label="Model READ uses"><span>READ with</span>
+  <button class="ghost" data-model="claude-opus-5-6">Claude Opus 5.6</button>
+  <button class="ghost" data-model="claude-sonnet-5-6">Claude Sonnet 5.6</button>
+  <button class="ghost" data-model="claude-sonnet-4-6">Claude Sonnet 4.6</button>
+</div>
+
 <p style="margin:12px 0 0">MATCH runs entirely in this page — no network, no model, same answer every time. READ sends the text to a model instead.</p>
 
 <div class="local">
@@ -844,6 +850,16 @@ Return JSON exactly in this shape and nothing else — no markdown fences, no co
 Rules: motifs ordered as they occur in the text. functions in ascending n, only those actually present, at most 12. types at most 3, ranked, confidence 0 to 1. unindexed at most 4 — this field matters, use it when the text has a real motif the list cannot hold.`;
 }
 
+/* Which model READ asks. Opus 5.6 is the largest; Sonnet 4.6 is the one this page first used.
+   The 5.6 models always think before answering, so they get more room, and if one declines the
+   text, the API hands the request to a fallback model instead of failing (server-side fallback).
+   Opus 5.6 needs an organization that keeps data 30 days, as most do. The pick is kept. */
+let READ_MODEL = "claude-opus-5-6";
+try{ const m = localStorage.getItem("oc-three-indexes-model"); if(m && document.querySelector('#models [data-model="'+m+'"]')) READ_MODEL = m; }catch(e){}
+function showModel(){ document.querySelectorAll("#models button").forEach(b => { const on = b.dataset.model === READ_MODEL; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+document.querySelectorAll("#models button").forEach(b => b.onclick = () => { READ_MODEL = b.dataset.model; try{ localStorage.setItem("oc-three-indexes-model", READ_MODEL); }catch(e){} showModel(); });
+showModel();
+
 async function run(){
   const text = $("input").value.trim();
   if(!text){ $("status").innerHTML = '<span class="err">Nothing to read. Paste a story above.</span>'; return; }
@@ -854,25 +870,27 @@ async function run(){
   try{
     const key = ($("apikey").value || "").trim();
     const headers = {"Content-Type":"application/json"};
+    const newer = READ_MODEL !== "claude-sonnet-4-6";
     if(key){
       headers["x-api-key"] = key;
       headers["anthropic-version"] = "2023-06-01";
       headers["anthropic-dangerous-direct-browser-access"] = "true";
+      if(newer) headers["anthropic-beta"] = "server-side-fallback-2026-07-01";
     }
+    const body = { model:READ_MODEL, max_tokens:newer ? 16000 : 4000, messages:[{role:"user",content:buildPrompt(text)}] };
+    if(newer && key) body.fallbacks = "default";
+    $("status").textContent = "READING WITH " + READ_MODEL.replace("claude-","").replace(/-/g," ").toUpperCase() + "…";
     const res = await fetch("https://api.anthropic.com/v1/messages",{
       method:"POST",
       headers:headers,
-      body:JSON.stringify({
-        model:"claude-sonnet-4-6",
-        max_tokens:4000,
-        messages:[{role:"user",content:buildPrompt(text)}]
-      })
+      body:JSON.stringify(body)
     });
     if(!res.ok){
       $("keyrow").className = "keyrow on";
       throw new Error("HTTP "+res.status);
     }
     const data = await res.json();
+    if(data.stop_reason === "refusal") throw new Error("the model declined to read this text");
     let raw = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
     raw = raw.replace(/```json/gi,"").replace(/```/g,"").trim();
     const first = raw.indexOf("{"), last = raw.lastIndexOf("}");

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Language Instrument</title>
+<meta name="description" content="Typing as playing. Every letter sounds three ways at once: as a mouth shape (vowel formants, consonant noise), as a pitch, and as a pull on the letters still ringing beside it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/language-instrument/">
+<meta property="og:title" content="LANGUAGE INSTRUMENT">
+<meta property="og:description" content="Typing as playing. Every letter sounds three ways at once: as a mouth shape (vowel formants, consonant noise), as a pitch, and as a pull on the letters still ringing beside it.">
+<meta property="og:image" content="https://opposite.city/og/language-instrument.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Language Instrument</div>
+  <div id="modes"></div>
+</header>
+
+<div id="view-play">
+<div id="stage"><div id="line"><span id="caret"> </span></div></div>
+
+<div id="box">
+  <span class="tag">Type</span>
+  <input id="feed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="here — every letter sounds">
+</div>
+
+<div id="tape"></div>
+<div id="rack" hidden>
+  <div id="presets"></div>
+  <div id="layers"></div>
+  <div id="params"></div>
+</div>
+</div><!-- /view-play -->
+
+<div id="view-key" hidden>
+  <div class="scroller">
+    <p class="note">Every letter is a family you hear first and a step you hear second. Tap any letter to hear it.</p>
+    <div id="keychart"></div>
+  </div>
+</div>
+
+<div id="view-encode" hidden>
+  <div class="scroller">
+    <p class="note">Text, sound and notation are the same thing three ways. Write in either box; the other fills in.</p>
+    <div class="field">
+      <span class="tag">Text</span>
+      <textarea id="enc-text" rows="3" spellcheck="false" placeholder="anything — contractions, stops, numbers"></textarea>
+    </div>
+    <div class="field">
+      <span class="tag">Notation</span>
+      <textarea id="enc-code" rows="3" spellcheck="false" placeholder="P5 V4 N2 ' P2"></textarea>
+    </div>
+    <div id="enc-controls"></div>
+    <div id="enc-note" class="note"></div>
+  </div>
+</div>
+
+<div id="view-learn" hidden>
+  <div class="scroller">
+    <div id="levels"></div>
+    <div id="learn-status" class="note">Pick a level, then play a word and type what you hear.</div>
+    <div id="learn-controls"></div>
+    <div id="answer-box">
+      <span class="tag">Heard</span>
+      <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type the word">
+    </div>
+    <div id="verdict"></div>
+    <div id="score" class="note"></div>
+  </div>
+</div>
+<script src="lang.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

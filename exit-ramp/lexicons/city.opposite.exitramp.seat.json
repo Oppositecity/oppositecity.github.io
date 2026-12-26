@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "city.opposite.exitramp.seat",
+  "description": "A seat saved for someone who has not come to atproto yet: the author would follow them if they arrived.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "createdAt"],
+        "properties": {
+          "subject": { "type": "string", "format": "uri", "description": "The person's profile URL on the platform they are leaving, e.g. https://www.instagram.com/<username>/" },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

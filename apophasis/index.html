@@ -68,8 +68,10 @@
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
    filled means it is on. Words you tap inside a reading stay unboxed. */
-:is(#go){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
-:is(#go):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(#go,#models button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(#go,#models button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+#models{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#models button{background:#000;font:inherit;font-size:14px}
 </style>
 </head>
 <body>
@@ -79,6 +81,7 @@
 <p class="axis">Each line is one position. The bright word is the one taken; around it, the words the language offered instead, the likeliest closest. Read the bright words downward and you are reading the sentence; read how far right they sit and you are reading how far it departed.</p>
 
 <textarea id="src" spellcheck="false">The river remembers a shape the water has already forgotten.</textarea>
+<div id="models" role="group" aria-label="Model"></div>
 <button id="go">Reconstruct</button>
 <div id="status"></div>
 
@@ -92,123 +95,64 @@
 
 <div id="coda"></div>
 
+<script src="/shared/lm.js"></script>
 <script>
 /* ---------------------------------------------------------------
-   Inference runs in a module worker. The model, the vocabulary and
-   the logits never touch the main thread, so if it runs out of room
-   the worker dies and the page survives to say so.
+   The model runs in the shared engine's worker (/shared/lm.js), so the
+   vocabulary and the scores never touch the main thread, and if it runs
+   out of room the worker dies and the page survives to say so. The
+   visitor picks the model; DistilGPT-2 is the light default a phone
+   holds, GPT-2 small to large and two newer small models are offered.
 ------------------------------------------------------------------ */
-const WORKER_SRC = `
-import { AutoTokenizer, AutoModelForCausalLM, Tensor, env }
-  from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
-
-env.backends.onnx.wasm.numThreads = 1;   // no thread pool: phones hate it
-env.backends.onnx.wasm.simd = true;
-
-const K = 56, BOS = 50256, MAXTOK = 44;
-let tok = null, model = null, ex = null;
-const dec = new Map();
-const piece = id => { if(!dec.has(id)) dec.set(id, tok.decode([id])); return dec.get(id); };
-const post = (type, payload) => self.postMessage({ type, ...payload });
-
-async function boot(){
-  post('status', { text:'fetching distilgpt-2 — about 50 mb, cached after this' });
-  tok = await AutoTokenizer.from_pretrained('Xenova/distilgpt2');
-  model = await AutoModelForCausalLM.from_pretrained('Xenova/distilgpt2', {
-    device:'wasm', dtype:'q8',
-    progress_callback: p => {
-      if (p.status === 'progress' && p.total)
-        post('status', { text:'loading ' + Math.round(p.loaded/p.total*100) + '%' });
-    }
-  });
-}
-
-async function run(text){
-  if (!model) await boot();
-  post('status', { text:'reading the sentence' });
-
-  let ids = tok.encode(text);
-  let truncated = false;
-  if (ids.length > MAXTOK){ ids = ids.slice(0, MAXTOK); truncated = true; }
-  const full = [BOS, ...ids], L = full.length;
-
-  const out = await model({
-    input_ids: new Tensor('int64', BigInt64Array.from(full.map(BigInt)), [1, L]),
-    attention_mask: new Tensor('int64', BigInt64Array.from(full.map(() => 1n)), [1, L])
-  });
-  const d = out.logits.data, V = out.logits.dims[2];
-
-  // sanity: a flat row means the graph gave back nothing usable
-  let mn = Infinity, mx = -Infinity;
-  for (let j = 0; j < V; j += 7){ const v = d[j]; if (v<mn) mn=v; if (v>mx) mx=v; }
-  if (!(mx - mn > 1e-4)) throw new Error('the model returned a flat distribution');
-
-  if (!ex) ex = new Float64Array(V);
-  const seq = [];
-  for (let i = 0; i < L - 1; i++){
-    const off = i * V, actual = full[i + 1];
-    let top = -Infinity;
-    for (let j = 0; j < V; j++) if (d[off+j] > top) top = d[off+j];
-    let sum = 0;
-    for (let j = 0; j < V; j++){ const e = Math.exp(d[off+j] - top); ex[j] = e; sum += e; }
-
-    const tI = [], tP = [];
-    for (let j = 0; j < V; j++){
-      const p = ex[j];
-      if (tP.length >= K && p <= tP[tP.length-1]) continue;
-      let k = Math.min(tP.length, K - 1);
-      while (k > 0 && tP[k-1] < p){ tP[k] = tP[k-1]; tI[k] = tI[k-1]; k--; }
-      tP[k] = p; tI[k] = j;
-      if (tP.length > K){ tP.length = K; tI.length = K; }
-    }
-    const pA = ex[actual] / sum;
-    let rank = 1;
-    for (let j = 0; j < V; j++) if (ex[j] > ex[actual]) rank++;
-
-    seq.push({
-      word: piece(actual), actual, rank,
-      bits: -Math.log2(Math.max(pA, 1e-12)),
-      cands: tI.map((id, n) => ({ id, rank:n+1, p: tP[n]/sum, text: piece(id) }))
-    });
-    if (i % 4 === 0) post('status', { text:'position ' + (i+1) + ' of ' + (L-1) });
-  }
-  post('done', { seq, truncated, vocab: V });
-}
-
-self.onmessage = async e => {
-  try { await run(e.data.text); }
-  catch (err){ post('fail', { message: String(err && err.message || err) }); }
-};
-`;
+const K = 56, MAXTOK = 44;
 
 const $ = s => document.querySelector(s);
 const sheet = $('#sheet'), statusEl = $('#status'), codaEl = $('#coda'), controls = $('#controls');
-let worker = null, seq = null, vocab = 50257, idx = 0, playing = false, runId = 0;
+let engine = null, seq = null, vocab = 50257, idx = 0, playing = false, runId = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const say = t => statusEl.textContent = t;
 
-function ensureWorker(){
-  if (worker) return worker;
-  const url = URL.createObjectURL(new Blob([WORKER_SRC], { type:'text/javascript' }));
-  worker = new Worker(url, { type:'module' });
-  worker.onmessage = e => {
-    const m = e.data;
-    if (m.type === 'status') say(m.text);
-    if (m.type === 'fail'){ say('Stopped: ' + m.message); $('#go').disabled = false; }
-    if (m.type === 'done'){
-      seq = m.seq; vocab = m.vocab; idx = 0;
-      say(m.truncated ? 'reading the first 44 words only' : '');
-      controls.classList.remove('hidden');
-      $('#go').disabled = false;
-      play();
-    }
-  };
-  worker.onerror = err => {
-    say('The model could not start here: ' + (err.message || 'worker failed') +
-        '. It needs to be served over http, not opened as a local file.');
-    $('#go').disabled = false;
-  };
-  return worker;
+/* ---------------- the model ---------------- */
+
+let MID = lm.pick('distilgpt2');
+const modelsEl = $('#models');
+const size = n => n >= 1000 ? (Math.round(n / 100) / 10) + ' GB' : n + ' MB';
+function showModels(){
+  modelsEl.querySelectorAll('button').forEach(b => { const on = b.dataset.id === MID; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#go').textContent = 'Reconstruct with ' + lm.MODELS[MID].label;
+}
+lm.ORDER.forEach(id => {
+  const M = lm.MODELS[id], b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = id; b.textContent = M.label + ' \u00b7 ' + size(M.mb);
+  b.addEventListener('click', () => { if ($('#go').disabled || id === MID) return; MID = id; lm.remember(id); engine = null; showModels(); });
+  modelsEl.appendChild(b);
+});
+showModels();
+
+function progress(m){
+  if (m.type === 'status') say(m.text);
+  else if (m.type === 'progress' && m.total) say('loading ' + lm.MODELS[MID].label + ', ' + Math.round(m.got / 1048576) + ' of ' + Math.round(m.total / 1048576) + ' MB');
+}
+
+/* The field the sentence stood in at every position: for each word taken,
+   its rank and surprisal over the whole vocabulary, and the K likeliest
+   words that were offered instead. */
+async function reconstruct(text){
+  if (!engine) engine = lm.create({ model: MID });
+  const info = await engine.load(progress);
+  say('reading the sentence');
+  let ids = await engine.encode(text), truncated = false;
+  if (ids.length > MAXTOK){ ids = ids.slice(0, MAXTOK); truncated = true; }
+  const full = info.bos != null ? [info.bos, ...ids] : ids, L = full.length;
+  if (L < 2) throw new Error('the sentence is too short to read');
+  const fs = await engine.fields(full, 0, (part, upto, of) => say('position ' + Math.min(upto, of - 1) + ' of ' + (L - 1)));
+  const names = info.names, out = [];
+  for (let i = 0; i < L - 1; i++){
+    const f = fs[i], actual = full[i + 1], n = Math.min(K, f.top.length), cands = [];
+    for (let k = 0; k < n; k++) cands.push({ id: f.top[k], rank: k + 1, p: f.ps[k], text: names[f.top[k]] });
+    out.push({ word: names[actual], actual, rank: f.takenRank, bits: -Math.log2(Math.max(f.takenP, 1e-12)), cands });
+  }
+  return { seq: out, truncated, vocab: info.V };
 }
 
 /* ---------------- the sheet ---------------- */
@@ -345,7 +289,13 @@ $('#go').addEventListener('click', () => {
   pause(); runId++; $('#go').disabled = true;
   sheet.innerHTML = ''; codaEl.textContent = ''; seq = null;
   controls.classList.add('hidden');
-  ensureWorker().postMessage({ text });
+  reconstruct(text).then(m => {
+    seq = m.seq; vocab = m.vocab; idx = 0;
+    say(m.truncated ? 'reading the first ' + MAXTOK + ' words only' : '');
+    controls.classList.remove('hidden');
+    $('#go').disabled = false;
+    play();
+  }, err => { say('Stopped: ' + (err && err.message || err)); $('#go').disabled = false; engine = null; });
 });
 
 /* positions are in pixels, so a new width lays the drawn rows out again */

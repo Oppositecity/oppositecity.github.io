@@ -150,6 +150,37 @@
    "url": "https://opposite.city/nimbus/"
   },
   {
+   "slug": "palimpsest",
+   "name": "PALIMPSEST",
+   "district": "words",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "wikipedia",
+    "revision history",
+    "edit history",
+    "erasure",
+    "time"
+   ],
+   "blurb": "The opening sentence of a Wikipedia article, with every word that ever stood in it kept in its place. Drag through the years: white words stand, struck ones were scraped off, a gap is a word not yet written.",
+   "url": "https://opposite.city/palimpsest/"
+  },
+  {
+   "slug": "sator",
+   "name": "SATOR",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "sator square",
+    "palindrome",
+    "census",
+    "eleven languages"
+   ],
+   "blurb": "Rows read as columns, and the whole grid reads as its own half-turn. A census of the squares eleven languages hold.",
+   "url": "https://opposite.city/sator/"
+  },
+  {
    "slug": "quick",
    "name": "QUICK",
    "district": "words",
@@ -436,6 +467,22 @@
    "url": "https://opposite.city/wind/"
   },
   {
+   "slug": "santa-claustrophobia",
+   "name": "SANTA CLAUSTROPHOBIA",
+   "district": "vision",
+   "status": "live",
+   "finish": 80,
+   "tags": [
+    "first person",
+    "horror",
+    "claustrophobia",
+    "breath",
+    "ray marching"
+   ],
+   "blurb": "A first-person horror game in which you are Santa and the chimney is 38 cm wide. Breath is how you move: hold to breathe out and your chest shrinks enough to slide, let go to breathe in and you wedge. Every squeeze catches you, and you shake yourself loose, or slip and wedge tighter. Every chimney is built fresh from a code you can share: forks, dead ends, a sack that jams, someone awake downstairs, and then the climb back out. Pass out three times in one spot and you stay there; go back down that chimney and your glove is still on the brick. Each one is tighter than the last.",
+   "url": "https://opposite.city/santa-claustrophobia/"
+  },
+  {
    "slug": "descent",
    "name": "THE DESCENT",
    "district": "atlas",
@@ -565,6 +612,20 @@
    "url": "https://opposite.city/sortition-congress/"
   },
   {
+   "slug": "sortition-floor",
+   "name": "Sortition Floor",
+   "district": "atlas",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "sortition",
+    "debate",
+    "lobbying"
+   ],
+   "blurb": "A chamber drawn by lot debates a real motion, live. Speeches, two lobbies and your own offers move the vote, then the roll is called.",
+   "url": "https://opposite.city/sortition-congress/debate/"
+  },
+  {
    "slug": "three-indexes",
    "name": "THREE INDEXES",
    "district": "atlas",
@@ -579,6 +640,27 @@
    ],
    "blurb": "A story read three ways at once: the motifs that survive retelling, the slot each occupies in the sequence, the whole tale it is a version of. Paste a myth, a fairy tale, a news item, a dream, something that happened to you. Matching runs entirely in the page, against 45,518 motifs and 1,553 tale types rebuilt from open sources, and the story comes back with the words each index caught marked where they stand. Follow a motif to the tales that carry it, or a tale to the motifs it is made of and the tales that share them.",
    "url": "https://opposite.city/three-indexes/",
+   "also": [
+    "words"
+   ]
+  },
+  {
+   "slug": "stories",
+   "name": "THE STORIES INSIDE THE INDEX",
+   "district": "atlas",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "atu tale types",
+    "thompson motif index",
+    "tellings",
+    "public domain",
+    "folklore",
+    "tropes",
+    "irish tellings"
+   ],
+   "blurb": "Every tale type of the Aarne–Thompson–Uther index told as the moments it is made of, in Thompson's words: Cinderella as cruel stepmother, helpful birds, glass shoes, slipper test. Follow a moment to every story it happens in, with what comes just before and after; follow a story to the tales it is told together with, its other names, and tellings from public-domain books and open archives. 2,251 tale types, 3,861 motifs in use, all 46,242 reachable.",
+   "url": "https://opposite.city/stories/",
    "also": [
     "words"
    ]

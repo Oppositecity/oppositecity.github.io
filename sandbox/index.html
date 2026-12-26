@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>OPPOSITE CITY sound, sandbox</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html{background:#000;color:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 "Courier Prime","Courier New",Courier,monospace;background:#000;color:#fff}
+main{max-width:46rem;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(72px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px))}
+a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+a:hover,a:focus-visible{background:#fff;color:#000;text-decoration:none;outline:none}
+h1{font-size:clamp(22px,6vw,32px);line-height:1.2;margin:0 0 18px;font-weight:700;letter-spacing:.02em}
+h2{font-size:20px;margin:64px 0 18px;font-weight:700}
+h3{font-size:16px;margin:40px 0 12px;font-weight:700}
+p{margin:0 0 12px}
+.chain{margin:24px 0 0;line-height:2.1}
+.chain .step{white-space:nowrap}
+.chain .verb{margin-right:.4em}
+.chain .to{margin:0 .5em}
+.note{margin-top:10px}
+ul.shelf{list-style:none;margin:0;padding:0}
+ul.shelf li{margin:0 0 22px}
+ul.shelf .nm{font-weight:700}
+ul.shelf .tun{display:block}
+</style>
+<style id="controls-box">
+/* controls are thin boxes in their text colour; filled when pressed or focused */
+a.big{display:inline-block;font-size:clamp(20px,5.5vw,26px);font-weight:700;padding:14px 22px;border:1px solid #fff;text-decoration:none;margin:4px 0 0;touch-action:manipulation}
+a.big:hover,a.big:focus-visible,a.big:active{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<main>
+
+<h1>OPPOSITE CITY sound, sandbox</h1>
+<p>Everything here is a microtonal copy. The live pieces have not changed.</p>
+
+<h2>The rig</h2>
+<p><a class="big" href="/sandbox/rig/">open the rig</a></p>
+<p class="chain">
+<span class="step"><span class="verb">find</span><a href="/sandbox/shellac/">SHELLAC</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><span class="verb">cut</span><a href="/sandbox/clipper/">CLIPPER</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><a href="/sandbox/grid/">GRID</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><span class="verb">mangle</span><a href="/sandbox/ximeremix/">XIMEREMIX</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><span class="verb">play</span><a href="/sandbox/chip/">CHIP</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><span class="verb">post</span><a href="/remix/give/">GIVE A TAKE</a></span><span class="to" aria-hidden="true">→</span>
+<span class="step"><span class="verb">picture</span><a href="/sandbox/wake/">WAKE</a></span>
+</p>
+<p class="note">GIVE A TAKE is the live page, unchanged.</p>
+
+<h2>The shelf</h2>
+<p>Grouped by what each instrument listens to.</p>
+
+<h3>Found recordings</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/shellac/">SHELLAC</a> 78s and cylinders, year by year<span class="tun">tuning: as recorded</span></li>
+<li><a class="nm" href="/sandbox/alluvium/">ALLUVIUM</a> agents drift through the Freesound archive<span class="tun">tuning: 7-limit just, Bohlen-Pierce, otonal 8–16</span></li>
+<li><a class="nm" href="https://github.com/Oppositecity/cardputer-radio">Cardputer radio</a> web radio onto an ongoing tape, on the Cardputer<span class="tun">tuning: as broadcast · hardware</span></li>
+<li><a class="nm" href="https://github.com/Oppositecity/fm1-radio/tree/sampler">FM-1 radio</a> Radio Garden stations with a sampler, on the FM-1<span class="tun">tuning: chromatic · hardware, not yet retuned</span></li>
+</ul>
+
+<h3>Bodies and objects</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/idiophone/">IDIOPHONE</a> strike an object, play its own modes<span class="tun">tuning: the object's own mode ratios</span></li>
+<li><a class="nm" href="/sandbox/language-instrument/">LANGUAGE INSTRUMENT</a> typing as playing<span class="tun">tuning: maqam and dastgah, 53-EDO</span></li>
+<li><a class="nm" href="/sandbox/one-mouth/">ONE MOUTH</a> a shared vocal tract<span class="tun">tuning: speech · alone here, the shared room works only on the private page</span></li>
+<li><a class="nm" href="/sandbox/sigil/">SIGIL</a> and <a class="nm" href="/sandbox/murmur/">Murmur</a> every word, or every reply, spoken at once<span class="tun">tuning: speech · to merge</span></li>
+</ul>
+
+<h3>Synthesis</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/chip/">CHIP</a> nine vintage chips: NES, Game Boy, Mega Drive FM, Commodore 64 SID, Atari TIA and POKEY, AY-3-8910, SN76489, Konami SCC<span class="tun">tuning: each chip's own register steps (undertone), or harmonic, 22-EDO, slendro, 7-limit snapped to them</span></li>
+<li><a class="nm" href="/sandbox/kelp/">KELP</a> a kelp forest that plays struck percussion<span class="tun">tuning: slendro, pelog, 7-limit</span></li>
+<li><a class="nm" href="/sandbox/ngon/">n-gon</a> polygon waveforms<span class="tun">tuning: free</span></li>
+<li><a class="nm" href="/sandbox/fret/">fret</a> an impossible fretboard<span class="tun">tuning: none by design</span></li>
+</ul>
+
+<h3>Machines and data</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/leak/">LEAK</a> a machine's memory, heard<span class="tun">tuning: undertone series</span></li>
+<li><a class="nm" href="/sandbox/skew/">SKEW</a> radio and files decoded at the wrong rate<span class="tun">tuning: varispeed</span></li>
+<li><a class="nm" href="/sandbox/carrier/">CARRIER</a> a poem as a BASICODE broadcast<span class="tun">tuning: cassette tones</span></li>
+<li><a class="nm" href="https://github.com/Oppositecity/beacons">BEACONS</a> WiFi and Bluetooth as struck tones<span class="tun">tuning: harmonic series · hardware</span></li>
+<li><a class="nm" href="/sandbox/polyrhythm/">POLYRHYTHM</a> a clock that rings the time<span class="tun">tuning: the clock's own harmonics</span></li>
+</ul>
+
+<h3>Together</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/pond/">SLOP FLAG pond</a> an always-on room of creatures<span class="tun">tuning: 7-limit, harmonic, slendro, pelog, 22-EDO, Bohlen-Pierce</span></li>
+</ul>
+
+<h3>Tuning</h3>
+<ul class="shelf">
+<li><a class="nm" href="/sandbox/tune/">TUNE</a> hear any system before a piece moves into it<span class="tun">tuning: every system in the guideline</span></li>
+<li><a class="nm" href="/sandbox/delian/">DELIAN</a> and <a class="nm" href="/sandbox/gamut/">GAMUT</a> the two prototypes TUNE comes from</li>
+</ul>
+
+<p class="note">Hardware links go to the code on GitHub, for a device you flash yourself.</p>
+
+<h2>Not here yet</h2>
+<p>The santur lattice, PNEUMA, Organ of the Unsaid, CENTO and the Audio Sigil file were not found. SLOP FLAG's Strudel room is not retuned yet.</p>
+
+</main>
+</body>
+</html>

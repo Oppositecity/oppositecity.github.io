@@ -5,6 +5,7 @@ itself, saved to og/<slug>.png.
   python3 scripts/share-images.py [slug ...]   # no slugs: every published piece
 
 Needs: pip install playwright pillow; playwright install chromium.
+Superseded by scripts/share-images.cjs, which follows scripts/share-recipes.json.
 A piece that opens on a "begin" gate is photographed after one tap in the
 middle of the screen, so the picture shows the piece and not its door.
 """
