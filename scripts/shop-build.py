@@ -50,6 +50,15 @@ def buy_block(it):
     return (f"<p>Not for sale yet. The {store} store isn't taking orders, so its page says coming soon.</p>\n"
             f'<p><a class="buy" id="buy" href="{link}" rel="noopener">See it in the {store} store</a></p>')
 
+def colour_block(colors):
+    # A choice of one is no control: show the colour as words, or nothing for posters.
+    if len(colors) == 1:
+        name = colors[0]['name']
+        return '' if name == 'One colour' else f'<h2>Colour</h2>\n<p id="colors">{E(name)}</p>'
+    return '<h2>Colour</h2>\n<div id="colors">' + ''.join(
+        f'<button type="button" data-i="{i}" aria-pressed="{str(i == 0).lower()}">{E(c["name"])}</button>'
+        for i, c in enumerate(colors)) + '</div>'
+
 def low(item):
     return min(z['cents'] for c in item['colors'] for z in c['sizes'])
 
@@ -130,9 +139,7 @@ def item_page(it):
 <div class="side">
 <h1>{E(it['title'])}</h1>
 <p>{E(it['description'])}</p>
-<h2>Colour</h2>
-<div id="colors">""" + ''.join(
-        f'<button type="button" data-i="{i}" aria-pressed="{str(i == 0).lower()}">{E(c["name"])}</button>' for i, c in enumerate(colors)) + """</div>
+""" + colour_block(colors) + """
 <p id="colornote"></p>
 <h2>Picture</h2>
 <div><button type="button" id="prev">back</button><button type="button" id="next">next</button></div>
@@ -150,7 +157,7 @@ const img=document.getElementById('img'),count=document.getElementById('count'),
 function draw(){{
   const c=COLORS[ci],n=c.images.length;
   if(n){{img.src=c.images[pi];img.alt=TITLE+' in '+c.name+', picture '+(pi+1)+' of '+n;}}
-  count.textContent=c.name+', picture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
+  count.textContent=(COLORS.length>1||c.name!=='One colour'?c.name+', p':'P')+'icture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
   sizes.innerHTML='';
   for(const [name,price] of c.sizes){{const li=document.createElement('li');li.textContent=name+'  '+price;sizes.appendChild(li);}}
   document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===ci)));

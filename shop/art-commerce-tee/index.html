@@ -60,7 +60,7 @@ button:is(.on,[aria-pressed="true"]){background:#fff;color:#000}
 <h1>Art → commerce — Tee</h1>
 <p>Words from the Opposite City word atlas, set as a path.</p>
 <h2>Colour</h2>
-<div id="colors"><button type="button" data-i="0" aria-pressed="true">Black</button></div>
+<p id="colors">Black</p>
 <p id="colornote"></p>
 <h2>Picture</h2>
 <div><button type="button" id="prev">back</button><button type="button" id="next">next</button></div>
@@ -79,7 +79,7 @@ const img=document.getElementById('img'),count=document.getElementById('count'),
 function draw(){
   const c=COLORS[ci],n=c.images.length;
   if(n){img.src=c.images[pi];img.alt=TITLE+' in '+c.name+', picture '+(pi+1)+' of '+n;}
-  count.textContent=c.name+', picture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
+  count.textContent=(COLORS.length>1||c.name!=='One colour'?c.name+', p':'P')+'icture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
   sizes.innerHTML='';
   for(const [name,price] of c.sizes){const li=document.createElement('li');li.textContent=name+'  '+price;sizes.appendChild(li);}
   document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===ci)));
