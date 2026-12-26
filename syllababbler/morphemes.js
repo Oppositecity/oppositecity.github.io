@@ -98,7 +98,7 @@ const MORPHEMES = {
     { form: "tech", meaning: "art, skill, craft", origin: "gk", variants: ["techn","techno"], tags: ["art","skill","craft","technique","technology","making"] },
     { form: "poie", meaning: "make, create", origin: "gk", variants: ["poi","poet"], tags: ["make","create","compose","poetry","production"] },
     { form: "dyn", meaning: "power, force", origin: "gk", variants: ["dynam","dynamo"], tags: ["power","force","energy","strength","dynamic"] },
-    { form: "kinе", meaning: "movement", origin: "gk", variants: ["kine","cine","kinet","kin"], tags: ["movement","motion","moving","kinetic","activity"] },
+    { form: "kine", meaning: "movement", origin: "gk", variants: ["kine","cine","kinet","kin"], tags: ["movement","motion","moving","kinetic","activity"] },
     { form: "scop", meaning: "look, observe", origin: "gk", variants: ["scope","skop"], tags: ["look","observe","watch","examine","view","scope"] },
     { form: "phan", meaning: "appear, show", origin: "gk", variants: ["phen","phant","phen"], tags: ["appear","show","phenomenon","manifest","apparition","reveal"] },
     { form: "gno", meaning: "know", origin: "gk", variants: ["gnos","gnost"], tags: ["know","knowledge","recognition","understanding"] },
