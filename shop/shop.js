@@ -9,8 +9,9 @@ const BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'};
 const ORDER = ['Tee', 'Tote', 'Poster'];
 const CLOTHING = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 const HIDE_TAGS = ['opposite city', 'merch yard'];
-const STEP = 60;
-let D = [], STORES = {}, shelf = 'all', query = '', list = [], shown = 0, cur = -1, ki = 0, ci = 0, pi = 0;
+const STEP = 60; // designs on a page
+const SORTS = ['newest first', 'a to z', 'lowest price first'], SHELF_SORTS = ['most designs first', 'a to z'];
+let D = [], STORES = {}, shelf = 'all', query = '', list = [], page = 0, sort = 0, shelfSort = 0, allShelves = false, cur = -1, ki = 0, ci = 0, pi = 0;
 
 function familyOf(base, desc, tags) {
   const t = tags.find(x => x.startsWith('family:'));
@@ -61,7 +62,14 @@ function shelves() {
   const sets = [...new Set(D.flatMap(d => d.tags))];
   const kinds = ORDER.map(k => k.toLowerCase() + 's').filter(k => c[k]);
   const fams = [...new Set(D.map(d => d.family))].filter(f => !sets.includes(f)).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
-  const items = [['all', D.length], ...sets.map(k => [k, c[k]]), ...kinds.map(k => [k, c[k]]), ...fams.map(k => [k, c[k]])];
+  let names = [...sets, ...kinds, ...fams.filter(f => !kinds.includes(f))].sort(shelfSort ? (a, b) => a.localeCompare(b) : (a, b) => c[b] - c[a] || a.localeCompare(b));
+  // The open shelf comes first, so it is never out of sight.
+  if (!allShelves && shelf !== 'all' && names.includes(shelf)) names = [shelf, ...names.filter(k => k !== shelf)];
+  const items = [['all', D.length], ...names.map(k => [k, c[k]])];
+  $('shelves').style.flexWrap = allShelves ? 'wrap' : '';
+  $('shelf-sort').textContent = 'shelves: ' + SHELF_SORTS[shelfSort];
+  $('shelf-all').textContent = `every shelf, ${names.length}`; $('shelf-all').setAttribute('aria-pressed', allShelves);
+  $('sort').textContent = 'designs: ' + SORTS[sort];
   $('shelves').innerHTML = items.map(([k, n]) => `<button type="button" data-shelf="${esc(k)}" aria-pressed="${k === shelf}">${esc(k)} ${n}</button>`).join('');
 }
 function inShelf(d) {
@@ -71,6 +79,8 @@ function inShelf(d) {
 function buildList() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   list = D.map((d, i) => i).filter(i => inShelf(D[i]) && words.every(w => D[i].hay.includes(w)));
+  if (sort === 1) list.sort((a, b) => D[a].title.localeCompare(D[b].title));
+  if (sort === 2) list.sort((a, b) => D[a].low - D[b].low || a - b);
 }
 function tile(i) {
   const d = D[i], p = d.products[0];
@@ -78,13 +88,28 @@ function tile(i) {
     `<div class="nm">${esc(d.title)}<br>${esc(d.kinds.join(' · '))}<br><span class="st">from ${dollars(d.low)}</span></div></a>`;
 }
 function grow() {
-  if (shown >= list.length) return;
-  const end = Math.min(shown + STEP, list.length);
-  $('grid').insertAdjacentHTML('beforeend', list.slice(shown, end).map(tile).join(''));
-  shown = end;
+  const n = Math.max(1, Math.ceil(list.length / STEP));
+  $('grid').innerHTML = list.slice(page * STEP, (page + 1) * STEP).map(tile).join('');
+  $('pages').hidden = n < 2; $('page-at').textContent = `page ${page + 1} of ${n}`;
+  $('page-prev').style.visibility = page ? '' : 'hidden'; $('page-next').style.visibility = page < n - 1 ? '' : 'hidden';
+}
+// Controls the shop's pages do not carry in their HTML, so 5,000 product pages need no rewrite.
+function controls() {
+  const row = (id, ids) => { const d = document.createElement('div'); d.id = id; d.className = 'row'; d.style.margin = '0 0 10px'; d.append(...ids.map(k => { const b = document.createElement('button'); b.type = 'button'; b.id = k; return b; })); return d; };
+  $('shelves').before(row('shelf-tools', ['shelf-sort', 'shelf-all']));
+  $('count').before(row('sort-tools', ['sort']));
+  const p = row('pages', ['page-prev', 'page-next']), at = document.createElement('span');
+  at.id = 'page-at'; at.setAttribute('aria-live', 'polite');
+  p.style.cssText = 'justify-content:center;align-items:center;margin:26px 0'; p.insertBefore(at, p.lastChild);
+  $('grid').after(p); $('page-prev').textContent = 'previous'; $('page-next').textContent = 'next';
+  const turn = d => { page += d; grow(); $('count').scrollIntoView(); };
+  $('page-prev').onclick = () => turn(-1); $('page-next').onclick = () => turn(1);
+  $('shelf-sort').onclick = () => { shelfSort = (shelfSort + 1) % SHELF_SORTS.length; shelves(); };
+  $('shelf-all').onclick = () => { allShelves = !allShelves; shelves(); };
+  $('sort').onclick = () => { sort = (sort + 1) % SORTS.length; render(); };
 }
 function render() {
-  buildList(); shown = 0; $('grid').innerHTML = ''; grow();
+  buildList(); page = 0; grow();
   $('empty').hidden = list.length > 0;
   $('count').textContent = list.length === D.length ? `${D.length} designs` : `${list.length} of ${D.length} designs`;
   shelves();
@@ -147,7 +172,7 @@ function stepDesign(dir) {
 
 function wire() {
   $('shelves').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; shelf = b.dataset.shelf; render();
+    const b = e.target.closest('button'); if (!b) return; shelf = b.dataset.shelf; allShelves = false; render(); $('shelves').scrollLeft = 0;
     if (location.pathname === '/shop/') history.replaceState(null, '', shelf === 'all' ? '/shop/' : '/shop/?shelf=' + encodeURIComponent(shelf));
   });
   let qT; $('search').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { query = e.target.value; render(); }, 160); });
@@ -155,7 +180,6 @@ function wire() {
     const a = e.target.closest('.tile'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); show(+a.dataset.i);
   });
-  new IntersectionObserver(e => { if (e[0].isIntersecting) grow(); }, {rootMargin: '1600px'}).observe($('more'));
   $('back').onclick = close;
   $('prev').onclick = () => stepDesign(-1);
   $('next').onclick = () => stepDesign(1);
@@ -173,7 +197,7 @@ function wire() {
 }
 
 async function start() {
-  wire();
+  controls(); wire();
   try {
     const [items, stores] = await Promise.all([fetch('/shop/items.json').then(r => r.json()), fetch('/shop/stores.json').then(r => r.json())]);
     STORES = stores; D = group(items.items);
