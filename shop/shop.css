@@ -9,6 +9,7 @@ button{padding:7px 11px;cursor:pointer;touch-action:manipulation;min-height:40px
 button.on,button[aria-pressed="true"]{background:#fff;color:#000}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 input[type=search]{width:100%;padding:9px 10px}
+input::placeholder{color:#fff;opacity:.9}
 h1{font-size:30px;line-height:1.05;margin:0 0 8px;font-weight:700}
 h2{font-size:16px;font-weight:700;margin:0 0 6px}
 p{margin:0}
