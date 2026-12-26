@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>UNDERWORD</title>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<meta name="description" content="A mine under any text. Depth is time: dig down beneath a word through the strata of its history to the root it came from.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<!--
+  UNDERWORD, the mine. Side view. The text lies on the surface; depth is
+  time. Under each word its earlier forms are buried as veins of letters
+  in the stratum of their date; a root two words share is one deposit
+  under both. Colour encodes the stratum (era), nothing else.
+  Etymologies: the built-in 54 words, otherwise read live from Wiktionary
+  by ety.js (CC BY-SA).
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;width:100%;overflow:hidden;background:#000;color:#fff;
+    font-family:'Courier Prime','Courier New',monospace;-webkit-font-smoothing:antialiased}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  #toast{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;
+    pointer-events:none;padding:0 14px}
+  #toast span{display:inline-block;background:#000;color:#fff;padding:6px 10px;font-size:15px;line-height:1.35;
+    max-width:560px;transition:opacity .4s}
+  #toast b{font-weight:700}
+  #hud{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+    background:#000;font-size:14px;line-height:1.4}
+  #era{font-weight:700}
+  #stats{margin-top:2px}
+  #btns{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+  .meter{display:inline-block;width:64px;height:9px;border:1px solid #fff;vertical-align:-1px;margin:0 4px 0 2px;position:relative}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+  .panel{position:fixed;inset:0;background:#000;overflow:auto;display:none;padding:18px 16px 40px;
+    padding-top:calc(18px + env(safe-area-inset-top));font-size:15px;line-height:1.45}
+  .panel.on{display:block}
+  .panel h2{font-size:17px;margin:0 0 10px}
+  .panel .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .panel p{margin:8px 0;max-width:640px}
+  textarea{width:100%;max-width:640px;min-height:120px;background:#000;color:#fff;border:1px solid #fff;
+    font:inherit;font-size:16px;padding:8px}
+  .word{margin:14px 0 2px;font-weight:700;font-size:16px}
+  .st{padding-left:14px;text-indent:-14px}
+  .st .q{font-weight:700}
+  a{color:#fff}
+  .hint{max-width:640px}
+</style>
+<style id="controls-box">
+  button{font:inherit;font-size:14px;color:#fff;background:#000;border:1px solid #fff;padding:6px 10px;cursor:pointer;
+    touch-action:manipulation}
+  button.on{background:#fff;color:#000}
+  button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="toast"><span id="tt" style="opacity:0"></span></div>
+<div id="hud">
+  <div id="era">reading the ground</div>
+  <div id="stats"></div>
+  <div id="btns">
+    <button id="bLedger">ledger</button>
+    <button id="bGround">new ground</button>
+    <button id="bSound">sound</button>
+  </div>
+</div>
+
+<div class="panel" id="pLedger">
+  <div class="row"><button id="xLedger">back to the mine</button></div>
+  <h2 id="lHead">ledger</h2>
+  <div id="lBody"></div>
+</div>
+
+<div class="panel" id="pGround">
+  <div class="row"><button id="xGround">back to the mine</button></div>
+  <h2>new ground</h2>
+  <p class="hint">Any English. Each word becomes a column of the surface; its history is buried below it, read from Wiktionary. Up to 40 words.</p>
+  <div class="row" id="presets"></div>
+  <textarea id="ta" spellcheck="false" aria-label="text to dig"></textarea>
+  <div class="row"><button id="bDig">dig this</button></div>
+  <p>Controls: hold toward a block to dig it (touch, mouse, arrows or WASD). Climb in a narrow shaft or on a ladder. Bank what you carry at the surface. Loose rock shakes before it falls.</p>
+  <p><a href="grid.html">The first UNDERWORD</a>: the ground seen from above, struck back through its stages.</p>
+</div>
+
+<script src="ety.js"></script>
+<script>
+const SEAMS = [
+["earth",[
+  ["earth","English","now","the planet; the soil under everything"],
+  ["erthe","Middle English","c.1300","ground, dirt, the world"],
+  ["eorþe","Old English","c.900","the ground, dry land, country"],
+  ["*erþō","Proto-Germanic","c.500 BCE","earth, soil"],
+  ["*er-","Proto-Indo-European","c.4000 BCE","earth, ground"]]],
+["word",[
+  ["word","English","now","a unit of language"],
+  ["word","Middle English","c.1200","speech, utterance, a saying"],
+  ["word","Old English","c.900","speech, talk, promise, news"],
+  ["*wurdą","Proto-Germanic","c.500 BCE","word"],
+  ["*wer-","Proto-Indo-European","c.4000 BCE","to speak"]]],
+["dig",[
+  ["dig","English","now","to break and turn ground"],
+  ["diggen","Middle English","c.1300","to make a ditch"],
+  ["diguer","Old French","c.1200","to dig a dyke (perhaps)"],
+  ["·origin obscure·","unknown","—","the word for digging has no floor"]]],
+["grave",[
+  ["grave","English","now","a dug place for the dead"],
+  ["grave","Middle English","c.1300","burial pit"],
+  ["græf","Old English","c.900","ditch, cave, trench, grave"],
+  ["*grabą","Proto-Germanic","c.500 BCE","a digging, a hollow"],
+  ["*ghrebh-","Proto-Indo-European","c.4000 BCE","to dig, scratch, scrape"]]],
+["stone",[
+  ["stone","English","now","hard mineral matter"],
+  ["ston","Middle English","c.1200","rock, gem, testicle"],
+  ["stān","Old English","c.900","common rock, precious gem"],
+  ["*stainaz","Proto-Germanic","c.500 BCE","stone"],
+  ["*stei-","Proto-Indo-European","c.4000 BCE","to stiffen, thicken"]]],
+["deep",[
+  ["deep","English","now","far down"],
+  ["dep","Middle English","c.1300","profound, far below"],
+  ["dēop","Old English","c.900","deep, awful, mysterious, sombre"],
+  ["*deupaz","Proto-Germanic","c.500 BCE","deep"],
+  ["*dheub-","Proto-Indo-European","c.4000 BCE","deep, hollow"]]],
+["ground",[
+  ["ground","English","now","the surface of the earth"],
+  ["grund","Middle English","c.1200","bottom, foundation"],
+  ["grund","Old English","c.900","bottom, abyss, sea floor"],
+  ["*grunduz","Proto-Germanic","c.500 BCE","deep place, foundation"],
+  ["·no cognates·","unknown","—","found nowhere outside Germanic"]]],
+["text",[
+  ["text","English","now","written words"],
+  ["texte","Middle English","c.1300","wording of a written work"],
+  ["textus","Latin","c.100","the weave, the tissue of a work"],
+  ["texere","Latin","c.200 BCE","to weave, to braid"],
+  ["*teks-","Proto-Indo-European","c.4000 BCE","to weave, to fabricate"]]],
+["write",[
+  ["write","English","now","to set down in letters"],
+  ["writen","Middle English","c.1200","to inscribe, compose"],
+  ["wrītan","Old English","c.900","to score, outline, draw a figure"],
+  ["*wrītaną","Proto-Germanic","c.500 BCE","to tear, to scratch"],
+  ["*wer-","Proto-Indo-European","c.4000 BCE","to scratch, to tear"]]],
+["read",[
+  ["read","English","now","to take meaning from marks"],
+  ["reden","Middle English","c.1200","to interpret, to explain"],
+  ["rǣdan","Old English","c.900","to advise, to guess, to rule"],
+  ["*rēdaną","Proto-Germanic","c.500 BCE","to counsel, to deliberate"],
+  ["*re-","Proto-Indo-European","c.4000 BCE","to reason, to count"]]],
+["book",[
+  ["book","English","now","bound pages"],
+  ["bok","Middle English","c.1200","written work, charter"],
+  ["bōc","Old English","c.900","writing, document, register"],
+  ["*bōks","Proto-Germanic","c.500 BCE","beech, beech tablet"],
+  ["*bhāgo-","Proto-Indo-European","c.4000 BCE","beech tree (disputed)"]]],
+["name",[
+  ["name","English","now","what a thing is called"],
+  ["name","Middle English","c.1200","reputation, appellation"],
+  ["nama","Old English","c.900","name, fame"],
+  ["*namô","Proto-Germanic","c.500 BCE","name"],
+  ["*h₁nómn̥","Proto-Indo-European","c.4000 BCE","name"]]],
+["tongue",[
+  ["tongue","English","now","the organ; a language"],
+  ["tunge","Middle English","c.1200","tongue, speech, people"],
+  ["tunge","Old English","c.900","organ of speech, a language"],
+  ["*tungǭ","Proto-Germanic","c.500 BCE","tongue"],
+  ["*dn̥ǵʰwéh₂s","Proto-Indo-European","c.4000 BCE","tongue"]]],
+["dream",[
+  ["dream","English","now","visions in sleep"],
+  ["dreem","Middle English","c.1250","sleeping vision"],
+  ["drēam","Old English","c.900","joy, music, noisy merriment"],
+  ["*draumaz","Proto-Germanic","c.500 BCE","deception, phantom"],
+  ["*dhreugh-","Proto-Indo-European","c.4000 BCE","to deceive"]]],
+["ghost",[
+  ["ghost","English","now","the spirit of the dead"],
+  ["gost","Middle English","c.1200","soul, breath, spirit"],
+  ["gāst","Old English","c.900","breath, good or bad spirit"],
+  ["*gaistaz","Proto-Germanic","c.500 BCE","terrifying spirit"],
+  ["*gheis-","Proto-Indo-European","c.4000 BCE","to be shaken with fear"]]],
+["noise",[
+  ["noise","English","now","unwanted sound"],
+  ["noise","Middle English","c.1225","loud outcry, uproar, quarrel"],
+  ["noise","Old French","c.1100","din, brawl, dispute"],
+  ["nausea","Latin","c.100","seasickness, disgust"],
+  ["naus","Greek","c.700 BCE","ship"],
+  ["*neh₂u-","Proto-Indo-European","c.4000 BCE","boat"]]],
+["history",[
+  ["history","English","now","the record of the past"],
+  ["historie","Middle English","c.1390","story, chronicle, account"],
+  ["historia","Latin","c.100","narrative of past events"],
+  ["historía","Greek","c.500 BCE","inquiry, knowing by asking"],
+  ["*weid-","Proto-Indo-European","c.4000 BCE","to see, to know"]]],
+["memory",[
+  ["memory","English","now","what is retained"],
+  ["memorie","Middle English","c.1300","recollection, remembrance"],
+  ["memoria","Latin","c.100","mindfulness, a memorial"],
+  ["memor","Latin","c.200 BCE","mindful, remembering"],
+  ["*(s)mer-","Proto-Indo-European","c.4000 BCE","to remember, to care"]]],
+["time",[
+  ["time","English","now","duration, the fourth dimension"],
+  ["time","Middle English","c.1200","a while, a season, an hour"],
+  ["tīma","Old English","c.900","limited span, fixed period"],
+  ["*tīmô","Proto-Germanic","c.500 BCE","a stretch, a portion"],
+  ["*dā-","Proto-Indo-European","c.4000 BCE","to divide"]]],
+["root",[
+  ["root","English","now","the buried part of a plant"],
+  ["rote","Middle English","c.1200","root, source, origin"],
+  ["rót","Old Norse","c.900","root"],
+  ["*wrōts","Proto-Germanic","c.500 BCE","root"],
+  ["*wrād-","Proto-Indo-European","c.4000 BCE","branch, root"]]],
+["layer",[
+  ["layer","English","now","one stratum of a thing"],
+  ["leyer","Middle English","c.1400","one who lays, a course laid"],
+  ["lecgan","Old English","c.900","to place, to put down"],
+  ["*lagjaną","Proto-Germanic","c.500 BCE","to lay"],
+  ["*legh-","Proto-Indo-European","c.4000 BCE","to lie down"]]],
+["stratum",[
+  ["stratum","English","now","a layer of rock or meaning"],
+  ["stratum","Latin","c.100","a covering, something spread"],
+  ["sternere","Latin","c.200 BCE","to spread out, to strew"],
+  ["*stere-","Proto-Indo-European","c.4000 BCE","to spread"]]],
+["fossil",[
+  ["fossil","English","now","remains turned to stone"],
+  ["fossile","French","c.1600","obtained by digging"],
+  ["fossilis","Latin","c.100","dug up"],
+  ["fodere","Latin","c.200 BCE","to dig, to pierce"],
+  ["*bhedh-","Proto-Indo-European","c.4000 BCE","to dig, to pierce"]]],
+["bury",[
+  ["bury","English","now","to put under earth"],
+  ["burien","Middle English","c.1200","to inter, to conceal"],
+  ["byrgan","Old English","c.900","to raise a mound, to hide"],
+  ["*burgijaną","Proto-Germanic","c.500 BCE","to shelter, to keep safe"],
+  ["*bhergh-","Proto-Indo-European","c.4000 BCE","to hide, to protect"]]],
+["hole",[
+  ["hole","English","now","an opening, an absence"],
+  ["hol","Middle English","c.1200","hollow place, cavity"],
+  ["hol","Old English","c.900","cave, den, orifice"],
+  ["*hulaz","Proto-Germanic","c.500 BCE","hollow"],
+  ["*kel-","Proto-Indo-European","c.4000 BCE","to cover, to conceal"]]],
+["sky",[
+  ["sky","English","now","the air overhead"],
+  ["sky","Middle English","c.1220","a cloud"],
+  ["ský","Old Norse","c.900","cloud"],
+  ["*skiwją","Proto-Germanic","c.500 BCE","cloud, cloud cover"],
+  ["*skeu-","Proto-Indo-European","c.4000 BCE","to cover, to conceal"]]],
+["light",[
+  ["light","English","now","what lets you see"],
+  ["light","Middle English","c.1200","brightness, daylight"],
+  ["lēoht","Old English","c.900","radiance, luminary, day"],
+  ["*leuhtą","Proto-Germanic","c.500 BCE","light"],
+  ["*leuk-","Proto-Indo-European","c.4000 BCE","to shine, white"]]],
+["dark",[
+  ["dark","English","now","absence of light"],
+  ["derk","Middle English","c.1200","without light, gloomy"],
+  ["deorc","Old English","c.900","dark, obscure, sad, sinister"],
+  ["*derkaz","Proto-Germanic","c.500 BCE","dark"],
+  ["·uncertain·","unknown","—","the root of darkness is unrecovered"]]],
+["water",[
+  ["water","English","now","the liquid"],
+  ["water","Middle English","c.1200","water, a body of water"],
+  ["wæter","Old English","c.900","water, sea, flood"],
+  ["*watōr","Proto-Germanic","c.500 BCE","water"],
+  ["*wed-","Proto-Indo-European","c.4000 BCE","water, wet"]]],
+["fire",[
+  ["fire","English","now","combustion"],
+  ["fyr","Middle English","c.1200","fire, a burning"],
+  ["fȳr","Old English","c.900","fire, a conflagration"],
+  ["*fūr","Proto-Germanic","c.500 BCE","fire"],
+  ["*péh₂wr̥","Proto-Indo-European","c.4000 BCE","fire (as a thing, not a force)"]]],
+["ash",[
+  ["ash","English","now","what is left after burning"],
+  ["asshe","Middle English","c.1300","ashes, dust of the dead"],
+  ["æsce","Old English","c.900","ashes, cinders"],
+  ["*askǭ","Proto-Germanic","c.500 BCE","ash"],
+  ["*as-","Proto-Indo-European","c.4000 BCE","to burn, to glow"]]],
+["bone",[
+  ["bone","English","now","the hard frame"],
+  ["bon","Middle English","c.1200","bone, the body"],
+  ["bān","Old English","c.900","bone, tusk, the skeleton"],
+  ["*bainą","Proto-Germanic","c.500 BCE","bone"],
+  ["·no cognates·","unknown","—","the word for bone stops at Germanic"]]],
+["hand",[
+  ["hand","English","now","the grasping limb"],
+  ["hond","Middle English","c.1200","hand, side, power"],
+  ["hand","Old English","c.900","hand, side, control, agency"],
+  ["*handuz","Proto-Germanic","c.500 BCE","hand"],
+  ["·origin unknown·","unknown","—","no accepted root beyond Germanic"]]],
+["mouth",[
+  ["mouth","English","now","the opening for speech"],
+  ["mouth","Middle English","c.1200","mouth, an utterance"],
+  ["mūþ","Old English","c.900","mouth, opening, door"],
+  ["*munþaz","Proto-Germanic","c.500 BCE","mouth"],
+  ["*mendh-","Proto-Indo-European","c.4000 BCE","to chew"]]],
+["speak",[
+  ["speak","English","now","to say aloud"],
+  ["speken","Middle English","c.1200","to talk, to declare"],
+  ["sprecan","Old English","c.900","to utter, to make a speech"],
+  ["*sprekaną","Proto-Germanic","c.500 BCE","to speak, to crackle"],
+  ["*spreg-","Proto-Indo-European","c.4000 BCE","to speak, to strew"]]],
+["star",[
+  ["star","English","now","a distant sun"],
+  ["sterre","Middle English","c.1200","star, a fate"],
+  ["steorra","Old English","c.900","star"],
+  ["*sternô","Proto-Germanic","c.500 BCE","star"],
+  ["*h₂stḗr","Proto-Indo-European","c.4000 BCE","star"]]],
+["salt",[
+  ["salt","English","now","sodium chloride"],
+  ["salt","Middle English","c.1200","salt, savour"],
+  ["sealt","Old English","c.900","salt, brine"],
+  ["*saltą","Proto-Germanic","c.500 BCE","salt"],
+  ["*séh₂ls","Proto-Indo-European","c.4000 BCE","salt"]]],
+["gold",[
+  ["gold","English","now","the metal"],
+  ["gold","Middle English","c.1200","gold, wealth"],
+  ["gold","Old English","c.900","gold, gilded metal"],
+  ["*gulþą","Proto-Germanic","c.500 BCE","gold"],
+  ["*ghel-","Proto-Indo-European","c.4000 BCE","to shine, yellow"]]],
+["glass",[
+  ["glass","English","now","the transparent solid"],
+  ["glas","Middle English","c.1200","glass, a mirror"],
+  ["glæs","Old English","c.900","glass, a glass vessel, amber"],
+  ["*glasą","Proto-Germanic","c.500 BCE","glass, amber"],
+  ["*ghel-","Proto-Indo-European","c.4000 BCE","to shine"]]],
+["field",[
+  ["field","English","now","open cleared land"],
+  ["feld","Middle English","c.1200","open country, battleground"],
+  ["feld","Old English","c.900","plain, pasture, open land"],
+  ["*felþuz","Proto-Germanic","c.500 BCE","flat land"],
+  ["*pelh₂-","Proto-Indo-European","c.4000 BCE","flat, to spread"]]],
+["wall",[
+  ["wall","English","now","a vertical barrier"],
+  ["wal","Middle English","c.1200","rampart, defence"],
+  ["weall","Old English","c.900","earthwork, rampart, cliff"],
+  ["vallum","Latin","c.100 BCE","palisade, line of stakes"],
+  ["*walso-","Proto-Indo-European","c.4000 BCE","a post"]]],
+["death",[
+  ["death","English","now","the end of a life"],
+  ["deeth","Middle English","c.1200","dying, the dead state"],
+  ["dēaþ","Old English","c.900","death, dying, cause of death"],
+  ["*dauþuz","Proto-Germanic","c.500 BCE","death"],
+  ["*dheu-","Proto-Indo-European","c.4000 BCE","to die, to pass away"]]],
+["love",[
+  ["love","English","now","the attachment"],
+  ["luve","Middle English","c.1200","affection, desire"],
+  ["lufu","Old English","c.900","love, affection, friendliness"],
+  ["*lubō","Proto-Germanic","c.500 BCE","love"],
+  ["*leubh-","Proto-Indo-European","c.4000 BCE","to care, to desire"]]],
+["shame",[
+  ["shame","English","now","the painful feeling"],
+  ["shame","Middle English","c.1200","disgrace, dishonour"],
+  ["sceamu","Old English","c.900","shame, confusion, disgrace"],
+  ["*skamō","Proto-Germanic","c.500 BCE","shame"],
+  ["*skem-","Proto-Indo-European","c.4000 BCE","to cover oneself"]]],
+["god",[
+  ["god","English","now","the deity"],
+  ["god","Middle English","c.1200","god, the Christian God"],
+  ["god","Old English","c.900","deity, image of a god"],
+  ["*gudą","Proto-Germanic","c.500 BCE","that which is invoked"],
+  ["*ǵʰau-","Proto-Indo-European","c.4000 BCE","to call, to invoke"]]],
+["poem",[
+  ["poem","English","now","a made thing in language"],
+  ["poème","French","c.1540","a poem"],
+  ["poema","Latin","c.100","a poem"],
+  ["poíēma","Greek","c.500 BCE","a thing made, a fabrication"],
+  ["*kwei-","Proto-Indo-European","c.4000 BCE","to pile up, to build"]]],
+["machine",[
+  ["machine","English","now","a device that does work"],
+  ["machine","French","c.1540","a structure, a contrivance"],
+  ["machina","Latin","c.100 BCE","device, trick, engine"],
+  ["makhaná","Greek","c.500 BCE","a means, an expedient"],
+  ["*magh-","Proto-Indo-European","c.4000 BCE","to be able, to have power"]]],
+["robot",[
+  ["robot","English","now","an automaton"],
+  ["robot","Czech","1920","coined for a play about made workers"],
+  ["robota","Czech","c.1500","forced labour, drudgery"],
+  ["*orbъ","Proto-Slavic","c.500","slave, orphan"],
+  ["*h₃erbʰ-","Proto-Indo-European","c.4000 BCE","to change allegiance, status"]]],
+["glitch",[
+  ["glitch","English","now","a brief fault"],
+  ["glitch","American English","1962","a surge of current; space-program slang"],
+  ["glitsh","Yiddish","c.1900","a slip, a slide"],
+  ["·uncertain·","unknown","—","the fault has no confirmed floor"]]],
+["spade",[
+  ["spade","English","now","the digging tool"],
+  ["spade","Middle English","c.1200","a spade"],
+  ["spadu","Old English","c.900","spade, shovel"],
+  ["*spadǭ","Proto-Germanic","c.500 BCE","spade"],
+  ["*spē-","Proto-Indo-European","c.4000 BCE","long flat piece of wood"]]],
+["letter",[
+  ["letter","English","now","a written character"],
+  ["lettre","Middle English","c.1200","alphabetic sign; a missive"],
+  ["littera","Latin","c.200 BCE","a letter of the alphabet"],
+  ["·uncertain·","unknown","—","perhaps Etruscan, from Greek diphthera, hide"]]],
+["night",[
+  ["night","English","now","the dark half"],
+  ["night","Middle English","c.1200","night, darkness"],
+  ["niht","Old English","c.900","night, darkness, absence of light"],
+  ["*nahts","Proto-Germanic","c.500 BCE","night"],
+  ["*nókʷts","Proto-Indo-European","c.4000 BCE","night"]]],
+["day",[
+  ["day","English","now","the lit half"],
+  ["day","Middle English","c.1200","daylight, a period of 24 hours"],
+  ["dæg","Old English","c.900","day, lifetime, a fixed date"],
+  ["*dagaz","Proto-Germanic","c.500 BCE","day"],
+  ["*dhegh-","Proto-Indo-European","c.4000 BCE","to burn"]]],
+["dust",[
+  ["dust","English","now","fine dry particles"],
+  ["dust","Middle English","c.1200","dust, powder, the grave"],
+  ["dūst","Old English","c.900","dust, ash"],
+  ["*dunstaz","Proto-Germanic","c.500 BCE","vapour, exhalation"],
+  ["*dheu-","Proto-Indo-European","c.4000 BCE","dust, smoke, vapour"]]]
+];
+
+
+/* ---------- strata ---------- */
+const BANDS = [
+  {name:'modern',        span:'1650 to now',         from:1650,  col:'#e6e6e6'},
+  {name:'early modern',  span:'1400 to 1650',        from:1400,  col:'#9fe8cf'},
+  {name:'middle',        span:'1100 to 1400',        from:1100,  col:'#86cbff'},
+  {name:'old',           span:'600 to 1100',         from:600,   col:'#c0a8ff'},
+  {name:'late antique',  span:'0 to 600',            from:0,     col:'#ff9ccf'},
+  {name:'classical',     span:'1500 BCE to 0',       from:-1500, col:'#ff8a6b'},
+  {name:'reconstructed', span:'before 1500 BCE',     from:-1e9,  col:'#e9ff70'},
+];
+const SKY = 3, BAND_H = 7, ROWS = SKY + BANDS.length * BAND_H + 2;
+const bandTop = b => SKY + b * BAND_H;
+const FILL = ['etaoinshrdlucmwfgyp','etaoinshrdlucmfgwy','eanrtoislhdwgmy','eaþnrsdlgwomcæð','eaiunrstlmcvp','aeiouosntrlskmph','eaorwkdhsnmtlgbp'];
+const yearOf = d => { if (!d || d === '—') return null; if (d === 'now') return 2026;
+  const m = d.match(/(-?\d+)\s*(BCE|BC)?/); if (!m) return null; return m[2] ? -(+m[1]) : +m[1]; };
+const bandOf = y => { for (let b = 0; b < BANDS.length; b++) if (y >= BANDS[b].from) return b; return BANDS.length - 1; };
+
+/* ---------- seeded randomness, so the same text always makes the same mine ---------- */
+function hash(s){ let h = 2166136261; for (const c of s){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const BUILT = new Map(SEAMS);
+const tokens = t => (t.match(/[A-Za-zÀ-ɏ]+(?:['’-][A-Za-zÀ-ɏ]+)*/g) || []).slice(0, 40);
+
+/* ---------- world ---------- */
+// cell types
+const EMPTY = 0, DIRT = 1, WORD = 2, ORE = 3, BED = 4;
+let W = 0, T, CH, BD, VN, LOOSE, LAD, SEEN, SHAKE;
+let veins = [], words = [], text = '', worldKey = '', found = new Set();
+const idx = (x, y) => y * W + x;
+const inb = (x, y) => x >= 0 && x < W && y >= 0 && y < ROWS;
+const solid = (x, y) => !inb(x, y) ? true : T[idx(x, y)] !== EMPTY;
+
+function letters(form){
+  return (form.normalize('NFC').match(/\P{M}\p{M}*/gu) || []).filter(c => !/^[\s*\-·()\[\]?.,'’]/.test(c)).slice(0, 12);
+}
+
+function generate(chains){
+  const R = rng(hash(text));
+  const surf = tokens(text);
+  const margin = 5;
+  let x = margin; const placed = [];
+  for (const w of surf){ placed.push({w, lw: w.toLowerCase().replace(/’/g, "'"), x0: x, x1: x + w.length}); x += w.length + 1; }
+  W = Math.max(x - 1 + margin, 24);
+  const N = W * ROWS;
+  T = new Uint8Array(N); CH = new Array(N).fill(''); BD = new Int8Array(N); VN = new Int32Array(N).fill(-1);
+  LOOSE = new Uint8Array(N); LAD = new Uint8Array(N); SEEN = new Uint8Array(N); SHAKE = new Float32Array(N);
+
+  // strata of dirt; each stratum's dirt is made of that era's letters
+  const pool = BANDS.map((_, b) => FILL[b]);
+  const extra = BANDS.map(() => '');
+  for (const [, ch] of chains) for (const s of ch.slice(1)){ const y = yearOf(s[2]); if (y == null) continue;
+    extra[bandOf(y)] += letters(s[0]).join('').toLowerCase(); }
+  for (let y = SKY; y < ROWS; y++){
+    const b = Math.min(BANDS.length - 1, Math.floor((y - SKY) / BAND_H));
+    const pl = (pool[b] + extra[b].repeat(2)) || pool[b];
+    for (let xx = 0; xx < W; xx++){
+      const i = idx(xx, y);
+      if (y >= ROWS - 2){ T[i] = BED; BD[i] = b; continue; }
+      T[i] = DIRT; BD[i] = b; CH[i] = pl[Math.floor(R() * pl.length)];
+      LOOSE[i] = R() < [0.14, 0.09, 0.05, 0.035, 0.025, 0.02, 0.015][b] ? 1 : 0;
+    }
+  }
+  // the surface: the text itself, in the top row of the modern stratum
+  for (let xx = 0; xx < W; xx++){ const i = idx(xx, SKY); T[i] = EMPTY; LOOSE[i] = 0; }
+  for (const p of placed) for (let k = 0; k < p.w.length; k++){ const i = idx(p.x0 + k, SKY); T[i] = WORD; CH[i] = p.w[k]; BD[i] = 0; }
+  // the gaps between words are gaps in the ground: shallow pits
+  for (let xx = 0; xx < W; xx++) if (T[idx(xx, SKY)] === EMPTY){
+    const d = 1 + Math.floor(R() * 3); for (let y = SKY + 1; y <= SKY + d; y++) T[idx(xx, y)] = EMPTY; }
+  // caves: short random walks of hollow
+  const caves = Math.floor(W * BANDS.length * 0.11);
+  for (let c = 0; c < caves; c++){
+    let cx = Math.floor(R() * W), cy = SKY + 2 + Math.floor(R() * (BANDS.length * BAND_H - 3));
+    const len = 2 + Math.floor(R() * 6);
+    for (let k = 0; k < len; k++){ if (inb(cx, cy) && cy < ROWS - 2 && cy > SKY + 1) T[idx(cx, cy)] = EMPTY;
+      if (R() < .65) cx += R() < .5 ? -1 : 1; else cy += R() < .5 ? -1 : 1; }
+  }
+
+  // veins
+  veins = []; const byKey = new Map(); words = [];
+  const seenWord = new Map();
+  for (const p of placed){
+    if (seenWord.has(p.lw)) { seenWord.get(p.lw).at.push(p); continue; }
+    const entry = {w: p.lw, at: [p], stages: []};
+    seenWord.set(p.lw, entry); words.push(entry);
+    const ch = chains.get(p.lw) || [];
+    let prevB = 0, prevY = null;
+    for (const s of ch.slice(1)){
+      if (s[1] === 'unknown' || /^·/.test(s[0])) continue;
+      const L = letters(s[0]); if (!L.length) continue;
+      let y = yearOf(s[2]); let b;
+      if (y == null) b = Math.min(BANDS.length - 1, prevB + 1); else b = bandOf(y);
+      if (b < prevB) b = prevB;
+      const key = s[1] + '|' + s[0];
+      let v = byKey.get(key);
+      if (!v){ v = {id: veins.length, key, form: s[0], lang: s[1], date: s[2], sense: s[3] || '', band: b,
+        L, cells: [], dug: 0, banked: 0, words: new Set(), cx: []}; byKey.set(key, v); veins.push(v); }
+      v.words.add(p.lw); v.cx.push((p.x0 + p.x1) / 2);
+      entry.stages.push(v.id);
+      prevB = b; prevY = y;
+    }
+  }
+  // place each vein in its stratum, under the middle of the words it belongs to
+  const occ = new Uint8Array(N);
+  const order = veins.slice().sort((a, b) => b.words.size - a.words.size || a.band - b.band);
+  const stackInBand = new Map();
+  for (const v of order){
+    const cx = v.cx.reduce((a, b) => a + b, 0) / v.cx.length;
+    const n = v.L.length;
+    const sk = [...v.words][0] + '|' + v.band;
+    const k = stackInBand.get(sk) || 0; stackInBand.set(sk, k + 1);
+    let done = false;
+    const top = bandTop(v.band) + 1, rowsIn = BAND_H - 2;
+    for (let tr = 0; tr < rowsIn * 9 && !done; tr++){
+      const ry = top + ((k * 2 + 1 + tr) % rowsIn);
+      const off = [0, 1, -1, 2, -2, 3, -3, 5, -5][Math.floor(tr / rowsIn)];
+      let x0 = Math.round(cx - n / 2) + off;
+      x0 = Math.max(1, Math.min(W - 1 - n, x0));
+      let ok = true;
+      for (let j = -1; j <= n && ok; j++) if (!inb(x0 + j, ry) || occ[idx(x0 + j, ry)]) ok = false;
+      if (!ok) continue;
+      for (let j = 0; j < n; j++){ const i = idx(x0 + j, ry); T[i] = ORE; CH[i] = v.L[j]; VN[i] = v.id; LOOSE[i] = 0; occ[i] = 1;
+        v.cells.push([x0 + j, ry]); }
+      done = true;
+    }
+  }
+  veins = veins.filter(v => v.cells.length);
+  // nothing loose may sit straight on an ore cell's top before play; settle the start
+  for (let y = ROWS - 3; y > SKY; y--) for (let xx = 0; xx < W; xx++){ const i = idx(xx, y);
+    if (LOOSE[i] && !solid(xx, y + 1)) LOOSE[i] = 0; }
+  try { found = new Set(JSON.parse(localStorage.getItem('underword.mine.' + worldKey) || '[]')); } catch(e){ found = new Set(); }
+  for (const v of veins) if (found.has(v.key)) v.banked = v.cells.length;
+}
+
+/* ---------- miner ---------- */
+const M = {x: 6, y: SKY - 1, fx: 6, fy: SKY - 1, mv: null, face: 1, dig: 0, digAt: null, fall: 0, oil: 100, cargo: [], strike: 0};
+const CARGO = 30;
+
+function resetMiner(){
+  const first = veins.find(v => v.words.size > 1) || veins[0];
+  const sx = first ? first.cells[0][0] + 1 : 6;
+  Object.assign(M, {x: sx, y: SKY - 1, fx: sx, fy: SKY - 1, mv: null, fall: 0, oil: 100, cargo: [], dig: 0, digAt: null});
+  autopilot = first ? {x: sx, to: first.cells[0][1] - 1} : null;
+}
+const onLadder = (x, y) => LAD[idx(x, y)] === 1;
+const braced = (x, y) => solid(x - 1, y) && solid(x + 1, y);
+const supported = (x, y) => solid(x, y + 1) || onLadder(x, y) || (inb(x, y + 1) && onLadder(x, y + 1)) || braced(x, y);
+const hardness = (x, y) => { const i = idx(x, y); const b = BD[i];
+  return (T[i] === WORD ? 140 : 170 + b * 70) * (T[i] === ORE ? 1.25 : 1); };
+
+function startMove(tx, ty, dur){ M.mv = {x0: M.x, y0: M.y, x1: tx, y1: ty, t: 0, d: dur}; }
+
+/* ---------- input ---------- */
+const keys = new Set(); let ptr = null, autopilot = null, started = false;
+const KMAP = {ArrowLeft:'L', a:'L', A:'L', ArrowRight:'R', d:'R', D:'R', ArrowUp:'U', w:'U', W:'U', ArrowDown:'D', s:'D', S:'D'};
+addEventListener('keydown', e => { if (panelOpen()) return; const k = KMAP[e.key]; if (k){ keys.add(k); e.preventDefault(); userActed(); } });
+addEventListener('keyup', e => { const k = KMAP[e.key]; if (k) keys.delete(k); });
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+cv.addEventListener('pointerdown', e => { ptr = {x: e.clientX, y: e.clientY}; cv.setPointerCapture(e.pointerId); userActed(); });
+cv.addEventListener('pointermove', e => { if (ptr){ ptr.x = e.clientX; ptr.y = e.clientY; } });
+const up = () => { ptr = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+function userActed(){ autopilot = null; started = true; audioOn(); }
+function wantDir(){
+  if (autopilot){ if (M.y < autopilot.to) return 'D'; autopilot = null; return null; }
+  if (keys.size) return [...keys].pop();
+  if (!ptr) return null;
+  const sx = (M.fx + .5) * CS - camX, sy = (M.fy + .5) * CS - camY;
+  const dx = ptr.x - sx, dy = ptr.y - sy;
+  if (Math.abs(dx) < CS * .5 && Math.abs(dy) < CS * .5) return null;
+  return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : (dy < 0 ? 'U' : 'D');
+}
+
+/* ---------- sound ---------- */
+let AC = null, soundOn = true, noiseBuf = null;
+function audioOn(){
+  if (AC || !soundOn) { if (AC && AC.state === 'suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)();
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * .25, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  } catch(e){ AC = null; }
+}
+function tap(band, hard){
+  if (!AC || !soundOn) return;
+  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 2600 / (1 + band * .55) * (hard ? 1 : .7); f.Q.value = 3;
+  gn.gain.setValueAtTime(hard ? .5 : .25, t); gn.gain.exponentialRampToValueAtTime(.001, t + (hard ? .18 : .08));
+  s.connect(f).connect(gn).connect(AC.destination); s.start(t); s.stop(t + .25);
+}
+function chime(band, shared){
+  if (!AC || !soundOn) return;
+  // just ratios on a base that sinks with the stratum
+  const base = 330 / Math.pow(1.17, band), rs = shared ? [1, 7/6, 3/2, 7/4] : [1, 11/9, 3/2];
+  rs.forEach((r, k) => { const t = AC.currentTime + k * .11, o = AC.createOscillator(), gn = AC.createGain();
+    o.type = 'triangle'; o.frequency.value = base * r; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.12, t + .01);
+    gn.gain.exponentialRampToValueAtTime(.001, t + 1.1); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + 1.2); });
+}
+function thump(){
+  if (!AC || !soundOn) return;
+  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 220; gn.gain.setValueAtTime(1.2, t); gn.gain.exponentialRampToValueAtTime(.001, t + .25);
+  s.connect(f).connect(gn).connect(AC.destination); s.start(t);
+}
+
+/* ---------- messages ---------- */
+const tt = document.getElementById('tt'); let ttTimer = 0;
+function say(html, ms = 3200){ tt.innerHTML = html; tt.style.opacity = 1; clearTimeout(ttTimer); ttTimer = setTimeout(() => tt.style.opacity = 0, ms); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- play ---------- */
+function collect(x, y){
+  const i = idx(x, y), t = T[i];
+  if (t === ORE){
+    const v = veins[VN[i]];
+    M.cargo.push({v: v.id, x, y, ch: CH[i]}); v.dug++;
+    if (v.dug === v.cells.length && v.banked < v.cells.length && !found.has(v.key)){
+      const sh = v.words.size > 1 ? ' · shared by ' + esc([...v.words].join(', ')) : '';
+      say(`<b>${esc(v.form)}</b> · ${esc(v.lang)} ${esc(v.date)}${v.sense ? ' · ' + esc(v.sense) : ''}${sh}<br>whole. carry it up to bank it.`, 6000);
+      chime(v.band, v.words.size > 1);
+    } else tap(BD[i], true);
+  } else tap(BD[i], true);
+  T[i] = EMPTY; LOOSE[i] = 0; CH[i] = '';
+}
+function bank(){
+  if (!M.cargo.length) return;
+  const got = [];
+  for (const c of M.cargo){ const v = veins[c.v]; v.banked++;
+    if (v.banked >= v.cells.length && !found.has(v.key)){ found.add(v.key); got.push(v); } }
+  M.cargo = [];
+  try { localStorage.setItem('underword.mine.' + worldKey, JSON.stringify([...found])); } catch(e){}
+  if (got.length){ say('banked: ' + got.map(v => `<b>${esc(v.form)}</b> (${esc(v.lang)})`).join(', '), 5000); chime(0, got.length > 1); }
+  else say('banked. no seam is whole yet; the letters wait in the ledger.');
+}
+function lose(why){
+  // what you carried sinks back into its seams
+  let back = 0;
+  for (const c of M.cargo){ const v = veins[c.v]; let put = false;
+    for (let r = 0; r <= 3 && !put; r++) for (let oy = -r; oy <= r && !put; oy++) for (let ox = -r; ox <= r && !put; ox++){
+      const x = c.x + ox, y = c.y + oy; if (!inb(x, y) || y <= SKY || y >= ROWS - 2) continue;
+      if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue;
+      const i = idx(x, y); if (T[i] !== EMPTY || (x === M.x && y === M.y)) continue;
+      T[i] = ORE; CH[i] = c.ch; VN[i] = c.v; LAD[i] = 0; LOOSE[i] = 0; v.dug--; back++; put = true; }
+    if (!put) v.banked++; }
+  M.cargo = [];
+  say(why + (back ? `<br>${back} letter${back > 1 ? 's' : ''} sank back into ${back > 1 ? 'their seams' : 'its seam'}.` : ''), 4500);
+}
+function haulUp(why){
+  lose(why);
+  const sx = M.x; M.x = M.fx = sx; M.y = M.fy = SKY - 1; M.mv = null; M.oil = 100; M.fall = 0;
+}
+
+let physT = 0;
+function physics(dt){
+  physT += dt; if (physT < 75) return; physT = 0;
+  for (let y = ROWS - 3; y > SKY; y--) for (let x = 0; x < W; x++){
+    const i = idx(x, y); if (!LOOSE[i] || T[i] === EMPTY) continue;
+    const below = idx(x, y + 1);
+    if (T[below] !== EMPTY){ SHAKE[i] = 0; continue; }
+    if (SHAKE[i] < 1){ SHAKE[i] += .08; continue; }      // it shakes before it goes
+    const mx = M.mv ? M.mv.x1 : M.x, my = M.mv ? M.mv.y1 : M.y;
+    if (x === mx && y + 1 === my){
+      T[i] = EMPTY; LOOSE[i] = 0; SHAKE[i] = 0; thump();
+      M.oil = Math.max(0, M.oil - 18);
+      lose('cave-in. a loose ' + esc(CH[i] || 'stone') + ' came down on you.');
+      continue;
+    }
+    T[below] = T[i]; CH[below] = CH[i]; BD[below] = BD[i]; LOOSE[below] = 1; SHAKE[below] = 1; LAD[below] = 0;
+    T[i] = EMPTY; CH[i] = ''; LOOSE[i] = 0; SHAKE[i] = 0;
+    if (y + 2 < ROWS && T[idx(x, y + 2)] !== EMPTY){ SHAKE[below] = 0; LOOSE[below] = BD[below] < 2 ? 1 : 0; tap(BD[below], false); }
+  }
+}
+
+function step(dt){
+  physics(dt);
+  if (M.mv){
+    const m = M.mv; m.t += dt; const k = Math.min(1, m.t / m.d);
+    M.fx = m.x0 + (m.x1 - m.x0) * k; M.fy = m.y0 + (m.y1 - m.y0) * k;
+    if (k < 1) return;
+    M.x = m.x1; M.y = m.y1; M.mv = null;
+  }
+  M.fx = M.x; M.fy = M.y;
+  if (M.y < SKY){ if (M.cargo.length) bank(); M.oil = 100; }
+  if (M.oil <= 0){ haulUp('your lamp went out. the crew hauled you up.'); return; }
+  // gravity
+  if (!supported(M.x, M.y)){ M.fall++; startMove(M.x, M.y + 1, M.fall > 1 ? 60 : 90); return; }
+  if (M.fall){
+    if (M.fall > 3){ M.oil = Math.max(0, M.oil - (M.fall - 3) * 6); say(`a fall of ${M.fall}. it shook the lamp.`); thump(); }
+    M.fall = 0;
+  }
+  const d = wantDir();
+  M.swing = false;
+  if (!d) return;
+  let tx = M.x, ty = M.y;
+  if (d === 'L'){ tx--; M.face = -1; } else if (d === 'R'){ tx++; M.face = 1; } else if (d === 'U') ty--; else ty++;
+  if (!inb(tx, ty)) return;
+  const canClimb = onLadder(M.x, M.y) || braced(M.x, M.y);
+  if (!solid(tx, ty)){
+    M.dig = 0; M.digAt = null;
+    if (d === 'U' && !canClimb) { if (!M._nc || performance.now() - M._nc > 2500){ say('nothing to climb on. dig a narrow shaft, or a ladder will hold you.'); M._nc = performance.now(); } return; }
+    M.oil -= .04;
+    startMove(tx, ty, d === 'U' || d === 'D' ? 150 : 115);
+    return;
+  }
+  const i = idx(tx, ty);
+  if (T[i] === BED){ say('bedrock. no record below this.'); return; }
+  if (d === 'U' && !canClimb) return;
+  if (T[i] === ORE && M.cargo.length >= CARGO){ say(`your sack is full (${CARGO} letters). climb to the surface to bank.`); return; }
+  if (!M.digAt || M.digAt[0] !== tx || M.digAt[1] !== ty){ M.digAt = [tx, ty]; M.dig = 0; M.strike = 0; }
+  M.dig += dt; M.swing = true;
+  const h = hardness(tx, ty);
+  const s = Math.floor(M.dig / (h / 3)); if (s > M.strike && M.dig < h){ M.strike = s; tap(BD[i], false); }
+  if (M.dig >= h){
+    M.oil -= .5 + BD[i] * .22;
+    collect(tx, ty); M.dig = 0; M.digAt = null;
+    if (d === 'D'){ LAD[idx(M.x, M.y)] = M.y >= SKY ? 1 : 0; LAD[i] = 1; }
+    startMove(tx, ty, d === 'D' || d === 'U' ? 140 : 120);
+  }
+}
+
+/* ---------- drawing ---------- */
+let CS = 28, VW = 0, VH = 0, DPR = 1, camX = 0, camY = 0, HUDH = 96;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){
+  DPR = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  cv.width = VW * DPR; cv.height = VH * DPR; cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  CS = Math.max(24, Math.min(46, Math.floor(Math.min(VW / 14, VH / 20))));
+  HUDH = document.getElementById('hud').offsetHeight;
+}
+addEventListener('resize', size);
+
+const SPR = [
+  '..HHHH..','.HHHHHHL','..FFFF..','..F.FF..','...FF...','.BBBBBB.','B.BBBB.B','..BBBB..','..B..B..','.BB..BB.'];
+function drawMiner(px, py){
+  const p = Math.max(2, Math.floor(CS / 11)), w = 8 * p, h = 10 * p;
+  const ox = Math.round(px + (CS - w) / 2), oy = Math.round(py + CS - h);
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 8; c++){
+    const ch = SPR[r][M.face > 0 ? c : 7 - c]; if (ch === '.') continue;
+    g.fillStyle = ch === 'L' ? '#e9ff70' : '#fff';
+    g.fillRect(ox + c * p, oy + r * p, p, p);
+  }
+  if (M.digAt && M.swing){
+    // the pick: swings toward the block being dug
+    const sw = Math.sin(M.dig / 60) * .5 + .5;
+    const hx = px + CS / 2 + (M.digAt[0] - M.x) * CS * (.35 + .2 * sw), hy = py + CS / 2 + (M.digAt[1] - M.y) * CS * (.35 + .2 * sw);
+    g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, p);
+    g.beginPath(); g.moveTo(px + CS / 2, py + CS * .6); g.lineTo(hx, hy); g.stroke();
+  }
+}
+
+function frame(){
+  const cx = (M.fx + .5) * CS - VW / 2, cy = (M.fy + .5) * CS - (VH - HUDH) * .42;
+  const tx = W * CS <= VW ? (W * CS - VW) / 2 : Math.max(0, Math.min(W * CS - VW, cx)), ty = Math.max(-CS, Math.min(ROWS * CS - (VH - HUDH), cy));
+  if (RM){ camX = tx; camY = ty; } else { camX += (tx - camX) * .2; camY += (ty - camY) * .2; }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH);
+  const x0 = Math.max(0, Math.floor(camX / CS)), x1 = Math.min(W - 1, Math.ceil((camX + VW) / CS));
+  const y0 = Math.max(0, Math.floor(camY / CS)), y1 = Math.min(ROWS - 1, Math.ceil((camY + VH) / CS));
+  const lamp = 1.6 + 4.6 * Math.max(0, M.oil) / 100;
+  g.font = `700 ${Math.floor(CS * .66)}px 'Courier Prime','Courier New',monospace`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
+    const i = idx(x, y), t = T[i];
+    const dx = x - M.fx, dy = y - M.fy, lit = y <= SKY || dx * dx + dy * dy <= lamp * lamp;
+    if (lit) SEEN[i] = 1;
+    if (!lit && !SEEN[i]) continue;
+    let px = Math.round(x * CS - camX), py = Math.round(y * CS - camY);
+    if (SHAKE[i] > 0 && SHAKE[i] < 1 && lit) px += (Math.random() - .5) * CS * .12;
+    if (t === DIRT){
+      g.fillStyle = BANDS[BD[i]].col; g.globalAlpha = lit ? 1 : .3; g.fillRect(px, py, CS, CS); g.globalAlpha = 1;
+      if (lit){ g.fillStyle = '#000';
+        if (LOOSE[i]){ g.save(); g.translate(px + CS / 2, py + CS / 2 + 1); g.rotate(.32); g.fillText(CH[i], 0, 0); g.restore(); } // loose: the letter sits askew
+        else g.fillText(CH[i], px + CS / 2, py + CS / 2 + 1); }
+    } else if (t === WORD){
+      g.fillStyle = '#fff'; g.fillRect(px, py, CS, CS);
+      g.fillStyle = '#000'; g.fillText(CH[i], px + CS / 2, py + CS / 2 + 1);
+    } else if (t === ORE){
+      const v = veins[VN[i]];
+      g.fillStyle = '#fff'; g.fillText(CH[i], px + CS / 2, py + CS / 2 + 1);
+      if (v.words.size > 1){ g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(px + 2, py + 2, CS - 4, CS - 4); }
+      if (found.has(v.key)){ g.fillRect(px + 4, py + CS - 5, CS - 8, 2); }
+    } else if (t === BED){
+      g.fillStyle = '#333'; g.fillRect(px, py, CS, CS);
+    } else if (LAD[i] && lit){
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath();
+      g.moveTo(px + CS * .28, py); g.lineTo(px + CS * .28, py + CS); g.moveTo(px + CS * .72, py); g.lineTo(px + CS * .72, py + CS);
+      for (let r = 1; r < 3; r++){ g.moveTo(px + CS * .28, py + CS * r / 3); g.lineTo(px + CS * .72, py + CS * r / 3); }
+      g.stroke();
+    }
+    if (M.digAt && M.digAt[0] === x && M.digAt[1] === y){
+      // cracks: how far the block has given
+      const k = Math.min(1, M.dig / hardness(x, y));
+      g.strokeStyle = t === DIRT || t === WORD ? '#000' : '#fff'; g.lineWidth = 2; g.beginPath();
+      const n = 1 + Math.floor(k * 5);
+      for (let c = 0; c < n; c++){ const a = c * 2.3 + (x * 7 + y) % 3;
+        g.moveTo(px + CS / 2, py + CS / 2); g.lineTo(px + CS / 2 + Math.cos(a) * CS * .5 * k, py + CS / 2 + Math.sin(a) * CS * .5 * k); }
+      g.stroke();
+    }
+  }
+  // bedrock line
+  const by = (ROWS - 2) * CS - camY;
+  if (by < VH){ g.fillStyle = '#fff'; g.font = `700 ${Math.max(13, CS * .5)}px 'Courier Prime','Courier New',monospace`;
+    g.fillText('no record below', VW / 2, by + CS); }
+  // the ruler: the date at the top of each stratum
+  g.textAlign = 'right'; g.font = `700 ${Math.max(12, Math.floor(CS * .44))}px 'Courier Prime','Courier New',monospace`;
+  for (let b = 0; b < BANDS.length; b++){
+    const ry = bandTop(b) * CS - camY + (b === 0 ? CS : 0);
+    if (ry < -CS || ry > VH) continue;
+    const lab = b === 0 ? 'now' : BANDS[b].span.replace(/ to .*/, '').replace('before ', 'before ');
+    const wv = g.measureText(lab).width + 10;
+    g.fillStyle = '#000'; g.fillRect(VW - wv - 4, ry + 2, wv, CS * .55);
+    g.fillStyle = '#fff'; g.fillText(lab, VW - 9, ry + 2 + CS * .3);
+  }
+  g.textAlign = 'center';
+  drawMiner(M.fx * CS - camX, M.fy * CS - camY);
+}
+
+/* ---------- HUD ---------- */
+const eraEl = document.getElementById('era'), statsEl = document.getElementById('stats');
+let hudT = 0;
+function hud(){
+  const b = M.y <= SKY ? -1 : Math.min(BANDS.length - 1, Math.floor((M.y - SKY) / BAND_H));
+  if (b < 0) eraEl.textContent = 'at the surface. the text you are standing on is now.';
+  else {
+    const langs = [...new Set(veins.filter(v => v.band === b).map(v => v.lang))].slice(0, 4);
+    eraEl.textContent = `${BANDS[b].name} stratum, ${BANDS[b].span}` + (langs.length ? ' · ' + langs.join(', ') : '');
+  }
+  const tot = veins.length, fd = veins.filter(v => found.has(v.key)).length;
+  const oil = Math.max(0, Math.round(M.oil));
+  statsEl.innerHTML = `lamp <span class="meter"><i style="width:${oil}%"></i></span>${oil} · sack ${M.cargo.length}/${CARGO} · seams banked ${fd} of ${tot}`;
+  HUDH = document.getElementById('hud').offsetHeight;
+}
+
+/* ---------- panels ---------- */
+const pL = document.getElementById('pLedger'), pG = document.getElementById('pGround');
+const panelOpen = () => pL.classList.contains('on') || pG.classList.contains('on');
+document.getElementById('bLedger').onclick = () => { ledger(); pL.classList.add('on'); keys.clear(); ptr = null; };
+document.getElementById('xLedger').onclick = () => pL.classList.remove('on');
+document.getElementById('bGround').onclick = () => { document.getElementById('ta').value = text; pG.classList.add('on'); keys.clear(); ptr = null; };
+document.getElementById('xGround').onclick = () => pG.classList.remove('on');
+const bS = document.getElementById('bSound');
+bS.classList.toggle('on', soundOn);
+bS.onclick = () => { soundOn = !soundOn; bS.classList.toggle('on', soundOn); if (soundOn) audioOn(); };
+document.getElementById('bDig').onclick = () => { const t = document.getElementById('ta').value.trim(); if (tokens(t).length){ pG.classList.remove('on'); load(t); } };
+
+function ledger(){
+  const tot = veins.length, fd = veins.filter(v => found.has(v.key)).length;
+  document.getElementById('lHead').textContent = `ledger: ${fd} of ${tot} seams banked`;
+  let h = '';
+  for (const w of words){
+    h += `<div class="word">${esc(w.w)}</div>`;
+    if (!w.stages.length) h += `<div class="st">no history on record for this word</div>`;
+    for (const id of w.stages){
+      const v = veins.find(z => z.id === id); if (!v) continue;
+      const sh = v.words.size > 1 ? ` · shared with ${esc([...v.words].filter(z => z !== w.w).join(', '))}` : '';
+      if (found.has(v.key)) h += `<div class="st">← <span class="q">${esc(v.form)}</span> · ${esc(v.lang)} ${esc(v.date)}${v.sense ? ' · ' + esc(v.sense) : ''}${sh}</div>`;
+      else h += `<div class="st">← ${'_ '.repeat(v.L.length).trim()} · ${esc(v.lang)}, ${BANDS[v.band].name} stratum${v.dug ? ` · ${v.dug} of ${v.cells.length} dug` : ''}${sh}</div>`;
+    }
+  }
+  document.getElementById('lBody').innerHTML = h;
+}
+
+const PRESETS = [
+  ['elements', 'earth water fire light dark gold glass word name stone'],
+  ['the writer', 'read the book, write the letter, speak the name'],
+  ['the grave', 'dig a hole in the ground, bury the bone, and the ghost will dream'],
+  ['a machine', 'a poem is a machine made of words'],
+];
+const pr = document.getElementById('presets');
+for (const [n, t] of PRESETS){ const b = document.createElement('button'); b.textContent = n;
+  b.onclick = () => { document.getElementById('ta').value = t; }; pr.appendChild(b); }
+
+/* ---------- loading ---------- */
+async function load(t){
+  text = t; worldKey = hash(t.toLowerCase()).toString(36);
+  const ws = [...new Set(tokens(t).map(w => w.toLowerCase().replace(/’/g, "'")))];
+  const chains = new Map();
+  const need = [];
+  for (const w of ws){ if (BUILT.has(w)) chains.set(w, BUILT.get(w)); else { const c = ETY.get(w); if (c) chains.set(w, c); else need.push(w); } }
+  if (need.length){
+    eraEl.textContent = `reading the ground: 0 of ${need.length} words from Wiktionary`;
+    let n = 0;
+    try { await ETY.resolve(need, (w, c) => { chains.set(w, c); n++; eraEl.textContent = `reading the ground: ${n} of ${need.length} words from Wiktionary`; }); }
+    catch(e){ say('Wiktionary could not be reached; words without a built-in history lie on the surface only.'); }
+  }
+  generate(chains);
+  resetMiner();
+  camX = Math.max(0, M.x * CS - VW / 2); camY = -CS;
+  started = false;
+  say('depth is time. hold toward a block to dig.', 4200);
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(50, now - last); last = now;
+  if (T && !panelOpen()) step(dt);
+  if (T) frame();
+  hudT += dt; if (T && hudT > 150){ hudT = 0; hud(); }
+  requestAnimationFrame(loop);
+}
+size();
+(document.fonts ? document.fonts.load("700 20px 'Courier Prime'") : Promise.resolve()).catch(() => {}).then(() => {
+  const q = new URLSearchParams(location.search).get('t');
+  load(q && tokens(q).length ? q : PRESETS[0][1]);
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

@@ -193,6 +193,7 @@
 :is(#search-btn,.source-chip,.span-chip,#genre-toggle){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 :is(#search-btn,.source-chip,.span-chip,#genre-toggle):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
 </style>
+<script src="/shared/sound.js"></script>
 </head>
 <body>
 
@@ -1087,7 +1088,6 @@
      never a server. A preview copy of this page hands to the preview
      copy of ximeremix, so the two can be tried together.
   =============================================================== */
-  var XMX = /-next\//.test(location.pathname) ? "/ximeremix-next/" : "/ximeremix/";
   var clip = { a: NaN, b: NaN, url: null, title: "" };
   function paintClip() {
     var ok = clip.url && clip.a < clip.b, d = el["audio"].duration || 0;
@@ -1124,21 +1124,14 @@
     for (i = 0; i < n; i++) for (c = 0; c < nc; c++) { var x = Math.max(-1, Math.min(1, chs[c][i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
     return new Blob([v], { type: "audio/wav" });
   }
-  function clipDB() {
-    return new Promise(function (ok, no) {
-      var r = indexedDB.open("ximeremix", 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore("clips"); };
-      r.onsuccess = function () { ok(r.result); };
-      r.onerror = function () { no(r.error); };
-    });
-  }
   var PAD = 0;   // ximeremix takes exactly the stretch chosen
   el["clip-go"].addEventListener("click", function () {
     if (!(clip.url && clip.a < clip.b)) return;
-    var win = window.open("about:blank", "_blank");
     var a = clip.a, b = clip.b, name = (clip.title + "-" + Math.floor(a / 60) + "m" + Math.floor(a % 60) + "s").toLowerCase();
     el["clip-go"].disabled = true; el["clip-go"].textContent = "fetching";
-    fetch(clip.url).then(function (r) {
+    /* the shared hand-off (/shared/sound.js) opens XIMEREMIX now, so the tab is
+       not taken for a pop-up, and fills it once the stretch is cut */
+    OCSound.toXimeremix(fetch(clip.url).then(function (r) {
       if (!r.ok) throw new Error("the Archive answered " + r.status);
       return r.arrayBuffer();
     }).then(function (data) {
@@ -1148,23 +1141,8 @@
     }).then(function (buf) {
       var sr = buf.sampleRate, s = Math.floor(Math.max(0, a - PAD) * sr), e = Math.floor(Math.min(buf.duration, b + PAD) * sr), chs = [];
       for (var k = 0; k < buf.numberOfChannels; k++) chs.push(buf.getChannelData(k).slice(s, e));
-      var off = s / sr;
-      return clipDB().then(function (db) {
-        var key = Date.now().toString(36);
-        return new Promise(function (ok, no) {
-          var st = db.transaction("clips", "readwrite").objectStore("clips");
-          st.put({ wav: wav(chs, sr), name: name }, key);
-          var ks = st.getAllKeys();
-          ks.onsuccess = function () { ks.result.sort().slice(0, -12).forEach(function (x) { st.delete(x); }); };
-          st.transaction.oncomplete = function () { ok(key); };
-          st.transaction.onerror = function () { no(st.transaction.error); };
-        });
-      });
-    }).then(function (key) {
-      var url = XMX + "?clip=" + key;
-      if (win) win.location = url; else location.href = url;
-    }).catch(function (err) {
-      if (win) win.close();
+      return wav(chs, sr);
+    }), name).catch(function (err) {
       el["np-error"].textContent = "couldn't clip this recording: " + (err && err.message || err);
     }).then(function () { el["clip-go"].textContent = "ximeremix"; paintClip(); });
   });

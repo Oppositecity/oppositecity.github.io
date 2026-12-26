@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>AUREOLE</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Type or paste a passage and descend: each word sinks to the depth of its first appearance in English, sorted by the language it came from.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src https://en.wiktionary.org">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root{
+    --ink:#ffffff;
+    --bg:#000000;
+    --box:#ffffff;
+    --fs:15px;
+  }
+  body.on-white{ --ink:#000000; --bg:#ffffff; --box:#000000; }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; padding:0; overflow:hidden; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Courier Prime","Courier New",Courier,monospace;
+    font-size:var(--fs);
+    display:flex; flex-direction:column;
+    transition:background .25s linear, color .25s linear;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* ---- input ---- */
+  #inputWrap{ padding:12px 14px 8px; flex:0 0 auto; }
+  #label{ font-size:11px; letter-spacing:.22em; opacity:1; margin:0 0 6px 2px; }
+  #src{
+    display:block; width:100%; resize:none;
+    background:transparent; color:var(--ink);
+    border:1px solid var(--box);
+    font-family:inherit; font-size:15px; line-height:1.45;
+    padding:8px 10px; height:82px; outline:none; overflow-y:auto;
+    caret-color:var(--ink);
+  }
+  #src:focus{ border-width:2px; padding:7px 9px; }
+
+  /* ---- canvas ---- */
+  #stage{ flex:1 1 auto; position:relative; min-height:0; touch-action:pan-y; }
+  canvas{ display:block; width:100%; height:100%; }
+
+  /* ---- readout ---- */
+  #readout{
+    flex:0 0 auto; padding:6px 15px 2px;
+    font-size:11.5px; line-height:1.6; letter-spacing:.06em;
+    min-height:38px;
+  }
+  #readout b{ font-weight:700; }
+
+  /* ---- dock ---- */
+  #dock{ flex:0 0 auto; padding:4px 14px 14px; }
+  .dial{ display:flex; align-items:center; gap:11px; margin-bottom:9px; }
+  .dial span{ font-size:10.5px; letter-spacing:.2em; width:74px; flex:0 0 auto; }
+  .dial i{ font-style:normal; font-size:10.5px; width:34px; text-align:right; flex:0 0 auto; }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    flex:1 1 auto; height:16px; background:transparent; outline:none; margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{ height:1px; background:var(--ink); opacity:.55; }
+  input[type=range]::-moz-range-track{ height:1px; background:var(--ink); opacity:.55; }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:13px; height:13px; margin-top:-6px;
+    background:var(--ink); border:none; border-radius:0; cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px; height:13px; background:var(--ink); border:none; border-radius:0; cursor:pointer;
+  }
+
+  #acts{ display:flex; gap:20px; flex-wrap:wrap; margin-top:11px; }
+  button{
+    background:none; border:none; padding:0; margin:0;
+    color:var(--ink); font-family:inherit; font-size:10.5px;
+    letter-spacing:.2em; cursor:pointer; opacity:1;
+  }
+  button:active{ opacity:.5; }
+  button:focus-visible, #src:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  @media (min-width:760px){
+    :root{ --fs:16px; }
+    #inputWrap{ padding:20px 34px 12px; }
+    #src{ height:92px; font-size:16px; }
+    #readout{ padding:8px 35px 2px; font-size:12.5px; }
+    #dock{ padding:6px 34px 24px; max-width:820px; }
+    .dial span{ width:88px; }
+  }
+  @media (prefers-reduced-motion:reduce){ body{ transition:none; } }
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed.
+   Uses the page's ink so the box follows the white-ground mode. */
+:is(button){color:var(--ink)!important;border:1px solid var(--ink)!important;border-radius:0!important;padding:.55em .8em!important;cursor:pointer}
+:is(button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:var(--ink)!important;color:var(--bg)!important}
+:is(button)::before,:is(button)::after{content:none!important}
+</style>
+</head>
+<body>
+
+<div id="inputWrap">
+  <div id="label">TYPE OR PASTE A PASSAGE</div>
+  <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+</div>
+
+<div id="stage"><canvas id="cv"></canvas></div>
+
+<div id="readout"></div>
+
+<div id="dock">
+  <div class="dial"><span>DESCEND</span><input id="dCollapse" type="range" min="0" max="100" value="0"><i id="vCollapse">0</i></div>
+  <div id="acts">
+    <button id="bInk">INK</button>
+    <button id="bSample">SAMPLE</button>
+    <button id="bClear">CLEAR</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ======================================================================
+   AUREOLE — a contact aureole is the zone of country rock altered by an
+   igneous intrusion. Norman French is the intrusion. English is the rock.
+   Every word is displaced to the depth of its first attestation.
+   ====================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. LEXICON. Bundled, not fetched. Buckets are "source|year".
+      Sources: oe Old English · on Old Norse · fr Norman/Old French
+               la Latin · gk Greek · nl Dutch · ce Celtic · ar Arabic
+               it Italian · es Spanish · sa Indic · he Hebrew · jp Japanese
+               unk origin obscure · new modern coinage
+   --------------------------------------------------------------------- */
+const BUCKETS = {
+
+"oe|900":"the be to of and a in that have it for not on with he as you do at this but his by from we say her she or an will my one all would there what so up out about who which go me when make can like time no just him know into year your good some could see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us man woman child house home water fire earth wind sun moon star stone tree wood field land sea ship road path word name song bird fish dog cat cow sheep swine deer bear wolf horse mouse bread milk salt honey ale beer meat drink eat sleep walk run stand sit lie speak sing hear hold find keep leave send bring set put let live grow break bind bite swim fly ride write read rise fall wake wear win fight love hate hope help believe forget understand learn teach ask tell care play laugh weep smile head hand foot eye ear mouth tooth tongue nose neck arm back bone blood heart hair finger nail flesh breath life death body mind soul ghost father mother brother son daughter friend foe king queen lord lady folk kin evil great small little long short high deep wide narrow thick thin hard soft warm cold hot cool wet dry old young fair foul dark bright black white red green yellow brown grey full empty free glad sad sick strong quick slow loud still sharp sweet bitter sour clean rough smooth heavy hollow one two three four five six seven eight nine ten hundred thousand under through above below between among against toward within without again always never ever soon late early here where why such each many much more less least best worse worst own self while thing something nothing everything anything shall must may might should yet night morning evening month week winter summer harvest weather snow rain ice frost storm cloud ground grass leaf seed corn wheat mill smith weave bake brew shoe cloth thread needle wool linen hive bee worm fowl hen goose duck calf lamb boar hare fox otter mole raven crow sparrow swallow moth spider fear hunt pride truth rest sorrow spend rich tail town wheel true right business shadow shame silly steal stream strength stretch sword swell tide token tool tough town twist wall ward warn wash weight welcome wide wisdom wise witch wonder work world worth wound wrist yard yearn yield",
+
+"oe|950":"kind feel meet buy sell seek drive choose blow throw build climb creep sweep meet hang steal shake wind bend send spread split shed slit stick strike swing tear thrust? weave wring drink lose seek dig ding fling sling sting swear beat eat feed flee freeze hold knit lay leap lend lie light lose make ring run see seek sew shine shoot show shrink shut sink slay sleep slide sling smite sow speed spend spill spin spit stand stave stink strew stride string strive swell take tread wake wax weep wet win wind withdraw work wring write\n\n",
+"oe|1000":"answer awake aware barn beacon beam bench bind birch bloom blossom board boat bold bottom bough bow brain brand breadth breed brim bring broad brook broom burn busy candle careful cheek chew chicken chin churn cliff climb cling cloud clutch coal comb crag creep crumb dale dawn dew ditch dive doom dough dove down draw dread drift drop drown dull dust dwell earn edge elder elm ember evening fade fasten fathom feather fellow fern fetch fiend film flax fleece flood floor flour flow foam fodder ford forth fowl frog furrow gable gall gape garlic gate gather glass gleam glide glove gnaw gold grave grim grind gripe groan grove gum hallow hammer handle harbor harden hark harm harp haste hawk heal heap hearth heath heaven hedge heed heel herd hew hide hill hinder hoard hoarse hold hole holy honey hook horn hound hover hue hunger hurdle hurt idle inch kettle kiln kindle king kiss knead knee kneel knight knock knuckle lace ladder lame lark last latch lead lean leap leather ledge lend length lick lid limb linden listen loaf loathe lock lodge loft lung marsh meadow mead melt mere mild mingle mist mole month moor moss mould mourn mow murder nail naked narrow neat needle nest nettle new nigh nimble nook noon north oak oar oath oats offer often onion open orchard otter oven owl own ox path pillow pit plough plum pool pot prick puddle quake queen quench rafter rake ram rank raw reach reap reck reed reek rib ridge rim rind ripe roof rope rot row rudder rush rye saddle sail sallow sand scathe scop seethe settle shade shaft shaggy shallow shape share shear sheaf shed sheen shelf shell shepherd shield shift shin shine shiver shoal shoot shore shrew shrink shut sieve sift sight sinew sink slay sledge sleeve slide slime slip slit sloe slough slumber smoke smother snail snake snare sneeze snore soap sod soften soot sorrow south sow spade span spark sparrow speech spell spider spin spindle spit sprout spur staff stag stair stale stalk stallion stammer star starve steep steer stem stench step stern steward stick sting stir stitch stock stool stoop stork straw stray stride strife strive stubble stump sturdy suck swallow swan swarm sway swear sweat sweep swift swine swing swoop tale tallow tame tar teem thatch thaw thigh thistle thorn thrash thread threat thresh thrive throat throng throw thumb thunder tickle tide till timber tin tinder toad toe token toll tongs tow tread trough trout tumble turf twig twine twinkle udder unbind unlock utter vane wade wag wagon wain wake wallow wand wane warp wart wax weal wean weary weave web wedge weed weep welcome weld well wend whale wharf wheat wheeze whelp whet whey whim whine whip whirl whisper whistle white whittle wick widow wield wight wild wilt wince wind wink winnow wisp wither withy wolf womb wont wood wool worry worse wort wrap wreak wreck wren wrench wrest wriggle wring wrinkle wrist writhe wrong? yarn yawn yeast yell yelp yew yoke yolk yonder youth",
+
+"on|1150":"they them their though sky egg leg skin skill knife husband window anger cake call cast die gift happy law low raise root same seem sister take want wrong birth bag bond both bull dirt flat gap get guess hit ill kid knot loose meek odd rag ransack reindeer scale scant scare score scrap seat skirt sly snub steak sway thrust till weak whisk anger awkward bask berserk billow blunder bloom? cog crawl crook dazzle dregs droop egg fellow flaunt fleck fling freckle gasp gaze gloss gust haggle husband ill kindle kilt link litmus lift muck mire muggy narwhal nag oaf ragged raft rake? reef rid rift ripple rive rug rump saga scab scalp scoff scowl scrape scuffle scurvy seemly simper skerry skid skulk slalom slaughter sleight slug snare? sneak snub sprint stack stagger stain stammer? steak sundry swirl thrall thrift thug tidings troll trust ugly want whirl window wing wisp? yule",
+
+"fr|1200":"abbot? adventure age air amount ancient anguish arch arm? army arrive art assault attack autumn baron battle beast beauty beef blame boil bottle bounty brief brush button cage carry castle catch cause certain chair chamber chance change chapel charge charity chase chief chimney city claim clear close coast coat color comfort command company conquer copy corner cost couch counsel count country county courage course court cousin cover coward crime cross crown cruel cry cure curious damage danger dean debt deceive decide defend delay delight demand deny depart desire destroy dinner disease doubt dozen dress duchess duke duty eager ease easy empire enemy engine enjoy enter envy escape estate event exile face fail faith false fame fashion fault favor feast feeble fever fierce figure fine flame flower foil force forest fort fortune fountain fresh fruit gain garden garment general gentle govern grace grain grant grave grief guard guide guilt? haste? honest honor horrible hostage hour humble image injury innocent isle jail jewel join journey joy judge jury justice labor language large lease leisure letter liberty lion liquor list logic manner mansion marriage marvel master matter measure medicine merchant mercy merit message mineral minister mirror mischief money mountain move music mutton mystery napkin nation nature navy noble noise notice nourish number obey ocean offend office oil opinion order pain paint palace paper pardon parish part party pass passion patient pay peace people perfect peril person piece pity place plain plate please pleasure plenty poison poor pork port possess poverty power praise prayer precious prepare present press prevent price prince prison prize profit promise proof proper prove public punish pure purpose quality quarrel question quiet rage range rank rare rate real reason receive record refuse region reign rejoice relief religion remain remedy remember render repair repeat reply report request require rescue resist respect return revenge reward river robe rock roll round royal rude ruin rule safe saint salary satisfy sauce save scarce scene season second secret seize sentence separate serve service several severe siege sign silence simple sincere single society soldier solid sort space special spirit spite spoil sport square stable state station strange stranger study stuff subject substance succeed success sudden suffer sugar suit summon supply support suppose sure surface surprise survive suspect sustain table tailor tax temper tempest tender term terrible test throne tower trace trade tragedy train traitor travel treasure treat trespass trial tribute trick triumph trouble trumpet try tune turn tyrant uncle union unite universe urge usage use usual vain valley value vanish variety various vast vein vengeance venture verse vessel victory view village violence virtue vision visit voice volume voyage wage war waste",
+
+"fr|1350":"absent accord account accuse acquaint action active add address admit advance advantage advise affair affection afford agree aid alarm allow ally amass amuse ancestor announce annoy apparel appeal appear appetite apply approach approve argue arrange arrest article artist aspect assemble assign assist assure attain attempt attend attract audience author avail avoid balance bar barrier base basin beak bribe brilliant bureau cabinet campaign cancel candid capable captain career case cattle ceiling cellar chalice champion chandelier channel chapter charm chart cite civil clarity clause client climate coin collar comb? combat commerce commit common compass complain complete compose concern condition conduct confess confuse consent consider constant contain content continue contract contrary control convey convince cordial correct couple courtesy craft? create credit crest cripple? crisis? crop? crystal current curtain custom debate decay decent declare decline decorate defeat defect defer define degree delicate deliver demeanor depend describe desert deserve design despair despise detail determine develop devise devote diamond diet differ difficult diligent dine direct disarm discern discharge discourse discover disdain disguise dismay dispatch display dispose dispute distance distinct distress divide divine division domain double dragon drape duel dungeon eagle earnest? elegant embrace emotion employ enclose encounter encourage endure engage enrich ensure entertain entire entrance envelop equal error essay establish esteem estimate example excel except excess exchange excuse execute exercise exhaust expect expense experience expert explain express extend extreme fabric facile faculty famine fancy? fatigue feature fertile festival fiction fidelity figure file final finance finish firm flatter flavor fleet? flourish flute foil? forge fortress forward? found fragile frame? franchise fraud frequent friction? frontier frugal furnish furniture gallant gallery garland garnish gauge gender genius gesture glory govern gracious grade gradual grammar grief grill guarantee habit harass harmony haste hazard hearse heir herb heritage hesitate hideous history homage honest horizon hospital host hostile humor idiot ignore illustrate imagine imitate immense impose improve impulse incline include income? increase indeed? indicate industry infant inform inhabit inherit initial inquire insist inspect instant instruct instrument insult intend interest interior interpret interval invent invite involve issue ivory jargon jealous jest jolly journal joust judge juice justify kerchief labor lace? lament lamp language lantern larder lavish leash lecture legal legend lentil lettuce level liberal library lieutenant limit lineage liquid literal lodge? loyal luxury machine magnify maintain major malice manage mandate manifest manor mantle manual marble margin marine market? marshal mason massacre material mature maxim mayor meadow? medal melody memory mention merchant merry? messenger metal method middle? migrate military mingle? miracle mirth? miserable mission mode moderate modest moist moment monarch monument moral morsel mortal motion motive mount mouse? mule multiply municipal murmur muscle museum mushroom mutual narrate native natural navigate necessary neglect negotiate nephew nerve neutral niece noble? nominate normal notable notion novel nuisance obedient object oblige obscure observe obstacle obtain occasion occupy occur odor offense official omit operate oppose oppress oracle oration orbit ordain organ orient origin ornament outrage oval oyster page pageant pale palm panel pang pantry parade parcel parent parliament parole parson passage pastry pasture patron pattern pause pavement peculiar pedigree penalty pencil pension perceive perfume perhaps? period permit perpetual persist persuade pertain petition phantom philosophy? physician pierce pigeon pilgrim pillar pinch? pioneer pitch? plague plain? plane plank plaster plea plunge poem poet point poise polish polite pomp popular porch portion portrait position positive possible post posture potion pouch pound? practice preach precede precise prefer prejudice premier prescribe preserve president prestige presume pretend prevail prevent? previous prime primitive principal principle print prior private privilege probable problem proceed process proclaim procure produce profess profound program progress project prolong prominent pronounce proportion propose prospect prosper protect protest proud? provide province provoke prudent publish pulse pump punctual pupil purchase pursue quaint qualify quantity quarter quest quote radiant rally random ratio ravage ready? realm rebel receipt recite reckon? recommend reconcile recover recruit reduce refer refine reflect reform refrain refuge regard regime register regret regular reinforce relate relax release relieve remark remote remove repose represent reproach republic reputation resemble reserve reside resign resolve resource respond restore restrain result retain retire retreat reveal revenue reverse review revise revive revolt revolve rhyme ribbon rigor riot risk rival roast robust romance rosary rotate route routine rural sacred sacrifice salute salvage sample sanction sanity satire savage scandal scarlet scatter? scholar scorn sculpture second? secure segment select semblance senior sense sensible sentiment sequel serene serious sermon serpent session settle? severe? shame? siege? signal silhouette similar simulate sincere? sinister situate slander social solace sole solemn solicit solitude solution somber sovereign spacious sparse special? species specify spectacle speculate sphere spice splendid sponge spouse stability stage stain? stamp? standard statue status statute sterile stimulate strain? strait strategy strict structure struggle? subdue subtle suburb suffice suggest suicide summit superb superior supreme surgeon surname surpass surrender survey suspend sustain? syllable symbol? table? tablet tactic talent tangle? tariff tavern tedious temperate temple tempt tenant tendency tension terrace territory testify texture theme theory? title tolerate torment torture total tournament trace? tract trait tranquil transfer transform transit translate transparent treaty tremendous trend? tribe tribunal trinity triple trivial trophy tropic trump tumult tunnel turmoil tutor ultimate umbrella unique urban urgent utensil utility vacant vacation vague valiant valid vanity vapor variable vary vault vehicle velvet venerable verdict verify version vertical veteran veto vex viable vibrate vicar vice vicious victim vigil vigor vile vindicate vine vinegar violate violet virgin visible vital vivid vocal void volley voluntary vote vulgar vulnerable wander? warrant wary? zeal zone",
+
+"la|1550":"abstract academic accelerate accumulate accurate acid acute adapt adequate adhere adjacent administer admire adolescent adopt advocate affect affiliate affirm aggregate agitate agriculture allocate allude alternate ambiguous amplify analogy anecdote animate annual anticipate apparatus appropriate approximate aptitude arbitrary architect articulate aspire assert assess asset assimilate associate assume attribute augment auspicious authentic authority automatic auxiliary aviation benevolent benign bilateral calculate calendar candidate capacity capital capture carnal cavity celebrate census cerebral certify circuit circulate circumstance civic clandestine classify coerce cognition coherent coincide collaborate collapse collateral colleague collect colloquial column combine commemorate comment commodity communicate community commute compact compare compatible compel compensate compete compile complex complicate comply component composite comprehend comprise compulsory compute conceive concentrate concept concise conclude concur condense confer confide configure confine confirm conflict conform confront congregate conjecture conjunction connect conscience conscious consecutive consensus consequence conserve consist console consolidate conspicuous conspire constitute constrain construct consult consume contact contaminate contemplate contemporary contempt contend context contingent contradict contribute controversy convene converge converse convert convict cooperate coordinate corporate correlate correspond corrupt credible criterion crucial culminate culpable cultivate culture cumulative curriculum decade decimal dedicate deduce defer? deficit definite deliberate delineate demonstrate denote dense depict deplete deposit deprive derive designate desolate detect deteriorate detriment deviate devious dictate diffuse digest dilate diligence dimension diminish discriminate disperse dissect disseminate dissolve distinguish distort distribute diverge diverse document domestic dominate dormant dubious duplicate duration edifice educate elaborate elevate elicit eliminate elucidate emanate emerge eminent emit emphasis? emulate enumerate equate equilibrium equivalent eradicate erode erratic erudite evacuate evade evaluate evaporate evict evidence evoke evolve exacerbate exaggerate exalt exceed excavate exclude exclusive exculpate exempt exhibit exhort exonerate expand expedite expel experiment expire explicit exploit explore exponent extract extricate exuberant fabricate facilitate fallacy fecund felicity ferment fertile? fictitious fidelity? finite fluctuate fluent flux formulate fortify fraction fracture fragment fraternal frustrate fundamental fuse futile gender? generate genuine germinate gradient gratify gratitude gravity gregarious habitat hesitate? homicide horticulture humid ignite illicit illuminate illusion illustrate? imitate? immerse imminent immune impede imperative implement implicate implicit imply impose? impute inaugurate incarnate incentive incident incipient incite incline? incorporate incubate inculcate incur indicate? indigenous indigent induce indulge inept inert inevitable infer infinite inflate inflict influence infuse ingenious inhibit initiate inject innate innovate inquisitive inscribe insidious insinuate insolent inspect? instigate institute integrate intellect intense inter interim intermittent interrogate intersect intervene intimate intricate intrinsic introduce intuition inundate invalid invert investigate invoke irrigate isolate? item itinerary jocular jubilant junction juvenile laborious lacerate lament? languid lapse latent lateral laud legislate legitimate levity liberate ligament liquidate literate locate lucid lucrative ludicrous lunar lurid magnitude malign mandatory manifest? manipulate manuscript maritime martial masculine mediate mediocre memorandum mental mercantile meridian meticulous migrate? militant miniature minimum minute mitigate mobile modify modulate molecule momentum monetary morose mortify motivate multitude mundane municipal? mutable mutual? narrative nascent nautical navigate? nebulous negate negligent nominal notation notify noxious nucleus nullify numerous nutrient obfuscate obliterate obsolete obstruct obvious occult omnipotent onerous opulent orate ordinance orient? oscillate ostensible ovation pacify palpable paramount pastoral paternal pedestrian penetrate pendulum peninsula perceptible percussion perennial perforate perimeter permeate perpetuate perplex persecute perspective pertinent pervade pessimist placate placid plausible plenary plural pollute ponder populate portend posthumous postulate potent precarious precede? precedent precipitate preclude predatory predicate predict preliminary premise prescribe? presume? pretext prevalent primary probity proclivity procrastinate prodigal profuse proliferate prolific propagate propensity proponent proscribe protract provident provisional proximity punctuate pungent quadrant quantify quarantine querulous quiescent radiate radius ramification rapacious rational recede recipient reciprocal recluse recount rectify recur redundant refute regenerate regress reiterate relegate relevant reliant relinquish reluctant reminisce remit remnant remuneration renovate repel replicate repository reprehend reprimand reproduce repudiate requisite rescind residual resilient resonate respire resurrect reticent retract retrospect revere reverberate revert revoke rigid rotate? rudimentary ruminate rupture rustic sagacious salient salubrious sanguine satiate saturate scintillate scrupulous scrutiny secrete sedentary sedate segregate seminal sensory sequence serrate simultaneous solitary soluble somnolent sonorous spatial specimen spectrum sporadic spurious stagnant stature stellar stipulate strident stringent subjugate submerge submit subordinate subsequent subside subsidy substantiate substitute subterfuge subtract succinct succumb suffuse superfluous supersede supplement supplicate surreptitious susceptible suspicion tacit tangent tangible tantamount temporal tenacious tentative tenuous terminate terrestrial tertiary torpid torrid tortuous tract? tractable transcend transcribe transgress transient transmit trepidation truncate turbid turbulent ubiquitous ulterior undulate unify unilateral uniform urbane usurp vacillate vacuum validate vascular vehement velocity venerate ventilate verbal verbose verdant veracity verge versatile vertex vestige viaduct vicarious vicinity vigilant vindicate? viscous visual vociferous volatile volition voracious",
+
+"gk|1600":"academy acoustic aesthetic agony allegory amnesia anachronism analogy? analysis anarchy anatomy anecdote? angel anomaly antagonist anthology anthropology antibiotic antidote antipathy aphorism apocalypse apostle archaic archetype architecture aristocracy arithmetic asterisk asthma astronomy atheist athlete atlas atmosphere atom autarchy authentic? autobiography autocrat automaton autonomy axiom bacteria barometer basis bibliography biography biology botany bureaucracy? cactus calligraphy catalog catastrophe category cathedral catholic caustic center ceramic chaos character chasm chemistry chlorophyll choir? chorus chrome chronic chronology climax clinic comedy comet cosmos crisis criterion? critic crypt cryptic cycle cylinder cynic decade? democracy demon dendrite diagnosis diagram dialect dialogue diameter diaphragm diaspora didactic dilemma diploma disaster? drama dynamic dynasty eccentric echo eclipse ecology economy ecstasy elastic electric ellipse emblem embryo emphasis empirical encyclopedia energy enigma enthusiasm entropy epic epidemic epigram epilogue episode epistemology epoch ethics ethnic etymology eucalyptus eulogy euphemism euphoria evangelist exodus exotic galaxy gastric genesis genetic geography geology geometry gigantic glucose glyph graph graphic gymnasium harmony? hedonism helix hemisphere hepatic heresy hermetic hero heterodox hierarchy hieroglyph history? holocaust homogeneous horizon? hormone hydrant hydraulic hygiene hymn hyperbole hypnosis hypocrisy hypothesis icon idea ideal idiom idiosyncrasy idol irony isotope kinetic kudos labyrinth larynx lexicon lithography logic? logistics lyric magnet mania mathematics mechanic megalith melancholy melody? metabolism metamorphosis metaphor meteor method? metric microbe microscope misanthrope monarch? monolith monopoly monotone morphology museum? music? myopia myriad mystery? myth nautical? necropolis nectar nemesis neon nerve? neuron nomad nostalgia oasis ocean? octagon ode odyssey oligarchy optic organ? orthodox oxygen ozone pandemic panic panorama paradigm paradox paragraph parallel paralysis parasite parenthesis parody pathos pathology pattern? pedagogy pentagon periphery phantom? pharmacy phase phenomenon philanthropy philosophy phobia phone phonetic phosphorus photograph phrase physics planet plasma plastic plethora poem? poet? polarity polemic police policy polygon polymer practice? pragmatic prism prognosis program? prologue prophet prosody protagonist protocol proton prototype psalm pseudonym psyche psychology pylon pyramid pyre rhapsody rhetoric rheum rhinoceros rhythm sarcasm satire? scene? scheme schism school sceptic sphere? sphinx stadium stigma stoic strategy? symbiosis symbol symmetry sympathy symphony symptom synagogue synchronize syndrome synonym syntax synthesis system tactic? technique technology telegraph telephone telescope theater theme? theology theorem theory therapy thermal thesis tone topic topography toxic tragedy? trauma tripod trophy? tropic? tyranny? utopia xylophone zeal? zenith zeugma zodiac zone? zoology",
+
+"la|1650":"absolute abundant accept access accident accommodate accompany act actual adult affluent agenda agent agile agitate? alien alter altitude ambition ambulance amiable ample angle animal? annex annihilate antique anxiety apex appliance? aquatic arbitrate arc ardent arduous arena argument arid aspect? aspiration atrocious attitude audible audit auditorium august auspice austere avarice aviary axis beneficial bonus brevity brief? campus canal candor capsule captive cardinal caption carnival casual caution cede celestial cement centrifugal century cereal ceremony chorus? cinema? circus civilian claim? client? clique? coalition code cognate cohort coin? colossal comic commence compendium concave concord condone confide? congenial conjugal consul continent contour convex copious cordial? corpse corridor cortex cosmic? counsel? crater creature crescent crevice cubic cuisine culinary curator curriculum? custody cycle? decade decorum decree deficient deity delta demise dental deputy desert? deserve? dexterity diary dictate? dictionary digit dignity dilute dire disaster discipline discreet dissent divorce docile doctor doctrine dogma domicile donate dose dual ductile dwell? edict edit effigy egress elect elite eloquent embargo? emperor emphatic enormous entity envision episode? equator equity erect essence eternal ethos evident exact examine excavate? exhale exit exotic? expand? expedient exquisite extant exterior external extinct extra extrapolate fable facade facsimile fact factor faculty? fervor final? flexible fluid focus formal format former fortitude forum fossil fragrant frigid frivolous fugitive fulcrum function fungus furor gala gem gene genial genus germ glacial gland globe gloss? gradient? granular gratis gravel? gross? guttural gymnast habitual halcyon hilarity horrid hostile? humane humid? hybrid ideal? identity idle? igneous ignition immaculate immortal impact impel imperial impetus implore impunity inane incense incision incognito index individual inertia infamy infernal ingredient inject? innocuous inquest insect insomnia inspire instinct integer integral interim? interval? invoice iris irate item? jocose jovial jurisdiction juror justice? kernel? labyrinth? lament laminate lapse? larva latex latitude lava lax legion lens lethal lever lexical? liaison ligature limbo linear lingual liquor? litany literature litigate locus longitude loquacious lubricate lumen luminous lunar? lure lustrous magma magnate magnitude? major? mammal mandible manual? marginal maritime? mass matrix mature? maxim? maximum medium melancholy? membrane mentor mercury meridian? metropolis? migrant miniature? minor minus mode? molar mollify moment? monitor monster morale mortar motto multiple? mural muse mutate myopic? narcotic nasal natal nausea naval nectar? neuter neutral? nexus nocturnal nominal? nostrum notary nova novice nucleus? nude nullify? numeral nuptial oblong obtuse octave ocular odious olfactory omen omnibus opaque opera opus oracle? oral orb orbit? ordeal? organic orifice ornate orthography ovation? ovum pact palate pallid papyrus par parity pathetic patina patron? pauper pectoral pedal pediment pendant penumbra per percent perforate? peruse pest petulant phalanx? pigment pinnacle pious pivot placard placenta plaza plebeian plexus plumb plural? podium polar pollen pontiff portal posterior potable prefix premium prima primal prodigy profile profuse? projectile prone propel prose prostrate protein province? provoke? proxy pseudo pugnacious pulmonary pulverize puny purge quadruple quantum quasi query quiescent? quintessence quorum quota rabid radical radix ramble? ramp rancid rapid rapture ratify ratio? recess recipe recital rectangle reflex regal region? relic replica requiem residue retina retinue rictus rigid? rite ritual rival? rostrum rubric rule? rural? saliva salvation sanctuary sane sanitary satellite saturate? scalar scepter scribe script sect sector secular sediment sensory? sepulcher sequel? serial serum servile silo similar? simile sinister? sinus siphon situate? sober solar solvent species? specific spectator spinal spiral spirit? sponsor spontaneous spurious? stable? stamina stanza static? stature? stellar? stimulus stipend strata stratum stupor style suave sublime subsidy? subtle? suffix sulfur summary superlative surplus suture symptom? tabernacle tacit? tally tandem tangent? tempo tenor tenure terminus terrain terrarium terse tertiary? testament tibia tincture tint titan? toga tonic torso torpor torrent totem? toxin? trajectory tremor trident trio trivia turbine ulcer umbrage unanimous uncle? unit urn utopia? uvula vacuous valve vapid variant vector veneer venom ventral venue veranda verbatim verdure verge? verify? vermin vernacular vertebra vertigo vestige? veterinary via vial vibrant vicinity? victor vigil? villa vim vintage viola viper virile virus visage viscera vista vocation vogue volcano volume? vortex vote? vulture wardrobe? zephyr? zero?",
+
+"fr|1600":"bouquet brochure buffet bureau? cabaret cache cadet cafe camouflage canteen carafe caress cartoon? cassette champagne chandelier? chaperone chateau chauffeur chef chic cliche cologne connoisseur coquette corsage cortege coupon crayon crepe critique croquet cuisine? cul debris debut decor delegate? denim depot detour dossier elite? encore ensemble entourage entree envelope epaulet etiquette facade? fatigue? faux fiance finesse flair fleur foyer gaffe garage gauze genre gourmet grotesque hangar homage? hotel intrigue jargon? liaison? lieutenant? limousine lingerie liqueur macabre machete? maisonette malaise massage matinee melee memoir menu meringue mirage montage morgue motif naive nonchalant nuance omelet parachute parasol parquet pastiche patois patrol penchant physique picturesque piquant plateau plume poignant portfolio? potpourri precis premiere prestige? profile? promenade protege puree questionnaire rapport ration ravine reconnaissance regime? rendezvous repertoire reservoir restaurant resume reverie ricochet risque rogue roulette rouge routine? sabotage sachet salon salvo? sauté silhouette? soiree souvenir suave? suite surveillance tableau terrain? toilet tourniquet tranche trousseau vaudeville velour venue? verve vignette vinaigrette vogue? volley?",
+
+"nl|1500":"aloof avast bluff blunderbuss boom booze boss brandy bulwark bundle buoy caboose commodore cookie cramp cruise dam decoy deck dike dock dollar dope drill etch foist frolic furlough gin gruff hankering holster hoist hunk isinglass keelhaul kink knapsack landscape leak loiter luck maelstrom mannequin measles morass offal onslaught pickle plunder poll pump quack rant roster rucksack scone scow scum skate sketch skipper sled sleigh slim sloop slurp smack smelt smuggle snack snoop snuff spool spree stoker stove tattoo trawl trigger tulip uproar walrus waffle wagon? wiseacre yacht yankee",
+
+"ar|1400":"admiral albatross alchemy alcohol alcove alembic alfalfa algebra algorithm alkali almanac amber amulet arsenal artichoke assassin attar aubergine average azimuth azure benzine borax cable? caliber camphor candy cane? carat caraway carmine carob checkmate cipher coffee cork? cotton crimson curcuma damask elixir garble gauze? gazelle genie ghoul giraffe guitar? gypsum? harem hashish hazard? henna jar jasmine jerboa julep kohl lacquer lemon lilac lime lute magazine massage? mattress mocha mohair monsoon mummy muslin nadir orange popinjay racket ream realgar safari saffron sash satin? scarlet? sequin serendipity? sherbet sofa spinach sugar? sultan sumac swahili syrup talc talisman tamarind tambourine tare tariff? tarragon traffic? typhoon zenith? zero zircon",
+
+"unk|1300":"bad big boy girl dog? cut curse dodge fun jump lad lass log lump pun quaint? put? slang smut snob spry stubborn tantrum tot toad? trash? tuck? banter blizzard bogus bump chum clumsy conundrum crony donkey dude fudge fuss gadget gimmick goof gorge? grumpy hoax hunch jazz job kibosh lousy mooch nag? nudge pester prod queer quirk rowdy scam scrounge shack shanty skedaddle slog slum smudge snug spat spoof squabble squelch stunt swagger tiff tram twerp wallop wimp",
+
+"new|1900":"aerosol antibiotic? astronaut automobile bandwidth blog boffin bot broadcast bulldozer byte cellphone chatbot cyberspace database digitize download dropdown ebook email emoji escalator firewall freeway gigabyte glitch google grok hacker hardware hashtag helicopter hyperlink hypertext internet intranet jetlag jumbo laser lidar login logout mainframe malware megabyte meme microchip microwave modem motel nanotech netizen nylon offline online paparazzi pixel plastic? podcast printout program? radar radio robot rocketry scanner screenshot selfie server smartphone software spam spreadsheet stream? supercomputer surfboard sysadmin teleport television transistor upload username videotape virtual webcam website wifi wiki xerox zeppelin",
+
+"new|2000":"algorithmic? avatar? bandwidth? bitcoin blockchain bookmark cancel? catfish clickbait cloud? crowdsource crypto dashboard deepfake defrag doomscroll doxx drone? emoji? fediverse firehose ghosting gif hashtag? influencer keylogger lifehack livestream lurker metaverse microblog nerf noob paywall permalink phishing photobomb pivot? podcast? posting prompt? repost retweet scroll? sideload sitemap skeet slop stan streamer subtweet swipe thirst thread? tokenize troll? tweet unfollow upvote viral? vlog webhook",
+
+"ce|1300":"bard bin bog brat brogue bother car? clan coracle crag? cross? curse? drum? galore glen gob hubbub iron? kibosh? lawn? leprechaun loch peat penguin phony pillion plaid ptarmigan shamrock slew slob slogan smithereens spree? tor trousers truant? whiskey",
+
+"it|1600":"balcony ballot bandit bankrupt bravo broccoli cameo canto cartoon casino cello confetti contraband cupola dilettante duet fiasco finale fresco gala? gazette ghetto gondola gonzo grotto influenza inferno lagoon lava? lottery macaroni madonna maestro malaria mafia manifesto mezzanine motto? novella opera? oratorio pantaloon parapet pasta piano piazza pilgrim? pistol pizza portico regatta replica? risotto rotunda scenario sequin? sketch? soda solo sonata sonnet soprano spaghetti stanza? stucco studio tempo? terracotta tirade traffic trombone umbrella? vendetta villa? violin virtuoso vista? volcano? zany",
+
+"es|1600":"adobe alligator anchovy armada avocado banana barbecue barracuda bonanza breeze bronco buckaroo burrito cafeteria canyon cargo chocolate cigar cocoa comrade condor corral coyote desperado embargo flotilla galleon guerrilla hammock hurricane iguana jaguar junta key lasso llama machete maize mango mesa mosquito mustang negro? patio peon plaza? potato pueblo puma ranch renegade rodeo savanna siesta silo? sombrero stampede stevedore tango tobacco tomato tornado tortilla vanilla vigilante",
+
+"sa|1600":"avatar bandana bangle bungalow candy? cashmere cheetah chintz chit cot cummerbund curry dinghy dungaree guru jungle juggernaut karma khaki loot mandarin? mantra maharaja nirvana pajamas pariah punch pundit purdah raja sari shampoo swastika thug? tank? teak veranda? yoga yogi",
+
+"he|1400":"amen babel behemoth cabal cherub hallelujah jubilee kosher leviathan manna messiah rabbi sabbath sapphire satan seraph shibboleth",
+
+"jp|1700":"bonsai emoji? futon geisha ginkgo haiku hibachi honcho ikebana judo kamikaze karaoke karate kimono koi manga miso ninja origami ramen rickshaw samurai sayonara shogun soy sudoku sumo sushi tofu tsunami tycoon typhoon? umami wasabi zen"
+
+};
+
+/* build the flat lookup */
+const LEX = new Map();
+for(const k in BUCKETS){
+  const p = k.split("|"), src = p[0], yr = +p[1];
+  const words = BUCKETS[k].split(/\s+/);
+  for(let w of words){
+    if(!w) continue;
+    let soft = false;
+    if(w.endsWith("?")){ soft = true; w = w.slice(0,-1); }
+    if(!w) continue;
+    // first bucket to claim a word wins (buckets are ordered oldest-first
+    // within each family, and Germanic strata are declared first)
+    if(!LEX.has(w)) LEX.set(w, { y:yr, s:src, c: soft ? 0.72 : 0.95 });
+  }
+}
+
+const SRC_NAME = {
+  oe:"Old English", on:"Old Norse", fr:"Norman / Old French", la:"Latin",
+  gk:"Greek", nl:"Dutch", ce:"Celtic", ar:"Arabic", it:"Italian",
+  es:"Spanish", sa:"Indic", he:"Hebrew", jp:"Japanese",
+  unk:"origin obscure", new:"modern coinage", mix:"compound"
+};
+const FAMILY = {
+  oe:"germanic", on:"germanic", nl:"germanic",
+  fr:"romance", la:"romance", it:"romance", es:"romance",
+  gk:"greek",
+  ce:"other", ar:"other", sa:"other", he:"other", jp:"other",
+  unk:"other", new:"other", mix:"other"
+};
+
+/* ---------------------------------------------------------------------
+   2. THE CLASSIFIER — for everything the lexicon does not hold.
+      Morphology only. Always answers. Answers with a confidence.
+   --------------------------------------------------------------------- */
+const GREEK_SUF = ["ology","ologist","ography","ographer","graph","phone","phonic","scope","scopy","meter","metry","pathy","pathic","cracy","crat","nomy","nomic","genesis","genic","lysis","lytic","phobia","phobic","phile","philia","sphere","therm","chrome","plasm","morph","gram","itis","osis","oid","ism","ist"];
+const GREEK_PRE = ["auto","tele","micro","macro","mega","hyper","hypo","poly","mono","psycho","proto","pseudo","neo","geo","bio","chrono","anthropo","thermo","photo","phono","cardio","hemo","hydro","aero","xeno","crypto","therm"];
+const LAT_SUF  = ["ation","ition","ution","ision","ession","ance","ence","ancy","ency","ment","ity","ity","ious","eous","uous","ous","ive","ative","itive","able","ible","ate","ify","fy","al","ial","ual","ary","ory","ure","ent","ant","or","tor","sor","ist?"];
+const LAT_PRE  = ["con","com","col","cor","pre","pro","sub","trans","inter","super","ultra","circum","contra","retro","intro","extra","multi","semi","omni","equi","de","dis","ex","re","in","im","ad","ab","ob"];
+const FR_SUF   = ["age","ette","esque","eur","eau","oir","ard"];
+const GERM_SUF = ["ness","ship","hood","dom","ward","wards","wise","less","ful","some","craft","like","ish","th"];
+const GERM_MARK= [/^wh/,/^kn/,/^wr/,/ough/,/aught$/,/ought$/,/^sh/,/^th(?!e[rm]?o)/,/dg/,/ck$/,/ll$/,/^gh/,/ght/];
+
+function classify(w){
+  const n = w.length;
+  // digits, symbols, mixed case oddities → modern
+  if(/[0-9]/.test(w)) return { y:2010, s:"new", c:0.30, why:"contains digits" };
+
+  for(const p of GREEK_PRE) if(w.startsWith(p) && n > p.length+2)
+    return { y:1780, s:"gk", c:0.45, why:"Greek combining form "+p+"-" };
+  for(const s of GREEK_SUF) if(w.endsWith(s) && n > s.length+2)
+    return { y:1800, s:"gk", c:0.5, why:"Greek suffix -"+s };
+
+  for(const s of FR_SUF){ const t=s.replace("?",""); if(w.endsWith(t) && n > t.length+2)
+    return { y:1380, s:"fr", c:0.42, why:"French suffix -"+t }; }
+
+  for(const s of GERM_SUF) if(w.endsWith(s) && n > s.length+2)
+    return { y:1000, s:"oe", c:0.45, why:"Germanic suffix -"+s };
+
+  for(const s of LAT_SUF){ const t=s.replace("?",""); if(w.endsWith(t) && n > t.length+2)
+    return { y:1580, s:"la", c:0.48, why:"Latinate suffix -"+t }; }
+
+  for(const p of LAT_PRE) if(w.startsWith(p) && n > p.length+3)
+    return { y:1560, s:"la", c:0.36, why:"Latinate prefix "+p+"-" };
+
+  for(const re of GERM_MARK) if(re.test(w))
+    return { y:1000, s:"oe", c:0.34, why:"Germanic spelling pattern" };
+
+  if(n <= 4) return { y:1050, s:"oe", c:0.28, why:"short — Germanic core is short" };
+  return { y:1500, s:"unk", c:0.14, why:"unmeasured" };
+}
+
+
+/* irregular forms — ordinary English prose is mostly these */
+const IRREG = {
+ am:"be",is:"be",are:"be",was:"be",were:"be",been:"be",being:"be",
+ has:"have",had:"have",does:"do",did:"do",done:"do",
+ went:"go",gone:"go",ran:"run",drank:"drink",drunk:"drink",ate:"eat",eaten:"eat",
+ saw:"see",seen:"see",took:"take",taken:"take",gave:"give",given:"give",
+ came:"come",said:"say",made:"make",got:"get",gotten:"get",knew:"know",known:"know",
+ thought:"think",brought:"bring",bought:"buy",sat:"sit",stood:"stand",
+ spoke:"speak",spoken:"speak",wrote:"write",written:"write",drove:"drive",driven:"drive",
+ held:"hold",told:"tell",felt:"feel",kept:"keep",left:"leave",met:"meet",
+ sent:"send",lost:"lose",found:"find",heard:"hear",sold:"sell",taught:"teach",
+ caught:"catch",fought:"fight",sought:"seek",slept:"sleep",swam:"swim",swum:"swim",
+ flew:"fly",flown:"fly",grew:"grow",grown:"grow",blew:"blow",blown:"blow",
+ threw:"throw",thrown:"throw",broke:"break",broken:"break",chose:"choose",chosen:"choose",
+ rose:"rise",risen:"rise",fell:"fall",fallen:"fall",wore:"wear",worn:"wear",
+ won:"win",bound:"bind",bit:"bite",bitten:"bite",rode:"ride",ridden:"ride",
+ read:"read",put:"put",set:"set",let:"let",cut:"cut",built:"build",
+ men:"man",women:"woman",children:"child",feet:"foot",teeth:"tooth",
+ mice:"mouse",geese:"goose",oxen:"ox",lives:"life",wives:"wife",knives:"knife",
+ better:"good",best:"good",worse:"bad",worst:"bad",
+ an:"a",its:"it",his:"he",him:"he",her:"she",hers:"she",theirs:"they",
+ my:"me",mine:"me",our:"we",ours:"we",us:"we",your:"you",yours:"you"
+};
+
+/* inflection stripping, longest suffix first */
+const DERIV = ["ness","ship","hood","dom","less","ful","ish","like","wise","ward","some","th"];
+const INFL = ["'s","s'","ies","ied","ier","iest","ing","ers","est","ies","ed","es","er","ly","s","d"];
+function lookup(raw){
+  const w = raw.toLowerCase();
+  if(LEX.has(w)){ const e = LEX.get(w); return { y:e.y, s:e.s, c:e.c, why:"attested", stem:w }; }
+
+  if(IRREG[w] && LEX.has(IRREG[w])){
+    const e = LEX.get(IRREG[w]);
+    return { y:e.y, s:e.s, c:0.9, why:"attested (form of "+IRREG[w]+")", stem:IRREG[w] };
+  }
+
+  for(const suf of INFL){
+    if(w.length > suf.length + 2 && w.endsWith(suf)){
+      let stem = w.slice(0, w.length - suf.length);
+      const tries = [stem, stem+"y", stem+"e", stem.slice(0,-1)+"y"];
+      if(stem.length>2 && stem[stem.length-1]===stem[stem.length-2]) tries.push(stem.slice(0,-1));
+      for(const t of tries){
+        if(LEX.has(t)){ const e = LEX.get(t);
+          return { y:e.y, s:e.s, c:Math.max(0.8, e.c-0.05), why:"attested ("+t+" + -"+suf+")", stem:t }; }
+      }
+    }
+  }
+
+  // derivation: kindness keeps the stock of kind, freedom of free
+  for(const suf of DERIV){
+    if(w.length > suf.length + 2 && w.endsWith(suf)){
+      const stem = w.slice(0, w.length - suf.length);
+      for(const t of [stem, stem+"y", stem+"e", stem.slice(0,-1)+"y"]){
+        if(LEX.has(t)){ const e = LEX.get(t);
+          return { y:e.y, s:e.s, c:0.85, why:"attested ("+t+" + -"+suf+")", stem:t }; }
+      }
+    }
+  }
+
+  // compound: sunlight, bookshelf, doomscroll
+  if(w.length >= 6){
+    for(let i=3; i<=w.length-3; i++){
+      const a = w.slice(0,i), b = w.slice(i);
+      if(LEX.has(a) && LEX.has(b)){
+        const ea = LEX.get(a), eb = LEX.get(b);
+        const y = Math.max(ea.y, eb.y);
+        const s = ea.s === eb.s ? ea.s : "mix";
+        return { y:y, s:s, c:0.62, why:"compound of "+a+" + "+b, stem:w };
+      }
+    }
+  }
+
+  const g = classify(w);
+  g.stem = w;
+  return g;
+}
+
+/* ---------------------------------------------------------------------
+   3. TOKENISER
+   --------------------------------------------------------------------- */
+function tokenize(text){
+  const out = [];
+  const parts = text.split(/\s+/);
+  for(const p of parts){
+    if(!p) continue;
+    const core = p.replace(/^[^\p{L}\p{N}']+/u,"").replace(/[^\p{L}\p{N}']+$/u,"");
+    if(!core) continue;
+    const info = lookup(core);
+    out.push({
+      disp: p,
+      word: core,
+      stem: info.stem || core.toLowerCase(),
+      y: info.y, s: info.s, c: info.c, why: info.why,
+      fam: FAMILY[info.s] || "other"
+    });
+  }
+  return out;
+}
+
+
+/* ======================================================================
+   DESCENT. Language stages, not dates. Depth is how far back the form is.
+   ====================================================================== */
+const STAGE = {
+  en :{n:"Modern English",      d:0},
+  enm:{n:"Middle English",      d:1},
+  fr :{n:"French",              d:1},
+  ang:{n:"Old English",         d:2},
+  fro:{n:"Old French",          d:2},
+  xno:{n:"Anglo-Norman",        d:2},
+  non:{n:"Old Norse",           d:2},
+  frm:{n:"Middle French",       d:2},
+  dum:{n:"Middle Dutch",        d:2},
+  osx:{n:"Old Saxon",           d:2},
+  ML :{n:"Medieval Latin",      d:2},
+  gml:{n:"Middle Low German",   d:2},
+  la :{n:"Latin",               d:3},
+  LL :{n:"Late Latin",          d:3},
+  VL :{n:"Vulgar Latin",        d:3},
+  grc:{n:"Ancient Greek",       d:3},
+  gmw:{n:"Proto-West Germanic", d:3},
+  ar :{n:"Arabic",              d:3},
+  sa :{n:"Sanskrit",            d:3},
+  gem:{n:"Proto-Germanic",      d:4},
+  itc:{n:"Proto-Italic",        d:4},
+  grk:{n:"Proto-Hellenic",      d:4},
+  cel:{n:"Proto-Celtic",        d:4},
+  iir:{n:"Proto-Indo-Iranian",  d:4},
+  sem:{n:"Proto-Semitic",       d:4},
+  ine:{n:"Proto-Indo-European", d:5}
+};
+const ERA = ["", "c. 1300", "c. 1000", "c. 100", "c. 500 BCE", "c. 4000 BCE"];
+const MAXD = 5;
+
+/* The core table. Everything else is fetched. */
+const CHAINS = {
+the:"enm the|ang \u00fee|gem *sa|ine *s\u00f3",
+a:"enm a|ang \u0101n|gem *ainaz|ine *\u00f3ynos",
+an:"enm an|ang \u0101n|gem *ainaz|ine *\u00f3ynos",
+and:"enm and|ang and|gem *anda|ine *h\u2082\u00e9nti",
+we:"enm we|ang w\u0113|gem *w\u012bz|ine *w\u00e9y",
+i:"enm ich|ang ic|gem *ek|ine *h\u2081e\u01f5H\u2082",
+you:"enm yow|ang \u0113ow|gem *izwiz|ine *y\u016b",
+they:"enm thei|non \u00feeir|gem *\u00feai|ine *s\u00f3",
+he:"enm he|ang h\u0113|gem *hiz|ine *\u1e31e",
+she:"enm sche|ang s\u0113o|gem *s\u014d|ine *s\u00f3",
+it:"enm hit|ang hit|gem *hit|ine *\u1e31e",
+be:"enm been|ang b\u0113on|gem *beun\u0105|ine *b\u02b0uH-",
+is:"enm is|ang is|gem *isti|ine *h\u2081\u00e9sti",
+was:"enm was|ang w\u00e6s|gem *was|ine *h\u2082wes-",
+have:"enm haven|ang habban|gem *habjan\u0105|ine *keh\u2082p-",
+do:"enm don|ang d\u014dn|gem *d\u014dn\u0105|ine *d\u02b0eh\u2081-",
+not:"enm nought|ang n\u0101wiht|gem *ne|ine *ne",
+no:"enm no|ang n\u0101|gem *ne|ine *ne",
+to:"enm to|ang t\u014d|gem *t\u014d|ine *de",
+of:"enm of|ang of|gem *ab|ine *h\u2082epo",
+in:"enm in|ang in|gem *in|ine *h\u2081en",
+on:"enm on|ang on|gem *ana|ine *h\u2082en-",
+at:"enm at|ang \u00e6t|gem *at|ine *h\u2082ed",
+for:"enm for|ang for|gem *fura|ine *pr\u00f3",
+with:"enm with|ang wi\u00fe|gem *wi\u00feraz|ine *wi-",
+from:"enm from|ang fram|gem *fram|ine *pro-",
+by:"enm by|ang b\u012b|gem *bi|ine *h\u2081epi",
+under:"enm under|ang under|gem *under|ine *\u1e5fdʰos",
+over:"enm over|ang ofer|gem *uber|ine *upo",
+what:"enm what|ang hw\u00e6t|gem *hwat|ine *k\u02b7\u00f3d",
+who:"enm who|ang hw\u0101|gem *hwaz|ine *k\u02b7\u00f3s",
+can:"enm connen|ang cunnan|gem *kunnan\u0105|ine *\u01f5neh\u2083-",
+will:"enm willen|ang willan|gem *wiljan\u0105|ine *welh\u2081-",
+your:"enm your|ang \u0113ower|gem *izweraz|ine *y\u016b",
+ask:"enm asken|ang \u0101scian|gem *aisk\u014dn\u0105|ine *h\u2082eys-",
+country:"enm contree|fro contr\u00e9e|ML contrata|la contra|ine *\u1e31om-",
+cow:"enm cou|ang c\u016b|gem *k\u016bz|ine *g\u02b7\u1e53ws",
+beef:"enm beef|xno beof|fro buef|la bovem|itc *g\u02b7\u014dus|ine *g\u02b7\u1e53ws",
+swine:"enm swyn|ang sw\u012bn|gem *sw\u012bn\u0105|ine *s\u00fbH-",
+pork:"enm pork|fro porc|la porcus|itc *porkos|ine *p\u00f3r\u1e31os",
+sheep:"enm sheep|ang sc\u0113ap|gmw *sk\u0101p",
+mutton:"enm motoun|fro moton|ML multo|cel *moltos",
+calf:"enm calf|ang cealf|gem *kalb\u0105|ine *g\u02e2elbʰ-",
+veal:"enm vel|xno veel|fro veel|la vitellus|la vitulus|ine *wet-",
+deer:"enm der|ang d\u0113or|gem *deuz\u0105|ine *dʰews-",
+venison:"enm venison|fro veneison|la venationem|la venari|ine *wenh\u2081-",
+dog:"enm dogge|ang docga",
+hound:"enm hund|ang hund|gem *hundaz|ine *\u1e31w\u1e53",
+cat:"enm cat|ang catt|LL cattus",
+horse:"enm hors|ang hors|gem *hrussa|ine *\u1e31ers-",
+bird:"enm brid|ang bridd",
+fish:"enm fisch|ang fisc|gem *fiskaz|ine *pisk-",
+wolf:"enm wolf|ang wulf|gem *wulfaz|ine *w\u1e37k\u02b7os",
+bear:"enm bere|ang bera|gem *ber\u00f4|ine *bʰer-",
+mouse:"enm mous|ang m\u016bs|gem *m\u016bs|ine *m\u00fbs",
+water:"enm water|ang w\u00e6ter|gem *wat\u014dr|ine *w\u00f3dr\u0325",
+fire:"enm fyr|ang f\u0177r|gem *f\u016br|ine *p\u00e9h\u2082w\u1e5f",
+earth:"enm erthe|ang eor\u00fee|gem *er\u00fe\u014d|ine *h\u2081er-",
+wind:"enm wind|ang wind|gem *windaz|ine *h\u2082w\u00e9h\u2081n\u0325ts",
+sun:"enm sonne|ang sunne|gem *sunn\u014d|ine *s\u00e9h\u2082w\u1e37",
+moon:"enm mone|ang m\u014dna|gem *m\u0113n\u00f4|ine *m\u00e9h\u2081n\u0325s",
+star:"enm sterre|ang steorra|gem *sterr\u00f4|ine *h\u2082st\u1e17r",
+stone:"enm ston|ang st\u0101n|gem *stainaz|ine *st\u00e1ynos",
+tree:"enm tre|ang tr\u0113ow|gem *trewwan|ine *d\u00f3ru",
+wood:"enm wode|ang wudu|gem *widuz|ine *widʰu-",
+field:"enm feld|ang feld|gmw *feld\u0105|ine *pleh\u2082-",
+land:"enm land|ang land|gem *land\u0105|ine *lend\u02b0-",
+sea:"enm see|ang s\u01e3|gem *saiwiz",
+light:"enm light|ang l\u0113oht|gem *leuht\u0105|ine *l\u00e9wk\u02b0os",
+dark:"enm derk|ang deorc|gmw *derk",
+night:"enm night|ang niht|gem *nahts|ine *n\u00f3k\u02b7ts",
+day:"enm day|ang d\u00e6\u01e3|gem *dagaz|ine *d\u02b0eg\u02b7\u02b0-",
+cold:"enm cold|ang cald|gem *kaldaz|ine *gel-",
+blue:"enm blew|fro blo|gem *blēwaz|ine *bʰel-",
+half:"enm half|ang healf|gem *halbaz|ine *skel-",
+man:"enm man|ang mann|gem *mann|ine *m\u00e1nus",
+woman:"enm womman|ang w\u012bfmann|gem *w\u012bb\u0105",
+child:"enm child|ang cild|gem *kel\u00fe\u0105",
+father:"enm fader|ang f\u00e6der|gem *fad\u0113r|ine *ph\u2082t\u1e17r",
+mother:"enm moder|ang m\u014ddor|gem *m\u014dd\u0113r|ine *m\u00e9h\u2082t\u0113r",
+brother:"enm brother|ang br\u014d\u00feor|gem *br\u014d\u00fear|ine *bʰr\u00e9h\u2082t\u0113r",
+sister:"enm suster|non systir|gem *swest\u0113r|ine *sw\u00e9s\u014dr",
+friend:"enm frend|ang fr\u0113ond|gem *frij\u014dnds|ine *preyH-",
+king:"enm king|ang cyning|gem *kuningaz|ine *\u01f5enh\u2081-",
+queen:"enm quene|ang cw\u0113n|gem *kw\u0113niz|ine *g\u02b7\u00e9n",
+heart:"enm herte|ang heorte|gem *hert\u00f4|ine *\u1e31\u1e17r",
+hand:"enm hond|ang hand|gem *handuz",
+foot:"enm fot|ang f\u014dt|gem *f\u014dts|ine *p\u00f3ds",
+eye:"enm eye|ang \u0113age|gem *aug\u00f4|ine *h\u2083\u00f3k\u02b7s",
+mouth:"enm mouth|ang m\u016b\u00fe|gem *mun\u00feaz|ine *ment-",
+tooth:"enm toth|ang t\u014d\u00fe|gem *tan\u00feus|ine *h\u2083d\u00f3nts",
+name:"enm name|ang nama|gem *nam\u00f4|ine *h\u2081n\u00f3mn\u0325",
+word:"enm word|ang word|gem *word\u0105|ine *w\u00e9rh\u2081d\u02b0h\u2081om",
+tongue:"enm tunge|ang tunge|gem *tung\u00f4|ine *d\u1e31\u0325\u1e31\u0325weh\u2082s",
+eat:"enm eten|ang etan|gem *etan\u0105|ine *h\u2081ed-",
+drink:"enm drinken|ang drincan|gem *drinkan\u0105",
+sleep:"enm slepen|ang sl\u01e3pan|gmw *sl\u0101pan|ine *sleh\u2081b-",
+run:"enm rennen|ang rinnan|gem *rinnan\u0105|ine *h\u2083rey-",
+go:"enm gon|ang g\u0101n|gem *gain\u0105",
+come:"enm comen|ang cuman|gem *kwem\u0105n\u0105|ine *g\u02b7em-",
+see:"enm seen|ang s\u0113on|gem *sehwan\u0105|ine *sek\u02b7-",
+know:"enm knowen|ang cn\u0101wan|gem *kn\u0113an\u0105|ine *\u01f5neh\u2083-",
+think:"enm thinken|ang \u00feencan|gem *\u00feankijan\u0105|ine *teng-",
+speak:"enm speken|ang sprecan|gmw *sprekan",
+say:"enm seyen|ang secgan|gem *sagjan\u0105|ine *sek\u02b7-",
+hear:"enm heren|ang h\u012beran|gem *hauzijan\u0105|ine *h\u2082\u1e31ows-",
+keep:"enm kepen|ang c\u0113pan",
+take:"enm taken|non taka|gem *t\u0113kan\u0105",
+give:"enm given|ang giefan|gem *geban\u0105|ine *g\u02b0ebʰ-",
+make:"enm maken|ang macian|gmw *mak\u014dn|ine *mag-",
+work:"enm werk|ang weorc|gem *werk\u0105|ine *w\u00e9r\u01f5om",
+love:"enm loven|ang lufian|gem *lubō|ine *lewbʰ-",
+ran:"enm rennen|ang rinnan|gem *rinnan\u0105|ine *h\u2083rey-",
+drank:"enm drinken|ang drincan|gem *drinkan\u0105",
+went:"enm wenden|ang wendan|gem *wandijan\u0105",
+down:"enm doun|ang d\u016bne|ang of d\u016bne",
+behind:"enm behinde|ang behindan|gem *hindanaz",
+good:"enm good|ang g\u014dd|gem *g\u014ddaz|ine *g\u02b0ed\u02b0-",
+bad:"enm badde",
+great:"enm gret|ang gr\u0113at|gmw *graut",
+small:"enm smal|ang sm\u00e6l|gem *smalaz|ine *mel-",
+old:"enm old|ang eald|gem *aldaz|ine *h\u2082el-",
+new:"enm newe|ang n\u012bwe|gem *niwjaz|ine *n\u00e9wos",
+true:"enm trewe|ang tr\u012bewe|gem *triwwiz|ine *deru-",
+free:"enm fre|ang fr\u0113o|gem *frijaz|ine *preyH-",
+one:"enm oon|ang \u0101n|gem *ainaz|ine *\u00f3ynos",
+two:"enm two|ang tw\u0101|gem *twai|ine *d\u030akw\u00f3h\u2081",
+three:"enm thre|ang \u00fer\u0113o|gem *\u00fer\u012bz|ine *tr\u00e9yes",
+justice:"enm justice|fro justice|la justitia|la jus|ine *h\u2082yew-",
+city:"enm cite|fro cit\u00e9|la civitatem|la civis|ine *\u1e31ey-",
+nation:"enm nacioun|fro nacion|la nationem|la nasci|ine *\u01f5enh\u2081-",
+people:"enm peple|xno people|fro pueple|la populus",
+power:"enm poer|xno poeir|VL potere|la posse|ine *poti-",
+money:"enm moneie|fro moneie|la moneta|la monere|ine *men-",
+war:"enm werre|xno werre|gem *werz\u014d|ine *wers-",
+peace:"enm pes|fro pais|la pacem|la pax|ine *peh\u2082\u01f5-",
+order:"enm ordre|fro ordre|la ordinem|la ordo|ine *h\u2082er-",
+mind:"enm mynde|ang gemynd|gem *gamundiz|ine *men-",
+water_:"",
+organisation:"fr organisation|LL organizare|la organum|grc \u1f44\u03c1\u03b3\u03b1\u03bd\u03bf\u03bd|ine *w\u00e9r\u01f5om",
+organization:"fr organisation|LL organizare|la organum|grc \u1f44\u03c1\u03b3\u03b1\u03bd\u03bf\u03bd|ine *w\u00e9r\u01f5om",
+require:"enm requeren|fro requerre|VL requaerere|la quaerere",
+immediate:"frm imm\u00e9diat|LL immediatus|la medius|ine *m\u00e9d\u02b0yos",
+proposed:"enm proposen|fro proposer|la proponere|la ponere|ine *tek-",
+propose:"enm proposen|fro proposer|la proponere|la ponere|ine *tek-",
+administrative:"frm administratif|la administrare|la ministrare|la minister|ine *mey-",
+intervention:"frm intervention|LL interventionem|la intervenire|la venire|ine *g\u02b7em-",
+prior:"la prior|la prae|ine *per-",
+implementation:"LL implementum|la implere|la plere|ine *pleh\u2081-",
+photosynthesis:"grc \u03c6\u1ff6\u03c2|grc \u03c3\u03cd\u03bd\u03b8\u03b5\u03c3\u03b9\u03c2|ine *b\u02b0eh\u2082-",
+chloroplast:"grc \u03c7\u03bb\u03c9\u03c1\u03cc\u03c2|ine *\u01f5\u02b0elh\u2083-",
+transform:"enm transformen|fro transformer|la transformare|la forma",
+chemical:"ML chimicus|ar \u0643\u064a\u0645\u064a\u0627\u0621|grc \u03c7\u03c5\u03bc\u03b5\u03af\u03b1",
+energy:"frm \u00e9nergie|LL energia|grc \u1f10\u03bd\u03ad\u03c1\u03b3\u03b5\u03b9\u03b1|ine *w\u00e9r\u01f5om",
+catalytic:"grc \u03ba\u03b1\u03c4\u03ac\u03bb\u03c5\u03c3\u03b9\u03c2|grc \u03bb\u03cd\u03b5\u03b9\u03bd|ine *lewh\u2081-",
+cycle:"frm cycle|LL cyclus|grc \u03ba\u03cd\u03ba\u03bb\u03bf\u03c2|ine *k\u02b7\u00e9k\u02b7los",
+electron:"grc \u1f24\u03bb\u03b5\u03ba\u03c4\u03c1\u03bf\u03bd|ine *h\u2081l\u0325k-",
+transfer:"enm transferren|fro transferer|la transferre|la ferre|ine *b\u02b0er-",
+feed:"enm feden|ang f\u0113dan|gem *f\u014ddijan\u0105|ine *ph\u2082-",
+midnight:"enm midnight|ang midniht|gem *midjaz|ine *m\u00e9d\u02b0yos",
+asleep:"enm aslepe|ang on sl\u01e3pe|gmw *sl\u0101pan|ine *sleh\u2081b-",
+watch:"enm wacchen|ang w\u00e6ccan|gem *wakan\u0105|ine *we\u01f5-",
+stranger:"enm straunger|fro estrangier|la extraneus|la extra|ine *h\u2081e\u01f5^",
+strange:"enm straunge|fro estrange|la extraneus|la extra",
+argue:"enm arguen|fro arguer|la arguere|ine *h\u2082er\u01f5-",
+about:"enm aboute|ang ab\u016btan|gem *bi\u016btan\u0105",
+nothing:"enm nothing|ang n\u0101n \u00feing|gem *\u00feing\u0105",
+midnight_:"",
+sky:"enm skie|non sk\u00fd|gem *skiwj\u0105|ine *(s)kew-",
+egg:"enm egge|non egg|gem *ajj\u0105|ine *h\u2082\u014dwy\u00f3m",
+skin:"enm skin|non skinn|gem *skin\u00fe\u0105|ine *sken-",
+window:"enm windowe|non vindauga|gem *windaug\u00f4",
+knife:"enm knif|non kn\u00edfr|gem *kn\u012bbaz",
+law:"enm lawe|non l\u01ebg|gem *lag\u0105|ine *legʰ-",
+happy:"enm happy|non happ|gem *hap-",
+book:"enm book|ang b\u014dc|gem *b\u014dks|ine *b\u02b0eh\u2081\u01f5os",
+write:"enm writen|ang wr\u012btan|gem *wr\u012btan\u0105|ine *wrey-",
+read:"enm reden|ang r\u01e3dan|gem *r\u0113dan\u0105|ine *h\u2082reh\u2081-",
+poem:"frm po\u00e8me|la poema|grc \u03c0\u03bf\u00ed\u03b7\u03bc\u03b1|ine *k\u02b7ey-",
+poet:"enm poete|fro poete|la poeta|grc \u03c0\u03bf\u03b9\u03b7\u03c4\u03ae\u03c2|ine *k\u02b7ey-",
+language:"enm langage|fro langage|la lingua|itc *dn\u0325\u01f5\u02b7\u0101|ine *d\u1e31\u0325\u1e31\u0325weh\u2082s",
+history:"enm historie|fro estoire|la historia|grc \u1f31\u03c3\u03c4\u03bf\u03c1\u03af\u03b1|ine *weyd-",
+time:"enm tyme|ang t\u012bma|gem *t\u012bm\u00f4|ine *deh\u2082y-",
+year:"enm yeer|ang \u0121\u0113ar|gem *j\u0113r\u0105|ine *y\u00e9h\u2081r\u0325",
+house:"enm hous|ang h\u016bs|gem *h\u016bs\u0105",
+home:"enm hom|ang h\u0101m|gem *haimaz|ine *\u1e31oym-",
+road:"enm rode|ang r\u0101d|gem *raid\u014d|ine *reydʰ-",
+street:"enm strete|ang str\u01e3t|gmw *str\u0101ta|la strata|la sternere|ine *sterh\u2083-",
+bread:"enm bred|ang br\u0113ad|gem *braud\u0105",
+milk:"enm milk|ang meolc|gem *meluks|ine *h\u2082melǵ-",
+salt:"enm salt|ang sealt|gem *salt\u0105|ine *s\u00e9h\u2082ls",
+honey:"enm hony|ang huni\u0121|gem *hunag\u0105",
+heat:"enm hete|ang h\u01e3tu|gem *hait\u012b|ine *kay-",
+root:"enm rote|non r\u00f3t|gem *wr\u014dts|ine *wr\u00e1ds",
+seed:"enm seed|ang s\u01e3d|gem *s\u0113diz|ine *seh\u2081-",
+grow:"enm growen|ang gr\u014dwan|gem *gr\u014dan\u0105|ine *g\u02b0reh\u2081-",
+break:"enm breken|ang brecan|gem *brekan\u0105|ine *b\u02b0reg-",
+hold:"enm holden|ang healdan|gem *haldan\u0105|ine *kel-",
+stand:"enm standen|ang standan|gem *standan\u0105|ine *steh\u2082-",
+fall:"enm fallen|ang feallan|gem *fallan\u0105|ine *pōl-",
+rise:"enm risen|ang r\u012bsan|gem *r\u012bsan\u0105",
+sing:"enm singen|ang singan|gem *singwan\u0105|ine *sengʷʰ-",
+song:"enm song|ang sang|gem *sangwaz|ine *sengʷʰ-",
+door:"enm dore|ang duru|gem *dur\u0105|ine *d\u02b0w\u1e53r",
+death:"enm deth|ang d\u0113a\u00fe|gem *dau\u00feuz|ine *d\u02b0ew-",
+life:"enm lyf|ang l\u012bf|gem *l\u012bb\u0105|ine *leyp-",
+blood:"enm blod|ang bl\u014dd|gem *bl\u014d\u00fe\u0105",
+bone:"enm bon|ang b\u0101n|gem *bain\u0105",
+soul:"enm soule|ang s\u0101wol|gem *saiwal\u014d",
+ghost:"enm gost|ang g\u0101st|gem *gaistaz|ine *g\u02b0ey-"
+};
+
+/* ======================================================================
+   THE INSTRUMENT
+   ====================================================================== */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const stage = document.getElementById("stage");
+const srcEl = document.getElementById("src");
+const readEl = document.getElementById("readout");
+
+const PAD_T = 16, PAD_B = 18, MARGIN = 13;
+
+let W = 0, H = 0, DPR = 1;
+let words = [];          // depth-0 tokens
+let nodes = [];          // every ancestral form
+let strata = [];         // one per depth actually present
+let collapse = 0, selected = -1, fsText = 15, fsPlot = 15;
+let fetching = 0, note = "";
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = stage.clientWidth; H = stage.clientHeight;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  fsText = W < 400 ? 13 : W < 560 ? 14 : 16;
+  build(); layout();
+}
+
+/* --- the descent graph -------------------------------------------- */
+function chainFor(t){
+  const raw = CHAINS[t.word.toLowerCase()] || CHAINS[t.stem] || "";
+  if(!raw) return [];
+  const out = [];
+  for(const part of raw.split("|")){
+    const sp = part.indexOf(" ");
+    if(sp < 1) continue;
+    const code = part.slice(0,sp), term = part.slice(sp+1).trim();
+    const st = STAGE[code];
+    if(!st || !term) continue;
+    out.push({ code:code, lang:st.n, d:st.d, term:term });
+  }
+  return out;
+}
+
+function build(){
+  nodes = [];
+  const seen = new Map();
+  function node(d, term, lang){
+    const k = d + "\u0000" + term;
+    let n = seen.get(k);
+    if(!n){ n = { d:d, term:term, lang:lang, from:[], w:0, x:0, y:0, row:0 }; seen.set(k,n); nodes.push(n); }
+    return n;
+  }
+  for(let i=0;i<words.length;i++){
+    const t = words[i];
+    t.chain = chainFor(t);
+    t.lineage = [];
+    for(const step of t.chain){
+      const n = node(step.d, step.term, step.lang);
+      if(n.from.indexOf(i) < 0) n.from.push(i);
+      t.lineage.push(n);
+    }
+  }
+}
+
+/* --- layout -------------------------------------------------------- */
+function layout(){
+  strata = [];
+  if(!words.length) return;
+
+  // reading layout, unchanged prose
+  ctx.font = fsText + 'px "Courier Prime","Courier New",monospace';
+  const maxW = W - MARGIN*2;
+  let x = MARGIN, y = PAD_T + fsText;
+  const lineH = fsText * 1.8, spaceW = ctx.measureText(" ").width;
+  for(const t of words){
+    t.w = ctx.measureText(t.disp).width;
+    if(x > MARGIN && x + t.w > maxW + MARGIN){ x = MARGIN; y += lineH; }
+    t.tx = x; t.ty = y;
+    x += t.w + spaceW;
+  }
+  const off = Math.max(0, (H - (y - PAD_T) - fsText) / 2 - PAD_T);
+  for(const t of words) t.ty += off;
+
+  fsPlot = fsText;
+  for(let attempt=0; attempt<5; attempt++){
+    const total = pack(fsPlot);
+    if(total <= H - PAD_T - PAD_B || fsPlot <= 7.5) break;
+    fsPlot = Math.max(7.5, fsPlot * Math.sqrt((H-PAD_T-PAD_B)/total) * 0.95);
+  }
+}
+
+function pack(size){
+  ctx.font = size + 'px "Courier Prime","Courier New",monospace';
+  for(const t of words) t.pw = ctx.measureText(t.disp).width;
+  for(const n of nodes) n.w = ctx.measureText(n.term).width;
+
+  const avail = W - MARGIN*2, rowH = size*1.3, gap = size*0.72;
+  const headH = size*1.55;
+  const depths = [];
+  const byDepth = new Map();
+  const push = (d, item) => {
+    if(!byDepth.has(d)){ byDepth.set(d, []); depths.push(d); }
+    byDepth.get(d).push(item);
+  };
+  for(let i=0;i<words.length;i++) push(0, { t:words[i], w:words[i].pw, pref:words[i].tx });
+  for(const n of nodes){
+    let s = 0;
+    for(const i of n.from) s += words[i].tx + words[i].w/2;
+    push(n.d, { n:n, w:n.w, pref: (n.from.length ? s/n.from.length : W/2) - n.w/2 });
+  }
+  depths.sort((a,b)=>a-b);
+
+  strata = [];
+  let total = 0;
+  for(const d of depths){
+    const items = byDepth.get(d);
+    items.sort((a,b)=>a.pref-b.pref);
+    let cursor = MARGIN, row = 0;
+    for(const it of items){
+      let ix = Math.max(cursor, Math.min(it.pref, W - MARGIN - it.w));
+      if(ix + it.w > W - MARGIN && cursor > MARGIN){ row++; cursor = MARGIN; ix = MARGIN; }
+      it.x = ix; it.row = row;
+      cursor = ix + it.w + gap;
+    }
+    const langs = [];
+    for(const it of items){
+      const L = it.n ? it.n.lang : "Modern English";
+      if(langs.indexOf(L) < 0) langs.push(L);
+    }
+    const h = (row+1) * rowH;
+    strata.push({ d:d, items:items, rows:row+1, h:h, rowH:rowH, headH:headH,
+                  label:(langs.slice(0,3).join(" \u00b7 ") + (ERA[d] ? "  " + ERA[d] : "")).toUpperCase() });
+    total += h + headH;
+  }
+  // assign absolute y
+  let cy = PAD_T;
+  for(const s of strata){
+    s.top = cy;
+    cy += s.headH;
+    for(const it of s.items){
+      const yy = cy + it.row*rowH + size;
+      if(it.t){ it.t.rx = it.x; it.t.ry = yy; }
+      else { it.n.x = it.x; it.n.y = yy; }
+    }
+    cy += s.h;
+  }
+  return total;
+}
+
+/* --- reveal -------------------------------------------------------- */
+const ease = t => t*t*(3-2*t);
+function reveal(d){
+  if(d === 0) return 1;
+  const t = Math.max(0, (collapse - 0.10) / 0.90);
+  return Math.max(0, Math.min(1, (t*MAXD - (d-1)) * 1.5));
+}
+
+/* --- draw ---------------------------------------------------------- */
+function draw(){
+  const cs = getComputedStyle(document.body);
+  const ink = cs.getPropertyValue("--ink").trim() || "#fff";
+  const bg  = cs.getPropertyValue("--bg").trim()  || "#000";
+  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+  if(!words.length){
+    ctx.fillStyle = ink; ctx.globalAlpha = 1;
+    ctx.font = '12px "Courier Prime","Courier New",monospace';
+    ctx.textAlign = "center"; ctx.fillText("nothing to measure", W/2, H/2);
+    ctx.textAlign = "left"; return;
+  }
+
+  const p = ease(collapse);
+  const fs = fsText + (fsPlot - fsText) * Math.min(1, collapse/0.10);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+
+  const lit = selected >= 0 ? words[selected].lineage : null;
+  const litSet = lit ? new Set(lit) : null;
+
+  for(const s of strata){
+    const a = reveal(s.d);
+    if(a <= 0.001) continue;
+
+    if(s.d > 0){
+      ctx.globalAlpha = a * 0.9;
+      ctx.fillStyle = ink;
+      ctx.font = Math.max(8, fsPlot*0.62) + 'px "Courier Prime","Courier New",monospace';
+      ctx.fillText(s.label, MARGIN, s.top + s.headH - 5);
+    }
+
+    ctx.font = fs + 'px "Courier Prime","Courier New",monospace';
+    for(const it of s.items){
+      let x, y, txt, dimmed = false;
+      if(it.t){
+        x = it.t.tx + (it.t.rx - it.t.tx) * p;
+        y = it.t.ty + (it.t.ry - it.t.ty) * p;
+        txt = it.t.disp;
+        dimmed = selected >= 0 && it.t !== words[selected];
+        it.t._x = x; it.t._y = y; it.t._w = it.t.w + (it.t.pw - it.t.w)*p; it.t._fs = fs;
+      } else {
+        x = it.n.x; y = it.n.y; txt = it.n.term;
+        dimmed = litSet ? !litSet.has(it.n) : false;
+        it.n._x = x; it.n._y = y; it.n._fs = fs;
+      }
+      ctx.globalAlpha = a * (dimmed ? 0.22 : 1);
+      const solid = it.t ? (it.t.chain.length > 0) : true;
+      if(solid){
+        ctx.fillStyle = ink;
+        ctx.fillText(txt, x, y);
+      } else {
+        const g = ctx.globalAlpha;
+        ctx.fillStyle = ink; ctx.globalAlpha = g*0.34; ctx.fillText(txt, x, y);
+        ctx.globalAlpha = g;
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.05; ctx.strokeText(txt, x, y);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* --- the measurement ------------------------------------------------ */
+function stats(){
+  if(!words.length){ readEl.textContent = note; return; }
+  const roots = new Map();
+  let forms = 0, traced = 0;
+  for(const n of nodes){ forms++; if(n.d === MAXD){
+    if(!roots.has(n.term)) roots.set(n.term, new Set());
+    for(const i of n.from) roots.get(n.term).add(words[i].word.toLowerCase());
+  } }
+  for(const t of words) if(t.chain.length) traced++;
+
+  let conv = "";
+  for(const [term, set] of roots){
+    if(set.size > 1){
+      const a = Array.from(set).slice(0,2);
+      conv = a[0] + " and " + a[1] + " meet at " + term;
+      break;
+    }
+  }
+  readEl.innerHTML =
+    "<b>"+words.length+"</b> words &nbsp; <b>"+(words.length+forms)+"</b> forms &nbsp; <b>"+roots.size+"</b> roots"+
+    (traced < words.length ? " &nbsp; <b>"+(words.length-traced)+"</b> untraced" : "")+
+    "<br>" + (conv || note || "tap a word to follow it down");
+}
+
+function showWord(i){
+  const t = words[i];
+  if(!t.chain.length){
+    readEl.innerHTML = "<b>"+t.word+"</b><br>no descent on file" + (fetching ? " \u2014 looking it up" : "");
+    return;
+  }
+  const parts = [t.word];
+  for(const s of t.chain) parts.push(s.term);
+  readEl.innerHTML = "<b>"+t.word+"</b> &nbsp; " + t.chain[t.chain.length-1].lang +
+    "<br>" + parts.join(" \u2039 ");
+}
+
+/* --- Wiktionary: everything the table does not hold ------------------ */
+const WIKI_CODE = {
+  enm:"enm", ang:"ang", fro:"fro", "xno":"xno", non:"non", frm:"frm", fr:"fr",
+  dum:"dum", osx:"osx", gml:"gml", la:"la", grc:"grc", ar:"ar", sa:"sa",
+  "gem-pro":"gem", "gmw-pro":"gmw", "itc-pro":"itc", "cel-pro":"cel",
+  "grk-pro":"grk", "iir-pro":"iir", "sem-pro":"sem", "ine-pro":"ine",
+  "LL.":"LL", "VL.":"VL", "ML.":"ML", "LL":"LL", "VL":"VL", "ML":"ML"
+};
+
+function parseEtymology(wikitext){
+  if(!wikitext) return "";
+  let s = wikitext;
+  const en = s.indexOf("==English==");
+  if(en >= 0){
+    s = s.slice(en);
+    const nxt = s.slice(11).search(/\n==[^=]/);
+    if(nxt >= 0) s = s.slice(0, 11 + nxt);
+  }
+  const ety = s.search(/\n===+\s*Etymology/);
+  if(ety < 0) return "";
+  s = s.slice(ety);
+  const end = s.slice(20).search(/\n===[^=]/);
+  if(end >= 0) s = s.slice(0, 20 + end);
+
+  const out = [];
+  const re = /\{\{(?:inh|der|bor|inh\+|der\+|bor\+|uder|lbor|slbor)\|[^|]+\|([^|}]+)\|([^|}]*)/g;
+  let m;
+  while((m = re.exec(s)) !== null){
+    const code = WIKI_CODE[m[1].trim()];
+    let term = (m[2] || "").trim();
+    if(!code || !term || term === "-") continue;
+    term = term.replace(/\[\[|\]\]/g, "").split("#")[0].trim();
+    if(!term) continue;
+    const prev = out[out.length-1];
+    if(prev && prev.endsWith(" " + term)) continue;
+    out.push(code + " " + term);
+    if(code === "ine") break;
+  }
+  return out.join("|");
+}
+
+async function lookUp(list){
+  if(!list.length) return false;
+  const batch = list.slice(0, 40);
+  const url = "https://en.wiktionary.org/w/api.php?action=query&prop=revisions" +
+    "&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*&titles=" +
+    batch.map(encodeURIComponent).join("|");
+  const ctl = new AbortController();
+  const to = setTimeout(()=>ctl.abort(), 9000);
+  try{
+    const r = await fetch(url, { signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json();
+    let got = 0;
+    for(const pg of (j.query && j.query.pages) || []){
+      const title = (pg.title||"").toLowerCase();
+      const txt = pg.revisions && pg.revisions[0] && pg.revisions[0].slots &&
+                  pg.revisions[0].slots.main && pg.revisions[0].slots.main.content;
+      const chain = parseEtymology(txt);
+      CHAINS[title] = chain || "";
+      if(chain) got++;
+    }
+    return got > 0;
+  }catch(err){
+    clearTimeout(to);
+    return false;
+  }
+}
+
+let lookupTimer = null;
+function scheduleLookup(){
+  clearTimeout(lookupTimer);
+  lookupTimer = setTimeout(async () => {
+    const missing = [];
+    for(const t of words){
+      const k = t.word.toLowerCase();
+      if(CHAINS[k] === undefined && CHAINS[t.stem] === undefined && missing.indexOf(k) < 0) missing.push(k);
+    }
+    if(!missing.length) return;
+    fetching = missing.length;
+    note = "tracing " + missing.length + " words";
+    stats(); 
+    const ok = await lookUp(missing);
+    fetching = 0;
+    note = ok ? "" : "could not reach the dictionary \u2014 showing the core table only";
+    build(); layout(); stats(); draw();
+  }, 700);
+}
+
+/* --- wiring --------------------------------------------------------- */
+function setText(str){
+  srcEl.value = str;
+  words = tokenize(str);
+  for(const t of words){ const r = lookup(t.word); t.stem = r.stem || t.word.toLowerCase(); }
+  selected = -1;
+  build(); layout(); stats(); draw();
+  scheduleLookup();
+}
+
+let raf = null;
+function invalidate(){ if(!raf) raf = requestAnimationFrame(()=>{ raf=null; draw(); }); }
+
+srcEl.addEventListener("input", () => {
+  words = tokenize(srcEl.value);
+  for(const t of words){ const r = lookup(t.word); t.stem = r.stem || t.word.toLowerCase(); }
+  selected = -1;
+  build(); layout(); stats(); invalidate();
+  scheduleLookup();
+});
+
+const dC = document.getElementById("dCollapse"), vC = document.getElementById("vCollapse");
+dC.addEventListener("input", () => { collapse = +dC.value/100; vC.textContent = dC.value; invalidate(); });
+
+document.getElementById("bInk").addEventListener("click", () => {
+  document.body.classList.toggle("on-white"); invalidate();
+  document.getElementById("bInk").setAttribute("aria-pressed", document.body.classList.contains("on-white"));
+});
+
+const SAMPLES = [
+  "We keep the cow, the swine and the sheep; they eat the beef, the pork and the mutton.",
+  "The dog ran over the field to the water and drank, and the sun went down behind the wood.",
+  "The organisation requires immediate authorisation of the proposed administrative intervention.",
+  "Photosynthesis in the chloroplast transforms light into chemical energy through a catalytic cycle.",
+  "Father, mother, brother, sister, friend: the oldest words we have for each other.",
+  "Ask not what your country can do for you \u2014 ask what you can do for your country."
+];
+let sIdx = 1;
+document.getElementById("bSample").addEventListener("click", () => {
+  setText(SAMPLES[sIdx % SAMPLES.length]); sIdx++;
+});
+document.getElementById("bClear").addEventListener("click", () => { setText(""); srcEl.focus(); });
+
+/* --- tap ------------------------------------------------------------ */
+let downX=0, downY=0, moved=0;
+function localPos(e){ const r = cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+stage.addEventListener("pointerdown", e => { const q=localPos(e); downX=q.x; downY=q.y; moved=0; });
+stage.addEventListener("pointermove", e => { const q=localPos(e); moved=Math.max(moved, Math.abs(q.x-downX)+Math.abs(q.y-downY)); });
+stage.addEventListener("pointerup", e => {
+  if(moved > 8) return;
+  const q = localPos(e);
+  let found = -1;
+  for(let i=words.length-1;i>=0;i--){
+    const t = words[i];
+    if(t._x === undefined) continue;
+    if(q.x >= t._x-4 && q.x <= t._x+t._w+4 && q.y >= t._y-t._fs-2 && q.y <= t._y+5){ found = i; break; }
+  }
+  if(found < 0){
+    for(const n of nodes){
+      if(n._x === undefined || reveal(n.d) < 0.5) continue;
+      if(q.x >= n._x-4 && q.x <= n._x+n.w+4 && q.y >= n._y-n._fs-2 && q.y <= n._y+5){
+        if(n.from.length){ found = n.from[0]; }
+        break;
+      }
+    }
+  }
+  if(found >= 0 && found !== selected){ selected = found; showWord(found); }
+  else { selected = -1; stats(); }
+  invalidate();
+});
+
+let rt = null;
+window.addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(()=>{ resize(); stats(); draw(); }, 120);
+});
+
+try{
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.get("t")) srcEl.value = decodeURIComponent(h.get("t"));
+  if(h.get("c")){ collapse = +h.get("c")/100; dC.value = h.get("c"); vC.textContent = h.get("c"); }
+  if(h.get("i") === "w"){ document.body.classList.add("on-white"); document.getElementById("bInk").setAttribute("aria-pressed","true"); }
+}catch(err){}
+
+const hadText = !!srcEl.value.trim();
+resize();
+setText(hadText ? srcEl.value : SAMPLES[0]);
+
+</script>
+</body>
+</html>

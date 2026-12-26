@@ -1,0 +1,77 @@
+name: loom check
+# Checks the shared GPT-2 engine (shared/lm-worker.js) against the numpy
+# reference, computes loom/presets.json on the real weights, and loads loom/
+# headless at phone and laptop sizes, including one real model run in the
+# browser (scripts/loom-check-page.py --model). On a pull request whose
+# presets.json is missing or stale, it commits the new one to that branch.
+# The report and screenshots go to the `loom-checks` branch, replacing the
+# last run, so Claude in chat can read them with git. Never writes to main.
+on:
+  pull_request:
+    paths: ['loom/**', 'shed/**', 'shared/lm.js', 'shared/lm-worker.js', 'shared/match.js', 'scripts/lm*', 'scripts/loom*', 'scripts/shed*', 'stories/data.json', 'three-indexes/index.html', '.github/workflows/loom.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: loom-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LM_CACHE: /home/runner/lm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: /home/runner/lm
+          key: gpt2-small-v1
+      - name: tools
+        run: |
+          pip install -q numpy tiktoken playwright pillow
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: folklore data up to date
+        run: |
+          python scripts/loom-folk.py | tee -a report.txt
+          python scripts/loom-motif-transitions.py | tee -a report.txt
+          git diff --stat shared/match.js loom/folk.json loom/motif-transitions.json | tee -a report.txt
+          git diff --quiet shared/match.js loom/folk.json loom/motif-transitions.json
+      - name: engine, tiny model
+        run: python scripts/lm-check.py | tee -a report.txt
+      - name: engine, GPT-2 small
+        run: python scripts/lm-check.py --full | tee -a report.txt
+      - name: presets
+        run: |
+          python scripts/loom-fixture.py | tee -a report.txt
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "$(git status --porcelain loom/presets.json)" ]; then
+            git -c user.name=loom-check -c user.email=actions@github.com add loom/presets.json
+            git -c user.name=loom-check -c user.email=actions@github.com commit -q -m "loom: presets computed on the check run"
+            git push -q origin HEAD:${{ github.head_ref }}
+            echo "committed loom/presets.json" | tee -a report.txt
+          fi
+      - name: page
+        id: page
+        continue-on-error: true
+        run: python scripts/loom-check-page.py /tmp/loom-out --model
+      - name: shed page
+        id: shed
+        continue-on-error: true
+        run: python scripts/shed-check-page.py /tmp/loom-out --model
+      - name: keep the report
+        if: always()
+        run: |
+          mkdir -p /tmp/loom-out && cp report.txt /tmp/loom-out/ 2>/dev/null || true
+          cd /tmp/loom-out && git init -q && git checkout -q -b loom-checks
+          git -c user.name=loom-check -c user.email=actions@github.com add -A
+          git -c user.name=loom-check -c user.email=actions@github.com commit -q -m "loom check ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" loom-checks
+          cat report.md shed-report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: verdict
+        if: steps.page.outcome == 'failure' || steps.shed.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,83 @@
+name: engines check
+# Checks the shared engines and the pieces on them: the one language-model
+# worker (shared/lm-worker.js) against the numpy reference for GPT-2 small,
+# medium and large, the logit lens included; the transformers.js path; the
+# shared word lists; and pentimento, quick, kith, lineage and apophasis
+# headless at phone and laptop sizes on real models. The report and
+# screenshots go to the `engines-checks` branch, replacing the last run, so
+# Claude in chat can read them with git. Never writes to main.
+on:
+  pull_request:
+    paths: ['shared/lm.js', 'shared/lm-worker.js', 'shared/words.js', 'shared/words/**', 'pentimento/**', 'shed/**', 'quick/**', 'quick-next/**', 'kith/**', 'lineage/**', 'apophasis/**', 'three-indexes/**', 'crypsis/**', 'slopflag/**', 'scripts/lm*', 'scripts/words-build.py', 'scripts/engines-check-page.py', '.github/workflows/engines.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: engines-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LM_CACHE: /home/runner/lm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: /home/runner/lm
+          key: gpt2-all-v1
+      - name: tools
+        run: |
+          pip install -q numpy tiktoken playwright nltk
+          python -m playwright install --with-deps chromium >/dev/null
+          python -c "import nltk; nltk.download('wordnet', quiet=True)"
+      - name: word list up to date
+        run: |
+          python scripts/words-build.py | tee -a report.txt
+          python scripts/words-build.py --check | tee -a report.txt
+          git diff --stat shared/words/full.js | tee -a report.txt
+          git diff --quiet shared/words/full.js
+      - name: every model a page offers exists
+        run: |
+          set -e
+          for r in openai-community/gpt2 openai-community/gpt2-medium openai-community/gpt2-large Xenova/distilgpt2 HuggingFaceTB/SmolLM2-360M-Instruct onnx-community/Qwen2.5-0.5B-Instruct onnx-community/Qwen2.5-1.5B-Instruct; do
+            n=$(curl -sf "https://huggingface.co/api/models/$r" | python -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for f in d.get('siblings',[]) if f['rfilename'].endswith(('.onnx','.safetensors'))))")
+            echo "$r: $n weight files" | tee -a report.txt; [ "$n" -gt 0 ]
+          done
+          curl -sf https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/lib/index.js -o /tmp/webllm.js
+          for m in Qwen2.5-0.5B-Instruct-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC Qwen2.5-3B-Instruct-q4f16_1-MLC; do
+            grep -q "\"$m\"" /tmp/webllm.js && echo "web-llm 0.2.79 lists $m" | tee -a report.txt
+          done
+          for m in Qwen2.5-0.5B-Instruct-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC Qwen2.5-3B-Instruct-q4f16_1-MLC; do grep -q "\"$m\"" /tmp/webllm.js; done
+      - name: engine, tiny model
+        run: python scripts/lm-check.py | tee -a report.txt
+      - name: engine, GPT-2 small
+        run: python scripts/lm-check.py --full | tee -a report.txt
+      - name: engine, GPT-2 medium
+        run: python scripts/lm-check.py --full --model gpt2-medium | tee -a report.txt
+      - name: engine, GPT-2 large
+        id: large
+        continue-on-error: true
+        run: python scripts/lm-check.py --full --model gpt2-large | tee -a report.txt
+      - name: pages
+        id: pages
+        continue-on-error: true
+        run: python scripts/engines-check-page.py /tmp/engines-out --model --medium --tjs
+      - name: keep the report
+        if: always()
+        run: |
+          mkdir -p /tmp/engines-out && cp report.txt /tmp/engines-out/ 2>/dev/null || true
+          cd /tmp/engines-out && git init -q && git checkout -q -b engines-checks
+          git -c user.name=engines-check -c user.email=actions@github.com add -A
+          git -c user.name=engines-check -c user.email=actions@github.com commit -q -m "engines check ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" engines-checks
+          cat engines-report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: verdict
+        if: steps.pages.outcome == 'failure' || steps.large.outcome == 'failure'
+        run: exit 1

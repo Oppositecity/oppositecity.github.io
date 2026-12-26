@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<title>CARRIER</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{
+  --ground:#000000; --ink:#ffffff; --zero:#74d0ff; --air:#c9ff7d; --wrong:#ff6b9a;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ground:#000000; --ink:#ffffff; } }
+:root[data-theme="dark"]{ --ground:#000000; --ink:#ffffff; }
+*,*::before,*::after{ box-sizing:inherit; }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); background:var(--ground); }
+body{ margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Courier Prime","Courier New",Courier,monospace; font-size:17px; line-height:1.5; }
+main{ max-width:44rem; padding:2.2rem 1.25rem 5rem; }
+h1{ font-size:clamp(3rem,15vw,5.5rem); line-height:.9; margin:0 0 1rem; font-weight:700; letter-spacing:-.02em; }
+h2{ font-size:1.35rem; margin:3.2rem 0 .3rem; font-weight:700; }
+p{ margin:.25rem 0 .8rem; max-width:38rem; }
+a{ color:var(--ink); text-underline-offset:3px; }
+.zero{ color:var(--zero); } .air{ color:var(--air); } .wrong{ color:var(--wrong); }
+button{ font:inherit; color:var(--ink); background:none; border:0; padding:.35rem .2rem; margin:0 .9rem .3rem 0; cursor:pointer; font-weight:700; }
+button::before{ content:"["; } button::after{ content:"]"; }
+button[aria-pressed="true"], button.live{ background:var(--ink); color:var(--ground); }
+button:disabled{ opacity:.5; cursor:default; }
+:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+textarea, input[type=text]{ width:100%; font:inherit; color:var(--ink); background:var(--ground);
+  border:1px solid var(--ink); padding:.7rem; border-radius:0; }
+textarea{ min-height:11rem; resize:vertical; }
+pre{ font:inherit; font-size:14px; line-height:1.45; white-space:pre-wrap; word-break:break-word; margin:.4rem 0 0; }
+#code{ max-height:18rem; overflow:auto; }
+canvas{ display:block; width:100%; }
+#bits{ image-rendering:pixelated; margin-top:.6rem; }
+#scope{ height:130px; margin-top:.4rem; }
+.ctl{ display:grid; grid-template-columns:6rem 1fr 3.5rem; gap:.6rem; align-items:center; margin:.5rem 0; }
+.ctl output{ text-align:right; }
+input[type=range]{ width:100%; accent-color:var(--air); }
+#rx .bad{ background:var(--wrong); color:var(--ground); }
+#rx{ min-height:3rem; max-height:16rem; overflow:auto; }
+#screen{ max-width:480px; aspect-ratio:1; margin-top:.6rem; touch-action:manipulation; }
+#inrow{ display:none; gap:.6rem; margin-top:.6rem; max-width:480px; }
+#inrow.on{ display:flex; } #inrow input{ flex:1; }
+.status{ font-weight:700; min-height:1.5em; }
+.transport{ margin-top:1rem; }
+@media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>CARRIER</h1>
+<p>Software sent as sound. Your words become a BASICODE program, the program becomes a warble, the warble crosses the air, and whatever survives the trip is loaded and run.</p>
+<p>BASICODE let Dutch, British and German radio broadcast programs from 1982 into the early 1990s that any home computer could load from a tape. The surviving programs are collected in <a href="https://github.com/robhagemans/basicode" target="_blank" rel="noopener">this archive</a>; paste one in as a program.</p>
+
+<h2>words</h2>
+<p><button id="m-poem" aria-pressed="true">poem</button><button id="m-prog" aria-pressed="false">program</button></p>
+<textarea id="src" spellcheck="false" aria-label="Text to transmit"></textarea>
+<p class="transport">
+  <button id="tx">transmit</button><button id="listen">listen</button><button id="run">run</button><button id="stop">stop</button>
+</p>
+<p class="status" id="status" aria-live="polite"></p>
+
+<h2>program</h2>
+<p id="codeinfo">The poem rewritten as BASICODE. Each line is placed on the screen, then sounded.</p>
+<pre id="code"></pre>
+
+<h2>bits</h2>
+<p>Each column is one byte on its way out: a start bit, eight data bits, two stop bits. <span>White is 1, two cycles at 2400 Hz.</span> <span class="zero">Blue is 0, one cycle at 1200 Hz.</span> <span class="wrong">Pink arrived wrong or never arrived.</span></p>
+<p id="bitinfo"></p>
+<canvas id="bits" height="40" aria-label="Transmitted bits"></canvas>
+
+<h2>tone</h2>
+<p>What the tape hears. White is the signal as sent; <span class="air">green is what reaches the receiver.</span></p>
+<canvas id="scope" aria-label="Waveform"></canvas>
+
+<h2>air</h2>
+<p>The distance between transmitter and kitchen.</p>
+<div class="ctl"><label for="noise">static</label><input id="noise" type="range" min="0" max="1" step="0.01" value="0.12"><output id="noiseV">0.12</output></div>
+<div class="ctl"><label for="fade">fading</label><input id="fade" type="range" min="0" max="1" step="0.01" value="0.15"><output id="fadeV">0.15</output></div>
+<div class="ctl"><label for="leader">leader</label><input id="leader" type="range" min="0.5" max="5" step="0.1" value="1.5"><output id="leaderV">1.5 s</output></div>
+
+<h2>received</h2>
+<p class="status" id="rxstatus">Nothing received yet.</p>
+<pre id="rx"></pre>
+
+<h2>run</h2>
+<p>The received program, loaded as a home computer would. Tap the screen or press a key when it waits for one.</p>
+<canvas id="screen" width="480" height="480" tabindex="0" aria-label="Computer screen"></canvas>
+<div id="inrow"><input id="inbox" type="text" aria-label="Answer for INPUT" autocomplete="off"><button id="inok">enter</button></div>
+</main>
+<script>
+// ===== CARRIER core: no DOM =====
+const BAUD = 1200;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// poem -> BASICODE program
+function poemToProgram(text){
+  const raw = text.replace(/\r/g,'').split('\n');
+  const lines = [];
+  for (const l of raw){
+    let s = l.replace(/"/g,"'").replace(/[^\x20-\x7e]/g,'?').replace(/\s+$/,'');
+    if (!s.trim()){ lines.push(''); continue; }
+    while (s.length > 38){
+      let cut = s.lastIndexOf(' ', 38); if (cut < 10) cut = 38;
+      lines.push(s.slice(0,cut)); s = s.slice(cut).replace(/^ +/,'');
+    }
+    lines.push(s);
+  }
+  while (lines.length && lines[0]==='') lines.shift();
+  while (lines.length && lines[lines.length-1]==='') lines.pop();
+  const out = ['1000 A=100:GOTO 20:REM CARRIER', '1010 GOSUB 100'];
+  let n = 1020, row = 1;
+  for (const l of lines){
+    if (row > 22){ out.push(`${n} SD=30:GOSUB 450:GOSUB 100`); n += 10; row = 1; }
+    if (l === ''){ row++; continue; }
+    let sum = 0; for (const ch of l) sum += ch.charCodeAt(0);
+    const sp = 48 + (sum % 25);
+    out.push(`${n} HO=1:VE=${row}:GOSUB 110:PRINT "${l}"`); n += 10;
+    out.push(`${n} SP=${sp}:SD=3:SV=8:GOSUB 400:SD=5:GOSUB 450`); n += 10;
+    row++;
+  }
+  out.push(`${n} GOSUB 950`);
+  return out.join('\n');
+}
+
+function normalizeProgram(text){
+  return text.replace(/\r\n?/g,'\n').split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim()).join('\n');
+}
+
+// program -> transmitted bytes: STX, text with bit 7 inverted, ETX, XOR checksum
+function encodeBytes(prog){
+  const body = normalizeProgram(prog) + '\n';
+  const bytes = [0x82]; let x = 0x82;
+  for (const ch of body){
+    let c = ch === '\n' ? 13 : ch.charCodeAt(0);
+    if (c !== 13 && (c < 32 || c > 126)) c = 63;
+    const b = c ^ 0x80; bytes.push(b); x ^= b;
+  }
+  bytes.push(0x83); x ^= 0x83; bytes.push(x);
+  return bytes;
+}
+
+// bytes -> bits: leader of 1s, each byte = start 0, 8 data LSB first, two stop 1s
+function buildBits(bytes, leaderSec, trailerSec){
+  const bits = [];
+  const L = Math.round(leaderSec*BAUD);
+  for (let i=0;i<L;i++) bits.push(1);
+  const byteStart = [];
+  for (const b of bytes){
+    byteStart.push(bits.length);
+    bits.push(0); for (let i=0;i<8;i++) bits.push((b>>i)&1); bits.push(1,1);
+  }
+  const T = Math.round(trailerSec*BAUD);
+  for (let i=0;i<T;i++) bits.push(1);
+  return { bits, byteStart, leaderBits: L };
+}
+
+// bits -> samples: 0 = one cycle of 1200 Hz, 1 = two cycles of 2400 Hz
+function modulate(bits, sr, padSec){
+  const pad = Math.round(padSec*sr);
+  const n = Math.ceil(bits.length*sr/BAUD);
+  const out = new Float32Array(n + 2*pad);
+  for (let i=0;i<n;i++){
+    const tb = i*BAUD/sr, k = tb|0, fr = tb-k;
+    const f = bits[k] ? 2 : 1;
+    out[pad+i] = Math.sin(2*Math.PI*f*fr)*0.8;
+  }
+  return { samples: out, pad };
+}
+
+// the air: medium-wave fading, static, crackle
+function applyAir(clean, sr, noise, fade, seed){
+  const r = mulberry32(seed|0);
+  const out = new Float32Array(clean.length);
+  const ph = r()*10; let crackle = 0;
+  for (let i=0;i<clean.length;i++){
+    const t = i/sr;
+    const w = 0.5 + 0.5*Math.sin(2*Math.PI*0.37*t + ph + 1.7*Math.sin(2*Math.PI*0.13*t));
+    const amp = 1 - fade*0.97*w*w*w;
+    const g = (r()+r()+r()-1.5)*1.15;
+    if (r() < noise*0.0006) crackle = (r()<0.5?-1:1)*(0.5+noise*2);
+    crackle *= 0.9;
+    out[i] = clean[i]*amp + g*noise*0.9 + crackle;
+  }
+  return out;
+}
+
+// streaming FSK demodulator: bandpass, Schmitt trigger, period measurement, framing
+class FSKDecoder{
+  constructor(sr, onByte, onBit){
+    this.sr = sr; this.onByte = onByte; this.onBit = onBit || null;
+    const w0 = 2*Math.PI*1700/sr, al = Math.sin(w0)/(2*0.9), a0 = 1+al;
+    this.b0 = al/a0; this.b2 = -al/a0; this.a1 = -2*Math.cos(w0)/a0; this.a2 = (1-al)/a0;
+    this.decay = Math.exp(-1/(sr*0.01));
+    this.reset();
+  }
+  reset(){
+    this.x1=this.x2=this.y1=this.y2=0; this.env=0; this.hi=false; this.lastRise=-1; this.n=0;
+    this.half=false; this.ones=0; this.mode=0; this.data=0; this.nb=0; this.stops=0;
+  }
+  push(buf){
+    for (let i=0;i<buf.length;i++){
+      const x = buf[i];
+      const y = this.b0*x + this.b2*this.x2 - this.a1*this.y1 - this.a2*this.y2;
+      this.x2=this.x1; this.x1=x; this.y2=this.y1; this.y1=y;
+      const a = Math.abs(y); this.env = a > this.env ? a : this.env*this.decay;
+      const th = this.env*0.25 + 1e-4;
+      if (!this.hi && y > th){ this.hi = true; this.rise(); }
+      else if (this.hi && y < -th) this.hi = false;
+      this.n++;
+    }
+  }
+  rise(){
+    const n = this.n, sr = this.sr;
+    if (this.lastRise < 0){ this.lastRise = n; return; }
+    const p = n - this.lastRise, T0 = sr/1200, T1 = sr/2400;
+    if (p < T1*0.55) return;
+    this.lastRise = n;
+    if (p > T0*1.6){ this.half = false; this.ones = 0; return; }
+    if (p > (T0+T1)/2){ this.half = false; this.bit(0); }
+    else if (this.half){ this.half = false; this.bit(1); }
+    else this.half = true;
+  }
+  bit(b){
+    if (this.onBit) this.onBit(b, this.n);
+    switch (this.mode){
+      case 0:
+        if (b===1) this.ones++;
+        else { if (this.ones >= 48){ this.mode = 2; this.data = 0; this.nb = 0; } this.ones = 0; }
+        break;
+      case 1:
+        if (b===0){ this.mode = 2; this.data = 0; this.nb = 0; }
+        else if (++this.ones > 240) this.mode = 0;
+        break;
+      case 2:
+        this.data |= b << this.nb;
+        if (++this.nb === 8){ this.mode = 3; this.stops = 0; }
+        break;
+      case 3:
+        if (b===1){ if (++this.stops === 2){ this.onByte(this.data, false, this.n); this.mode = 1; this.ones = 0; } }
+        else { this.onByte(this.data, true, this.n); this.mode = 2; this.data = 0; this.nb = 0; }
+        break;
+    }
+  }
+}
+
+// protocol layer: STX, text, ETX, checksum
+class Receiver{
+  constructor(sr){ this.sr = sr; this.reset(); }
+  reset(){ this.state=0; this.xor=0; this.chars=[]; this.raw=[]; this.ok=null; this.tStx=null; this.tEnd=null; }
+  byte(v, err, n){
+    const t = n/this.sr;
+    if (this.state===0){ if (v===0x82){ this.state=1; this.xor=v; this.tStx=t; this.raw.push({v,err,t}); } return; }
+    if (this.state===1){
+      this.xor ^= v; this.raw.push({v,err,t});
+      if (v===0x83){ this.state=2; return; }
+      const c = v ^ 0x80;
+      const bad = err || !(v & 0x80) || (c<32 && c!==13);
+      this.chars.push({ c: c===13 ? '\n' : (c<32 ? '?' : String.fromCharCode(c)), bad, t });
+      return;
+    }
+    if (this.state===2){ this.raw.push({v,err,t}); this.ok = (v===this.xor); this.state=3; this.tEnd=t; }
+  }
+  text(){ return this.chars.map(c=>c.c).join(''); }
+}
+
+// ===== a small BASICODE interpreter =====
+const KW = ['RESTORE','RETURN','RIGHT$','GOSUB','INPUT','PRINT','LEFT$','CLEAR','CHR$','MID$','STR$','GOTO','THEN','STEP','NEXT','READ','DATA','STOP','LET','FOR','END','REM','DIM','AND','NOT','INT','ABS','SGN','SQR','SIN','COS','TAN','ATN','EXP','LOG','RND','LEN','ASC','VAL','TAB','RUN','OR','ON','IF','TO'];
+function kwAt(U, j){ for (const k of KW) if (U.startsWith(k, j)) return k; return null; }
+function tokenize(src){
+  const t = []; let i = 0; const U = src.toUpperCase();
+  while (i < src.length){
+    const c = src[i];
+    if (c===' ' || c==='\t'){ i++; continue; }
+    if (c==='"'){ let j = src.indexOf('"', i+1); if (j<0) j = src.length; t.push({t:'s', v:src.slice(i+1,j)}); i = j+1; continue; }
+    if (/[0-9.]/.test(c)){
+      const m = /^(\d*\.?\d*)(E[+-]?\d+)?/i.exec(src.slice(i));
+      t.push({t:'n', v:parseFloat(m[0]) || 0}); i += Math.max(1, m[0].length); continue;
+    }
+    if (/[A-Za-z]/.test(c)){
+      const k = kwAt(U, i);
+      if (k){
+        t.push({t:'k', v:k}); i += k.length;
+        if (k==='REM'){ t.push({t:'r', v:src.slice(i)}); i = src.length; }
+        else if (k==='DATA'){ let j=i, q=false; while (j<src.length && (q || src[j]!==':')){ if (src[j]==='"') q=!q; j++; } t.push({t:'r', v:src.slice(i,j)}); i = j; }
+        continue;
+      }
+      let j = i+1;
+      while (j < src.length && /[A-Za-z0-9]/.test(src[j]) && !kwAt(U, j)) j++;
+      let base = U.slice(i,j), suf = '';
+      if (src[j]==='$' || src[j]==='%'){ suf = src[j]; j++; }
+      t.push({t:'i', v:base.slice(0,2)+suf}); i = j; continue;
+    }
+    const two = src.slice(i,i+2);
+    const ops2 = {'<=':'<=','>=':'>=','<>':'<>','=<':'<=','=>':'>=','><':'<>'};
+    if (ops2[two]){ t.push({t:'o', v:ops2[two]}); i += 2; continue; }
+    if ('+-*/^=<>(),;:'.includes(c)){ t.push({t:'o', v:c}); i++; continue; }
+    if (c==='?'){ t.push({t:'k', v:'PRINT'}); i++; continue; }
+    t.push({t:'x', v:c}); i++;
+  }
+  return t;
+}
+
+class BasicError extends Error{}
+const SYN = () => new BasicError('SYNTAX');
+
+class Basic{
+  constructor(src, out, host){
+    this.out = out; this.host = host;
+    this.lines = []; this.lineIdx = new Map();
+    for (const raw of src.replace(/\r\n?/g,'\n').split('\n')){
+      const m = /^\s*(\d+)\s?(.*)$/.exec(raw); if (!m) continue;
+      this.lines.push({ num: +m[1], src: m[2], toks: null });
+    }
+    this.lines.sort((a,b)=>a.num-b.num);
+    const dedup = []; for (const l of this.lines){ if (dedup.length && dedup[dedup.length-1].num===l.num) dedup[dedup.length-1]=l; else dedup.push(l); }
+    this.lines = dedup;
+    this.lines.forEach((l,k)=>{ l.toks = tokenize(l.src); this.lineIdx.set(l.num, k); });
+    this.data = [];
+    for (const l of this.lines) l.toks.forEach((tk,k)=>{
+      if (tk.t==='k' && tk.v==='DATA'){ const r = l.toks[k+1]; if (r) this.data.push(...splitData(r.v)); }
+    });
+    this.dp = 0; this.vars = {}; this.arrs = {}; this.gosubs = []; this.fors = [];
+    this.halted = this.lines.length===0; this.waiting = null;
+    const start = this.lines.findIndex(l=>l.num>=1000); this.li = start > 0 ? start : 0; this.tk = this.lines.length ? this.lines[this.li].toks : []; this.ti = 0;
+  }
+  get lineNum(){ return this.lines[this.li] ? this.lines[this.li].num : 0; }
+  halt(){ this.halted = true; }
+  loadLine(){ this.tk = this.lines[this.li].toks; this.ti = 0; }
+  jump(num){
+    const k = this.lineIdx.get(num);
+    if (k==null) throw new BasicError("UNDEF'D STATEMENT");
+    this.li = k; this.loadLine(); this.jumped = true;
+  }
+  step(){
+    if (this.halted || this.waiting) return;
+    while (this.ti < this.tk.length && this.isOp(':')) this.ti++;
+    if (this.ti >= this.tk.length){
+      this.li++;
+      if (this.li >= this.lines.length){ this.halt(); return; }
+      this.loadLine(); return;
+    }
+    this.jumped = false; this.inline = false;
+    this.stmt();
+    if (this.jumped || this.halted || this.inline) return;
+    if (this.ti < this.tk.length && !this.isOp(':')) throw SYN();
+  }
+  peek(){ return this.tk[this.ti]; }
+  next(){ return this.tk[this.ti++]; }
+  isOp(v){ const p = this.tk[this.ti]; return !!p && p.t==='o' && p.v===v; }
+  isKw(v){ const p = this.tk[this.ti]; return !!p && p.t==='k' && p.v===v; }
+  expectOp(v){ if (!this.isOp(v)) throw SYN(); this.ti++; }
+  expectKw(v){ if (!this.isKw(v)) throw SYN(); this.ti++; }
+
+  expr(){ return this.orE(); }
+  orE(){ let a = this.andE(); while (this.isKw('OR')){ this.ti++; a = (this.num(a)|0) | (this.num(this.andE())|0); } return a; }
+  andE(){ let a = this.notE(); while (this.isKw('AND')){ this.ti++; a = (this.num(a)|0) & (this.num(this.notE())|0); } return a; }
+  notE(){ if (this.isKw('NOT')){ this.ti++; return ~(this.num(this.notE())|0); } return this.cmpE(); }
+  cmpE(){
+    let a = this.addE();
+    for (;;){
+      const p = this.peek();
+      if (p && p.t==='o' && ['=','<','>','<=','>=','<>'].includes(p.v)){
+        this.ti++; const b = this.addE();
+        if ((typeof a==='string') !== (typeof b==='string')) throw new BasicError('TYPE MISMATCH');
+        let r; switch (p.v){ case '=': r=a===b; break; case '<': r=a<b; break; case '>': r=a>b; break; case '<=': r=a<=b; break; case '>=': r=a>=b; break; default: r=a!==b; }
+        a = r ? -1 : 0;
+      } else break;
+    }
+    return a;
+  }
+  addE(){
+    let a = this.mulE();
+    for (;;){
+      if (this.isOp('+')){ this.ti++; const b = this.mulE();
+        if ((typeof a==='string') !== (typeof b==='string')) throw new BasicError('TYPE MISMATCH');
+        a = a + b; }
+      else if (this.isOp('-')){ this.ti++; a = this.num(a) - this.num(this.mulE()); }
+      else break;
+    }
+    return a;
+  }
+  mulE(){
+    let a = this.powE();
+    for (;;){
+      if (this.isOp('*')){ this.ti++; a = this.num(a) * this.num(this.powE()); }
+      else if (this.isOp('/')){ this.ti++; const b = this.num(this.powE()); if (b===0) throw new BasicError('DIVISION BY ZERO'); a = this.num(a)/b; }
+      else break;
+    }
+    return a;
+  }
+  powE(){ let a = this.unE(); while (this.isOp('^')){ this.ti++; a = Math.pow(this.num(a), this.num(this.unE())); } return a; }
+  unE(){
+    if (this.isOp('-')){ this.ti++; return -this.num(this.unE()); }
+    if (this.isOp('+')){ this.ti++; return this.unE(); }
+    return this.prim();
+  }
+  num(v){ if (typeof v==='string') throw new BasicError('TYPE MISMATCH'); return v; }
+  str(v){ if (typeof v!=='string') throw new BasicError('TYPE MISMATCH'); return v; }
+  args(){ this.expectOp('('); const a = [this.expr()]; while (this.isOp(',')){ this.ti++; a.push(this.expr()); } this.expectOp(')'); return a; }
+  prim(){
+    const p = this.next(); if (!p) throw SYN();
+    if (p.t==='n' || p.t==='s') return p.v;
+    if (p.t==='o' && p.v==='('){ const v = this.expr(); this.expectOp(')'); return v; }
+    if (p.t==='i'){ if (this.isOp('(')) return this.getArr(p.v, this.args()); return this.getVar(p.v); }
+    if (p.t==='k'){
+      const a = this.args(); const N = k => this.num(a[k]), S = k => this.str(a[k]);
+      switch (p.v){
+        case 'INT': return Math.floor(N(0));
+        case 'ABS': return Math.abs(N(0));
+        case 'SGN': return Math.sign(N(0));
+        case 'SQR': if (N(0)<0) throw new BasicError('ILLEGAL FUNCTION CALL'); return Math.sqrt(N(0));
+        case 'SIN': return Math.sin(N(0)); case 'COS': return Math.cos(N(0));
+        case 'TAN': return Math.tan(N(0)); case 'ATN': return Math.atan(N(0));
+        case 'EXP': return Math.exp(N(0));
+        case 'LOG': if (N(0)<=0) throw new BasicError('ILLEGAL FUNCTION CALL'); return Math.log(N(0));
+        case 'RND': return Math.random();
+        case 'LEN': return S(0).length;
+        case 'ASC': if (!S(0).length) throw new BasicError('ILLEGAL FUNCTION CALL'); return S(0).charCodeAt(0);
+        case 'CHR$': return String.fromCharCode(N(0)|0);
+        case 'LEFT$': return S(0).slice(0, Math.max(0, N(1)|0));
+        case 'RIGHT$': { const n = Math.max(0, N(1)|0); return n ? S(0).slice(-n) : ''; }
+        case 'MID$': { const s = S(0), st = Math.max(1, N(1)|0)-1; return a.length>2 ? s.substr(st, Math.max(0,N(2)|0)) : s.slice(st); }
+        case 'STR$': return (N(0)<0 ? '' : ' ') + this.fmt(N(0));
+        case 'VAL': return parseFloat(S(0)) || 0;
+      }
+    }
+    throw SYN();
+  }
+  fmt(n){
+    if (Number.isInteger(n)) return String(n);
+    let s = String(+n.toPrecision(9));
+    return s.replace(/^0\./,'.').replace(/^-0\./,'-.');
+  }
+  getVar(n){ if (n in this.vars) return this.vars[n]; return n.endsWith('$') ? '' : 0; }
+  arr(n, idx){
+    let A = this.arrs[n];
+    if (!A){ A = this.arrs[n] = { dims: idx.map(()=>10), m: new Map() }; }
+    idx.forEach((v,k)=>{ if (v<0 || v>A.dims[k]) throw new BasicError('BAD SUBSCRIPT'); });
+    return A;
+  }
+  getArr(n, idx){ idx = idx.map(v=>this.num(v)|0); const A = this.arr(n, idx); const v = A.m.get(idx.join(',')); return v!==undefined ? v : (n.endsWith('$') ? '' : 0); }
+  setVar(n, idx, val){
+    if (n.endsWith('$') !== (typeof val==='string')) throw new BasicError('TYPE MISMATCH');
+    if (n.endsWith('%')) val = Math.trunc(val);
+    if (idx){ idx = idx.map(v=>this.num(v)|0); this.arr(n, idx).m.set(idx.join(','), val); }
+    else this.vars[n] = val;
+  }
+  assign(){
+    const v = this.next(); if (!v || v.t!=='i') throw SYN();
+    let idx = null; if (this.isOp('(')) idx = this.args();
+    this.expectOp('='); this.setVar(v.v, idx, this.expr());
+  }
+  target(){ const v = this.next(); if (!v || v.t!=='i') throw SYN(); let idx = null; if (this.isOp('(')) idx = this.args(); return {n:v.v, idx}; }
+  stmt(){
+    const p = this.peek();
+    if (p.t==='i') return this.assign();
+    if (p.t!=='k') throw SYN();
+    this.ti++;
+    switch (p.v){
+      case 'LET': return this.assign();
+      case 'REM': this.ti = this.tk.length; return;
+      case 'DATA': this.ti++; return;
+      case 'PRINT': return this.print();
+      case 'INPUT': return this.inputS();
+      case 'IF': {
+        const c = this.num(this.expr());
+        if (this.isKw('THEN')){
+          this.ti++;
+          const q = this.peek();
+          if (q && q.t==='n'){ this.ti++; if (c) this.jump(q.v); else this.ti = this.tk.length; return; }
+          if (c){ this.inline = true; return; }
+          this.ti = this.tk.length; return;
+        }
+        if (this.isKw('GOTO')){ this.ti++; const q = this.next(); if (!q || q.t!=='n') throw SYN(); if (c) this.jump(q.v); else this.ti = this.tk.length; return; }
+        throw SYN();
+      }
+      case 'GOTO': { const q = this.next(); if (!q || q.t!=='n') throw SYN(); return this.goto(q.v); }
+      case 'GOSUB': { const q = this.next(); if (!q || q.t!=='n') throw SYN(); return this.gosub(q.v); }
+      case 'RETURN': {
+        const r = this.gosubs.pop(); if (!r) throw new BasicError('RETURN WITHOUT GOSUB');
+        this.li = r.li; this.tk = this.lines[r.li].toks; this.ti = r.ti; this.jumped = true; return;
+      }
+      case 'ON': {
+        const k = this.num(this.expr())|0;
+        const go = this.isKw('GOSUB') ? 'GOSUB' : (this.isKw('GOTO') ? 'GOTO' : null); if (!go) throw SYN(); this.ti++;
+        const targets = []; do { const q = this.next(); if (!q || q.t!=='n') throw SYN(); targets.push(q.v); } while (this.isOp(',') && ++this.ti);
+        if (k>=1 && k<=targets.length){ if (go==='GOTO') this.goto(targets[k-1]); else this.gosub(targets[k-1]); }
+        return;
+      }
+      case 'FOR': {
+        const v = this.next(); if (!v || v.t!=='i') throw SYN();
+        this.expectOp('='); const a = this.num(this.expr()); this.expectKw('TO'); const b = this.num(this.expr());
+        let s = 1; if (this.isKw('STEP')){ this.ti++; s = this.num(this.expr()); }
+        this.vars[v.v] = a;
+        const k = this.fors.findIndex(f=>f.v===v.v); if (k>=0) this.fors.length = k;
+        this.fors.push({ v:v.v, lim:b, step:s, li:this.li, ti:this.ti }); return;
+      }
+      case 'NEXT': {
+        const names = [];
+        if (this.peek() && this.peek().t==='i'){ names.push(this.next().v); while (this.isOp(',')){ this.ti++; const q = this.next(); if (!q || q.t!=='i') throw SYN(); names.push(q.v); } }
+        if (!names.length) names.push(null);
+        for (const nm of names){
+          let k = this.fors.length-1; if (nm) while (k>=0 && this.fors[k].v!==nm) k--;
+          if (k<0) throw new BasicError('NEXT WITHOUT FOR');
+          this.fors.length = k+1; const f = this.fors[k];
+          const val = this.vars[f.v] + f.step; this.vars[f.v] = val;
+          if (f.step >= 0 ? val <= f.lim : val >= f.lim){ this.li = f.li; this.tk = this.lines[f.li].toks; this.ti = f.ti; this.jumped = true; return; }
+          this.fors.pop();
+        }
+        return;
+      }
+      case 'DIM': {
+        do { const v = this.next(); if (!v || v.t!=='i') throw SYN(); const d = this.args().map(x=>this.num(x)|0); this.arrs[v.v] = { dims:d, m:new Map() }; } while (this.isOp(',') && ++this.ti);
+        return;
+      }
+      case 'READ': {
+        do { const tg = this.target(); if (this.dp >= this.data.length) throw new BasicError('OUT OF DATA');
+          const d = this.data[this.dp++]; this.setVar(tg.n, tg.idx, tg.n.endsWith('$') ? d : (parseFloat(d) || 0)); } while (this.isOp(',') && ++this.ti);
+        return;
+      }
+      case 'RESTORE': this.dp = 0; if (this.peek() && this.peek().t==='n') this.ti++; return;
+      case 'END': case 'STOP': this.halt(); return;
+      case 'RUN': case 'CLEAR': this.ti = this.tk.length; return;
+    }
+    throw SYN();
+  }
+  goto(n){
+    if (n === 20){ const k = this.lines.findIndex(l=>l.num>1000); if (k<0){ this.halt(); return; } this.li = k; this.loadLine(); this.jumped = true; return; }
+    if (n === 950){ this.halt(); return; }
+    if (n < 1000){ this.sys(n); return; }
+    this.jump(n);
+  }
+  gosub(n){
+    if (n < 1000){ this.sys(n); return; }
+    if (this.gosubs.length > 200) throw new BasicError('OUT OF MEMORY');
+    this.gosubs.push({ li:this.li, ti:this.ti }); this.jump(n);
+  }
+  print(){
+    let nl = true;
+    for (;;){
+      const p = this.peek();
+      if (!p || (p.t==='o' && p.v===':')) break;
+      if (this.isOp(';')){ this.ti++; nl = false; continue; }
+      if (this.isOp(',')){ this.ti++; this.out.tabZone(); nl = false; continue; }
+      if (this.isKw('TAB')){ this.ti++; const a = this.args(); this.out.tab(this.num(a[0])|0); nl = false; continue; }
+      const v = this.expr();
+      this.out.write(typeof v==='string' ? v : (v<0 ? '' : ' ') + this.fmt(v) + ' ');
+      nl = true;
+    }
+    if (nl) this.out.newline();
+  }
+  inputS(){
+    let prompt = '';
+    if (this.peek() && this.peek().t==='s'){ prompt = this.next().v; if (this.isOp(';') || this.isOp(',')) this.ti++; }
+    const targets = []; do { targets.push(this.target()); } while (this.isOp(',') && ++this.ti);
+    this.out.write(prompt + '? ');
+    this.waiting = { type:'input', targets };
+    if (this.host.input) this.host.input();
+  }
+  provideInput(str){
+    const w = this.waiting; if (!w || w.type!=='input') return;
+    this.out.write(str); this.out.newline();
+    const parts = str.split(',');
+    w.targets.forEach((tg,k)=>{ const s = (parts[k] || '').trim(); this.setVar(tg.n, tg.idx, tg.n.endsWith('$') ? s : (parseFloat(s) || 0)); });
+    this.waiting = null;
+  }
+  setKey(k){ this.vars['IN$'] = k; this.vars['IN'] = k ? k.toUpperCase().charCodeAt(0) : 0; }
+  sys(n){
+    const V = this.vars, o = this.out, h = this.host;
+    const g = k => (k in V ? V[k] : 0);
+    switch (n){
+      case 100: o.cls(); break;
+      case 110: o.locate(g('HO')|0, g('VE')|0); break;
+      case 120: V.HO = o.cx; V.VE = o.cy; break;
+      case 150: o.write('   ' + (V['SR$']||'') + '   ', true); break;
+      case 200: this.setKey(h.takeKey() || ''); break;
+      case 210: { const k = h.takeKey(); if (k) this.setKey(k); else this.waiting = { type:'key' }; break; }
+      case 220: V.IN = o.charAt(g('HO')|0, g('VE')|0); break;
+      case 250: h.tone(72, 2, 10); break;
+      case 260: V.RV = Math.random(); break;
+      case 270: V.FR = 16384; break;
+      case 300: V['SR$'] = this.fmt(g('SR')); break;
+      case 310: { let s = g('SR').toFixed(Math.max(0, g('CN')|0)); const w = g('CT')|0; if (w>0) s = s.length>w ? '*'.repeat(w) : s.padStart(w); V['SR$'] = s; break; }
+      case 330: V['SR$'] = (V['SR$']||'').toUpperCase(); break;
+      case 350: o.write(V['SR$']||''); break;
+      case 360: o.newline(); break;
+      case 400: { const sd = Math.max(0, g('SD')); h.tone(g('SP')||60, sd, 'SV' in V ? V.SV : 10); this.waiting = { type:'time', until: h.now() + sd*100 }; break; }
+      case 450: { this.setKey(''); const k = h.takeKey(); if (k){ this.setKey(k); break; } this.waiting = { type:'time', until: h.now() + Math.max(0,g('SD'))*100, key:true }; break; }
+      case 500: case 540: case 560: case 580: V.IN = 1; break;
+      case 600: o.gclear(); break;
+      case 620: o.plot(g('HO'), g('VE'), g('CN')|0); break;
+      case 630: o.draw(g('HO'), g('VE'), g('CN')|0); break;
+      case 650: o.gtext(g('HO'), g('VE'), V['SR$']||'', g('CN')|0); break;
+      case 950: this.halt(); break;
+      default: break;
+    }
+  }
+}
+function splitData(s){
+  const out = []; let cur = '', q = false;
+  for (const ch of s){ if (ch==='"'){ q = !q; continue; } if (ch===',' && !q){ out.push(cur.trim()); cur=''; continue; } cur += ch; }
+  out.push(cur.trim()); return out;
+}
+</script>
+<script>
+// ===== CARRIER interface =====
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DEFAULT_POEM = `the program arrives as weather
+a whistle under the evening news
+
+someone in a kitchen in 1983
+holds the cassette deck to the speaker
+and waits for the numbers to stand up
+
+what the static keeps
+it keeps as a different poem`;
+
+let mode = 'poem', poemText = DEFAULT_POEM, progText = '';
+let prog = '', bytes = [], plan = null;
+let AC = null, source = null, gainNode = null, playing = null, mic = null;
+let lastRx = null, seed = 1, lastCmp = null, lastScope = null;
+function ac(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+
+const src = $('src'); src.value = poemText;
+function setStatus(s){ $('status').textContent = s; }
+
+// ---------- words -> program -> bytes -> bits ----------
+function rebuild(){
+  if (mode === 'poem'){ poemText = src.value; prog = poemToProgram(poemText); $('codeinfo').textContent = 'The poem rewritten as BASICODE. Each line is placed on the screen, then sounded.'; }
+  else { progText = src.value; prog = normalizeProgram(progText); $('codeinfo').textContent = 'Your program, sent as typed.'; }
+  $('code').textContent = prog;
+  bytes = encodeBytes(prog);
+  plan = buildBits(bytes, +$('leader').value, 0.4);
+  const secs = plan.bits.length / BAUD;
+  $('bitinfo').textContent = `${bytes.length} bytes become ${bytes.length * 11} bits, sent after a ${(+$('leader').value).toFixed(1)} second leader tone: ${secs.toFixed(1)} seconds of sound at 1200 baud.`;
+  lastCmp = null; drawBits(-1, null); drawScopeIdle();
+}
+let rbT = 0; src.addEventListener('input', () => { clearTimeout(rbT); rbT = setTimeout(rebuild, 250); });
+function setMode(m){
+  if (m === mode) return;
+  if (mode === 'poem') poemText = src.value; else progText = src.value;
+  if (m === 'program'){ src.value = progText || poemToProgram(poemText); }
+  else src.value = poemText;
+  mode = m;
+  $('m-poem').setAttribute('aria-pressed', m === 'poem'); $('m-prog').setAttribute('aria-pressed', m === 'program');
+  rebuild();
+}
+$('m-poem').onclick = () => setMode('poem'); $('m-prog').onclick = () => setMode('program');
+for (const id of ['noise','fade','leader']){
+  $(id).addEventListener('input', () => { $(id+'V').textContent = id === 'leader' ? (+$(id).value).toFixed(1)+' s' : (+$(id).value).toFixed(2); if (id === 'leader') rebuild(); });
+}
+
+// ---------- bits canvas ----------
+const bitsC = $('bits');
+function drawBits(playByte, cmp){
+  const dpr = window.devicePixelRatio || 1, W = bitsC.clientWidth || 340, P = 4;
+  const perRow = Math.max(8, Math.floor(W / P)), rows = Math.ceil(bytes.length / perRow), rowH = 13;
+  const H = rows * rowH * P;
+  bitsC.style.height = H + 'px'; bitsC.width = Math.round(W * dpr); bitsC.height = Math.round(H * dpr);
+  const g = bitsC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle = css('--ground'); g.fillRect(0,0,W,H);
+  const ink = css('--ink'), zero = css('--zero'), wrong = css('--wrong');
+  for (let k = 0; k < bytes.length; k++){
+    const x = (k % perRow) * P, y0 = Math.floor(k / perRow) * rowH * P;
+    const b = bytes[k], sent = [0]; for (let i = 0; i < 8; i++) sent.push((b >> i) & 1); sent.push(1,1);
+    let got = null, frameErr = false, missing = false;
+    if (cmp){ const r = cmp[k]; if (!r) missing = true; else { got = r.v; frameErr = r.err; } }
+    g.globalAlpha = playByte >= 0 && k > playByte ? 0.3 : 1;
+    for (let i = 0; i < 11; i++){
+      let bad = missing;
+      if (got !== null && i >= 1 && i <= 8 && ((got >> (i-1)) & 1) !== sent[i]) bad = true;
+      if (frameErr && i >= 9) bad = true;
+      g.fillStyle = bad ? wrong : (sent[i] ? ink : zero);
+      g.fillRect(x, y0 + i * P, P, P);
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+// align received bytes to sent bytes by arrival time
+function alignRx(rec, pad, sr){
+  const out = new Array(bytes.length).fill(null);
+  for (const r of rec.raw){
+    const bitPos = (r.t - pad / sr) * BAUD;
+    const k = Math.floor((bitPos - plan.leaderBits - 1) / 11);
+    if (k >= 0 && k < out.length) out[k] = r;
+  }
+  return out;
+}
+
+// ---------- scope ----------
+const scopeC = $('scope');
+function drawScope(clean, air, center, sr){
+  const dpr = window.devicePixelRatio || 1, W = scopeC.clientWidth || 340, H = 130;
+  scopeC.width = Math.round(W * dpr); scopeC.height = Math.round(H * dpr);
+  const g = scopeC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle = css('--ground'); g.fillRect(0,0,W,H);
+  const span = Math.round(sr * 8 / BAUD), start = Math.max(0, Math.round(center - span / 2));
+  const trace = (arr, col, lw) => {
+    if (!arr) return; g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+    for (let i = 0; i < span; i++){ const v = arr[start + i] || 0; const x = i / span * W, y = H/2 - Math.max(-1.6, Math.min(1.6, v)) * H * 0.3; i ? g.lineTo(x,y) : g.moveTo(x,y); }
+    g.stroke();
+  };
+  trace(air, css('--air'), 1.2); trace(clean, css('--ink'), 2);
+}
+let idle = null;
+function drawScopeIdle(){
+  const sr = 48000, b = buildBits(bytes.slice(0, 3), 0.003, 0), m = modulate(b.bits, sr, 0);
+  idle = m.samples; lastScope = [idle, null, sr * 8 / BAUD / 2 + sr * 4 / BAUD, sr]; drawScope(...lastScope);
+}
+
+// ---------- received text ----------
+function renderRx(rec, upTo){
+  const pre = $('rx'); pre.textContent = '';
+  let run = '', runBad = false;
+  const flush = () => { if (!run) return; if (runBad){ const s = document.createElement('span'); s.className = 'bad'; s.textContent = run; pre.appendChild(s); } else pre.appendChild(document.createTextNode(run)); run = ''; };
+  for (const c of rec.chars){ if (c.t > upTo) break; if (c.bad !== runBad){ flush(); runBad = c.bad; } run += c.c; }
+  flush(); pre.scrollTop = pre.scrollHeight;
+}
+function rxSummary(rec, done){
+  const bad = rec.chars.filter(c => c.bad).length;
+  if (rec.tStx === null) return done ? 'No program found in the signal. The leader or the start byte was lost.' : 'Listening for the leader tone.';
+  if (rec.ok === null) return done ? `Received ${rec.chars.length} characters, but the end marker never came.` : `Receiving: ${rec.chars.length} characters.`;
+  return rec.ok ? `Received ${rec.chars.length} characters. Checksum matches.` :
+    `Received ${rec.chars.length} characters, ${bad} visibly damaged. Checksum fails: the program is not what was sent.`;
+}
+
+// ---------- transmit ----------
+function stopAll(){
+  if (source){ try { source.stop(); } catch(e){} source = null; }
+  playing = null;
+  if (mic){ mic.proc.disconnect(); mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
+  $('tx').classList.remove('live'); $('listen').classList.remove('live');
+}
+$('tx').onclick = () => {
+  stopAll(); haltRun(); rebuild();
+  const A = ac(), sr = A.sampleRate;
+  const { samples: clean, pad } = modulate(plan.bits, sr, 0.2);
+  const air = applyAir(clean, sr, +$('noise').value, +$('fade').value, seed++);
+  const rec = new Receiver(sr); const dec = new FSKDecoder(sr, (v,e,n) => rec.byte(v,e,n)); dec.push(air);
+  const cmp = alignRx(rec, pad, sr);
+  const buf = A.createBuffer(1, air.length, sr); buf.copyToChannel(air, 0);
+  source = A.createBufferSource(); source.buffer = buf;
+  gainNode = A.createGain(); gainNode.gain.value = 0.28; source.connect(gainNode).connect(A.destination);
+  const t0 = A.currentTime + 0.05; source.start(t0);
+  playing = { clean, air, pad, sr, rec, cmp, t0, dur: air.length / sr };
+  lastRx = rec; $('tx').classList.add('live');
+  source.onended = () => { if (playing && playing.rec === rec) finishTx(); };
+  requestAnimationFrame(animTx);
+};
+function animTx(){
+  const p = playing; if (!p) return;
+  const t = Math.max(0, AC.currentTime - p.t0);
+  drawScope(p.clean, p.air, t * p.sr, p.sr);
+  const bitPos = (t - p.pad / p.sr) * BAUD, byteK = Math.floor((bitPos - plan.leaderBits) / 11);
+  drawBits(byteK, p.cmp.map((r,k) => k <= byteK ? r : (r || { v: bytes[k], err:false })));
+  if (bitPos < plan.leaderBits) setStatus(`Leader tone, ${Math.max(0, bitPos / BAUD).toFixed(1)} of ${(plan.leaderBits / BAUD).toFixed(1)} s.`);
+  else setStatus(`Sending byte ${Math.min(bytes.length, byteK + 1)} of ${bytes.length}.`);
+  renderRx(p.rec, t); $('rxstatus').textContent = rxSummary(partialRec(p.rec, t), false);
+  if (t < p.dur) requestAnimationFrame(animTx);
+}
+function partialRec(rec, t){
+  return { tStx: rec.tStx !== null && rec.tStx <= t ? rec.tStx : null, ok: rec.tEnd !== null && rec.tEnd <= t ? rec.ok : null, chars: rec.chars.filter(c => c.t <= t) };
+}
+function finishTx(){
+  const p = playing; if (!p) return;
+  playing = null; source = null; $('tx').classList.remove('live');
+  lastCmp = p.cmp; drawBits(-1, p.cmp); renderRx(p.rec, Infinity);
+  lastScope = [p.clean, p.air, Math.min(p.air.length - 1, Math.round((p.pad / p.sr + (plan.leaderBits + 30) / BAUD) * p.sr)), p.sr]; drawScope(...lastScope);
+  $('rxstatus').textContent = rxSummary(p.rec, true);
+  setStatus('Transmission over. Loading what arrived.');
+  if (p.rec.chars.length) setTimeout(() => runProgram(p.rec.text()), 500);
+}
+
+// ---------- listen ----------
+$('listen').onclick = async () => {
+  stopAll(); haltRun();
+  const A = ac();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } }); }
+  catch (e){ setStatus('The microphone is not available here. Allow microphone access, or open this page in its own tab.'); return; }
+  const srcN = A.createMediaStreamSource(stream), proc = A.createScriptProcessor(2048, 1, 1);
+  const rec = new Receiver(A.sampleRate), dec = new FSKDecoder(A.sampleRate, (v,e,n) => rec.byte(v,e,n));
+  lastRx = rec;
+  proc.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); dec.push(d);
+    drawScope(null, d, d.length / 2, A.sampleRate);
+    renderRx(rec, Infinity); $('rxstatus').textContent = rxSummary(rec, false);
+    if (rec.state === 3 && mic){ stopAll(); $('rxstatus').textContent = rxSummary(rec, true); setStatus('Received a whole program. Loading it.'); setTimeout(() => runProgram(rec.text()), 400); }
+  };
+  srcN.connect(proc); proc.connect(A.destination);
+  mic = { stream, src: srcN, proc }; $('listen').classList.add('live');
+  setStatus('Listening. Play a BASICODE recording, or a transmission from another device, near the microphone.');
+};
+
+$('stop').onclick = () => { stopAll(); haltRun(); setStatus('Stopped.'); };
+$('run').onclick = () => { stopAll(); runProgram(lastRx && lastRx.chars.length ? lastRx.text() : prog); };
+
+// ---------- the screen ----------
+const scrC = $('screen'), COLS = 40, ROWS = 24, CW = 12, CH = 20;
+const gfx = document.createElement('canvas'); gfx.width = 480; gfx.height = 480;
+const screen = {
+  cx:0, cy:0, grid:[], inv:[], gx:0, gy:0, dirty:true,
+  cls(){ this.grid = Array.from({length:ROWS}, () => Array(COLS).fill(' ')); this.inv = Array.from({length:ROWS}, () => Array(COLS).fill(false)); this.cx = this.cy = 0; this.dirty = true; },
+  locate(x,y){ this.cx = Math.max(0, Math.min(COLS-1, x)); this.cy = Math.max(0, Math.min(ROWS-1, y)); },
+  scroll(){ this.grid.shift(); this.inv.shift(); this.grid.push(Array(COLS).fill(' ')); this.inv.push(Array(COLS).fill(false)); this.cy = ROWS-1; },
+  newline(){ this.cx = 0; this.cy++; if (this.cy >= ROWS) this.scroll(); this.dirty = true; },
+  write(s, rev){ for (const ch of String(s)){ if (ch === '\n'){ this.newline(); continue; } this.grid[this.cy][this.cx] = ch; this.inv[this.cy][this.cx] = !!rev; this.cx++; if (this.cx >= COLS) this.newline(); } this.dirty = true; },
+  tabZone(){ const n = (Math.floor(this.cx / 10) + 1) * 10; if (n >= COLS) this.newline(); else this.cx = n; },
+  tab(n){ if (n > this.cx && n < COLS) this.cx = n; },
+  charAt(x,y){ const r = this.grid[y]; return r && r[x] ? r[x].charCodeAt(0) : 32; },
+  gctx(){ return gfx.getContext('2d'); },
+  gclear(){ const g = this.gctx(); g.clearRect(0,0,480,480); this.cls(); },
+  col(cn){ return cn ? css('--ground') : css('--ink'); },
+  plot(h,v,cn){ const g = this.gctx(); this.gx = h*479; this.gy = v*479; g.fillStyle = this.col(cn); g.fillRect(Math.round(this.gx), Math.round(this.gy), 2, 2); this.dirty = true; },
+  draw(h,v,cn){ const g = this.gctx(); g.strokeStyle = this.col(cn); g.lineWidth = 2; g.beginPath(); g.moveTo(this.gx, this.gy); this.gx = h*479; this.gy = v*479; g.lineTo(this.gx, this.gy); g.stroke(); this.dirty = true; },
+  gtext(h,v,s,cn){ const g = this.gctx(); g.fillStyle = this.col(cn); g.font = '700 20px "Courier Prime","Courier New",monospace'; g.textBaseline = 'top'; g.fillText(s, h*479, v*479); this.dirty = true; },
+  render(){
+    if (!this.dirty) return; this.dirty = false;
+    const g = scrC.getContext('2d'); g.fillStyle = css('--ground'); g.fillRect(0,0,480,480); g.drawImage(gfx, 0, 0);
+    g.font = '700 20px "Courier Prime","Courier New",monospace'; g.textBaseline = 'top';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){
+      const ch = this.grid[y][x], inv = this.inv[y][x];
+      if (inv){ g.fillStyle = css('--ink'); g.fillRect(x*CW, y*CH, CW, CH); }
+      if (ch !== ' '){ g.fillStyle = inv ? css('--ground') : css('--ink'); g.fillText(ch, x*CW, y*CH + 1); }
+    }
+    if (basic && !basic.halted && basic.waiting && basic.waiting.type !== 'time'){ g.fillStyle = css('--ink'); g.fillRect(this.cx*CW, this.cy*CH + CH - 4, CW, 3); }
+  }
+};
+screen.cls();
+
+let basic = null, keys = [], toneCtx = null;
+const host = {
+  takeKey(){ return keys.shift() || ''; },
+  now(){ return performance.now(); },
+  tone(sp, sd, sv){
+    const A = ac(); const o = A.createOscillator(), g = A.createGain();
+    o.type = 'square'; o.frequency.value = 440 * Math.pow(2, ((+sp || 60) - 69) / 12);
+    const vol = Math.max(0, Math.min(15, +sv)) / 15 * 0.08, d = Math.max(0.03, (+sd || 1) * 0.1);
+    g.gain.setValueAtTime(vol, A.currentTime); g.gain.setValueAtTime(vol, A.currentTime + d - 0.02); g.gain.linearRampToValueAtTime(0, A.currentTime + d);
+    o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d + 0.02);
+  },
+  input(){ $('inrow').classList.add('on'); $('inbox').value = ''; $('inbox').focus(); }
+};
+function haltRun(){ if (basic) basic.halt(); $('inrow').classList.remove('on'); }
+function runProgram(text){
+  haltRun(); ac(); keys = []; gfx.getContext('2d').clearRect(0,0,480,480); screen.cls();
+  basic = new Basic(text, screen, host);
+  if (basic.halted){ screen.write('?NO PROGRAM'); screen.render(); return; }
+  setStatus('Running.');
+  const me = basic;
+  const tick = () => {
+    if (basic !== me) return;
+    const t0 = performance.now();
+    try {
+      while (!me.halted && performance.now() - t0 < 12){
+        const w = me.waiting;
+        if (w){
+          if (w.type === 'time'){ if (w.key && keys.length){ me.setKey(keys.shift()); me.waiting = null; } else if (performance.now() >= w.until) me.waiting = null; else break; }
+          else if (w.type === 'key'){ if (keys.length){ me.setKey(keys.shift()); me.waiting = null; } else break; }
+          else break;
+          continue;
+        }
+        me.step();
+      }
+    } catch (e){
+      if (screen.cx) screen.newline();
+      screen.write('?' + (e instanceof BasicError ? e.message : 'SYNTAX') + ' ERROR IN ' + me.lineNum); screen.newline();
+      me.errors = (me.errors || 0) + 1;
+      if (me.errors > 40){ me.halt(); setStatus('Too much damage to keep running.'); }
+      else { me.waiting = null; me.ti = me.tk.length; setStatus(`Damaged line ${me.lineNum} skipped; running on.`); }
+    }
+    screen.render();
+    if (!me.halted) requestAnimationFrame(tick);
+    else { $('inrow').classList.remove('on'); if (/^Running|skipped/.test($('status').textContent)) setStatus(me.errors ? `The program has ended, with ${me.errors} damaged line${me.errors>1?'s':''} skipped.` : 'The program has ended.'); screen.dirty = true; screen.render(); }
+  };
+  requestAnimationFrame(tick);
+}
+function pushKey(k){ if (basic && !basic.halted) keys.push(k); }
+scrC.addEventListener('pointerdown', () => { scrC.focus(); pushKey(' '); });
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input') return;
+  if (!basic || basic.halted) return;
+  if (e.key === 'Enter') pushKey('\r'); else if (e.key.length === 1) pushKey(e.key); else return;
+  e.preventDefault();
+});
+const submitInput = () => { if (basic && basic.waiting && basic.waiting.type === 'input'){ basic.provideInput($('inbox').value); $('inrow').classList.remove('on'); scrC.focus(); } };
+$('inok').onclick = submitInput;
+$('inbox').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submitInput(); } });
+
+let lastW = 0; window.addEventListener('resize', () => { const w = bitsC.clientWidth; if (playing || w === lastW) return; lastW = w; drawBits(-1, lastCmp); if (lastScope) drawScope(...lastScope); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { rebuild(); screen.write('READY.'); screen.newline(); screen.render(); });
+rebuild();
+</script>
+</body></html>

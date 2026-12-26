@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<title>LEAK</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+html,body{margin:0;background:#000;color:#fff}
+body{font-family:'Courier Prime','Courier New',monospace;font-size:15px;line-height:1.5;padding:16px 10px 60px;max-width:900px;margin:0 auto}
+h1{font-size:26px;letter-spacing:.12em;margin:0;font-weight:700}
+p{margin:0 0 10px}
+a{color:#fff}
+button{font:inherit;font-weight:700;color:#000;background:#c0c0c0;border:2px solid;border-color:#fff #555 #555 #fff;padding:5px 11px;cursor:pointer;min-height:36px}
+button.on{border-color:#555 #fff #fff #555;background:#fff}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#board{display:block;width:100%;aspect-ratio:4/1;background:#050707;touch-action:none;user-select:none;-webkit-user-select:none}
+.num{font-weight:700}
+#insp{min-height:1.5em}
+.cy{color:#5fe8ff}.gr{color:#9dff9d}.ol{color:#e6dc6e}.rd{color:#ff8a80}
+</style>
+</head>
+<body>
+
+<h1>LEAK</h1>
+<p>4 KB of this page's own memory, run like a Gates machine and played through the Gates synth itself, unchanged, with its Default board's sound. The memory starts as the program that runs it. Write heads move through it a byte per tick, writing what the device is doing as they go, and each run of bytes a head travels along sings like a Gates belt.</p>
+
+<div class="row">
+  <button id="go">START</button>
+  <span>ticks/s</span>
+  <button data-rate="10">10</button><button data-rate="30" class="on">30</button><button data-rate="90">90</button>
+  <span>heads</span>
+  <button data-heads="12">12</button><button data-heads="32" class="on">32</button><button data-heads="96">96</button>
+  <span id="state"></span>
+</div>
+
+<canvas id="board"></canvas>
+
+<p id="insp">Pinch or scroll to zoom. Tap a byte to read it; double-tap to zoom back out.</p>
+<p>voices <span class="num" id="r_v">—</span> · runs <span class="num" id="r_runs">—</span> · loop turn <span class="num" id="r_turn">—</span> · frame <span class="num" id="r_frame">—</span> · bytes rewritten <span class="num" id="r_w">0</span></p>
+
+<p><b>The memory.</b> 32 rows of 128 bytes. It begins as the source of leak-core.js, the program that runs this machine, one character per byte, with spaces and line breaks as zeros. So every word of the program is a <i>run</i>: an unbroken stretch of nonzero bytes, drawn as a dark red belt with a block at each end. Bytes the device has since written show as <span class="ol">olive</span> blocks, or <span class="rd">red</span> when what it wrote is below zero.</p>
+<p><b>The heads.</b> Each head is a pointer this page writes through, one byte per tick, row by row. Four in ten are in SOUND, and each writes one sample of what you just heard, from its own point in the output. Three in ten are in CLOCK, and each writes one turn of the page's loop from this tick: how far it ran over or under the device's usual turn, by its real clock. The rest are in SYNTH, and each writes one sounding run: its length while it sounds, minus that on the tick it stops. A head writes into the run it is on. A loud reading can write over the gap between two words and join them, and a near-silent sample writes a zero and cuts the word in two, so the sound reshapes the memory it is made of.</p>
+<p><b>The sound.</b> This is the Gates synth, aphid91's own code running in your browser, fed the way Gates feeds it: every run is a belt, and a run a head is travelling along is a moving belt, so it drones at 2350 Hz divided by its length. Short words are high and quick, long ones low and slow. The dials are the ones saved with the Gates Default board, as is: volume 0.12, normalise 0.35, pitch tilt 0.45, sine 0.29 toward triangle, 3 ms attack, 92 ms release, low cut 70 Hz, up to 616 voices. That board keeps its gate clicks muted, so here too a head leaving a run fires a gate you see flash <span class="gr">green</span> but don't hear. A sounding run glows <span class="cy">cyan</span>. The buttons click the way Gates' buttons do.</p>
+<p>A browser only shows a page its own memory, so this is the page's memory, not the whole phone's. The timing in CLOCK is the phone's real timing. Synth and sound settings from <a href="https://aphid91.github.io/Autograd/">Gates</a> by aphid91 (<a href="https://github.com/aphid91/Autograd/tree/Web">source</a>, MIT; <a href="gates/LICENSE.txt">license</a>). On an iPhone, turn the silent switch off.</p>
+
+<script type="module">
+import { Leak, N, ROWS, REGIONS, regionName, DEFAULT_BOARD_DIALS } from "./leak-core.js";
+import { AUDIO_DEFAULTS } from "./gates/audio-params.js";
+
+const $ = id => document.getElementById(id);
+const P = { ...AUDIO_DEFAULTS, ...DEFAULT_BOARD_DIALS };
+let rate = 30, nHeads = 32;
+
+// ================= audio: the Gates worklet, as Gates starts it =================
+let ctx = null, node = null, analyser = null, meter = null;
+const post = m => { if (node) node.port.postMessage(m); };
+
+// ================= the machine, seeded with its own source =================
+let seedText = "";
+try { seedText = await (await fetch("leak-core.js")).text(); } catch (_) {}
+if (!seedText) seedText = document.querySelector('script[type=module]').textContent;
+const leak = new Leak(seedText, post);
+
+// What the device did, kept for the heads to read.
+const outBuf = new Float32Array(2048);
+const tickTurns = new Float32Array(8192); let nTurn = 0, turnBase = 0;
+const pick = (arr, n, k, of) => arr[Math.min(n - 1, Math.floor((k + 0.5) * n / of))];
+const readers = {
+  // SOUND: the synth's output, one sample each, spread across the last 43 ms.
+  sound: (k, of) => { const v = Math.round(pick(outBuf, outBuf.length, k, of) * 127); return Math.max(-127, Math.min(127, v)); },
+  // CLOCK: one loop turn each, as how far it ran over or under the usual turn.
+  clock: (k, of) => { if (!nTurn) return 0; const d = pick(tickTurns, nTurn, k, of), x = (d - turnBase) / Math.max(1, turnBase * 0.15); return x >= 1 || x <= -1 ? Math.max(-127, Math.min(127, Math.round(x))) : 0; },
+};
+leak.makeHeads(nHeads, readers);
+
+// ================= the loop: real time =================
+let running = false, lastTurn = 0, lastTickT = 0, turnShow = 0, frameShow = 0, lastFrame = 0;
+const mc = new MessageChannel();
+mc.port1.onmessage = () => {
+  if (!running) return;
+  const t = performance.now(), d = (t - lastTurn) * 1000; lastTurn = t;
+  if (nTurn < tickTurns.length) tickTurns[nTurn++] = d;
+  turnBase = turnBase ? turnBase + (Math.min(d, turnBase * 4) - turnBase) * 0.001 : d;
+  turnShow = turnShow * 0.99 + d * 0.01;
+  if (t - lastTickT >= 1000 / rate) {
+    lastTickT = t;
+    if (analyser) analyser.getFloatTimeDomainData(outBuf);
+    leak.step(rate);
+    nTurn = 0;
+    if (leak.n >= 8) leak.flush(rate);      // a hidden tab draws no frames
+  }
+  mc.port2.postMessage(0);
+};
+
+// ================= drawing =================
+const cv = $('board'), cx = cv.getContext('2d');
+let cam = { s: 0, x: 0, y: 0 }, W = 0, Hh = 0, dpr = 1;
+function size() {
+  dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(); W = Math.round(r.width * dpr); Hh = Math.round(r.height * dpr);
+  cv.width = W; cv.height = Hh; if (!cam.s || cam.s < W / N) fit();
+}
+function fit() { cam.s = W / N; cam.x = 0; cam.y = 0; }
+window.addEventListener('resize', size);
+let glow = new Float32Array(0), glowGen = -1;
+
+function draw(now) {
+  leak.flush(rate);                          // once a frame, as Gates' paint() does
+  if (lastFrame && running) { frameShow = frameShow * 0.9 + (now - lastFrame) * 0.1; }
+  const dt = lastFrame ? Math.min(100, now - lastFrame) : 16; lastFrame = now;
+  const m = leak.mem, s8 = leak.s8, wr = leak.writ, s = cam.s, cand = leak.cand;
+  if (glowGen !== leak.gen) { glow = new Float32Array(cand.lens.length); glowGen = leak.gen; }
+  const on = new Uint8Array(glow.length); if (running) for (const i of leak.active) on[i] = 1;
+  const kA = 1 - Math.exp(-dt / P.attackMs), kR = 1 - Math.exp(-dt / P.releaseMs);
+  for (let i = 0; i < glow.length; i++) glow[i] += (on[i] - glow[i]) * (on[i] ? kA : kR);
+
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = "#050707"; cx.fillRect(0, 0, W, Hh);
+  cx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
+  const y0 = Math.max(0, Math.floor(cam.y)), y1 = Math.min(ROWS, Math.ceil(cam.y + Hh / s));
+  // idle belts: a thin dark red line along each run, a block at each end;
+  // bytes the device wrote are olive, or red when below zero
+  for (let y = y0; y < y1; y++) {
+    const base = y * N; let st = -1;
+    for (let x = 0; x <= N; x++) {
+      const b = x < N ? m[base + x] : 0;
+      if (b && wr[base + x]) { cx.fillStyle = s8[base + x] < 0 ? "rgb(122,44,40)" : "rgb(92,88,30)"; cx.fillRect(x + 0.12, y + 0.12, 0.76, 0.76); }
+      if (b) { if (st < 0) st = x; continue; }
+      if (st >= 0) {
+        cx.fillStyle = "rgb(96,30,30)"; cx.fillRect(st + 0.2, y + 0.44, x - st - 0.4, 0.12);
+        cx.fillStyle = "rgb(140,48,46)";
+        cx.fillRect(st + 0.08, y + 0.3, 0.3, 0.4); cx.fillRect(x - 0.38, y + 0.3, 0.3, 0.4);
+        st = -1;
+      }
+    }
+  }
+  // sounding runs: cyan, following the synth's own attack and release
+  cx.shadowColor = "rgba(60,230,255,0.9)"; cx.shadowBlur = 10 * dpr;
+  for (let i = 0; i < glow.length; i++) {
+    if (glow[i] < 0.02) continue;
+    const a = cand.starts[i], x = a % N, y = (a / N) | 0;
+    if (y < y0 - 1 || y > y1) continue;
+    cx.fillStyle = `rgba(80,232,255,${Math.min(1, glow[i])})`;
+    cx.fillRect(x + 0.1, y + 0.32, cand.lens[i] - 0.2, 0.36);
+  }
+  // heads; gate fires flash green
+  for (const h of leak.heads) {
+    const a = (h.pos - 1 + N * ROWS) % (N * ROWS), x = a % N, y = (a / N) | 0;
+    if (h.fire > 0.02) {
+      cx.shadowColor = "rgba(150,255,150,0.9)"; cx.fillStyle = `rgba(160,255,160,${h.fire})`;
+      cx.fillRect(x - 0.1, y - 0.1, 1.2, 1.2); h.fire *= 0.82;
+    }
+    cx.shadowColor = "rgba(60,230,255,0.9)"; cx.fillStyle = "#b9f6ff";
+    cx.beginPath(); cx.ellipse(x + 0.5, y + 0.5, 0.6, 0.38, 0, 0, 6.2832); cx.fill();
+  }
+  cx.shadowBlur = 0;
+  // region names
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.font = `700 ${12 * dpr}px 'Courier Prime',monospace`; cx.textBaseline = "top";
+  for (const [name, row] of REGIONS) {
+    const Y = (row - cam.y) * s + 3 * dpr; if (Y < -20 || Y > Hh) continue;
+    cx.fillStyle = "rgba(0,0,0,0.8)"; cx.fillRect(4 * dpr, Y - dpr, cx.measureText(name).width + 6 * dpr, 15 * dpr);
+    cx.fillStyle = "#fff"; cx.fillText(name, 7 * dpr, Y);
+  }
+  requestAnimationFrame(draw);
+}
+
+// ================= camera and inspecting =================
+const pts = new Map(); let pinch = null, tapAt = null, lastTap = 0, inspA = -1;
+function clampCam() {
+  const vw = W / cam.s, vh = Hh / cam.s;
+  cam.x = vw >= N ? (N - vw) / 2 : Math.min(N - vw, Math.max(0, cam.x));
+  cam.y = vh >= ROWS ? (ROWS - vh) / 2 : Math.min(ROWS - vh, Math.max(0, cam.y));
+}
+function zoomAt(f, sx, sy) {
+  const wx = cam.x + sx / cam.s, wy = cam.y + sy / cam.s;
+  cam.s = Math.min(60 * dpr, Math.max(W / N, cam.s * f));
+  cam.x = wx - sx / cam.s; cam.y = wy - sy / cam.s; clampCam();
+}
+const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); tapAt = pts.size === 1 ? local(e) : null; pinch = null; });
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const p = local(e), q = pts.get(e.pointerId);
+  if (pts.size === 1) {
+    if (tapAt && Math.hypot(p[0] - tapAt[0], p[1] - tapAt[1]) > 8 * dpr) tapAt = null;
+    if (!tapAt) { cam.x -= (p[0] - q[0]) / cam.s; cam.y -= (p[1] - q[1]) / cam.s; clampCam(); }
+  } else if (pts.size === 2) {
+    pts.set(e.pointerId, p);
+    const [A, B] = [...pts.values()], d = Math.hypot(A[0] - B[0], A[1] - B[1]), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    if (pinch) { zoomAt(d / pinch.d, mx, my); cam.x -= (mx - pinch.mx) / cam.s; cam.y -= (my - pinch.my) / cam.s; clampCam(); }
+    pinch = { d, mx, my }; tapAt = null; return;
+  }
+  pts.set(e.pointerId, p);
+});
+const up = e => {
+  if (tapAt && pts.size === 1) {
+    const t = performance.now();
+    if (t - lastTap < 300) { fit(); lastTap = 0; }
+    else { lastTap = t; const x = Math.floor(cam.x + tapAt[0] / cam.s), y = Math.floor(cam.y + tapAt[1] / cam.s); if (x >= 0 && y >= 0 && x < N && y < ROWS) inspA = y * N + x; showInsp(); }
+  }
+  pts.delete(e.pointerId); pinch = null; tapAt = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.002), p[0], p[1]); }, { passive: false });
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function showInsp() {
+  if (inspA < 0) return;
+  const a = inspA, b = leak.mem[a], r = leak.runAt(a);
+  const what = !b ? "zero" : leak.writ[a] ? `${leak.s8[a]}, written by the device` : `"${esc(String.fromCharCode(b))}" from the program`;
+  const run = !r ? "between runs" : `run of ${r[1]}: ${(P.beltMaxHz / r[1]).toFixed(r[1] > 23 ? 1 : 0)} Hz while a head crosses it`;
+  $('insp').innerHTML = `0x${a.toString(16).padStart(4, "0").toUpperCase()} · ${regionName((a / N) | 0)} · ${what} · ${run}`;
+}
+
+// ================= readouts and controls =================
+setInterval(() => {
+  showInsp();
+  $('r_runs').textContent = String(leak.cand.lens.length);
+  if (!running) return;
+  if (meter) $('r_v').textContent = String(meter.voices);
+  $('r_turn').textContent = turnShow < 1000 ? turnShow.toFixed(0) + " µs" : (turnShow / 1000).toFixed(1) + " ms";
+  $('r_frame').textContent = frameShow.toFixed(1) + " ms";
+  $('r_w').textContent = String(leak.rewritten);
+}, 250);
+
+// Gates' button clicks: one when a finger lands, one when it lifts.
+document.querySelectorAll('button').forEach(b => {
+  b.addEventListener('pointerdown', () => post({ type: "key", down: true }));
+  b.addEventListener('pointerup', () => post({ type: "key", down: false }));
+});
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+  rate = +b.dataset.rate;
+  document.querySelectorAll('[data-rate]').forEach(c => c.className = c === b ? "on" : "");
+});
+document.querySelectorAll('[data-heads]').forEach(b => b.onclick = () => {
+  nHeads = +b.dataset.heads; leak.makeHeads(nHeads, readers);
+  document.querySelectorAll('[data-heads]').forEach(c => c.className = c === b ? "on" : "");
+});
+$('go').onclick = async () => {
+  if (!running) {
+    try {
+      if (!ctx) {
+        // Made inside the tap (iOS will not start one made after an await).
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+        const resumed = ctx.resume();
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+        await ctx.audioWorklet.addModule(new URL("./gates/audio-worklet.js", import.meta.url));
+        node = new AudioWorkletNode(ctx, "gates-audio", { numberOfInputs: 0, outputChannelCount: [2] });
+        node.connect(ctx.destination);
+        analyser = ctx.createAnalyser(); analyser.fftSize = 2048; node.connect(analyser);
+        node.port.onmessage = e => { if (e.data?.type === "meter") meter = e.data; else if (e.data?.type === "error") $('state').textContent = "synth: " + e.data.message; };
+        node.port.postMessage({ type: "params", p: P });
+        await resumed;
+      } else await ctx.resume();
+      leak.configure();                      // the synth hears every run afresh
+    } catch (err) { $('state').textContent = "audio refused: " + err.message; return; }
+    running = true; lastTurn = lastTickT = performance.now();
+    mc.port2.postMessage(0);
+    $('go').textContent = "STOP"; $('state').textContent = "playing itself";
+  } else {
+    running = false;
+    leak.n = 0; post({ type: "stop" });
+    try { await ctx.suspend(); } catch (_) {}
+    $('go').textContent = "START"; $('state').textContent = "stopped";
+  }
+};
+size();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

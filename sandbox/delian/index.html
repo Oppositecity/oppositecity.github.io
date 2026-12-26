@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<title>Delian</title>
+<meta name="claude:search" content="An instrument for tuning a string without numbers. You build notes on a string with a ruler, a compass and a forbidden sliding device called the mesolabe, watch each geometric construction draw itself, and hear the result against the open string. A wheel of the twelve piano notes shows which ones geometry can and cannot reach. Monochrome typewriter-style page on black.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--ruler:#fff;--compass:#8fe3ff;--meso:#ff9de2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Courier Prime","Courier New",Courier,monospace;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:760px;margin:0 auto;padding:18px 16px 64px}
+h1{font-size:36px;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:17px;font-weight:700;margin:26px 0 8px}
+p{margin:6px 0;max-width:68ch}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:0;padding:9px 12px;min-height:44px;cursor:pointer;text-align:left}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--compass);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ruler{color:var(--ruler)}.compass{color:var(--compass)}.meso{color:var(--meso)}
+button.on .compass,button.on .meso,button.on .ruler{color:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+<style>
+.sub{margin:4px 0 12px;font-size:17px}
+canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cap{min-height:4.5em;margin:10px 0 0;font-size:17px}
+#count{margin:6px 0 0;font-size:17px}
+</style>
+<h1>Delian</h1>
+<p class="sub">Tuning a string with a ruler and a compass. No numbers.</p>
+<canvas id="cv" aria-label="The string, its constructions, and a wheel of the twelve piano notes"></canvas>
+<p id="cap"></p>
+<p id="count"></p>
+<p>Sound starts off. Tap the string or the wheel, or the sound button below. On an iPhone, the silent switch mutes web audio.</p>
+
+<style>
+.slot{display:block;width:100%;margin-top:8px}
+.slot b{font-weight:700}
+.slot span.w{display:block}
+#nval{min-width:6.5em;text-align:center}
+</style>
+<h2>Selected marks</h2>
+<p>Tap a mark on the string or the wheel to hear it and pick it. Taps fill first, then second.</p>
+<button class="slot" id="s0"></button>
+<button class="slot" id="s1"></button>
+
+<h2>Ruler</h2>
+<div class="row">
+<span>Divide first into</span>
+<button id="nminus" aria-label="fewer parts">−</button>
+<span id="nval"></span>
+<button id="nplus" aria-label="more parts">+</button>
+<button id="bdiv">divide</button>
+</div>
+
+<h2>Compass</h2>
+<div class="row"><button id="bmean"><span class="compass">split evenly between first and second</span></button></div>
+
+<h2>Forbidden tool</h2>
+<p>The mesolabe: sliding panels Eratosthenes built to get the cube roots a compass can't.</p>
+<div class="row"><button id="bmeso"><span class="meso">three even steps between first and second</span></button></div>
+
+<h2>Recipes</h2>
+<div class="row">
+<button id="r0">pure ratios</button>
+<button id="r1">compass only</button>
+<button id="r2">with the mesolabe</button>
+</div>
+
+<h2>Listening</h2>
+<div class="row">
+<button id="bsound">sound: off</button>
+<button id="bopen">with open string: on</button>
+<button id="bnum">numbers: hidden</button>
+</div>
+
+<h2>Edit</h2>
+<div class="row"><button id="bundo">undo</button><button id="bclear">clear</button></div>
+
+<style>
+#how p{margin:8px 0}
+</style>
+<section id="how">
+<h2>How it works</h2>
+<p>A mark is a place to press the string. The part between the mark and the bridge sounds. Shorter is higher; half the string is an octave up.</p>
+<p><span class="ruler">White marks come from the ruler.</span> It divides a length into equal parts, which gives the pure intervals: two thirds of the string is the pure fifth.</p>
+<p><span class="compass">Blue marks come from the compass.</span> It finds the note exactly halfway in pitch between two others. That needs a square root, which a compass can draw.</p>
+<p><span class="meso">Pink marks come from the mesolabe.</span> It splits a gap into three even steps, which needs a cube root. Ruler and compass can never make one: that's the ancient problem of doubling the cube.</p>
+<p>The rings on the wheel are the twelve notes of a piano, each step the same size. Ruler and compass together reach only four of them. Tap an empty ring to hear the piano note you can't build yet.</p>
+</section>
+</main>
+
+<script>
+{
+const F0=110, PR=[2,3,5,7];
+const LET=['A','B♭','B','C','C♯','D','E♭','E','F','F♯','G','A♭'];
+const COL={ruler:'#ffffff',compass:'#8fe3ff',meso:'#ff9de2'};
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+/* exact exponents: value = product of p^(n/d) */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const fadd=(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d);
+const fmul=(a,b)=>fr(a.n*b.n,a.d*b.d);
+const factor=k=>{const o={};for(const p of PR)while(k%p===0){o[p]=fadd(o[p]||fr(0),fr(1));k/=p}return o};
+const comb=list=>{const o={};for(const[e,w]of list)for(const p in e)o[p]=fadd(o[p]||fr(0),fmul(e[p],w));for(const p in o)if(o[p].n===0)delete o[p];return o};
+const ekey=e=>Object.keys(e).sort((a,b)=>a-b).map(p=>p+':'+e[p].n+'/'+e[p].d).join(',');
+const eval_=e=>{let v=1;for(const p in e)v*=Math.pow(+p,e[p].n/e[p].d);return v};
+const kindOf=e=>{let k='ruler';for(const p in e){const d=e[p].d;if(d===1)continue;if((d&(d-1))===0){if(k==='ruler')k='compass'}else k='meso'}return k};
+const rational=e=>{let n=1,d=1;for(const p in e){if(e[p].d!==1)return null;const x=e[p].n;if(x>0)n*=(+p)**x;else d*=(+p)**(-x)}return{n,d}};
+const ring=e=>{const ks=Object.keys(e);if(!ks.length)return 0;if(ks.length!==1||ks[0]!=='2')return null;const t=fr(-e[2].n*12,e[2].d);return t.d===1?((t.n%12)+12)%12:null};
+const mod12=k=>((k%12)+12)%12;
+
+/* names */
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words=n=>n<20?ONES[n]:n<100?TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''):n<1000?ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+words(n%100):''):null;
+const ordw=w=>{const irr={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};const m=w.match(/^(.*?)([a-z]+)$/);const pre=m[1],l=m[2];return pre+(irr[l]||(l.endsWith('y')?l.slice(0,-1)+'ieth':l+'th'))};
+const fracName=(n,d)=>{if(d===1)return'the open string';const nw=words(n),dw=words(d);if(!nw||!dw)return null;let den=d===2?(n===1?'half':'halves'):d===4?(n===1?'quarter':'quarters'):ordw(dw)+(n===1?'':'s');return nw+' '+den};
+
+/* state */
+let marks=[],slots=[null,null],active=0,nDiv=3,soundOn=false,withOpen=true,showNum=false,hist=[],recipe=-1,runId=0;
+let traces=[],vib=null,flash=null;
+const mk=(e,name)=>{const L=eval_(e);return{e,key:ekey(e),L,kind:kindOf(e),name,born:performance.now()}};
+const OPEN=mk({},'the open string');
+const find=e=>marks.find(m=>m.key===ekey(e));
+const bySemis=s=>find(s?{2:fr(-s,12)}:{});
+const add=(e,name)=>{const L=eval_(e);if(L<0.124||L>1.0001)return null;const ex=find(e);if(ex)return ex;if(marks.length>=80)return null;const r=rational(e);const m=mk(e,(r&&fracName(r.n,r.d))||name);marks.push(m);return m};
+const snap=()=>{hist.push({marks:marks.slice(),slots:slots.slice()});if(hist.length>60)hist.shift()};
+const reset=()=>{marks=[OPEN];slots=[OPEN,OPEN];active=1;traces=[]};
+
+/* geometry */
+let G={};
+function layout(){const W=cv.clientWidth||360;const pad=22,x0=pad,x1=W-pad,S=x1-x0,ys=34;const H1=ys+S*0.48+20;const D=Math.min(W-36,400);const R=D/2-30;const cx=W/2,cy=H1+D/2+4;const H=cy+D/2+6;G={W,x0,x1,S,ys,H1,R,cx,cy,H};const dpr=window.devicePixelRatio||1;cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+const xOf=L=>G.x1-L*G.S;
+const pc=L=>mod12(0)+(((-Math.log2(L)*12)%12)+12)%12;
+const angOf=s=>-Math.PI/2+s/12*2*Math.PI;
+const wheelPos=(s,r)=>[G.cx+r*Math.cos(angOf(s)),G.cy+r*Math.sin(angOf(s))];
+
+/* audio */
+let ac=null,master=null,wave=null;
+function audio(){if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();master=ac.createGain();master.gain.value=0.5;const cmp=ac.createDynamicsCompressor();master.connect(cmp);cmp.connect(ac.destination);const N=28,re=new Float32Array(N+1),im=new Float32Array(N+1);for(let n=1;n<=N;n++)im[n]=Math.sin(n*Math.PI*0.17)/Math.pow(n,1.4);wave=ac.createPeriodicWave(re,im)}if(ac.state==='suspended')ac.resume();if(!audio.u){audio.u=1;const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}return true}
+function pluck(f,g,dur=2.8){if(!ac)return;const t=ac.currentTime+0.01;const o=ac.createOscillator();o.setPeriodicWave(wave);o.frequency.value=f;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(14000,f*16),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.6,220),t+dur*0.7);const a=ac.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+0.004);a.gain.exponentialRampToValueAtTime(0.0006,t+dur);o.connect(lp);lp.connect(a);a.connect(master);o.start(t);o.stop(t+dur+0.05)}
+function play(m){vib={L:m.L,t0:performance.now()};if(!soundOn)return;pluck(F0/m.L,0.42);if(withOpen&&m!==OPEN)pluck(F0,0.26)}
+function playRing(k){flash={k,t0:performance.now()};if(!soundOn)return;pluck(F0*2**(k/12),0.42);if(withOpen&&k)pluck(F0,0.26)}
+
+/* descriptions */
+function where(m){const r=ring(m.e);if(r!==null)return'exactly on the ring of '+LET[r];const s=-Math.log2(m.L)*12;const k=Math.round(s),d=(s-k)*100,a=Math.abs(d),dir=d>0?'sharp':'flat',n=LET[mod12(k)];if(a<5)return'a hair '+dir+' of '+n;if(a<20)return'a little '+dir+' of '+n;if(a<=42)return'well '+dir+' of '+n;return'between '+LET[mod12(Math.floor(s))]+' and '+LET[mod12(Math.floor(s)+1)]}
+function numeric(m){const s=-Math.log2(m.L)*12;const c=(s*100).toFixed(2)+' cents';const r=rational(m.e);if(r)return r.d+':'+r.n+' · '+c;const parts=Object.keys(m.e).map(p=>p+'^('+(-m.e[p].n)+'/'+m.e[p].d+')');return parts.join('·')+' · '+c}
+function reached(){const set=new Set();for(const m of marks){const r=ring(m.e);if(r!==null)set.add(r)}return set}
+
+/* ui */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ui(){['first','second'].forEach((lab,i)=>{const m=slots[i]||OPEN,b=$('s'+i);b.classList.toggle('on',active===i);b.innerHTML='<b>'+lab+':</b> <span class="'+m.kind+'">'+esc(m.name)+'</span><span class="w">'+esc(showNum?numeric(m):where(m))+'</span>'});
+$('nval').textContent=showNum?String(nDiv):words(nDiv)+' parts';
+const n=reached().size;$('count').textContent=showNum?('Rings reached: '+n+' / 12'):('Rings reached: '+words(n)+' of twelve.');
+$('bsound').textContent='sound: '+(soundOn?'on':'off');$('bsound').classList.toggle('on',soundOn);
+$('bopen').textContent='with open string: '+(withOpen?'on':'off');$('bopen').classList.toggle('on',withOpen);
+$('bnum').textContent='numbers: '+(showNum?'shown':'hidden');$('bnum').classList.toggle('on',showNum);
+[0,1,2].forEach(i=>$('r'+i).classList.toggle('on',recipe===i))}
+const cap=t=>{$('cap').textContent=t};
+
+/* constructions */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const addTrace=(dur,draw)=>traces.push({t0:performance.now(),dur,draw});
+const ease=p=>p<0?0:p>1?1:p*p*(3-2*p);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+
+async function divide(M,n){const id=runId,dur=1500;const Lm=M.L;addTrace(dur,(c,p)=>{const xB=G.x1,xm=xOf(Lm),y=G.ys,sl=xB-xm,ang=0.55,len=sl*0.9,dx=-Math.cos(ang),dy=Math.sin(ang);const P=k=>[xB+dx*len*k/n,y+dy*len*k/n];
+c.strokeStyle='#fff';c.lineWidth=1;const q=seg(p,0,0.3);c.beginPath();c.moveTo(xB,y);c.lineTo(xB+dx*len*q,y+dy*len*q);c.stroke();
+const q2=seg(p,0.3,0.55);c.fillStyle='#fff';for(let k=1;k<=n;k++){if(k/n<=q2+1e-9){const[a,b]=P(k);c.beginPath();c.arc(a,b,2.5,0,7);c.fill()}}
+const q3=seg(p,0.55,0.7);if(q3>0){const[a,b]=P(n);c.beginPath();c.moveTo(a,b);c.lineTo(a+(xm-a)*q3,b+(y-b)*q3);c.stroke()}
+const q4=seg(p,0.7,1);if(q4>0){c.globalAlpha*=0.8;for(let k=1;k<n;k++){const[a,b]=P(k),tx=xB-sl*k/n;c.beginPath();c.moveTo(a,b);c.lineTo(a+(tx-a)*q4,b+(y-b)*q4);c.stroke()}}});
+await sleep(dur);if(id!==runId)return null;const out=[];for(let k=1;k<n;k++){const m=add(comb([[M.e,fr(1)],[factor(k),fr(1)],[factor(n),fr(-1)]]),fracName(k,n)+' of '+M.name);if(m)out.push(m)}
+return add(comb([[M.e,fr(1)],[factor(n-1),fr(1)],[factor(n),fr(-1)]]),'')||out[out.length-1]}
+
+async function mean(A,B){if(A.L<B.L)[A,B]=[B,A];const id=runId,dur=1800,La=A.L,Lb=B.L;addTrace(dur,(c,p)=>{const y=G.ys,a=La*G.S,b=Lb*G.S,xB=G.x1,cx=xB-a/2,r=a/2,qx=xB-b,qy=y+Math.sqrt(Math.max(0,b*(a-b))),g=Math.sqrt(a*b);
+c.strokeStyle=COL.compass;c.lineWidth=1.2;const q=seg(p,0,0.35);if(q>0){c.beginPath();c.arc(cx,y,r,0,Math.PI*q);c.stroke()}
+const q2=seg(p,0.35,0.55);if(q2>0){c.beginPath();c.moveTo(qx,y);c.lineTo(qx,y+(qy-y)*q2);c.stroke()}
+const q3=seg(p,0.55,0.7);if(q3>0){c.beginPath();c.moveTo(xB,y);c.lineTo(xB+(qx-xB)*q3,y+(qy-y)*q3);c.stroke();c.fillStyle=COL.compass;c.beginPath();c.arc(qx,qy,2.5,0,7);c.fill()}
+const q4=seg(p,0.7,1);if(q4>0){const a0=Math.atan2(qy-y,qx-xB);c.beginPath();c.arc(xB,y,g,a0,a0+(Math.PI-a0)*q4);c.stroke()}});
+await sleep(dur);if(id!==runId)return null;return add(comb([[A.e,fr(1,2)],[B.e,fr(1,2)]]),'evenly between '+A.name+' and '+B.name)}
+
+async function meso(A,B){if(A.L<B.L)[A,B]=[B,A];const id=runId,dur=2200,La=A.L,Lb=B.L;const Xg=Math.pow(La*La*Lb,1/3),Yg=Math.pow(La*Lb*Lb,1/3),Xl=La+(Lb-La)/3,Yl=La+2*(Lb-La)/3;
+addTrace(dur,(c,p)=>{const y=G.ys,k=Math.min(0.5,(G.H1-y-16)/(La*G.S)),s=seg(p,0.15,0.9),X=Xl+(Xg-Xl)*s,Y=Yl+(Yg-Yl)*s,L=[La,X,Y,Lb];
+c.strokeStyle=COL.meso;c.lineWidth=1.2;c.globalAlpha*=seg(p,0,0.15);
+for(const l of L){const x=xOf(l);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+l*G.S*k);c.stroke()}
+for(let i=0;i<3;i++){const x=xOf(L[i]),x2=xOf(L[i+1]);c.beginPath();c.moveTo(x,y+L[i]*G.S*k);c.lineTo(x2,y);c.stroke()}});
+await sleep(dur);if(id!==runId)return null;const m1=add(comb([[A.e,fr(2,3)],[B.e,fr(1,3)]]),'a third of the way from '+A.name+' to '+B.name);add(comb([[A.e,fr(1,3)],[B.e,fr(2,3)]]),'two thirds of the way from '+A.name+' to '+B.name);return m1}
+
+/* user ops */
+let busy=false;
+async function op(fn){if(busy&&recipe<0)return;runId++;recipe=-1;busy=true;snap();const id=runId;const m=await fn();if(id!==runId)return;busy=false;if(m){slots[0]=m;active=1;play(m);cap(m.name+': '+where(m)+'.')}ui()}
+$('bdiv').onclick=()=>{audio();op(()=>divide(slots[0]||OPEN,nDiv))};
+$('nminus').onclick=()=>{nDiv=Math.max(2,nDiv-1);ui()};
+$('nplus').onclick=()=>{nDiv=Math.min(9,nDiv+1);ui()};
+$('bmean').onclick=()=>{audio();const[a,b]=slots;if(!a||!b||a===b){cap('Pick two different marks: tap one, then another.');return}op(()=>mean(a,b))};
+$('bmeso').onclick=()=>{audio();const[a,b]=slots;if(!a||!b||a===b){cap('Pick two different marks: tap one, then another.');return}op(()=>meso(a,b))};
+$('s0').onclick=()=>{active=0;ui()};$('s1').onclick=()=>{active=1;ui()};
+$('bsound').onclick=()=>{soundOn=!soundOn;if(soundOn){audio();play(slots[0]||OPEN)}ui()};
+$('bopen').onclick=()=>{withOpen=!withOpen;ui()};
+$('bnum').onclick=()=>{showNum=!showNum;ui()};
+$('bundo').onclick=()=>{if(busy&&recipe<0)return;busy=false;const h=hist.pop();if(h){marks=h.marks;slots=h.slots;runId++;recipe=-1;ui()}};
+$('bclear').onclick=()=>{if(busy&&recipe<0)return;busy=false;snap();runId++;recipe=-1;reset();cap('Just the open string.');ui()};
+
+/* recipes */
+const R=[
+[['div',0,2,'Divide the string in two with the ruler. The half sounds an octave up, on the ring of A.'],
+ ['div',0,3,'In three. Two thirds is the pure fifth: a hair sharp of E, never on it.'],
+ ['div',0,4,'In four. Three quarters is the pure fourth, a hair flat of D.'],
+ ['div',0,5,'In five. Four fifths is the pure major third, a little flat of C♯.'],
+ ['end','Ruler marks sound smooth against the open string, but none of them lands on a piano ring.']],
+[['div',0,2,'Divide the string in two: the octave.'],
+ ['mean',0,12,'Now the compass. It finds the point exactly halfway in pitch between the open string and the octave: E♭, dead on a ring.'],
+ ['mean',0,6,'Halfway again, between the open string and E♭: C, another ring.'],
+ ['mean',6,12,'Between E♭ and the octave: F♯. That is every ring a compass can reach.'],
+ ['end','Four rings of twelve: A, C, E♭, F♯. The other eight need cube roots, and a compass only makes square roots.']],
+[['div',0,2,'The octave again.'],
+ ['meso',0,12,'The forbidden tool. The mesolabe splits the octave into three even steps: C♯ and F. On paper, this is doubling the cube.'],
+ ['mean',0,12,'Compass: E♭.'],['mean',0,6,'C.'],['mean',6,12,'F♯.'],
+ ['mean',0,4,'Halfway between A and C♯: B.'],['mean',8,12,'Between F and the octave: G.'],
+ ['meso',0,3,'The mesolabe again, between A and C: B♭, and B a second time.'],
+ ['mean',4,6,'D.'],['mean',6,8,'E.'],['mean',10,12,'A♭.'],
+ ['end','All twelve rings: a piano\'s tuning, built with the one device the old rules forbid.']]];
+async function runRecipe(i){const id=++runId;snap();reset();recipe=i;ui();busy=true;
+for(const[t,a,b,c]of R[i]){if(id!==runId)break;if(t==='end'){cap(c);break}cap(c);let m;
+if(t==='div')m=await divide(bySemis(a)||OPEN,b);else{const A=bySemis(a),B=bySemis(b);m=A&&B?await(t==='mean'?mean(A,B):meso(A,B)):null}
+if(m){slots[0]=m;slots[1]=OPEN;active=1;play(m)}ui();await sleep(1500)}
+if(id===runId)busy=false;ui()}
+[0,1,2].forEach(i=>{$('r'+i).onclick=()=>{audio();runId++;busy=false;runRecipe(i)}});
+
+/* drawing */
+function draw(){const now=performance.now();ctx.clearRect(0,0,G.W,G.H);const{x0,x1,ys}=G;
+ctx.font='13px "Courier Prime","Courier New",monospace';ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillText('nut',x0-4,ys-16);ctx.textAlign='right';ctx.fillText('bridge',x1+4,ys-16);
+traces=traces.filter(t=>{const el=now-t.t0,p=Math.min(1,el/t.dur),fade=el<t.dur+1200?1:Math.max(0,1-(el-t.dur-1200)/2200);if(fade<=0)return false;ctx.save();ctx.globalAlpha=fade;t.draw(ctx,p);ctx.restore();return true});
+ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,ys);
+let vx=null,amp=0;if(vib){const el=(now-vib.t0)/1000;amp=7*Math.exp(-el*1.6);if(amp<0.2)vib=null;else vx=xOf(vib.L)}
+if(vx!==null){ctx.lineTo(vx,ys);const n=40,w=Math.sin(now/1000*2*Math.PI*9/vib.L);for(let i=1;i<=n;i++){const t=i/n;ctx.lineTo(vx+(x1-vx)*t,ys+amp*w*Math.sin(Math.PI*t))}}else ctx.lineTo(x1,ys);ctx.stroke();
+ctx.fillStyle='#fff';ctx.fillRect(x0-2,ys-7,3,14);ctx.fillRect(x1-1,ys-7,3,14);
+const rs=reached(),R0=G.R,Ri=G.R-22;
+for(let k=0;k<12;k++){const[x,y]=wheelPos(k,R0);ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(x,y,8,0,7);if(rs.has(k)){ctx.fillStyle='#fff';ctx.fill()}ctx.stroke();
+if(flash&&flash.k===k&&now-flash.t0<900){ctx.globalAlpha=1-(now-flash.t0)/900;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.stroke();ctx.globalAlpha=1}
+const[lx,ly]=wheelPos(k,R0+22);ctx.fillStyle='#fff';ctx.font='15px "Courier Prime","Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(LET[k],lx,ly)}
+for(const m of marks){const g=Math.min(1,(now-m.born)/400),col=COL[m.kind],sx=xOf(m.L),[wx,wy]=wheelPos(pc(m.L),Ri);ctx.fillStyle=col;ctx.beginPath();ctx.arc(sx,ys,5*g,0,7);ctx.fill();ctx.beginPath();ctx.arc(wx,wy,5*g,0,7);ctx.fill();
+const si=slots.indexOf(m);if(si>=0){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.setLineDash(si===0&&slots[1]!==m?[]:[3,3]);for(const[x,y]of[[sx,ys],[wx,wy]]){ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke()}ctx.setLineDash([])}}
+requestAnimationFrame(draw)}
+
+/* taps */
+cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;if(audio()&&!soundOn){soundOn=true}
+let best=null,bd=24;for(const m of marks){const[wx,wy]=wheelPos(pc(m.L),G.R-22);for(const[px,py]of[[xOf(m.L),G.ys],[wx,wy]]){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=m}}}
+if(best){slots[active]=best;active=1-active;play(best);cap(best.name+': '+where(best)+'.');ui();return}
+for(let k=0;k<12;k++){const[px,py]=wheelPos(k,G.R);if(Math.hypot(px-x,py-y)<20){const has=reached().has(k);playRing(k);cap(has?'The piano\'s '+LET[k]+'. You have built this one.':'The piano\'s '+LET[k]+'. Not built yet: listen to how it beats against the open string.');ui();return}}
+if(Math.abs(y-G.ys)<30){play(OPEN);cap('The open string.');ui()}});
+
+const ro=new ResizeObserver(()=>layout());ro.observe(cv);
+document.addEventListener('touchend',()=>{if(ac&&ac.state==='suspended')ac.resume()},{passive:true});
+reset();layout();ui();requestAnimationFrame(draw);
+runRecipe(1);
+}
+</script>
+</body>
+</html>
