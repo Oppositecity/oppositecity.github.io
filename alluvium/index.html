@@ -66,8 +66,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
    filled means it is on. Agent buttons box and fill in their agent's colour. */
-:is(#go,#earbtn,#latbtn,#arcbtn,#back,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
-:is(#go,#earbtn,#latbtn,#arcbtn,#back,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
+:is(#go,#earbtn,#latbtn,#arcbtn,#credbtn,#back,#heardbtn,#stopbtn,#closeheard){color:#fff;border:1px solid #fff;border-radius:0}
+:is(#go,#earbtn,#latbtn,#arcbtn,#credbtn,#back,#heardbtn,#stopbtn,#closeheard):is(.on,[aria-pressed="true"]){background:#fff;color:#000}
 </style>
 <script src="/shared/sound.js"></script>
 </head>
@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
   <button id="latbtn" title="tuning the pitch agent listens for">7-limit</button>
   <button id="arcbtn" title="where the four draw their sounds from">archive: 40 free sounds</button>
   <span id="rec"></span>
+  <button id="credbtn" hidden title="who made each sound in the last take">credits</button>
   <button id="heardbtn">heard 0</button>
   <button id="stopbtn">stop</button>
 </div>
@@ -238,6 +239,8 @@ let starter=false;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function kmBetween(a,b,c,d){const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function geo(s){if(!s.geotag)return null;const g=s.geotag.split(/\s+/).map(Number);return isFinite(g[0])?g:null}
+const filled=s=>({spectral_centroid:s.spectral_centroid>0?s.spectral_centroid:1200,pitch_salience:s.pitch_salience!=null?s.pitch_salience:.45,
+  onset_count:s.onset_count!=null?s.onset_count:4,tags:s.tags||[]});
 // read an archive filter the way the archive would, over the forty
 function starterMatch(s,filter,query){
   filter=filter||'';
@@ -247,32 +250,35 @@ function starterMatch(s,filter,query){
     if(!(v>=lo&&v<=hi))return false}
   for(const m of filter.matchAll(/(\w+):(true|false)\b/g))if(s[m[1]]!==(m[2]==='true'))return false;
   const t=filter.match(/tag:"([^"]+)"/);
-  if(t){const w=t[1].toLowerCase();if(!s.tags.some(x=>x.toLowerCase()===w)&&!s.name.toLowerCase().includes(w))return false}
-  if(query){const q=query.toLowerCase();if(!s.tags.some(x=>x.toLowerCase().includes(q))&&!s.name.toLowerCase().includes(q))return null}
+  if(t){const w=t[1].toLowerCase();if(!(s.tags||[]).some(x=>x.toLowerCase()===w)&&!s.name.toLowerCase().includes(w))return false}
+  if(query){const q=query.toLowerCase();if(!(s.tags||[]).some(x=>x.toLowerCase().includes(q))&&!s.name.toLowerCase().includes(q))return null}
   return true;
 }
 // where a sound sits for the timbre agent's idea of "similar": brightness, tone, strikes, shared tags
 function starterNear(a,b){
+  a=filled(a);b=filled(b);
   const d=Math.log(a.spectral_centroid/b.spectral_centroid)**2+((a.pitch_salience-b.pitch_salience)*3)**2+
     (Math.log1p(a.onset_count)-Math.log1p(b.onset_count))**2*.5;
   return d-.4*a.tags.filter(t=>b.tags.includes(t)).length;
 }
-async function starterApi(path,params){
+// the same questions the archive answers, asked of a small pool: the starter set, or the sounds this browser kept
+const starterApi=(path,params)=>poolApi(STARTER,path,params);
+async function poolApi(POOL,path,params){
   await sleep(120);
   const sim=path.match(/^\/sounds\/(\d+)\/similar\//);
-  if(sim){const me=STARTER.find(s=>s.id===+sim[1]);if(!me)return{results:[]};
-    return{results:STARTER.filter(s=>s!==me).sort((a,b)=>starterNear(a,me)-starterNear(b,me))}}
+  if(sim){const me=POOL.find(s=>s.id===+sim[1]);if(!me)return{results:[]};
+    return{results:POOL.filter(s=>s!==me).sort((a,b)=>starterNear(a,me)-starterNear(b,me))}}
   const f=params.filter||'';
   const gf=f.match(/geofilt[^}]*pt=([-\d.]+),([-\d.]+)[^}]*d=(\d+)/);
   if(gf){const la=+gf[1],lo=+gf[2],d=+gf[3];
-    const g=STARTER.filter(geo).map(s=>[s,kmBetween(la,lo,...geo(s))]).sort((a,b)=>a[1]-b[1]);
+    const g=POOL.filter(geo).map(s=>[s,kmBetween(la,lo,...geo(s))]).sort((a,b)=>a[1]-b[1]);
     let r=g.filter(x=>x[1]<=d).map(x=>x[0]);
     // the set is small; at the widest radius the nearest recording answers instead of nothing
     if(!r.length&&d>=2000)r=g.filter(x=>!played.has(x[0].id)).slice(0,1).map(x=>x[0]);
     return{results:shuffle(r)}}
   const pm=f.match(/pitch:\[([\d.]+) TO ([\d.]+)\]/);
-  let hits=STARTER.filter(s=>starterMatch(s,f,params.query)===true);
-  if(!hits.length&&params.query&&!/tag:|pitch:|_|single_event/.test(f))hits=STARTER.filter(s=>starterMatch(s,f,'')===true);
+  let hits=POOL.filter(s=>starterMatch(s,f,params.query)===true);
+  if(!hits.length&&params.query&&!/tag:|pitch:|_|single_event/.test(f))hits=POOL.filter(s=>starterMatch(s,f,'')===true);
   if(pm){ // pitch asks for a sound near its note; the forty rarely sit on it, so take tonal sounds it can retune
     const want=(+pm[1]+ +pm[2])/2;
     hits=hits.filter(s=>s.pitch_salience>=.5).map(s=>[s,s.pitch>20?Math.abs(Math.log2(want/s.pitch)):.9])
@@ -320,13 +326,44 @@ function measure(s,buf){
   Object.assign(s,got,{_paper:'measured'});
   store.set('alluvium.m.'+s.id,JSON.stringify(got));
 }
+/* ---------- what this browser keeps ----------
+   Every archive sound that plays is kept: its paperwork here (up to 300), its preview in the
+   browser's cache (up to 150). Kept sounds answer some questions instead of the archive, so a
+   key's 2,000 calls a day go further, and sounds heard before come back. Nothing leaves the device. */
+const KEEP_MAX=300,CACHE_MAX=150,KEEP_MIN=20,RECALL=1/3,REST_MIN=15,PKEY=STANDIN?'alluvium.palette.standin':'alluvium.palette';
+let palette=[];try{palette=JSON.parse(store.get(PKEY)||'[]')}catch(e){palette=[]}
+let restUntil=0,recalls=0;
+function keepSound(s){
+  if(starter||STARTER.some(x=>x.id===s.id))return;
+  const url=s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3'];
+  const c={id:s.id,name:s.name,username:s.username,license:s.license,url:s.url,duration:s.duration,tags:(s.tags||[]).slice(0,12),
+    geotag:s.geotag||null,previews:{'preview-hq-mp3':url},spectral_centroid:s.spectral_centroid,pitch:s.pitch,
+    pitch_salience:s.pitch_salience,single_event:s.single_event,onset_count:s.onset_count};
+  palette=palette.filter(x=>x.id!==s.id);palette.push(c);
+  while(palette.length>KEEP_MAX)palette.shift();
+  store.set(PKEY,JSON.stringify(palette));archiveLabel();
+}
+async function fetchPreview(url){
+  let c=null;try{c=window.caches&&await caches.open('alluvium-previews')}catch(e){c=null}
+  if(c){try{const hit=await c.match(url);if(hit)return hit.arrayBuffer()}catch(e){}}
+  const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('preview '+r.status);
+  if(c){try{await c.put(url,r.clone());const k=await c.keys();for(let i=0;i<k.length-CACHE_MAX;i++)await c.delete(k[i])}catch(e){}}
+  return r.arrayBuffer();
+}
 let lastReq=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // fallbacks: a list of lighter params to try in turn if the archive refuses a request as malformed
 async function api(path,params,fallbacks){
   fallbacks=fallbacks?[].concat(fallbacks):[];
-  if(STANDIN)return standinApi(path,params);
   if(starter)return starterApi(path,params);
+  // the archive rests (it asked us to slow down): play what this browser kept, or the starter set
+  const now=performance.now();
+  if(now<restUntil){const pool=palette.length>=KEEP_MIN?palette:STARTER,j=await poolApi(pool,path,params);
+    for(const x of j.results)x._from=pool===STARTER?'starter':'kept';return j}
+  // one question in three goes to the sounds kept here instead of the archive: no call, no key spent
+  if(palette.length>=KEEP_MIN&&Math.random()<RECALL){const j=await poolApi(palette,path,params),u=usable(j.results);
+    if(u.length){for(const x of u)x._from='kept';recalls++;return{results:u}}}
+  if(STANDIN)return standinApi(path,params);
   const wait=Math.max(0,lastReq+1300-performance.now());lastReq=performance.now()+wait;
   if(wait)await sleep(wait);
   const u=new URL(API+path);
@@ -334,12 +371,18 @@ async function api(path,params,fallbacks){
   u.searchParams.set('token',key);
   const res=await fetch(u);
   if(res.status===401)throw new Error('key refused');
-  if(res.status===429){status('archive asked us to slow down');await sleep(30000);return api(path,params,fallbacks)}
+  if(res.status===429){restUntil=performance.now()+REST_MIN*60e3;archiveLabel();
+    status('the archive asked us to slow down: for '+REST_MIN+' minutes the four play '+(palette.length>=KEEP_MIN?'what this browser kept':'the starter set'));
+    return api(path,params,fallbacks)}
   if(res.status===400&&fallbacks.length)return api(path,fallbacks[0],fallbacks.slice(1));
   if(!res.ok)throw new Error('archive '+res.status);
   return res.json();
 }
-const usable=list=>(list||[]).filter(s=>s&&s.previews&&!played.has(s.id));
+// while a take is recording, only sounds that may be released (CC0 and attribution) come in
+const usable=list=>(list||[]).filter(s=>s&&s.previews&&!played.has(s.id)&&(!take||releasable(s)));
+function licShort(l){l=String(l||'');if(/zero|Creative Commons 0/i.test(l))return'CC0';if(/by-nc|noncommercial/i.test(l))return'CC BY-NC';
+  if(/sampling/i.test(l))return'Sampling+';if(/licenses\/by\/|^attribution/i.test(l))return'CC BY';return l}
+const releasable=s=>!/by-nc|noncommercial|sampling/i.test(String(s.license||''));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 async function search(query,filter,sort,extra,raw){
@@ -524,8 +567,7 @@ async function load(s){
   const url=s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3'];
   if(STANDIN)return{buf:standinBuffer(s),url};
   try{
-    const r=await fetch(url,{mode:'cors'});if(!r.ok)throw 0;
-    const buf=await ctx.decodeAudioData(await r.arrayBuffer());
+    const buf=await ctx.decodeAudioData(await fetchPreview(url));
     return{buf,url};
   }catch(e){return{buf:null,url}}
 }
@@ -613,7 +655,7 @@ async function run(i){
     if(tagPool.length>400)tagPool.splice(0,tagPool.length-400);
     const{buf,url}=await load(s);
     if(!live())break;
-    if(buf)try{measure(s,buf)}catch(e){}
+    if(buf){try{measure(s,buf)}catch(e){}keepSound(s)}
     const v=new Voice(a,s,buf,url);
     const fade=a.mode==='plain'?10:8+Math.random()*10;
     v.start(fade);voices.push(v);draw(v);credit(s,a);
@@ -641,7 +683,7 @@ function draw(v){
   ag.textContent=v.a.name+(v.a.name==='pitch'&&v.a.target?' '+v.a.target.toFixed(1)+' Hz':'')+(v.buf?'':' (unprocessed)')+(v.s._for&&v.s._for.length?', for '+v.s._for.join(', '):'');
   const b=document.createElement('b');b.textContent=v.s.name;
   const i=document.createElement('i');
-  const lic={'Creative Commons 0':'CC0','Attribution':'CC BY','Attribution NonCommercial':'CC BY-NC'}[v.s.license]||v.s.license||'';
+  const lic=licShort(v.s.license);
   i.textContent=v.s.username+' · '+lic+(v.s.geotag?' · '+v.s.geotag.split(/\s+/).map(n=>(+n).toFixed(1)).join(', '):'');
   d.append(ag,b,i);d.style.opacity=0;field.append(d);v.node=d;
   const[x,y]=place(v);d.style.left=x+'px';d.style.top=y+'px';
@@ -680,10 +722,11 @@ addEventListener('resize',()=>{for(const v of voices)if(v.node){const[x,y]=place
 
 /* ---------- credits ---------- */
 function credit(s,a){
+  if(take)take.sounds.push({s,a:a.name,at:(performance.now()-take.t0)/1000});
   heard.push({s,a:a.name});$('#heardbtn').textContent='heard '+heard.length;
   const li=document.createElement('li');
   const link=document.createElement('a');link.href=s.url||('https://freesound.org/s/'+s.id+'/');link.target='_blank';link.rel='noopener';link.textContent=s.name;
-  const m=document.createElement('span');m.className='meta';m.textContent='by '+s.username+' · '+(s.license||'')+(starter?(s._paper==='measured'?' · measured in this browser':' · known only by its words'):'')+' · chosen by '+a.name+(s._for&&s._for.length?', for the ear’s want: '+s._for.join(', '):'');
+  const m=document.createElement('span');m.className='meta';m.textContent='by '+s.username+' · '+licShort(s.license)+(s._from==='kept'?' · from what this browser kept':s._from==='starter'?' · from the starter set while the archive rests':'')+(starter?(s._paper==='measured'?' · measured in this browser':' · known only by its words'):'')+' · chosen by '+a.name+(s._for&&s._for.length?', for the ear’s want: '+s._for.join(', '):'');
   li.append(link,m);$('#heardlist').append(li);
 }
 
@@ -694,7 +737,8 @@ function halt(msg){running=false;$('#back').hidden=true;EAR.stop();EAR.heard=nul
 $('#key').value=store.get('alluvium.key')||'';
 $('#seed').value=store.get('alluvium.seed')||'drone';
 starter=!$('#key').value.trim()&&!STANDIN;archiveLabel();
-function archiveLabel(){$('#arcbtn').textContent='archive: '+(STANDIN?'stand-in':starter?'40 free sounds':'Freesound')}
+function archiveLabel(){$('#arcbtn').textContent='archive: '+(STANDIN?'stand-in':starter?'40 free sounds':performance.now()<restUntil?'resting':'Freesound')+
+  (starter?'':', '+palette.length+' kept')}
 $('#go').onclick=async()=>{
   key=$('#key').value.trim();seed=($('#seed').value.trim()||'drone').toLowerCase();
   starter=!key&&!STANDIN; // no key: the starter set
@@ -722,11 +766,36 @@ $('#stopbtn').onclick=()=>{halt('');status('silent')};
 requestAnimationFrame(frame);
 // the axis words sit just above the controls, however many rows the controls wrap to on a phone
 function placeAxes(){$('#axes').style.bottom=(innerHeight-$('#bar').getBoundingClientRect().top+8)+'px'}
-placeAxes();addEventListener('resize',placeAxes);if(window.ResizeObserver)new ResizeObserver(placeAxes).observe($('#bar'));
+placeAxes();addEventListener('resize',placeAxes);
+// when the controls grow (a take adds its buttons), the words standing behind them step up out of the way
+if(window.ResizeObserver)new ResizeObserver(()=>{placeAxes();for(const v of voices)if(v.alive&&v.node)settle(v)}).observe($('#bar'));
 /* record what the drift sounds like, for XIMEREMIX: the shared recorder in /shared/sound.js.
    A sound the archive would not hand over to this page plays outside it and is not in the recording. */
-OCSound.recorder({into:'#rec',start:()=>{if(!ctx)initAudio();return ctx.resume()},name:()=>'alluvium '+seed,
+const REC=OCSound.recorder({into:'#rec',start:()=>{if(!ctx)initAudio();return ctx.resume()},name:()=>'alluvium '+seed,
   words:{record:'record',stop:'recording',again:'record again'}});
+/* a take's credits: every sound sounding when it began and every one that came in while it ran,
+   with its author, licence and page, as a text file beside the recording */
+let take=null,lastTake=null;
+setInterval(()=>{
+  const r=!!(REC&&REC.recording);
+  if(r&&!take){take={when:new Date(),t0:performance.now(),seed,sounds:[]};
+    for(const v of voices)if(v.alive&&v.level()>.05)take.sounds.push({s:v.s,a:v.a.name,at:0})}
+  else if(!r&&take){take.len=(performance.now()-take.t0)/1000;lastTake=take;take=null;
+    const b=$('#credbtn');b.hidden=!(REC&&REC.take);b.textContent='credits, '+lastTake.sounds.length+' sounds'}
+},300);
+function takeCredits(t){
+  const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+  const n={cc0:0,by:0,no:0};const seen=new Set(),lines=[];
+  for(const x of t.sounds){if(seen.has(x.s.id))continue;seen.add(x.s.id);
+    const l=licShort(x.s.license);if(l==='CC0')n.cc0++;else if(releasable(x.s))n.by++;else n.no++;
+    lines.push(mm(Math.min(x.at,180))+'  '+x.s.name+'\n      by '+x.s.username+', '+l+', '+(x.s.url||'https://freesound.org/s/'+x.s.id+'/')+'\n      chosen by '+x.a)}
+  return ['ALLUVIUM, a take recorded '+t.when.toLocaleString()+', about '+mm(Math.min(t.len,180))+' long','https://opposite.city/alluvium/','',
+    'Sounds in this take, all from Freesound (https://freesound.org), in the order they came in:','',...lines,'',
+    n.cc0+' CC0 (public domain), '+n.by+' attribution (credit the author as above)'+
+    (n.no?', '+n.no+' non-commercial: they were already sounding when the take began, so this take is not for sale as it stands':''),''].join('\n');
+}
+$('#credbtn').onclick=()=>{if(lastTake)OCSound.save(new Blob([takeCredits(lastTake)],{type:'text/plain'}),
+  ((REC&&REC.take&&REC.take.name)||'alluvium')+'-credits.txt')};
 }
 </script>
 </body>
