@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>KISSING NUMBERS</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/kissing/">
+<meta property="og:title" content="KISSING NUMBERS">
+<meta property="og:description" content="How many words can touch a word at once, in 1, 2, 3, 4, 8 and 24 dimensions.">
+<meta property="og:image" content="https://opposite.city/og/kissing.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="How many words can touch a word at once, in 1, 2, 3, 4, 8 and 24 dimensions.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+/* KISSING NUMBERS. Coral = the word in the middle, or the neighbour being read and what it touches.
+   White = a word. Blue = a place no word fills. Solid ring = in front, dashed = behind. Nothing else is drawn. */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff}
+body{font:16px/1.4 "Courier Prime","Courier New",Courier,monospace;display:flex;flex-direction:column;height:100dvh;min-height:560px;
+  padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+h1{font-size:16px;font-weight:700}
+form,#dims{display:flex;gap:8px}
+form{margin-top:6px;max-width:520px}
+input,button{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;min-height:44px;padding:4px 12px}
+input{flex:1;min-width:0}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#000}
+:focus-visible{outline:3px solid #86c5ff;outline-offset:2px}
+canvas{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:pointer;margin:8px 0}
+#foot{max-width:760px}
+#count{font-size:19px;font-weight:700;line-height:1.25;color:#ff9580}
+#say{min-height:7em;margin:4px 0 8px}
+#dims button{flex:1;padding:4px 0}
+[hidden]{display:none!important}
+@media (min-width:700px){#say{min-height:4.2em}}
+</style>
+</head>
+<body>
+<label for="word"><h1>How many words can touch this one?</h1></label>
+<form id="f"><input id="word" maxlength="18" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button>Set</button><button type="button" id="back" hidden>Back</button></form>
+<canvas id="cv" role="img" tabindex="0"></canvas>
+<div id="foot">
+<p id="count" aria-live="polite"></p>
+<p id="say"></p>
+<div id="dims" role="group" aria-label="Dimensions"></div>
+</div>
+<script src="kiss.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let M=null,word='word',near=['phrase','language','text','literally','reference','name'],all=near,k=4,sel=0,tilt=[0,0],trail=[],W=0,H=0,D=1,dirty=true,walk=0,held=false,note='';
+const sims=i=>{const{v,d,m}=M,o=new Float32Array(m),b=i*d;for(let j=0,p=0;j<m;j++){let t=0;for(let q=0;q<d;q++,p++)t+=v[b+q]*v[p];o[j]=t}return o};
+const learn=()=>{const s=sims(M.ix.get(word)),a=[...Array(M.m).keys()].filter(i=>M.ws[i]!==word).sort((x,y)=>s[y]-s[x]),good=a.filter(i=>M.ok[i]==='1');
+  const st=new Set([word.slice(0,5)]);near=[];const rest=[];for(const i of good){const q=M.ws[i].slice(0,5);if(st.has(q)){rest.push(M.ws[i]);continue}st.add(q);near.push(M.ws[i])}
+  all=[...near,...rest,...a.filter(i=>M.ok[i]!=='1').map(i=>M.ws[i])]};
+const N=x=>x.toLocaleString('en-US');
+const SAY=[
+ ()=>'On a line there is only a left and a right.',
+ ()=>'Flat on a table, six circles close the ring exactly.',
+ ()=>'Solid rings are in front of it, dashed rings are behind. Drag to turn it.',
+ ()=>'Cut into three slices, because a fourth direction can’t be drawn. All 24 touch the same word. Drag to turn it.',
+ ()=>`Flattened onto the screen: eight rings of thirty, nearest in meaning toward the middle. “${near[sel%240]}” also touches 56 of the others. Tap a point.`,
+ ()=>`White is the ${N(all.length)} other words this page knows. Blue is every place left with no word. “${all[sel%all.length]}” also touches 4,600 of the others, in coral. Tap to read one.`];
+const text=()=>{$('count').textContent=`In ${KISS.DIM[k-1]} dimension${k>1?'s':''}, ${N(KISS.NUM[k-1])} can touch “${word}”`;$('say').textContent=note||SAY[k-1]()+(k<5?' Tap a word to put it in the middle.':'');
+  document.querySelectorAll('#dims button').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===k));$('back').hidden=!trail.length;
+  cv.setAttribute('aria-label',$('count').textContent+'. Nearest in meaning: '+near.slice(0,8).join(', '));dirty=true};
+const url=()=>history.replaceState(null,'','#'+encodeURIComponent(word)+'/'+KISS.DIM[k-1]);
+const put=(w,keep)=>{w=w.trim().toLowerCase();if(!w||w===word&&M&&near.length>9){note='';text();return}if(M&&!M.ix.has(w)){note=`“${w}” isn’t among the ${N(M.m)} words this page knows. Still showing “${word}”.`;text();return}
+  if(keep)trail.push(word);word=w;note='';sel=0;held=false;$('word').value=w;if(M)learn();text();url()};
+$('dims').innerHTML=KISS.DIM.map((d,i)=>`<button type="button" data-k="${i+1}">${d}D</button>`).join('');
+const dim=q=>{k=q;sel=0;held=false;walk=performance.now();note='';text();url()};
+$('dims').onclick=e=>{const b=e.target.closest('button');if(b)dim(+b.dataset.k)};
+$('f').onsubmit=e=>{e.preventDefault();put($('word').value,true);$('word').blur()};
+$('back').onclick=()=>{const w=trail.pop();if(w)put(w,false)};
+let p0=null,moved=false;
+cv.onpointerdown=e=>{p0=[e.clientX,e.clientY];moved=false;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!p0)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;if(k===3||k===4){tilt[0]+=dx*.01;tilt[1]-=dy*.01;p0=[e.clientX,e.clientY];dirty=true}};
+cv.onpointercancel=()=>p0=null;
+cv.onpointerup=e=>{if(!p0)return;p0=null;if(moved)return;const r=cv.getBoundingClientRect(),h=KISS.hit(e.clientX-r.left,e.clientY-r.top);if(!h)return;if(h.i==null)put(h.w,true);else{sel=h.i;held=true;text()}};
+cv.onkeydown=e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(s&&k>4){e.preventDefault();held=true;const m=k===5?240:all.length;sel=(sel+s+m)%m;text()}else if(s){e.preventDefault();e.key.length>8?tilt[0]+=s*.15:tilt[1]+=s*.15;dirty=true}else if(e.key==='Enter'&&k>4)put((k===5?near:all)[sel],true)};
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;D=Math.min(3,devicePixelRatio||1);cv.width=Math.round(W*D);cv.height=Math.round(H*D);paint()}).observe(cv);
+const paint=()=>{if(W<20||H<20)return;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);KISS.draw(g,W,H,D,k,{word,near,all,sel,tilt,t:performance.now()/1000,still});dirty=false};
+const tick=now=>{if(k>4&&!still&&!held&&M&&now-walk>2600){walk=now;sel=(sel+1)%240;text()}
+  if(dirty||(!still&&(k===3||k===4)))paint();requestAnimationFrame(tick)};
+const [hw,hd]=location.hash.slice(1).split('/');const d0=KISS.DIM.indexOf(+hd);if(d0>=0)k=d0+1;
+let want='word';try{want=decodeURIComponent(hw||'word')}catch{}
+$('word').value='word';text();document.fonts?.load('16px "Courier Prime"').then(()=>dirty=true);requestAnimationFrame(tick);
+// word meanings: GloVe (public domain), 9,000 words, 64 numbers each
+fetch('vectors.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const b=atob(j.v),v=new Int8Array(b.length);for(let i=0;i<b.length;i++)v[i]=b.charCodeAt(i);const ws=j.words.split(' ');M={v,d:j.dim,m:ws.length,ws,ok:j.ok,ix:new Map(ws.map((x,i)=>[x,i]))};learn();text();if(want!=='word')put(want,false)}).catch(()=>{note='The word map didn’t load. Reload the page to try again.';text()});
+}
+</script>
+</body>
+</html>

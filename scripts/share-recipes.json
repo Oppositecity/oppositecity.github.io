@@ -513,6 +513,14 @@
   "santa-claustrophobia": {
    "skip": true
   },
+  "kissing": {
+   "path": "/kissing/#word/4",
+   "steps": [
+    {
+     "wait": 3000
+    }
+   ]
+  },
   "legalize-penalties": {
    "path": "/legalize-penalties/",
    "steps": [
