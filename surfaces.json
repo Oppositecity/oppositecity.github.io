@@ -515,6 +515,22 @@
    "url": "https://opposite.city/santa-claustrophobia/"
   },
   {
+   "slug": "dipsea",
+   "name": "DIPSEA",
+   "district": "vision",
+   "status": "live",
+   "finish": 80,
+   "tags": [
+    "first person",
+    "trail race",
+    "three.js",
+    "redwoods",
+    "real distance"
+   ],
+   "blurb": "A first-person trail race over the Dipsea course, from Mill Valley to Stinson Beach, run through your own eyes. The full race is all 7.5 miles at real length, about 45 minutes, with 240 runners; a short one is 1.4 miles. You steer, set your effort, and hop roots and logs. Hold your heart rate too high and your legs go. Leave the trail if you like: it is slower and rougher, and sometimes it is shorter. At two forks, take the steep way or the long way. The order of the course, its distances and its climbs follow the real one; the bends, trees and houses are invented.",
+   "url": "https://opposite.city/dipsea/"
+  },
+  {
    "slug": "descent",
    "name": "THE DESCENT",
    "district": "atlas",

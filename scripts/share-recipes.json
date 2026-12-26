@@ -513,6 +513,24 @@
   "santa-claustrophobia": {
    "skip": true
   },
+  "dipsea": {
+   "path": "/dipsea/",
+   "steps": [
+    {
+     "click": "#from [data-i='5']"
+    },
+    {
+     "until": "!document.getElementById('go').disabled",
+     "timeout": 120000
+    },
+    {
+     "click": "#go"
+    },
+    {
+     "wait": 12000
+    }
+   ]
+  },
   "kissing": {
    "path": "/kissing/#word/4",
    "steps": [
