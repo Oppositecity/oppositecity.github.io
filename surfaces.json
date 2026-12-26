@@ -280,6 +280,22 @@
    "url": "https://opposite.city/syllababbler/"
   },
   {
+   "slug": "distance",
+   "name": "WORD DISTANCE",
+   "district": "words",
+   "status": "live",
+   "finish": 65,
+   "tags": [
+    "word atlas",
+    "semantic distance",
+    "chance",
+    "word chains",
+    "on a shirt"
+   ],
+   "blurb": "Words drawn through the word atlas, a few steps apart or a dozen. Slide the distance and the same first word lands next to its near kin, or somewhere that has nothing to do with it. Any draw can go on a shirt.",
+   "url": "https://opposite.city/distance/"
+  },
+  {
    "slug": "titivillus",
    "name": "TITIVILLUS",
    "district": "words",
