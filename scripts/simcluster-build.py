@@ -8,7 +8,12 @@ DOES = {'riffle': 'riffled', 'substitution': 'substituted', 'swaps': 'swapped', 
 # The owner, 2026-12-26: "just ciphers and lists for now". Black tees, in this order; the other
 # anagrams, white tees and posters stay on the shop's simcluster shelf.
 FEW = ['cults me, sir', 'cult misers', 'litmus recs', 'Clem is rust']  # "maybe few anagrams are okay", same day
-SHOW = FEW + list(DOES)
+# "blocks then ciphers then lists then anagrams", same day. Blocks are the checkerboards.
+BLOCKS = ['sheet of fifteen', 'sheet of ninety-six', 'sheet of ciphers']
+CIPHERS = ['riffle', 'substitution', 'swaps', 'rot13']
+LISTS = ['the list', 'all 96']
+SHOW = BLOCKS + CIPHERS + LISTS + FEW
+assert set(DOES) <= set(SHOW)
 esc = html.escape
 
 def main():
