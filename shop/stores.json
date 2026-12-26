@@ -1,0 +1,5 @@
+{
+ "_note": "Set open to true once a store takes orders (its product pages show a buy button instead of 'This product is coming soon!'). Checked by hand; then run scripts/shop-build.py.",
+ "Opposite City": {"open": false, "checked": "2026-12-26"},
+ "LEGALIZE PENALTIES": {"open": false, "checked": "2026-12-26"}
+}

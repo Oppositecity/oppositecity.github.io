@@ -152,6 +152,9 @@ overwriting the other's work.
   `python3 -I shop/compact.py LISTING.json shop/items.json > new.json`, move
   `new.json` over `shop/items.json`, then build. An item keeps its slug and
   address for good; one that leaves the store keeps a page saying so.
+  `shop/stores.json` says which stores take orders (checked by hand: a closed
+  store's product pages say "This product is coming soon!"). While a store is
+  closed its items say "Not for sale yet" and link to see it in the store.
 - `syllababbler/` shirts (2026-12-25, from chat): `shirt.js` draws the print
   for the page and for the real shirt. The shirt maker is `maker/` in the
   private shop repo, run by Netlify (`opposite-city-shirts`). It accepts only

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kitchen → battlefield — Tee | shop</title>
+<meta name="description" content="Words from the Opposite City word atlas, set as a path.">
+<link rel="canonical" href="https://opposite.city/shop/kitchen-battlefield-tee/">
+<meta property="og:title" content="Kitchen → battlefield — Tee | shop">
+<meta property="og:description" content="Words from the Opposite City word atlas, set as a path.">
+<meta property="og:url" content="https://opposite.city/shop/kitchen-battlefield-tee/">
+<meta property="og:image" content="https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/102005/kitchen-battlefield-tee.jpg?camera_label=front-2">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images-api.printify.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; base-uri 'self'; object-src 'none'; form-action 'none'">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff}
+body{font-family:'Courier Prime','Courier New',Courier,monospace;font-size:17px;line-height:1.45;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+a{color:#fff}
+.top{margin:0 0 18px}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+h2{font-size:17px;font-weight:700;margin:28px 0 8px}
+p{margin:0 0 10px;max-width:38em}
+button,.buy{font:inherit;color:#fff;background:#000;border:1px solid #fff;border-radius:0;
+  padding:9px 14px;margin:0 8px 8px 0;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
+button.on,button[aria-pressed="true"]{background:#fff;color:#000}
+button:focus-visible,.buy:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.buy{font-weight:700}
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this"; filled means it is on. */
+button,.buy{color:#fff;border:1px solid #fff;border-radius:0}
+button:is(.on,[aria-pressed="true"]){background:#fff;color:#000}
+</style>
+<style>
+.pic{display:block;width:100%;max-width:760px;padding:0;margin:0 0 10px;border:0;background:#000;cursor:pointer;min-height:0}
+.pic img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;background:#fff}
+.count{margin:0 0 4px}
+.sizes{margin:0;padding:0;list-style:none;column-width:11em;column-gap:24px}
+.sizes li{margin:0 0 2px}
+.note{margin-top:10px}
+@media (min-width:980px){
+  main{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,1fr);gap:40px;align-items:start}
+  .side h1{margin-top:0}
+}
+</style>
+</head>
+<body>
+<p class="top"><a href="/shop/">shop</a> · <a href="/">opposite.city</a></p>
+<main>
+<div>
+<button class="pic" id="pic" type="button" aria-label="Show the next picture"><img id="img" src="https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/102005/kitchen-battlefield-tee.jpg?camera_label=front-2" alt="Kitchen → battlefield — Tee in Black, picture 1"></button>
+<p class="count" id="count" aria-live="polite"></p>
+</div>
+<div class="side">
+<h1>Kitchen → battlefield — Tee</h1>
+<p>Words from the Opposite City word atlas, set as a path.</p>
+<h2>Colour</h2>
+<div id="colors"><button type="button" data-i="0" aria-pressed="true">Black</button></div>
+<p id="colornote"></p>
+<h2>Picture</h2>
+<div><button type="button" id="prev">back</button><button type="button" id="next">next</button></div>
+<h2>Sizes and prices</h2>
+<ul class="sizes" id="sizes"></ul>
+<h2>Buy</h2>
+<p>Not for sale yet. The Opposite City store isn't taking orders, so its page says coming soon.</p>
+<p><a class="buy" id="buy" href="https://oppositecity.printify.me/product/36821355" rel="noopener">See it in the Opposite City store</a></p>
+</div>
+</main>
+<script>
+const COLORS=[{"name": "Black", "images": ["https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/102005/kitchen-battlefield-tee.jpg?camera_label=front-2", "https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/102006/kitchen-battlefield-tee.jpg?camera_label=back-2", "https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/102001/kitchen-battlefield-tee.jpg?camera_label=folded", "https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/127735/kitchen-battlefield-tee.jpg?camera_label=folded-2", "https://images-api.printify.com/mockup/6b2f36a750cb72258f0d419a/12124/101998/kitchen-battlefield-tee.jpg?camera_label=size-chart"], "sizes": [["S to XL", "$21.99"], ["2XL", "$25.99"], ["3XL", "$28.99"], ["4XL to 5XL", "$29.99"]]}];
+const TITLE="Kitchen → battlefield — Tee";
+let ci=0,pi=0;
+const img=document.getElementById('img'),count=document.getElementById('count'),sizes=document.getElementById('sizes');
+function draw(){
+  const c=COLORS[ci],n=c.images.length;
+  if(n){img.src=c.images[pi];img.alt=TITLE+' in '+c.name+', picture '+(pi+1)+' of '+n;}
+  count.textContent=c.name+', picture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
+  sizes.innerHTML='';
+  for(const [name,price] of c.sizes){const li=document.createElement('li');li.textContent=name+'  '+price;sizes.appendChild(li);}
+  document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===ci)));
+}
+function step(d){const n=COLORS[ci].images.length;if(n){pi=(pi+d+n)%n;draw();}}
+document.getElementById('pic').onclick=()=>step(1);
+document.getElementById('next').onclick=()=>step(1);
+document.getElementById('prev').onclick=()=>step(-1);
+document.querySelectorAll('#colors button').forEach(b=>b.onclick=()=>{ci=+b.dataset.i;pi=0;draw();});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+draw();
+</script>
+</body>
+</html>
