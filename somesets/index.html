@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src https://opposite-city-shirts.netlify.app">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>somesets</title>
@@ -98,9 +98,6 @@
   <div id="sand"></div>
 </div>
 <button id="word" aria-live="polite">set</button>
-<button id="toshirt" hidden>on a shirt</button>
-<script src="/shared/shirt/kinds.js"></script>
-<script src="/shared/shirt/panel.js"></script>
 <script>
 (function () {
   const els = {
@@ -177,28 +174,15 @@
       els[el].style.backgroundColor = now;
     }
     word.textContent = 'rise';
-    shirtBtn.hidden = false;
   }
 
   function rise() {
     frozen = false;
     word.textContent = 'set';
-    shirtBtn.hidden = true;
-    OCShirt.close();
     drift();
   }
 
   word.addEventListener('click', () => (frozen ? rise() : freeze()));
-
-  // A stopped sunset can go on a shirt: the four colours as they are now.
-  const shirtBtn = document.getElementById('toshirt');
-  const hex = c => '#' + (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('');
-  shirtBtn.addEventListener('click', () => {
-    const pal = {};
-    for (const el in els) pal[el] = hex(getComputedStyle(els[el]).backgroundColor);
-    const id = [pal.sky, pal.sun, pal.water, pal.sand].map(c => c.slice(1)).join('');
-    OCShirt.open({ recipe: { kind: 'someset', palette: pal }, key: 'someset/' + id, art: OCK.someset(pal), label: 'This sunset' });
-  });
 
   // seed instantly, then begin drifting
   const seed = nextPalette();
