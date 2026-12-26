@@ -1,23 +1,51 @@
 <!doctype html>
 <!--
-TUNING (sandbox, 2026-12-25)
-  system:    default "timer (undertone)". The Nintendo 2A03 pulse channel can only
-             play f = 1789773 / (16 x (t + 1)) Hz and the triangle
-             f = 1789773 / (32 x (t + 1)), for a whole-number timer t: an undertone
-             series of the CPU clock. Keys are root x 12/n for n = 12, 11 ... 7
-             (1, 12/11, 6/5, 4/3, 3/2, 12/7), one octave per row, each key set to
-             its nearest whole timer t, as the chip would.
-  root Hz:   1789773 / (16 x 864) = 129.47 Hz (pulse timer t = 863; 864 = 2^5 x 3^3,
-             so at this root every key in the four rows is an exact whole timer).
+TUNING (sandbox, 2026-12-25; chips added 2026-12-26)
+  system:    default "timer (undertone)". Every chip here makes pitch from a clock and a
+             whole-number register, so it can only play the pitches that register
+             reaches. Keys are root x 12/n for n = 12, 11 ... 7 (1, 12/11, 6/5, 4/3,
+             3/2, 12/7), one octave per row, and each key is set to the selected
+             chip's nearest reachable register value, as the chip would:
+               2A03 (NES)      pulse f = 1789773 / (16 x (t + 1)), triangle
+                               1789773 / (32 x (t + 1)), t 11-bit; noise from its
+                               16-entry period table
+               YM2612 (Sega)   f = fnum x 2^block x 7670453 / 144 / 2^21, fnum 11-bit,
+                               block 3-bit
+               SID (C64)       f = Fout x 985248 / 16777216 (PAL), Fout 16-bit
+               TIA (2600)      f = 31400 / (n + 1) / (length of the AUDC waveform),
+                               n 5-bit: only 32 pitches per waveform, so with this
+                               tuning the keys lay out all 32, labelled as ratios to
+                               the lowest (32/31, 16/15, 32/29 ...)
+               POKEY (Atari)   f = 63921 / (2 x (AUDF + 1)), AUDF 8-bit; joined
+                               16-bit: 1789773 / (2 x (AUDF + 7))
+               DMG (Game Boy)  pulse f = 131072 / (2048 - x), wave 65536 / (2048 - x),
+                               x 11-bit; noise 524288 / r / 2^(s+1) shifts a second
+               AY-3-8910       tone f = 1773400 / (16 x TP), TP 12-bit; envelope as a
+                               waveform 1773400 / (256 x EP) (saw), / (512 x EP) (tri)
+               SN76489         f = 3579545 / (32 x N), N 10-bit; noise clocked by tone 3
+               SCC (Konami)    f = 3579545 / (32 x (P + 1)), P 12-bit
+             The key's second line is that register value (t 863, fn 1274 b2,
+             Fout 2208, n 17, AUDF 239, x 1040, TP 864, N 864, P 863).
+  root Hz:   aimed at 1789773 / (16 x 864) = 129.47 Hz (NES pulse t = 863). Each chip
+             takes the nearest divisor that is a multiple of 96, 48, 24 ... within 60
+             cents of that, so on most chips the four rows are exact whole registers
+             (AY 128.3 Hz, SN and SCC 129.47 Hz, DMG 130.0 Hz, SID 129.66 Hz, POKEY
+             8-bit 133.2 Hz, YM2612 129.4 Hz; bass sounds an octave down). The TIA's
+             root is its lowest pitch, n = 31. Noise sounds snap to their chip's noise
+             rates, so neighbouring keys can share one rate.
   step size: undertone steps 151, 165, 182, 204, 231, 267 cents (widening upward).
   also:      harmonic 8-16 (root x n/8), 22-EDO (54.55c steps), slendro (one
              approximation: 0 240 480 720 960c; ensembles vary), 7-limit just
-             (1 8/7 7/6 6/5 5/4 4/3 7/5 3/2 8/5 5/3 7/4 15/8).
-  why:       the chip's pitch is a clock divided by a whole number, so the
-             undertone series is the pitch set the hardware itself is made of.
-             Arps are ratio patterns (4:5:6 ...) that land on the nearest step of
-             the chosen tuning. Blips sit on literal timer values and the real NES
-             noise period table. Sweeps and vibrato are continuous glides in cents.
+             (1 8/7 7/6 6/5 5/4 4/3 7/5 3/2 8/5 5/3 7/4 15/8). Each target pitch is
+             computed and then quantised to the selected chip's nearest register;
+             the residual in cents is in the key's title. On the TIA it is large.
+  why:       the chip's pitch is a clock divided by (or, on SID, YM2612, a clock
+             multiplied by) a whole number, so the register is the pitch set the
+             hardware is made of. Arps are ratio patterns (4:5:6 ...) that land on the
+             nearest key of the chosen tuning. Blips sit on literal NES timer values
+             and the real NES noise period table. Sweeps and vibrato are glides in
+             cents, re-quantised every frame to the chip's register, as a sound
+             driver writing registers at 60 Hz would.
   This deliberately departs from 12-TET (the page played 440 x 2^((n-69)/12) and
   12-TET scales) at the owner's ask.
 -->
@@ -32,7 +60,7 @@ TUNING (sandbox, 2026-12-25)
 <title>chip</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-/* colour names the sound chip a sound comes from */
+/* colour names the kind of wave a sound is: pulse/square, smooth (triangle, saw, wavetable), noise, fm */
 :root{--bg:#000;--fg:#fff;--pulse:#5ad8ff;--tri:#ffd84a;--noise:#ff6b9a;--fm:#7dff8a;--smp:#fff;--key:#161616;--root:#2c2c2c;--pad:clamp(10px,3vw,28px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);height:100%}
@@ -46,15 +74,20 @@ button{font:inherit;color:var(--fg);background:none;border:0;padding:6px 0;curso
 button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .ctl{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 .ctl b{display:inline-block;min-width:3ch;text-align:center}
+#chips{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips span{flex:none;margin-right:1ch}
+#chips button{flex:none;white-space:nowrap}
 #tape{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px;scrollbar-width:none}
 #tape::-webkit-scrollbar{display:none}
 #tape button{flex:none;scroll-snap-align:center;padding:10px 12px;white-space:nowrap;background:var(--key);font-weight:700}
 #tape button.cur{color:#000!important}
 #keys{display:flex;flex-wrap:wrap-reverse;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 .k{flex:1 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));min-width:0;height:clamp(54px,9.5vh,96px);background:var(--key);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:6px 8px;font-weight:700;font-size:14px;overflow:hidden}
-.k small{font-size:12px;font-weight:700}
-/* 8 and 11 keys a row: on a phone the key shows its ratio or step; the second line (cents, timer) is in its title */
-@media (max-width:640px){#keys.dense .k{padding:5px 3px;font-size:13px}#keys.dense .k small{display:none}}
+.k small{font-size:12px;font-weight:700;white-space:nowrap}
+/* on a phone: 8 and 11 keys a row, or a register label too long for the key, show only the ratio or step;
+   the second line (cents, register) is in the key's title */
+@media (max-width:640px){#keys.tight .k{padding:6px 4px}#keys.tight .k small{font-size:11px}#keys.dense .k{padding:5px 3px;font-size:13px}#keys.dense .k small{display:none}}
 .k.r{background:var(--root)}
 .k.on{color:#000}
 #pads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -70,14 +103,16 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
    filled means it is on. Words you tap inside a reading stay unboxed. */
-:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
-:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
-:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch)::before,:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch)::after{content:none!important}
+:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch,#chips button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch,#chips button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch,#chips button)::before,:is(#latch,#arp,#rate,#tuning,#rdn,#rup,#odn,#oup,#stop,#crunch,#chips button)::after{content:none!important}
 </style>
 </head>
 <body>
 <main>
-  <div id="top"><h1>chip</h1><div id="msg">Touch any key to start. Nintendo pulse, triangle and noise; Sega FM.</div></div>
+  <div id="top"><h1>chip</h1><div id="msg">Touch any key to start. Nintendo NES and Game Boy, Sega FM, Commodore 64 SID, Atari TIA and POKEY, AY-3-8910, SN76489 and Konami SCC.</div></div>
+
+  <div id="chips" role="group" aria-label="chip"><span>chip</span></div>
 
   <div id="tape" role="listbox" aria-label="sounds"></div>
 
@@ -99,46 +134,182 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 </main>
 
 <script>
-/* ---------- the chip: one AudioWorklet, stepped at 60 frames a second like the consoles ---------- */
-const WORKLET = `
+/* ---------- registers: a chip can only play what its register reaches ----------
+   q.k 'div': f = K / D for a whole divisor D in [lo, hi]
+   q.k 'acc': f = K x R for a whole register R in [lo, hi] (an adder, like the SID's)
+   q.k 'opn': the YM2612's fnum (11 bits) and block (3 bits): f = K x fnum x 2^block
+   q.k 'tab': the chip offers only these rates (noise period tables)
+   Shared with the worklet, which re-quantises sweeps and vibrato every frame. */
+function qz(q,f){
+  if(!(f>0))f=1;
+  if(q.k==='div'){const x=q.K/f;let a=Math.floor(x),b=a+1;a=a<q.lo?q.lo:a>q.hi?q.hi:a;b=b<q.lo?q.lo:b>q.hi?q.hi:b;
+    const D=Math.abs(Math.log(q.K/a/f))<=Math.abs(Math.log(q.K/b/f))?a:b;return {f:q.K/D,D}}
+  if(q.k==='acc'){const x=f/q.K;let a=Math.floor(x),b=a+1;a=a<q.lo?q.lo:a>q.hi?q.hi:a;b=b<q.lo?q.lo:b>q.hi?q.hi:b;
+    const R=Math.abs(Math.log(q.K*a/f))<=Math.abs(Math.log(q.K*b/f))?a:b;return {f:q.K*R,R}}
+  if(q.k==='opn'){for(let b=0;b<8;b++){const u=q.K*Math.pow(2,b),n=Math.round(f/u);if(n<=2047||b===7){const m=Math.max(1,Math.min(2047,n));return {f:u*m,n:m,b}}}}
+  let bi=0,be=1e9;for(let i=0;i<q.t.length;i++){const e=Math.abs(Math.log(q.t[i]/f));if(e<be){be=e;bi=i}}
+  return {f:q.t[bi],i:bi};
+}
+
+/* ---------- the chips: one AudioWorklet, stepped at 60 frames a second like the consoles ---------- */
+const WORKLET = qz.toString()+`
+/* poly counters: TIA and POKEY shift registers, each one maximal-length */
+const POLY=(bits,tap)=>{const n=(1<<bits)-1,o=new Uint8Array(n);let s=1;for(let i=0;i<n;i++){o[i]=s&1;const b=(s^(s>>tap))&1;s=(s>>1)|(b<<(bits-1))}return o};
+const P4=POLY(4,1),P5=POLY(5,2),P9=POLY(9,4),P17=POLY(17,5);
+/* TIA waveforms by AUDC: the divider steps through one of these patterns */
+const TIAW={sq2:Uint8Array.from([1,0]),sq6:Uint8Array.from([1,1,1,0,0,0]),div31:Uint8Array.from({length:31},(_,i)=>i<18?1:0),poly4:P4,poly5:P5,poly9:P9};
+/* wavetables: Konami SCC 32 signed bytes, Game Boy 32 four-bit steps */
+const shape=fn=>{const v=[];let m=0;for(let i=0;i<32;i++){v.push(fn(i/32*6.283185307));m=Math.max(m,Math.abs(v[i]))}return v.map(x=>x/m)};
+const W8=fn=>Int8Array.from(shape(fn).map(x=>Math.max(-128,Math.min(127,Math.round(x*127)))));
+const W4=fn=>Uint8Array.from(shape(fn).map(x=>Math.max(0,Math.min(15,Math.round((x+1)*7.5)))));
+const saw=x=>1-x/3.14159265,organ=x=>Math.sin(x)+.5*Math.sin(2*x)+.33*Math.sin(3*x)+.25*Math.sin(4*x);
+const SCCW={saw:W8(saw),organ:W8(organ),square:W8(x=>x<3.14159265?1:-1),bell:W8(x=>Math.sin(x)+.5*Math.sin(5*x)+.35*Math.sin(7*x)),bass:W8(x=>Math.sin(x)+.7*Math.sin(2*x)+.2*Math.sin(3*x))};
+const GBW={saw:W4(saw),organ:W4(x=>Math.sin(x)+.6*Math.sin(2*x)+.3*Math.sin(3*x)),sine:W4(Math.sin)};
+/* volume DACs: AY about 3 dB a step, SN76489 2 dB a step, both 4-bit */
+const AYV=Float32Array.from({length:16},(_,i)=>i?Math.pow(2,(i-15)/2):0);
+const SNV=Float32Array.from({length:16},(_,i)=>i?Math.pow(10,-(15-i)/10):0);
+/* a cheap tanh for the 6581's overdriven filter input */
+const drive=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x);
+const G={pulse:.2,tri:.34,noise:.16,fm:.26,sid:.3,tia:.15,pokey:.15,dmgp:.18,dmgw:.3,dmgn:.15,ay:.22,sn:.2,snn:.17,scc:.3};
 class Chip extends AudioWorkletProcessor{
   constructor(){super();this.vs=[];this.fr=sampleRate/60;this.fc=0;this.port.onmessage=e=>this.msg(e.data)}
   msg(d){
-    if(d.t==='on'){const p=d.p,v={id:d.id,p,f0:d.f,ph:0,mph:0,prev:0,lfsr:1,nacc:0,nout:1,vol:p.v0==null?15:p.v0,ai:0,at:0,sw:0,rel:false,done:false,age:0,idx:p.idx||0,f:0,amp:0};
+    if(d.t==='on'){const p=d.p,sr=sampleRate,v={id:d.id,p,f0:d.f,ph:0,mph:0,prev:0,lfsr:p.ch==='sid'?0x7ffff8:p.ch==='dmgn'?0x7fff:p.ch==='snn'?0x8000:1,nacc:0,nout:1,vol:p.v0==null?15:p.v0,ai:0,at:0,sw:0,rel:false,done:false,age:0,idx:p.idx||0,f:0,amp:0,
+        si:0,cyc:0,po:0,hph:0,ff:0,x:0,swa:0,eph:0,env:0,st:0,ic1:0,ic2:0,ssw:0,csw:0,pw:.5,lev:1,sh:0,f2:0,sr:1};
+      if(p.gsw)v.x=Math.max(0,Math.min(2047,2048-Math.round(131072/d.f)));
+      if(p.ch==='sid'){const ms=sr/1000;v.ea=1/(Math.max(.5,p.A||2)*ms);v.ed=3/(Math.max(.5,p.D||300)*ms);v.er=3/(Math.max(.5,p.R||300)*ms)}
       this.upd(v);this.vs.push(v);if(this.vs.length>28)this.vs.shift()}
     else if(d.t==='off'){for(const v of this.vs)if(v.id===d.id)v.rel=true}
     else if(d.t==='all'){for(const v of this.vs)v.rel=true}
   }
   upd(v){
-    // p.af: the arp's frequencies, already landed on the tuning; sweep and vibrato are glides in cents
-    const p=v.p,base=p.af&&p.af.length?p.af[v.ai]:v.f0;
+    // p.af: the arp's frequencies, already landed on the tuning; sweep and vibrato are glides in cents,
+    // then back onto the chip's register (p.q), as a driver writing registers each frame would
+    const p=v.p,sr=sampleRate;let base=p.af&&p.af.length?p.af[v.ai]:v.f0;
+    if(p.gsw)base=131072/(2048-v.x);   // Game Boy channel 1 sweep works on the register itself
     const vib=p.vib?Math.sin(v.age*(p.vibR||.3))*p.vib:0;
-    v.f=base*Math.pow(2,(p.oct||0)+(v.sw+vib)/1200);
-    const g=p.g||(p.ch==='tri'?.34:p.ch==='noise'?.16:p.ch==='fm'?.26:.2);
+    let f=base*Math.pow(2,(v.sw+vib)/1200);
+    if(p.q)f=qz(p.q,f).f;
+    v.f=f=Math.min(f,sr*.45);
+    // a second divider a few register steps off: SCC chorus, POKEY high-pass partner
+    if(p.det&&p.q&&p.q.k==='div')v.f2=p.q.K/(Math.round(p.q.K/f)+p.det);
+    const g=p.g||G[p.ch]||.2,vl=Math.floor(Math.max(0,Math.min(15,v.vol)));
     // NES volume is 4-bit: 16 steps. The triangle has no volume, only on or off.
-    v.amp=p.ch==='tri'?(v.vol>0?g:0):Math.floor(Math.max(0,v.vol))/15*g;
+    if(p.ch==='tri')v.amp=v.vol>0?g:0;
+    else if(p.ch==='sid'){v.amp=g;
+      v.pw=Math.max(.03,Math.min(.97,(p.pw||.5)+(p.pwm?Math.sin(v.age*(p.pwmR||.05))*p.pwm:0)));v.pw=Math.round(v.pw*4095)/4095;
+      v.sr=(p.sr||2)*Math.pow(2,v.ssw/1200);
+      if(p.filt){const fc=Math.max(30,Math.min(12000,sr*.45,(p.cut||1000)*Math.pow(2,v.csw/1200)*(1+(p.cenv||0)*v.env)));
+        const gg=Math.tan(Math.PI*fc/sr),k=2-(p.res||0)/15*1.85;v.fk=k;v.fa1=1/(1+gg*(gg+k));v.fa2=gg*v.fa1;v.fa3=gg*v.fa2}}
+    else if(p.ch==='ay'){v.lev=AYV[vl];v.amp=vl>0?g:0}
+    else if(p.ch==='sn'||p.ch==='snn')v.amp=SNV[vl]*g;
+    else if(p.ch==='dmgw'){v.sh=vl>=11?0:vl>=6?1:2;v.amp=vl>0?g:0}   // the wave channel has four levels: 100 50 25 0
+    else v.amp=vl/15*g;
   }
   tick(v){
     const p=v.p;v.age++;
     if(p.af&&p.af.length>1&&++v.at>=(p.rate||2)){v.at=0;if(v.ai<p.af.length-1)v.ai++;else if(p.loop!==false)v.ai=0}
     if(p.sweep){v.sw+=p.sweep;if(p.sweepTo!=null)v.sw=p.sweep<0?Math.max(v.sw,p.sweepTo):Math.min(v.sw,p.sweepTo)}
-    const sus=p.sus==null?15:p.sus;
-    if(v.rel)v.vol-=p.ch==='tri'?99:(p.rel||1.5);
-    else if(v.vol>sus)v.vol=Math.max(sus,v.vol-(p.dec||0));
-    if(p.idxDec)v.idx=Math.max(p.idxMin||0,v.idx*p.idxDec);
+    if(p.ssweep)v.ssw=Math.min(p.ssTo||1200,v.ssw+p.ssweep);
+    if(p.csweep)v.csw=Math.min(p.csTo||2400,v.csw+p.csweep);
+    if(p.gsw){v.swa+=128/60/p.gsw.pace;while(v.swa>=1){v.swa-=1;const dx=v.x>>p.gsw.n;v.x+=p.gsw.up?dx:-dx;if(v.x>2047){v.x=2047;v.vol=0}}}
     if(p.len&&v.age>=p.len)v.rel=true;
-    if(v.vol<=0)v.done=true;
+    if(p.ch==='sid'){
+      // the SID's own ADSR runs per sample in smp(); the gate closes on release
+      if(v.rel&&v.st<2)v.st=2;
+      if((v.st===2||(v.st===1&&!p.S))&&v.env<=1e-4)v.done=true;
+    }else{
+      const sus=p.sus==null?15:p.sus;
+      if(v.rel)v.vol-=p.ch==='tri'?99:(p.rel||1.5);
+      else if(v.vol>sus)v.vol=Math.max(sus,v.vol-(p.dec||0));
+      if(p.idxDec)v.idx=Math.max(p.idxMin||0,v.idx*p.idxDec);
+      if(v.vol<=0)v.done=true;
+    }
     this.upd(v);
   }
   smp(v,sr){
     const p=v.p;
-    if(p.ch==='pulse'){v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;return v.ph<(p.duty||.5)?1:-1}
-    if(p.ch==='tri'){v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;const s=Math.floor(v.ph*32);return (s<16?s:31-s)/7.5-1}
-    if(p.ch==='noise'){
+    switch(p.ch){
+    case 'pulse':case 'dmgp':v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;return v.ph<(p.duty||.5)?1:-1;
+    case 'sn':v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;return v.ph<.5?1:-1;
+    case 'tri':{v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;const s=Math.floor(v.ph*32);return (s<16?s:31-s)/7.5-1}
+    case 'noise':
       // 15-bit shift register; short mode taps bit 6 for the metallic loop
       v.nacc+=Math.min(sr,v.f*16)/sr;
       while(v.nacc>=1){v.nacc-=1;const b=(v.lfsr^(v.lfsr>>(p.short?6:1)))&1;v.lfsr=(v.lfsr>>1)|(b<<14);v.nout=(v.lfsr&1)?1:-1}
-      return v.nout}
+      return v.nout;
+    case 'dmgn':
+      // Game Boy: 15-bit register, or 7-bit when the width bit is set
+      v.nacc+=Math.min(sr,v.f*16)/sr;
+      while(v.nacc>=1){v.nacc-=1;const b=(v.lfsr^(v.lfsr>>1))&1;v.lfsr=(v.lfsr>>1)|(b<<14);if(p.short)v.lfsr=(v.lfsr&~64)|(b<<6)}
+      return (v.lfsr&1)?-1:1;
+    case 'snn':
+      // SN76489: 16-bit register shifted by tone 3; periodic mode loops one bit, white taps bits 0 and 3
+      v.nacc+=Math.min(sr,v.f*16)/sr;
+      while(v.nacc>=1){v.nacc-=1;const b=p.white?((v.lfsr^(v.lfsr>>3))&1):(v.lfsr&1);v.lfsr=(v.lfsr>>1)|(b<<15)}
+      return (v.lfsr&1)?1:-1;
+    case 'dmgw':{v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;const n=GBW[p.wt][(v.ph*32)|0]>>v.sh;return (n-(15>>v.sh)/2)/7.5}
+    case 'scc':{v.ph+=v.f/sr;if(v.ph>=1)v.ph-=1;const t=SCCW[p.wt];let s=t[(v.ph*32)|0];
+      if(p.det){v.mph+=v.f2/sr;if(v.mph>=1)v.mph-=1;s=(s+t[(v.mph*32)|0])/2}return s/128}
+    case 'tia':{
+      // the divider steps the AUDC pattern on every (n+1)th tick of 31400 Hz
+      const W=TIAW[p.wave];v.ph+=v.f*W.length/sr;while(v.ph>=1){v.ph-=1;if(++v.si>=W.length)v.si=0}
+      return W[v.si]?1:-1}
+    case 'pokey':{
+      // each divider underflow samples the poly counters, which run on the 1.79 MHz clock
+      const cps=1789773/sr;v.cyc+=cps;v.ph+=2*v.f/sr;let n=0;
+      while(v.ph>=1&&n++<64){v.ph-=1;const c=Math.max(0,Math.floor(v.cyc-v.ph*1789773/(2*v.f))),d=p.dist;
+        if(d==='pure')v.po^=1;
+        else if(d==='poly5'){if(P5[c%31])v.po^=1}
+        else if(d==='poly4')v.po=P4[c%15];
+        else if(d==='poly9')v.po=P9[c%511];
+        else if(d==='poly17')v.po=P17[c%131071];
+        else if(d==='poly5+4'){if(P5[c%31])v.po=P4[c%15]}
+        else if(d==='poly5+17'){if(P5[c%31])v.po=P17[c%131071]}}
+      // high-pass pair: a flip-flop clocked by the partner channel latches this one; out = this XOR latch
+      if(p.hp){v.hph+=2*v.f2/sr;if(v.hph>=1){v.hph-=Math.floor(v.hph);v.ff=v.po}return (v.po^v.ff)?1:-1}
+      return v.po?1:-1}
+    case 'ay':{
+      let g=1;const ft=p.env?v.f*(p.tr||1):v.f;
+      if(p.mix==='tone'||p.mix==='both'){v.ph+=ft/sr;if(v.ph>=1)v.ph-=Math.floor(v.ph);g=v.ph<.5?1:0}
+      if(p.mix==='noise'||p.mix==='both'){
+        // 17-bit noise register; in "both" the mixer ANDs tone with noise
+        v.nacc+=Math.min(sr,(p.mix==='noise'?v.f:p.nf)*16)/sr;
+        while(v.nacc>=1){v.nacc-=1;const b=(v.lfsr^(v.lfsr>>3))&1;v.lfsr=(v.lfsr>>1)|(b<<16)}g&=v.lfsr&1}
+      let lev=v.lev;
+      if(p.env){
+        // the hardware envelope run fast enough to be the waveform: saw 16 steps, triangle 32
+        v.eph+=v.f/sr;if(v.eph>=1)v.eph-=Math.floor(v.eph);
+        const s=p.env==='tri'?(v.eph<.5?Math.floor(v.eph*32):31-Math.floor(v.eph*32)):Math.floor(v.eph*16);lev=AYV[s]}
+      return p.mix==='none'?lev*2-1:(g?lev:-lev)}
+    case 'sid':{
+      const fs=v.f/sr;
+      if(p.sync){
+        // hard sync: the heard pitch is the master; the slave runs at v.sr times it and restarts on each master cycle
+        v.mph+=fs;v.ph+=fs*v.sr;if(v.mph>=1){v.mph-=1;v.ph=v.mph*v.sr}else if(v.ph>=1)v.ph-=Math.floor(v.ph)}
+      else{v.ph+=fs;if(v.ph>=1)v.ph-=1;if(p.ring){v.mph+=fs*(p.mr||2);if(v.mph>=1)v.mph-=1}}
+      let w;
+      const pul=v.ph>=v.pw?0:1;
+      if(p.wave==='saw')w=v.ph;
+      else if(p.wave==='tri'){const msb=(v.ph>=.5)!==(!!p.ring&&v.mph>=.5),fr=(v.ph*2)%1;w=msb?1-fr:fr}   // ring mod flips the triangle's top bit
+      else if(p.wave==='pulse')w=pul;
+      else if(p.wave==='pulsesaw')w=pul?v.ph:0;
+      else{
+        // 23-bit noise register, clocked by bit 19 of the 24-bit phase adder (16 times a cycle)
+        v.nacc+=fs*16;
+        while(v.nacc>=1){v.nacc-=1;const s=v.lfsr,b=((s>>22)^(s>>17))&1;v.lfsr=((s<<1)|b)&0x7fffff;const l=v.lfsr;
+          v.nout=(((l>>20)&1)<<7|((l>>18)&1)<<6|((l>>14)&1)<<5|((l>>11)&1)<<4|((l>>9)&1)<<3|((l>>5)&1)<<2|((l>>2)&1)<<1|(l&1))/255}
+        w=v.nout}
+      w=((w*4095)|0)/2047.5-1;   // 12-bit waveform DAC
+      if(p.filt){
+        // the multimode resonant filter as a state-variable filter; the 6581 is driven harder into it
+        const x0=p.dirty?drive(w*1.6):w,v3=x0-v.ic2,v1=v.fa1*v.ic1+v.fa2*v3,v2=v.ic2+v.fa2*v.ic1+v.fa3*v3;
+        v.ic1=2*v1-v.ic1;v.ic2=2*v2-v.ic2;w=p.filt==='lp'?v2:p.filt==='bp'?v1:x0-v.fk*v1-v2}
+      // ADSR: attack climbs in a line; decay and release fall in the SID's stepped exponential
+      if(v.st===0){v.env+=v.ea;if(v.env>=1){v.env=1;v.st=1}}
+      else{const tgt=v.st===1?(p.S||0):0;if(v.env>tgt){const e=v.env,k=e>.365?1:e>.21?2:e>.1?4:e>.055?8:e>.0235?16:30;v.env=Math.max(tgt,e-(v.st===1?v.ed:v.er)/k)}}
+      return w*((v.env*255)|0)/255}
+    }
     // two-operator FM with feedback, output stepped like a cheap DAC
     v.ph+=v.f/sr;v.mph+=v.f*(p.ratio||1)/sr;if(v.ph>=1)v.ph-=1;if(v.mph>=1)v.mph-=1;
     const m=Math.sin(6.283185307*v.mph+(p.fb||0)*v.prev);v.prev=m;
@@ -156,31 +327,120 @@ class Chip extends AudioWorkletProcessor{
 }
 registerProcessor('chip',Chip);`;
 
-/* ---------- sounds: scroll through them like a tape ---------- */
+/* ---------- clocks ---------- */
+const CPU=1789773;             // NES CPU, Atari 8-bit main clock (NTSC)
+const AYC=1773400;             // AY-3-8910 in the ZX Spectrum 128
+const CB=3579545;              // NTSC colour burst: SN76489, SCC; the TIA's 31400 Hz is this / 114
+const TIAC=31400;
+const tf=(ch,t)=>CPU/((ch==='tri'?32:16)*(t+1));   // NES timer t -> Hz
+const nf=per=>CPU/(16*per);                          // NES noise: the shift register clocks at CPU/period; the worklet clocks it at f x 16
+const NESPER=[4,8,16,32,64,96,128,160,202,254,380,508,762,1016,2034,4068];
+/* Game Boy noise: 524288 / r / 2^(s+1) shifts a second, r 0 (as 0.5) to 7, s 0 to 13 */
+const GBN=[];for(let r=0;r<8;r++)for(let s=0;s<14;s++){const hz=524288/(r||.5)/Math.pow(2,s+1);if(!GBN.some(x=>x.hz===hz))GBN.push({hz,lab:'r'+r+' s'+s})}
+GBN.sort((a,b)=>a.hz-b.hz);
+const TIAW={sq2:{len:2,name:'AUDC 4 square, ÷2'},sq6:{len:6,name:'AUDC 12 square, ÷6'},div31:{len:31,name:'AUDC 6 lead, ÷31'},
+  poly4:{len:15,name:'AUDC 1 4-bit poly'},poly5:{len:31,name:'AUDC 7 5-bit poly'},poly9:{len:511,name:'AUDC 8 9-bit poly noise'}};
+
+/* each sound's register: the only pitches it can play, and how the key labels them */
+const dv=(K,lo,hi,lab,form)=>({k:'div',K,lo,hi,lab,form});
+const REG={
+  nes:p=>p.ch==='tri'?dv(CPU/32,1,2048,r=>'t '+(r.D-1),'1789773 ÷ (32 × (t + 1)) Hz')
+    :p.ch==='noise'?{k:'tab',t:NESPER.map(nf),lab:r=>'per '+NESPER[r.i],form:'1789773 ÷ period shifts a second, period from its 16-entry table'}
+    :dv(CPU/16,9,2048,r=>'t '+(r.D-1),'1789773 ÷ (16 × (t + 1)) Hz'),
+  fm:()=>({k:'opn',K:7670453/144/2097152,lab:r=>'fn '+r.n+' b'+r.b,form:'fnum × 2^block × 7670453 ÷ 144 ÷ 2^21 Hz (fnum 11-bit, block 3-bit)'}),
+  sid:()=>({k:'acc',K:985248/16777216,lo:1,hi:65535,lab:r=>'Fout '+r.R,form:'Fout × 985248 ÷ 16777216 Hz, Fout 16-bit (steps of 0.0587 Hz)'}),
+  tia:p=>{const w=TIAW[p.wave];return dv(TIAC/w.len,1,32,r=>'n '+(r.D-1),'31400 ÷ (n + 1) ÷ '+w.len+' Hz, n 0 to 31')},
+  pokey:p=>p.wide?dv(CPU/2,7,65542,r=>'AUDF '+(r.D-7),'1789773 ÷ (2 × (AUDF + 7)) Hz, two channels joined, 16-bit')
+    :dv(CPU/28/2,1,256,r=>'AUDF '+(r.D-1),'63921 ÷ (2 × (AUDF + 1)) Hz, 8-bit'),
+  dmg:p=>p.ch==='dmgn'?{k:'tab',t:GBN.map(x=>x.hz/16),lab:r=>GBN[r.i].lab,form:'524288 ÷ r ÷ 2^(s + 1) shifts a second'}
+    :dv(p.ch==='dmgw'?65536:131072,1,2048,r=>'x '+(2048-r.D),(p.ch==='dmgw'?'65536':'131072')+' ÷ (2048 − x) Hz, x 11-bit'),
+  ay:p=>p.env==='saw'?dv(AYC/256,1,65535,r=>'EP '+r.D,'1773400 ÷ (256 × EP) Hz, the envelope as a saw')
+    :p.env==='tri'?dv(AYC/512,1,65535,r=>'EP '+r.D,'1773400 ÷ (512 × EP) Hz, the envelope as a triangle')
+    :p.mix==='noise'?dv(AYC/256,1,31,r=>'NP '+r.D,'1773400 ÷ (16 × NP) shifts a second, NP 5-bit')
+    :dv(AYC/16,1,4095,r=>'TP '+r.D,'1773400 ÷ (16 × TP) Hz, TP 12-bit'),
+  sn:p=>p.ch==='snn'?dv(CB/512,1,1023,r=>'N '+r.D,'3579545 ÷ (32 × N) shifts a second from tone 3, a 16-step loop')
+    :dv(CB/32,1,1023,r=>'N '+r.D,'3579545 ÷ (32 × N) Hz, N 10-bit'),
+  scc:()=>dv(CB/32,1,4096,r=>'P '+(r.D-1),'3579545 ÷ (32 × (P + 1)) Hz, P 12-bit'),
+};
+const CHIPS={
+  nes:{name:'2A03 · NES',about:'Nintendo 2A03 (NES): two pulses, a triangle and noise. Pitch is 1789773 ÷ (16 × (t + 1)) Hz for a whole timer t.'},
+  fm:{name:'YM2612 · Mega Drive',about:'Yamaha YM2612 (Sega Mega Drive): FM, played here with two of its four operators. Pitch is an 11-bit fnum and a 3-bit block.'},
+  sid:{name:'SID 6581/8580 · C64',about:'MOS SID (Commodore 64): triangle, saw, pulse and noise, ring mod, hard sync, ADSR and a resonant filter. Pitch is Fout × 985248 ÷ 16777216 Hz for a 16-bit Fout.'},
+  tia:{name:'TIA · Atari 2600',fixed:true,about:'Atari TIA (2600): a 5-bit divider from 31400 Hz, so each waveform has only 32 pitches. Out of tune is the point.'},
+  pokey:{name:'POKEY · Atari 8-bit',about:'Atari POKEY (400, 800, XL): 8-bit dividers from 63921 Hz, or two joined into 16 bits from 1789773 Hz, with poly-counter distortions and a high-pass pair.'},
+  dmg:{name:'DMG · Game Boy',about:'Nintendo DMG (Game Boy): two pulses, the first with a sweep, a 32-step 4-bit wave channel, and noise. Pitch is 131072 ÷ (2048 − x) Hz for an 11-bit x.'},
+  ay:{name:'AY-3-8910 · Spectrum/MSX',about:'General Instrument AY-3-8910 (ZX Spectrum 128, MSX): three squares at 1773400 ÷ (16 × TP) Hz, shared noise, and an envelope fast enough to be a bass waveform.'},
+  sn:{name:'SN76489 · Master System',about:'Texas Instruments SN76489 (at the Sega Master System clock): three squares at 3579545 ÷ (32 × N) Hz for a 10-bit N, periodic or white noise, 2 dB volume steps.'},
+  scc:{name:'SCC · Konami',about:'Konami SCC: five channels of 32-byte signed wavetables at 3579545 ÷ (32 × (P + 1)) Hz for a 12-bit P.'},
+};
+
+/* ---------- sounds: scroll through them like a tape; each belongs to one chip ---------- */
 const SOUNDS=[
-  {name:'arp 4:5:6',ch:'pulse',duty:.125,arp:['1','5/4','3/2'],rate:2,dec:.15,sus:9,rel:1},
-  {name:'arp 10:12:15',ch:'pulse',duty:.25,arp:['1','6/5','3/2'],rate:2,dec:.15,sus:9,rel:1},
-  {name:'octave bounce',ch:'pulse',duty:.5,arp:['1','2'],rate:3,dec:.1,sus:10,rel:1},
-  {name:'seventh cascade',ch:'pulse',duty:.125,arp:['1','5/4','3/2','15/8','2','15/8','3/2','5/4'],rate:1,dec:.1,sus:10,rel:.8},
-  {name:'square lead',ch:'pulse',duty:.5,vib:25,vibR:.35,dec:.2,sus:11,rel:1},
-  {name:'thin lead',ch:'pulse',duty:.125,vib:30,vibR:.4,dec:.2,sus:10,rel:1},
-  {name:'triangle bass',ch:'tri',oct:-1},
-  {name:'triangle arp',ch:'tri',arp:['1','3/2','2'],rate:2},
-  {name:'fm brass',ch:'fm',ratio:1,idx:3.5,idxDec:.97,idxMin:1.6,fb:.4,dec:.15,sus:12,rel:.6},
-  {name:'fm slap bass',ch:'fm',ratio:1,idx:6,idxDec:.88,idxMin:.6,fb:.2,dec:.5,sus:10,rel:1.2,oct:-1},
-  {name:'fm bell',ch:'fm',ratio:3.5,idx:2.5,idxDec:.98,idxMin:.3,dec:.25,sus:0,rel:.5},
-  {name:'fm arp',ch:'fm',ratio:2,idx:2,fb:.3,arp:['1','3/2','2','3'],rate:2,dec:.1,sus:11,rel:.8},
-  {name:'fm metal',ch:'fm',ratio:1.41,idx:4,idxDec:.99,idxMin:2,fb:.6,dec:.2,sus:9,rel:.6},
-  {name:'noise wash',ch:'noise',dec:.1,sus:8,rel:.4},
-  {name:'metal noise',ch:'noise',short:true,dec:.2,sus:9,rel:.6},
-  {name:'drone',ch:'pulse',duty:.5,vib:8,vibR:.05,sus:12,rel:.3},
+  {chip:'nes',name:'arp 4:5:6',ch:'pulse',duty:.125,arp:['1','5/4','3/2'],rate:2,dec:.15,sus:9,rel:1},
+  {chip:'nes',name:'arp 10:12:15',ch:'pulse',duty:.25,arp:['1','6/5','3/2'],rate:2,dec:.15,sus:9,rel:1},
+  {chip:'nes',name:'octave bounce',ch:'pulse',duty:.5,arp:['1','2'],rate:3,dec:.1,sus:10,rel:1},
+  {chip:'nes',name:'seventh cascade',ch:'pulse',duty:.125,arp:['1','5/4','3/2','15/8','2','15/8','3/2','5/4'],rate:1,dec:.1,sus:10,rel:.8},
+  {chip:'nes',name:'square lead',ch:'pulse',duty:.5,vib:25,vibR:.35,dec:.2,sus:11,rel:1},
+  {chip:'nes',name:'thin lead',ch:'pulse',duty:.125,vib:30,vibR:.4,dec:.2,sus:10,rel:1},
+  {chip:'nes',name:'triangle bass',ch:'tri',oct:-1},
+  {chip:'nes',name:'triangle arp',ch:'tri',arp:['1','3/2','2'],rate:2},
+  {chip:'fm',name:'fm brass',ch:'fm',ratio:1,idx:3.5,idxDec:.97,idxMin:1.6,fb:.4,dec:.15,sus:12,rel:.6},
+  {chip:'fm',name:'fm slap bass',ch:'fm',ratio:1,idx:6,idxDec:.88,idxMin:.6,fb:.2,dec:.5,sus:10,rel:1.2,oct:-1},
+  {chip:'fm',name:'fm bell',ch:'fm',ratio:3.5,idx:2.5,idxDec:.98,idxMin:.3,dec:.25,sus:0,rel:.5},
+  {chip:'fm',name:'fm arp',ch:'fm',ratio:2,idx:2,fb:.3,arp:['1','3/2','2','3'],rate:2,dec:.1,sus:11,rel:.8},
+  {chip:'fm',name:'fm metal',ch:'fm',ratio:1.41,idx:4,idxDec:.99,idxMin:2,fb:.6,dec:.2,sus:9,rel:.6},
+  {chip:'nes',name:'noise wash',ch:'noise',dec:.1,sus:8,rel:.4},
+  {chip:'nes',name:'metal noise',ch:'noise',short:true,dec:.2,sus:9,rel:.6},
+  {chip:'nes',name:'drone',ch:'pulse',duty:.5,vib:8,vibR:.05,sus:12,rel:.3},
+  // Commodore 64 SID. A D R in milliseconds, S 0 to 1, as the chip's registers set them
+  {chip:'sid',name:'sid saw lead',ch:'sid',col:'tri',wave:'saw',A:2,D:400,S:.6,R:240,filt:'lp',cut:900,res:7,cenv:2.5,dirty:true,vib:18,vibR:.3},
+  {chip:'sid',name:'sid pwm arp',ch:'sid',col:'pulse',wave:'pulse',pw:.5,pwm:.35,pwmR:.05,A:2,D:300,S:.7,R:150,arp:['1','5/4','3/2','2'],rate:1},
+  {chip:'sid',name:'sid sync sweep',ch:'sid',col:'tri',wave:'saw',sync:true,sr:1.5,ssweep:12,ssTo:2400,A:2,D:600,S:.7,R:200},
+  {chip:'sid',name:'sid ring bell',ch:'sid',col:'tri',wave:'tri',ring:true,mr:7/5,A:1,D:900,S:0,R:400},
+  {chip:'sid',name:'sid filter bass',ch:'sid',col:'tri',wave:'saw',oct:-1,A:2,D:250,S:.55,R:90,filt:'lp',cut:220,res:11,cenv:6,dirty:true},
+  {chip:'sid',name:'sid noise sweep',ch:'sid',col:'noise',wave:'noise',A:2,D:800,S:.5,R:300,filt:'bp',cut:600,res:12,csweep:30,csTo:3600},
+  // Atari 2600 TIA: the waveform (AUDC) sets which 32 pitches are on offer
+  {chip:'tia',name:'tia square',ch:'tia',col:'pulse',wave:'sq6',dec:.1,sus:10,rel:1.5},
+  {chip:'tia',name:'tia high square',ch:'tia',col:'pulse',wave:'sq2',dec:.1,sus:9,rel:1.5},
+  {chip:'tia',name:'tia lead ÷31',ch:'tia',col:'pulse',wave:'div31',dec:.05,sus:11,rel:1},
+  {chip:'tia',name:'tia buzz 4-bit',ch:'tia',col:'noise',wave:'poly4',sus:10,rel:1},
+  {chip:'tia',name:'tia buzz 5-bit',ch:'tia',col:'noise',wave:'poly5',sus:10,rel:1},
+  {chip:'tia',name:'tia noise 9-bit',ch:'tia',col:'noise',wave:'poly9',dec:.3,sus:6,rel:.8},
+  // Atari 8-bit POKEY
+  {chip:'pokey',name:'pokey square',ch:'pokey',col:'pulse',dist:'pure',vib:20,vibR:.3,dec:.15,sus:11,rel:1},
+  {chip:'pokey',name:'pokey 16-bit bass',ch:'pokey',col:'pulse',dist:'pure',wide:true,oct:-1,dec:.3,sus:10,rel:1.2},
+  {chip:'pokey',name:'pokey buzz',ch:'pokey',col:'noise',dist:'poly5',sus:11,rel:1},
+  {chip:'pokey',name:'pokey engine',ch:'pokey',col:'noise',dist:'poly4',sus:11,rel:1},
+  {chip:'pokey',name:'pokey high-pass',ch:'pokey',col:'pulse',dist:'pure',hp:true,det:1,sus:12,rel:.6},
+  {chip:'pokey',name:'pokey noise',ch:'pokey',col:'noise',dist:'poly17',dec:.4,sus:5,rel:.6},
+  // Game Boy
+  {chip:'dmg',name:'gb 25% lead',ch:'dmgp',col:'pulse',duty:.25,vib:22,vibR:.35,dec:.15,sus:11,rel:1},
+  {chip:'dmg',name:'gb sweep 12.5%',ch:'dmgp',col:'pulse',duty:.125,gsw:{pace:2,n:2,up:false},len:30,dec:.3,sus:8,rel:1},
+  {chip:'dmg',name:'gb wave bass',ch:'dmgw',col:'tri',wt:'organ',oct:-1,sus:15,rel:2},
+  {chip:'dmg',name:'gb wave saw',ch:'dmgw',col:'tri',wt:'saw',sus:15,rel:2},
+  {chip:'dmg',name:'gb wave soft',ch:'dmgw',col:'tri',wt:'sine',vib:12,vibR:.2,dec:.08,sus:7,rel:.6},
+  {chip:'dmg',name:'gb noise 7-bit',ch:'dmgn',col:'noise',short:true,dec:.5,sus:6,rel:.6},
+  // AY-3-8910
+  {chip:'ay',name:'ay square lead',ch:'ay',col:'pulse',mix:'tone',vib:20,vibR:.3,dec:.15,sus:13,rel:1},
+  {chip:'ay',name:'ay chord arp',ch:'ay',col:'pulse',mix:'tone',arp:['1','5/4','3/2'],rate:1,sus:13,rel:1},
+  {chip:'ay',name:'ay buzzer saw',ch:'ay',col:'tri',env:'saw',mix:'none',oct:-1,rel:3},
+  {chip:'ay',name:'ay buzzer triangle',ch:'ay',col:'tri',env:'tri',mix:'none',oct:-1,rel:3},
+  {chip:'ay',name:'ay tone and noise',ch:'ay',col:'noise',mix:'both',nf:AYC/(256*3),dec:.2,sus:11,rel:1},
+  {chip:'ay',name:'ay noise',ch:'ay',col:'noise',mix:'noise',dec:.6,sus:4,rel:.6},
+  // SN76489
+  {chip:'sn',name:'sn square lead',ch:'sn',col:'pulse',vib:18,vibR:.3,dec:.15,sus:13,rel:1},
+  {chip:'sn',name:'sn square arp',ch:'sn',col:'pulse',arp:['1','6/5','3/2','2'],rate:2,sus:13,rel:1},
+  {chip:'sn',name:'sn periodic bass',ch:'snn',col:'tri',oct:-1,sus:14,rel:1.5},
+  {chip:'sn',name:'sn white noise',ch:'snn',col:'noise',white:true,dec:.5,sus:8,rel:.8},
+  // Konami SCC
+  {chip:'scc',name:'scc saw',ch:'scc',col:'tri',wt:'saw',vib:15,vibR:.3,dec:.1,sus:12,rel:1},
+  {chip:'scc',name:'scc organ',ch:'scc',col:'tri',wt:'organ',sus:13,rel:.8},
+  {chip:'scc',name:'scc chorus',ch:'scc',col:'tri',wt:'square',det:2,dec:.05,sus:12,rel:.8},
+  {chip:'scc',name:'scc bell',ch:'scc',col:'tri',wt:'bell',dec:.25,sus:0,rel:.5},
+  {chip:'scc',name:'scc bass',ch:'scc',col:'tri',wt:'bass',oct:-1,dec:.2,sus:11,rel:1.2},
 ];
-/* the NES clock: pulse and triangle pitches are this divided by a whole number */
-const CPU=1789773;
-const tf=(ch,t)=>CPU/((ch==='tri'?32:16)*(t+1));   // timer t -> Hz
-const nf=per=>CPU/(16*per);                          // noise: the shift register clocks at CPU/period; the worklet clocks it at f x 16
-/* one-shot blips on fixed pitches: literal timer values, and periods from the real noise table
-   (4 8 16 32 64 96 128 160 202 254 380 508 762 1016 2034 4068). sweeps are in cents. */
+/* one-shot blips on fixed pitches: literal NES timer values, and periods from the real noise table
+   (4 8 16 32 64 96 128 160 202 254 380 508 762 1016 2034 4068). sweeps are in cents. They stay NES on every chip. */
 const BLIPS=[
   {name:'kick',key:'1',f:tf('tri',427),ch:'tri',sweep:-120,sweepTo:-2400,len:10},
   {name:'snare',key:'2',f:nf(96),ch:'noise',dec:1.5,sus:0,g:.32},
@@ -199,34 +459,62 @@ const RATES=['as sound',1,2,3,4,6];
 const fr=s=>{const [a,b]=String(s).split('/');return b?a/b:+a};
 /* tunings. each lists one octave; the grid repeats it up, one octave per row (two rows for 22) */
 const TUNINGS={
-  timer:{name:'timer (undertone)',cols:6,ratio:true,timer:true,lab:['1','12/11','6/5','4/3','3/2','12/7'],
-    about:'timer: the Nintendo pulse can only play 1789773 ÷ (16 × (t + 1)) Hz for a whole number t. Keys are root × 12/n, n = 12 down to 7, each on its nearest t.'},
+  timer:{name:'timer (undertone)',cols:6,ratio:true,timer:true,lab:['1','12/11','6/5','4/3','3/2','12/7']},
   harmonic:{name:'harmonic 8–16',cols:8,ratio:true,lab:['1','9/8','5/4','11/8','3/2','13/8','7/4','15/8'],
-    about:'harmonic 8–16: keys are root × n/8 for n = 8 to 15, the overtones from the 8th up, again each octave.'},
+    about:'harmonic 8–16: keys are root × n/8 for n = 8 to 15, the overtones from the 8th up, again each octave, then each on the chip\'s nearest register.'},
   edo22:{name:'22-EDO',cols:11,edo:22,
-    about:'22-EDO: the octave cut into 22 equal steps of 54.5 cents. Keys show the step from the root.'},
+    about:'22-EDO: the octave cut into 22 equal steps of 54.5 cents, then each on the chip\'s nearest register. Keys show the step from the root.'},
   slendro:{name:'slendro',cols:5,cents:[0,240,480,720,960],lab:['1','2','3','5','6'],
-    about:'slendro: five steps of about 240 cents, degrees 1 2 3 5 6. One approximation; every gamelan is tuned its own way.'},
+    about:'slendro: five steps of about 240 cents, degrees 1 2 3 5 6, then each on the chip\'s nearest register. One approximation; every gamelan is tuned its own way.'},
   lim7:{name:'7-limit',cols:6,ratio:true,lab:['1','8/7','7/6','6/5','5/4','4/3','7/5','3/2','8/5','5/3','7/4','15/8'],
-    about:'7-limit: twelve just ratios made of 2, 3, 5 and 7, no number over 15.'},
+    about:'7-limit: twelve just ratios made of 2, 3, 5 and 7, no number over 15, then each on the chip\'s nearest register.'},
 };
 for(const T of Object.values(TUNINGS))T.r=T.edo?Array.from({length:T.edo},(_,k)=>Math.pow(2,k/T.edo)):T.cents?T.cents.map(c=>Math.pow(2,c/1200)):T.lab.map(fr);
-const BASE=CPU/(16*864);   // 129.47 Hz, pulse timer t = 863, at octave 3
+const BASE=CPU/(16*864);   // 129.47 Hz, NES pulse timer t = 863, at octave 3: the root every chip aims for
 const COL={pulse:'var(--pulse)',tri:'var(--tri)',noise:'var(--noise)',fm:'var(--fm)'};
-const CHN={pulse:'pulse',tri:'triangle',noise:'noise',fm:'fm'};
+const colOf=s=>COL[s.col||s.ch];
+function what(s){
+  switch(s.ch){
+    case 'pulse':return 'pulse '+(s.duty*100)+'%';
+    case 'tri':return 'triangle';
+    case 'noise':return 'noise';
+    case 'fm':return 'fm';
+    case 'sid':return (s.dirty?'6581 ':'8580 ')+s.wave+(s.ring?', ring mod':'')+(s.sync?', hard sync':'')+(s.filt?', '+({lp:'low-pass',bp:'band-pass',hp:'high-pass'})[s.filt]+' filter':'');
+    case 'tia':return TIAW[s.wave].name;
+    case 'pokey':return (s.dist==='pure'?'pure tone':s.dist+' distortion')+(s.wide?', 16-bit':', 8-bit')+(s.hp?', high-pass pair one step apart':'');
+    case 'dmgp':return 'pulse '+(s.duty*100)+'%'+(s.gsw?', sweep':'');
+    case 'dmgw':return 'wave channel, '+s.wt+' table';
+    case 'dmgn':return 'noise, '+(s.short?'7-bit':'15-bit');
+    case 'ay':return s.env?'envelope as a '+s.env:s.mix==='noise'?'noise':s.mix==='both'?'tone and noise':'square';
+    case 'sn':return 'square';
+    case 'snn':return (s.white?'white':'periodic')+' noise on tone 3';
+    case 'scc':return 'wavetable '+s.wt+(s.det?', two channels '+s.det+' register steps apart':'');
+  }
+  return s.ch;
+}
 
 const $=id=>document.getElementById(id);
 const msg=t=>{$('msg').textContent=t};
-const S={sound:0,arp:'as sound',rate:'as sound',tuning:'timer',root:0,oct:3,latch:false,crunch:false};
+const S={chip:null,sound:0,picks:{},arp:'as sound',rate:'as sound',tuning:'timer',root:0,oct:3,latch:false,crunch:false};
 // the sandbox keeps its own settings, so the live chip's are left alone
 try{Object.assign(S,JSON.parse(localStorage.getItem('chip-sandbox')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chip-sandbox',JSON.stringify(S))}catch(e){}};
-if(!TUNINGS[S.tuning])S.tuning='timer';
-if(!(S.arp in ARPS))S.arp='as sound';
+if(!Object.prototype.hasOwnProperty.call(TUNINGS,S.tuning))S.tuning='timer';
+if(!Object.prototype.hasOwnProperty.call(ARPS,S.arp))S.arp='as sound';
 if(!RATES.includes(S.rate))S.rate='as sound';
+if(!(Number.isInteger(S.sound)&&S.sound>=0&&S.sound<SOUNDS.length))S.sound=0;
+if(!S.picks||typeof S.picks!=='object'||Array.isArray(S.picks))S.picks={};
+// a saved chip that is unknown or missing (settings from before the chips) follows the saved sound
+if(!Object.prototype.hasOwnProperty.call(CHIPS,S.chip))S.chip=SOUNDS[S.sound].chip;
+const firstOf=c=>{const p=S.picks[c];return Number.isInteger(p)&&SOUNDS[p]&&SOUNDS[p].chip===c?p:SOUNDS.findIndex(s=>s.chip===c)};
+if(SOUNDS[S.sound].chip!==S.chip)S.sound=firstOf(S.chip);
+S.latch=S.latch===true;S.crunch=S.crunch===true;
 const tun=()=>TUNINGS[S.tuning];
-if(!(S.root>=0&&S.root<tun().r.length))S.root=0;
-if(!(S.oct>=1&&S.oct<=7))S.oct=3;
+const chip=()=>CHIPS[S.chip];
+const reg=s=>REG[s.chip](s);
+const wire=q=>({k:q.k,K:q.K,lo:q.lo,hi:q.hi,t:q.t});   // what the worklet needs of a register
+if(!(Number.isInteger(S.root)&&S.root>=0&&S.root<tun().r.length))S.root=0;
+if(!(Number.isInteger(S.oct)&&S.oct>=1&&S.oct<=7))S.oct=3;
 
 /* ---------- audio ---------- */
 let ctx=null,node=null,out=null,ready=null,lock=null,vid=0;
@@ -251,39 +539,74 @@ function patch(s){
 function on(p,f){const id=++vid;start().then(()=>node.port.postMessage({t:'on',id,f,p}));return id}
 function off(id){if(node)node.port.postMessage({t:'off',id})}
 
-/* ---------- tape of sounds ---------- */
+/* ---------- chips and the tape of sounds ---------- */
+function drawChips(){
+  const row=$('chips');row.querySelectorAll('button').forEach(b=>b.remove());
+  for(const [c,C] of Object.entries(CHIPS)){
+    const b=document.createElement('button');b.textContent=C.name;b.setAttribute('aria-pressed',c===S.chip);
+    b.onclick=()=>{if(c===S.chip){msg(C.about);return}S.chip=c;S.sound=firstOf(c);save();drawChips();drawTape();drawKeys();msg(C.about)};
+    row.appendChild(b);
+    if(c===S.chip&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'});
+  }
+}
 function drawTape(){
   $('tape').innerHTML='';
   SOUNDS.forEach((s,i)=>{
-    const b=document.createElement('button');b.textContent=s.name;b.style.color=COL[s.ch];
+    if(s.chip!==S.chip)return;
+    const b=document.createElement('button');b.textContent=s.name;b.style.color=colOf(s);
     b.setAttribute('role','option');b.setAttribute('aria-selected',i===S.sound);
-    if(i===S.sound){b.className='cur';b.style.background=COL[s.ch]}
-    b.onclick=()=>{S.sound=i;save();drawTape();drawKeys();describe()};
+    if(i===S.sound){b.className='cur';b.style.background=colOf(s)}
+    b.onclick=()=>{S.sound=i;S.picks[S.chip]=i;save();drawTape();drawKeys();describe()};
     $('tape').appendChild(b);
+    if(i===S.sound&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'});
   });
-  const c=$('tape').children[S.sound];if(c)c.scrollIntoView({inline:'center',block:'nearest'});
 }
 function describe(){
   const s=SOUNDS[S.sound],p=patch(s),a=p.arp&&p.arp.length?' · arp '+p.arp.join(' ')+' lands on '+landed(0,p.arp).map(i=>keyInfo(i).l1).join(' ')+' every '+(p.rate||2)+' frames':'';
-  msg(s.name+': '+CHN[s.ch]+(s.ch==='pulse'?' '+(s.duty*100)+'%':'')+a);
+  msg(s.name+': '+what(s)+a);
+}
+function aboutTuning(){
+  const T=tun(),s=SOUNDS[S.sound];
+  if(!T.timer)return T.about;
+  if(lay().tia)return 'timer: '+chip().name+', '+TIAW[s.wave].name+', plays only '+reg(s).form+'. The keys are all 32 of them, low to high, labelled as ratios to the lowest.';
+  return 'timer: '+chip().name+' can only play '+reg(s).form+'. Keys are root × 12/n, n = 12 down to 7, each on its nearest register value.';
 }
 
 /* ---------- keys ---------- */
 const held=new Map();          // pointer -> {id, el}
 const latched=new Map();       // key index -> voice id
-/* key i, counted up from the root: its frequency and its two label lines */
+/* the grid: on the TIA with the timer tuning the keys are its 32 divider pitches, 8 a row */
+function lay(){const T=tun();return T.timer&&chip().fixed?{tia:true,cols:8,len:32}:{tia:false,cols:T.cols,len:T.r.length}}
+/* the root a sound aims for at octave 3: the NES root, on the nearest divisor (or adder value) that is a
+   multiple of 96, 48, 24 ... within 60 cents, so the undertone keys above it land on whole registers */
+function baseOf(s){
+  const q=reg(s),want=BASE*Math.pow(2,s.oct||0);
+  if(chip().fixed)return q.K/q.hi;
+  if(q.k==='div'||q.k==='acc'){const x=q.k==='div'?q.K/want:want/q.K;
+    for(const g of [96,48,24,12,6,1]){const D=g*Math.round(x/g),f=q.k==='div'?q.K/D:q.K*D;
+      if(D>=q.lo&&D<=q.hi&&Math.abs(1200*Math.log2(f/want))<60)return f}}
+  return qz(q,want).f;
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+/* key i, counted up from the root: its frequency, its two label lines, its register (rl), and how far the
+   chip lands from the tuning's pitch (res, cents) */
 function keyInfo(i){
-  const T=tun(),len=T.r.length,o=Math.floor(i/len),d=((i%len)+len)%len,rel=T.r[d]*Math.pow(2,o);
-  let f=BASE*Math.pow(2,S.oct-3)*T.r[S.root]*rel,t=null;
-  if(T.timer){const P=Math.max(1,Math.round(CPU/(16*f)));f=CPU/(16*P);t=P-1}   // the nearest whole timer, as the chip would
+  const T=tun(),s=SOUNDS[S.sound],q=reg(s);
+  if(lay().tia){
+    const D=Math.max(1,Math.min(32,32-i)),g=gcd(32,D),a=32/g,b=D/g,rl='n '+(D-1);
+    return {f:q.K/D,l1:b===1?String(a):a+'/'+b,l2:rl,rl,d:b===1&&!(a&(a-1))?0:1,res:0};
+  }
+  const len=T.r.length,o=Math.floor(i/len),d=((i%len)+len)%len,rel=T.r[d]*Math.pow(2,o);
+  const want=baseOf(s)*Math.pow(2,S.oct-3)*T.r[S.root]*rel;
+  const r=qz(q,want),f=r.f,res=1200*Math.log2(f/want),rl=q.lab(r);   // the nearest register, as the chip would
   const c=Math.round(1200*Math.log2(T.edo?rel:T.r[d]));
   const l1=T.edo?String(i):T.ratio&&d===0?String(Math.pow(2,o)):T.lab[d];
-  const l2=T.timer?'t '+t:c+'c';
-  return {f,l1,l2,d};
+  const l2=T.timer?rl:c+'c';
+  return {f,l1,l2,rl,d,res};
 }
 /* an arp's ratios, each landed on the nearest step above key i */
 function landed(i,arp){
-  const len=tun().r.length,f0=keyInfo(i).f;
+  const len=lay().len,f0=keyInfo(i).f;
   return arp.map(r=>{const want=Math.log2(fr(r));let best=0,be=1e9;
     for(let k=0;k<=len*4;k++){const e=Math.abs(Math.log2(keyInfo(i+k).f/f0)-want);if(e<be){be=e;best=k}}
     return i+best});
@@ -291,25 +614,29 @@ function landed(i,arp){
 function drawKeys(){
   stopAll();$('keys').innerHTML='';
   // one octave per row (22-EDO: two rows), so the roots line up down the first column
-  const T=tun(),col=COL[SOUNDS[S.sound].ch],cols=T.cols;
-  $('keys').style.setProperty('--cols',cols);$('keys').classList.toggle('dense',cols>=8);
+  const T=tun(),L=lay(),s=SOUNDS[S.sound],col=colOf(s),cols=L.cols;let longest=0;
+  $('keys').style.setProperty('--cols',cols);
   for(let i=0;i<cols*4;i++){
-    const k=keyInfo(i),d=document.createElement('div');
+    const k=keyInfo(i),d=document.createElement('div');longest=Math.max(longest,k.l2.length);
     d.className='k'+(k.d===0?' r':'');d.dataset.i=i;d.style.setProperty('--c',col);
     const a=document.createElement('span');a.textContent=k.l1.replace('/','/\u200b');
     const b=document.createElement('small');b.textContent=k.l2;
-    d.title=(T.edo?'step '+k.l1:k.l1)+' · '+k.l2+' · '+k.f.toFixed(1)+' Hz';
+    const off=Math.abs(k.res)>=.5?' · '+(k.res>0?'+':'')+k.res.toFixed(0)+'c from the tuning':'';
+    d.title=(T.edo&&!L.tia?'step '+k.l1:k.l1)+(T.timer?'':' · '+k.l2)+' · '+k.rl+' · '+k.f.toFixed(1)+' Hz'+off;
     d.append(a,b);$('keys').appendChild(d);
   }
-  $('root').textContent=(T.edo?'step '+S.root:T.lab[S.root])+' · '+keyInfo(0).f.toFixed(1)+' Hz';$('oct').textContent=S.oct;$('tuning').textContent='tuning: '+T.name;
+  $('keys').classList.toggle('dense',cols>=8||longest>7);$('keys').classList.toggle('tight',longest>5);
+  const k0=keyInfo(0);
+  $('root').textContent=(L.tia?k0.rl:T.edo?'step '+S.root:T.lab[S.root])+' · '+k0.f.toFixed(1)+' Hz';$('oct').textContent=L.tia?'fixed':S.oct;$('tuning').textContent='tuning: '+T.name;
   $('arp').textContent='arp: '+S.arp;$('rate').textContent='speed: '+(S.rate==='as sound'?'as sound':S.rate+' frames');
   $('latch').textContent=S.latch?'hold on':'hold off';$('latch').setAttribute('aria-pressed',S.latch);
 }
 function lit(el,yes){el.classList.toggle('on',yes);el.style.background=yes?getComputedStyle(el).getPropertyValue('--c'):''}
 function keyAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('k')?el:null}
 function keyPatch(i){
-  const p=patch(SOUNDS[S.sound]);
+  const s=SOUNDS[S.sound],p=patch(s);
   if(p.arp)p.af=p.arp.length?landed(i,p.arp).map(k=>keyInfo(k).f):[];
+  p.q=wire(reg(s));
   return p;
 }
 function press(el){
@@ -352,6 +679,7 @@ BLIPS.forEach((b,i)=>{
 function blip(i){
   const b=BLIPS[i],el=$('pads').children[i],p=Object.assign({},b);
   if(b.arp)p.af=b.arp.map(r=>b.f*fr(r));   // blip arps are pure ratios on the blip's own pitch
+  if(b.ch!=='noise')p.q=wire(REG.nes(b));  // sweeps step through NES timers
   on(p,b.f);
   el.classList.add('on');el.style.background=COL[b.ch];el.style.color='#000';
   clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');el.style.background='';el.style.color=COL[b.ch]},140);
@@ -397,15 +725,16 @@ addEventListener('focus',drawShelf);
 
 /* ---------- controls ---------- */
 const cycle=(list,v)=>list[(list.indexOf(v)+1)%list.length];
+const fixedMsg=()=>msg('The TIA has only 32 pitches per waveform, n 0 to 31, and they are all on the keys. The sound picks the waveform; another tuning lets root and octave move.');
 $('latch').onclick=()=>{S.latch=!S.latch;save();stopAll();drawKeys()};
 $('arp').onclick=()=>{S.arp=cycle(Object.keys(ARPS),S.arp);save();drawKeys();describe()};
 $('rate').onclick=()=>{S.rate=cycle(RATES,S.rate);save();drawKeys();describe()};
-$('tuning').onclick=()=>{S.tuning=cycle(Object.keys(TUNINGS),S.tuning);S.root=0;save();drawKeys();msg(tun().about)};
+$('tuning').onclick=()=>{S.tuning=cycle(Object.keys(TUNINGS),S.tuning);S.root=0;save();drawKeys();msg(aboutTuning())};
 // the root steps along the tuning's own steps, not semitones
-$('rdn').onclick=()=>{const n=tun().r.length;S.root=(S.root+n-1)%n;save();drawKeys()};
-$('rup').onclick=()=>{S.root=(S.root+1)%tun().r.length;save();drawKeys()};
-$('odn').onclick=()=>{S.oct=Math.max(1,S.oct-1);save();drawKeys()};
-$('oup').onclick=()=>{S.oct=Math.min(7,S.oct+1);save();drawKeys()};
+$('rdn').onclick=()=>{if(lay().tia)return fixedMsg();const n=tun().r.length;S.root=(S.root+n-1)%n;save();drawKeys()};
+$('rup').onclick=()=>{if(lay().tia)return fixedMsg();S.root=(S.root+1)%tun().r.length;save();drawKeys()};
+$('odn').onclick=()=>{if(lay().tia)return fixedMsg();S.oct=Math.max(1,S.oct-1);save();drawKeys()};
+$('oup').onclick=()=>{if(lay().tia)return fixedMsg();S.oct=Math.min(7,S.oct+1);save();drawKeys()};
 $('stop').onclick=stopAll;
 $('crunch').onclick=()=>{S.crunch=!S.crunch;save();$('crunch').textContent=S.crunch?'crunch on':'crunch off';$('crunch').setAttribute('aria-pressed',S.crunch)};
 $('crunch').textContent=S.crunch?'crunch on':'crunch off';
@@ -423,8 +752,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const h=kbd.get(e.key.toLowerCase());if(h){off(h.id);lit(h.el,false);kbd.delete(e.key.toLowerCase())}});
 
-if(S.sound>=SOUNDS.length)S.sound=0;
-drawTape();drawKeys();drawShelf();
+drawChips();drawTape();drawKeys();drawShelf();
 </script>
 </body>
 </html>
