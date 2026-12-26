@@ -1,9 +1,10 @@
 // The camera: haze and light shafts, lens blur with speed, bloom, exposure that adapts like an eye, film response.
 import * as T from './lib/three.module.js';
-import { U, GLSL } from './light.js';
+import { U, GLSL, DIRECT } from './light.js';
 const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 const VS = 'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 export function makePost(R, q) {
+  if (DIRECT) { const n = () => ({ value: 0 }); return { u: { uExp: U.uExp, uFade: U.uFade, uSpeed: n(), uHurt: n(), uPulse: n(), uVP: { value: new T.Vector2() } }, size() { }, render(scene, camera) { R.setRenderTarget(null); R.render(scene, camera); } }; }
   const cam = new T.Camera(), scn = new T.Scene(), quad = new T.Mesh(tri); quad.frustumCulled = false; scn.add(quad);
   const mk = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
   const half = { type: T.HalfFloatType, depthBuffer: false }, main = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: q.high ? 4 : 0 }); main.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
