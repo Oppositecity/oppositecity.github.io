@@ -1,6 +1,6 @@
 // opposite.city/shop — the live product list (items.json), laid out like the Merch yard.
 // Products are grouped into designs by the title before " — "; a design opens over the grid,
-// where you pick the object, colour and size and go to that product in its Pop-Up Store.
+// where you pick the object, colour and size and go to that product's page to buy it.
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,10 +137,10 @@ function draw() {
   const d = D[cur], p = d.products[ki], c = p.colors[ci], n = c.images.length;
   $('where').textContent = `${list.indexOf(cur) + 1 || '?'} of ${list.length} · ${d.family}`;
   $('title').textContent = d.title;
-  $('desc').textContent = d.desc || '';
+  $('desc').textContent = '';
   $('img').src = n ? c.images[pi] : '';
   $('img').alt = p.title + (c.name !== 'One colour' ? ' in ' + c.name : '') + ', picture ' + (pi + 1) + ' of ' + n;
-  $('v-pic').textContent = `Picture ${n ? pi + 1 : 0} of ${n}. Tap it for the next one.`;
+  $('v-pic').textContent = `${n ? pi + 1 : 0} of ${n}`;
   $('v-obj').textContent = `${p.kind}, ${priceRange(p)}`;
   $('objs').innerHTML = d.products.length > 1
     ? d.products.map((q, j) => `<button type="button" data-k="${j}" aria-pressed="${j === ki}">${esc(q.kind)}</button>`).join('') : '';
@@ -152,8 +152,8 @@ function draw() {
   $('v-size').textContent = `${c.sizes.length} size${c.sizes.length === 1 ? '' : 's'}`;
   const store = esc(p.store);
   $('buy').innerHTML = open(p.store)
-    ? `<a class="buy" href="${esc(p.link)}" rel="noopener">Buy the ${esc(p.kind.toLowerCase())} at the ${store} store</a><p class="note">Made to order. Printify prints it, ships it and takes the payment.</p>`
-    : `<p class="val">Not for sale yet. The ${store} store isn't taking orders.</p><a class="buy" href="${esc(p.link)}" rel="noopener">See it in the ${store} store</a>`;
+    ? `<a class="buy" href="${esc(p.link)}" rel="noopener">Buy the ${esc(p.kind.toLowerCase())}</a>`
+    : `<p class="val">Not for sale yet.</p>`;
   const path = '/shop/' + p.slug + '/';
   if (location.pathname !== path) history.replaceState({open: p.slug}, '', path);
   document.title = p.title + ' | shop';
@@ -205,7 +205,7 @@ async function start() {
     $('lede').textContent = "The shop couldn't load its list just now. Reload the page to try again.";
     return;
   }
-  $('lede').textContent = `Every design in the Opposite City stores, printed to order and shipped by Printify. Search a word, or pick a shelf. Open a design to choose tee, tote or poster, then colour and size.`;
+  $('lede').textContent = ''; $('lede').hidden = true;
   const params = new URLSearchParams(location.search);
   if (params.get('shelf')) shelf = params.get('shelf');
   if (params.get('q')) { query = params.get('q'); $('search').value = query; }
