@@ -15,8 +15,8 @@ BLOCKS = ['sheet of fifteen', 'sheet of ninety-six']
 LISTS = ['the list', 'all 96']
 SHOW = CIPHERS + BLOCKS + LISTS + FEW
 RAUNCHY = re.compile(r"slut|\bcums?\b|\bclit|smut|\blust", re.I)
-# Asked for by buyers, 2026-12-26: tanks and shorts follow the tees, on the same page.
-KINDS = {6: ('tee', ''), 500: ('gym tank', ', gym tank'), 18: ('racerback tank', ', racerback tank'), 1110: ('booty shorts', ', booty shorts')}
+# Asked for by buyers, 2026-12-26: hoodies, tanks and shorts follow the tees, on the same page.
+KINDS = {6: ('tee', ''), 77: ('hoodie', ', hoodie'), 500: ('gym tank', ', gym tank'), 18: ('racerback tank', ', racerback tank'), 1110: ('booty shorts', ', booty shorts')}
 DOES['across the ass'] = 'across the ass'
 SHOW += ['muscle stir', 'across the ass']
 NO_TEE = {'muscle stir'}  # shown as tanks; its tee stays on the shop shelf
