@@ -30,6 +30,10 @@ a{color:#fff;text-underline-offset:3px}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{margin:0 0 16px}
 ul.list .t{font-weight:700}
+.words{margin:6px 0 2px;line-height:2}
+.words button.w{border:0;padding:2px 4px;margin:0 6px 0 0;min-height:0;text-decoration:underline;text-underline-offset:4px;background:none;color:#fff}
+.words button.w[aria-pressed="true"]{background:#fff;color:#000;text-decoration:none}
+#preview{display:block;width:min(100%,360px);aspect-ratio:1/1;background:#050505;margin:12px 0 0}
 </style>
 <style id="controls-box">
 /* controls are thin boxes in their text colour; filled when on */
@@ -47,6 +51,13 @@ button:hover,a.ctl:hover,button:focus-visible,a.ctl:focus-visible{background:#ff
 <h2>In this room</h2>
 <ul class="list" id="things"></ul>
 
+<h2 id="wordshead">Your words</h2>
+<p id="wordsline"></p>
+<div class="words" id="mywords"></div>
+<div class="row" id="layouts"></div>
+<canvas id="preview" width="720" height="720" aria-label="your words set as a design"></canvas>
+<div class="row" id="wordsrow"></div>
+
 <h2>Ways on</h2>
 <div id="exits" class="row"></div>
 
@@ -60,7 +71,7 @@ button:hover,a.ctl:hover,button:focus-visible,a.ctl:focus-visible{background:#ff
 <button id="walk" aria-pressed="true">walks itself: on</button>
 <button id="newmall">new floor plan</button>
 </div>
-<p style="margin-top:16px">Drag to look around. Tap a doorway to walk through it, or tap something on a wall to look at it. The sign over each doorway says where it goes: a wing of the shop, or a word to follow.</p>
+<p style="margin-top:16px">Drag to look around. Tap a doorway to walk through it, or tap something on a wall to look at it. The sign over each doorway says where it goes: a wing of the shop, or a word to follow. Words you take from the prints follow you, and every workroom hangs them as your own design.</p>
 </main>
 
 <script src="/shared/words/common.js"></script>
@@ -221,6 +232,10 @@ function textTex(lines,w,h,opt){
 function wrap(g,t,max){ var out=[],line=''; String(t).split(' ').forEach(function(w){ var tt=(line+' '+w).trim(); if(g.measureText(tt).width>max&&line){ out.push(line); line=w; } else line=tt; }); out.push(line); return out; }
 function madeTex(m,size){ return canvasTex(size,size,function(g,S2){ g.fillStyle=m.kind==='legalize'?'#1d6b2e':'#050505'; g.fillRect(0,0,S2,S2); g.textAlign='center'; g.textBaseline='middle';
   if(m.kind==='legalize'){ g.fillStyle='#f5d400'; fitFont(g,m.words[0],S2*.86,S2*.16,true); g.fillText(m.words[0],S2/2,S2*.36); fitFont(g,m.words[1],S2*.86,S2*.12,true); g.fillText(m.words[1],S2/2,S2*.56); }
+  else if(m.kind==='diamond'){ g.fillStyle='#fff'; var n=m.words.length, mid=(n-1)/2, fs=m.words.map(function(_,i){ return S2*.15*(1-.45*Math.abs(i-mid)/Math.max(1,mid)); }), tot=fs.reduce(function(a,b){return a+b*1.25;},0), y=(S2-tot)/2;
+    m.words.forEach(function(w,i){ fitFont(g,w,S2*.86,fs[i],Math.abs(i-mid)<.6); y+=fs[i]*.62; g.fillText(w,S2/2,y); y+=fs[i]*.63; }); }
+  else if(m.kind==='path'){ g.fillStyle='#fff'; var t=m.words.join(' → '), f=S2*.1; g.font='400 '+f+'px "Courier Prime","Courier New",monospace'; var ls=wrap(g,t,S2*.84); while(ls.length*f*1.3>S2*.8&&f>S2*.03){ f*=.9; g.font='400 '+f+'px "Courier Prime","Courier New",monospace'; ls=wrap(g,t,S2*.84); }
+    var y0=(S2-ls.length*f*1.3)/2+f*.65; ls.forEach(function(l,i){ g.fillText(l,S2/2,y0+i*f*1.3); }); }
   else { g.fillStyle='#fff'; var y=S2*.26; m.words.forEach(function(w,i){ var f=S2*.16*Math.pow(.74,i); fitFont(g,w,S2*.86,f,i===0); g.fillText(w,S2/2,y); y+=f*1.3+S2*.03; }); } }); }
 function fitFont(g,t,max,f,bold){ g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; var w=g.measureText(t).width; if(w>max){ f*=max/w; g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; } }
 function itemTex(it,mat,onAspect){
@@ -258,7 +273,7 @@ function buildRoom(R){
   });
   // what hangs in the room
   var hang=[];
-  if(R.kind==='made') hang.push({made:R.made});
+  if(R.kind==='made') hang.push({made:R.made,workroom:true});
   else if(R.kind==='window') hang.push({window:true});
   else R.items.forEach(function(it){ hang.push({item:it}); });
   hang.forEach(function(h,n){ var s=slots[n]; if(!s) return; hangOn(s,h,G,R); });
@@ -276,7 +291,8 @@ function hangOn(s,h,G,R){
   aspect(1,false);
   var label;
   if(h.item){ var it=h.item; if(it.status!=='sale'){ mat.color.set(0x050505); } itemTex(it,mat,aspect); if(!it.photo&&it.w) aspect(it.w/it.h,false); label=[{text:it.title,size:.2,bold:true},{text:it.what+', '+(it.status==='sale'?it.price:'not in the shop yet'),size:.15}]; }
-  else if(h.made){ mat.map=madeTex(h.made,1024); mat.color.set(0xffffff); aspect(1,false); label=[{text:'made for your visit',size:.18,bold:true},{text:'not printed yet',size:.15}]; }
+  else if(h.made){ var mine=h.workroom&&MINE.length>=2, mm=mine?myMade():h.made; mat.map=madeTex(mm,1024); mat.color.set(0xffffff); aspect(1,false); if(h.workroom){ R.workMat=mat; }
+    label=mine?[{text:'your words',size:.18,bold:true},{text:'set as a '+LAYOUT,size:.15}]:[{text:'made for your visit',size:.18,bold:true},{text:'not printed yet',size:.15}]; }
   else { var lt=madeTex({kind:'stack',words:['listening']},1024); mat.map=lt; mat.color.set(0xffffff); mat.emissive=new THREE.Color(0xffffff); mat.emissiveMap=lt; mat.emissiveIntensity=.6; aspect(1.6,false); R.liveTex=lt; label=[{text:'live from Bluesky',size:.18,bold:true},{text:'one word from each new post',size:.14}]; }
   art.userData={hang:h}; frame.userData={hang:h}; picks.push(art,frame);
   var pl=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshStandardMaterial({map:textTex(label,620,310,{pad:26,bg:'#f2f2f0',fg:'#0a0a0a'}),roughness:.8,envMapIntensity:.2}));
@@ -356,18 +372,50 @@ function show(){
   var U=$('things'); U.textContent='';
   var hs=R.kind==='made'?[{made:R.made}]:R.kind==='window'?[{window:true}]:R.items.map(function(it){return {item:it};});
   hs.forEach(function(h){
-    var li=document.createElement('li'); li.setAttribute('data-hang',R.k+'|'+hangKey(h));
+    var h0=h, li=document.createElement('li'); li.setAttribute('data-hang',R.k+'|'+hangKey(h));
     var t=document.createElement('div'); t.className='t'; var s=document.createElement('div'); var row=document.createElement('div'); row.className='row';
     if(h.item){ var it=h.item; t.textContent=it.title; s.textContent=it.what+', '+(it.status==='sale'?it.price+', in the shop now':it.status==='opening'?'for the LEGALIZE PENALTIES store, not listed yet':'not in the shop yet')+'.';
-      if(it.page) row.appendChild(link('open its shop page',it.page)); row.appendChild(bagBtn(h)); if(it.from) row.appendChild(link('see the piece it came from',it.from)); }
-    else if(h.made){ t.textContent=h.made.words.join(' '); s.textContent='Made for your visit. Nobody else gets this one, and it is not printed yet.'; row.appendChild(bagBtn(h)); }
+      if(it.page) row.appendChild(link('open its shop page',it.page)); row.appendChild(bagBtn(h)); if(it.from) row.appendChild(link('see the piece it came from',it.from));
+      var wd=document.createElement('div'); wd.className='words'; wd.appendChild(document.createTextNode('take a word: '));
+      wordsOf(it).forEach(function(w){ var b=document.createElement('button'); b.className='w'; b.textContent=w; var on=MINE.indexOf(w)>=0; b.setAttribute('aria-pressed',on?'true':'false'); b.onclick=function(){ user(); takeWord(w); }; wd.appendChild(b); });
+      li.appendChild(t); li.appendChild(s); li.appendChild(wd); }
+    else if(h.made&&h.workroom&&MINE.length>=2){ var mm=myMade(); h={made:mm}; t.textContent=mm.words.join(' '); s.textContent='Your words, set as a '+LAYOUT+' and hung here. Change them below.'; row.appendChild(bagBtn(h)); }
+    else if(h.made){ t.textContent=h.made.words.join(' '); s.textContent=h.workroom?'Made for your visit. Take two or more words from the prints and this wall hangs yours instead.':'Made for your visit, not printed yet.'; row.appendChild(bagBtn(h)); }
     else { t.textContent=R.live&&R.live.length?R.live.slice(-4).reverse().join(' '):'listening'; s.textContent='One word from each new post on Bluesky, as it is written.'; row.appendChild(bagBtn(h)); R.liveLine=t; }
-    var look=document.createElement('button'); look.textContent='look at it'; look.onclick=function(){ user(); lookAt(h); }; row.insertBefore(look,row.firstChild);
-    li.appendChild(t); li.appendChild(s); li.appendChild(row); U.appendChild(li);
+    var look=document.createElement('button'); look.textContent='look at it'; look.onclick=function(){ user(); lookAt(h0); }; row.insertBefore(look,row.firstChild);
+    if(!li.firstChild){ li.appendChild(t); li.appendChild(s); } li.appendChild(row); U.appendChild(li);
   });
+  showWords();
   showExits();
   drawBag();
   $('mallline').textContent='The shop holds '+CAT.length+' designs right now. Floor plan no. '+planNo+', made for this device and rearranged each day. Rooms seen: '+Object.keys(seen).length+'.';
+}
+/* ---------- collecting words: one tap takes a word from a print; workrooms hang them as your own design ---------- */
+var MINE=[]; try{ MINE=JSON.parse(store('arcade-words')||'[]')||[]; }catch(e){ MINE=[]; }
+var LAYOUT=store('arcade-layout')||'stack', MAXW=8, LAYOUTS=['stack','diamond','path'];
+function myMade(){ return {kind:LAYOUT,words:MINE.slice()}; }
+function wordsOf(it){
+  var t=it.title.replace(/^[A-Za-z]+: /,'').replace(/\bMotif [A-Z]\d[\d.]*\b/,'').replace(/→/g,' ');
+  var out=[]; t.split(/[\s,;:—()]+/).forEach(function(w){ w=w.replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g,''); if(w.length>1&&out.indexOf(w.toLowerCase())<0) out.push(w.toLowerCase()); });
+  return out.slice(0,10);
+}
+function takeWord(w){
+  var i=MINE.indexOf(w); if(i>=0) MINE.splice(i,1); else { if(MINE.length>=MAXW) MINE.shift(); MINE.push(w); }
+  store('arcade-words',JSON.stringify(MINE)); refreshWorkroom(); show();
+}
+function refreshWorkroom(){ Object.keys(built).forEach(function(k){ var R=built[k].userData.room; if(R&&R.workMat&&MINE.length>=2){ var old=R.workMat.map; R.workMat.map=madeTex(myMade(),1024); R.workMat.needsUpdate=true; if(old) old.dispose(); } }); }
+function showWords(){
+  $('wordshead').textContent='Your words, '+MINE.length+' of '+MAXW;
+  $('wordsline').textContent=MINE.length?(MINE.length<2?'Take one more, then any workroom hangs your words on its wall.':'Any room signed "the workroom" hangs these on its wall. Tap a word to put it back.'):'Tap a word under any print to take it. Take a few, then find a room signed "the workroom".';
+  var M=$('mywords'); M.textContent=''; MINE.forEach(function(w){ var b=document.createElement('button'); b.className='w'; b.textContent=w; b.setAttribute('aria-pressed','true'); b.onclick=function(){ user(); takeWord(w); }; M.appendChild(b); });
+  var L=$('layouts'); L.textContent=''; LAYOUTS.forEach(function(k){ var b=document.createElement('button'); b.textContent=k; b.setAttribute('aria-pressed',LAYOUT===k?'true':'false'); b.onclick=function(){ user(); LAYOUT=k; store('arcade-layout',k); refreshWorkroom(); show(); }; L.appendChild(b); });
+  var pv=$('preview'), g=pv.getContext('2d'); g.clearRect(0,0,pv.width,pv.height);
+  if(MINE.length){ g.drawImage(madeTex(myMade(),720).userData.canvas,0,0); pv.style.display=''; } else pv.style.display='none';
+  L.style.display=MINE.length?'':'none';
+  var W=$('wordsrow'); W.textContent='';
+  if(MINE.length){ var sv=document.createElement('button'); sv.textContent='save the picture'; sv.onclick=function(){ savePic(myMade()); }; W.appendChild(sv);
+    var bg=document.createElement('button'); bg.textContent='put it in your bag'; bg.onclick=function(){ user(); bag.push({key:'mine'+Date.now(),made:myMade()}); saveBag(); show(); }; W.appendChild(bg);
+    var cl=document.createElement('button'); cl.textContent='put them all back'; cl.onclick=function(){ user(); MINE=[]; store('arcade-words','[]'); show(); }; W.appendChild(cl); }
 }
 function showExits(){
   var X=$('exits'); X.textContent='';
@@ -440,7 +488,7 @@ function frame(now){
 }
 window.addEventListener('resize',function(){ if(!NO3D) resize(); });
 Promise.all([loadShop(),document.fonts&&document.fonts.load?document.fonts.load('700 16px "Courier Prime"').catch(function(){}):0]).then(function(){
-  setup(); enter(room(0,0)); requestAnimationFrame(frame);
+  setup(); enter(room(0,0)); requestAnimationFrame(frame); if(!NO3D&&!MINE.length) hint('Take a word from each room, then find the workroom.');
 }).catch(function(e){ hint('The shop could not open here: '+e.message); });
 </script>
 </body>
