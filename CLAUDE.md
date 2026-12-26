@@ -173,6 +173,8 @@ overwriting the other's work.
   ciphers and lists for now"); the rest are on the shop's simcluster shelf. Riffle leads, then the other
   ciphers (owner). Raunchy anagrams have their own page, `simcluster/raunchy/`, linked by a button at the foot. Only the shirt, what it does to the word and the
   price (owner: no explanation, no fulfilment line). Tees are $20.26.
+  Since 2026-12-26 (owner, buyers asked) the riffled hoodie, eight tank designs in two cuts and the booty shorts
+  follow the tees (`KINDS` in the script); the shorts are shown from the back.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 
