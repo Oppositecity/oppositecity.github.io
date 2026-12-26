@@ -166,6 +166,11 @@ overwriting the other's work.
   that block by hand. `/shop/?shelf=<name>` opens a shelf.
   `shop/stores.json` says which stores take orders (checked by hand: a closed
   store's product pages say "This product is coming soon!").
+- `simcluster/` (2026-12-26, from chat): a shop of its own for the simcluster
+  shirts, public but not on the hub. `scripts/simcluster-build.py` writes the
+  shirts into the page from `shop/items.json`, and `shop-refresh.py` runs it,
+  so new ones add themselves. Only the shirt, what it does to the word and the
+  price (owner: no explanation, no fulfilment line). Tees are $20.26.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 

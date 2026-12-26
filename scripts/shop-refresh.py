@@ -53,6 +53,7 @@ def build(text):
     json.loads(out)
     (ROOT / 'shop' / 'items.json').write_text(out)
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'shop-build.py')], check=True)
+    subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'simcluster-build.py')], check=True)
     items = json.loads(out)['items']
     sm = ROOT / 'sitemap.xml'
     s = re.sub(r'  <url><loc>https://opposite\.city/shop/[^<]*</loc></url>\n', '', sm.read_text())
