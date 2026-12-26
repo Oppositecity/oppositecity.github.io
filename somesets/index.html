@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src https://opposite-city-shirts.netlify.app">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>somesets</title>
@@ -67,7 +67,20 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  #word:focus-visible { outline: 1px dotted rgba(0,0,0,0.55); outline-offset: 3px; }
+  #word:focus-visible, #toshirt:focus-visible { outline: 1px dotted rgba(0,0,0,0.55); outline-offset: 3px; }
+  #toshirt {
+    position: fixed;
+    left: 6.2rem;
+    bottom: 1.1rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: rgba(0,0,0,0.55);
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #toshirt[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) {
     #sky, #water, #sand, #sun { transition-duration: 0.01s !important; }
   }
@@ -75,7 +88,7 @@
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
    filled means it is on. Words you tap inside a reading stay unboxed. */
-:is(#word){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(#word,#toshirt){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 </style>
 </head>
 <body>
@@ -85,6 +98,9 @@
   <div id="sand"></div>
 </div>
 <button id="word" aria-live="polite">set</button>
+<button id="toshirt" hidden>on a shirt</button>
+<script src="/shared/shirt/kinds.js"></script>
+<script src="/shared/shirt/panel.js"></script>
 <script>
 (function () {
   const els = {
@@ -161,15 +177,28 @@
       els[el].style.backgroundColor = now;
     }
     word.textContent = 'rise';
+    shirtBtn.hidden = false;
   }
 
   function rise() {
     frozen = false;
     word.textContent = 'set';
+    shirtBtn.hidden = true;
+    OCShirt.close();
     drift();
   }
 
   word.addEventListener('click', () => (frozen ? rise() : freeze()));
+
+  // A stopped sunset can go on a shirt: the four colours as they are now.
+  const shirtBtn = document.getElementById('toshirt');
+  const hex = c => '#' + (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('');
+  shirtBtn.addEventListener('click', () => {
+    const pal = {};
+    for (const el in els) pal[el] = hex(getComputedStyle(els[el]).backgroundColor);
+    const id = [pal.sky, pal.sun, pal.water, pal.sand].map(c => c.slice(1)).join('');
+    OCShirt.open({ recipe: { kind: 'someset', palette: pal }, key: 'someset/' + id, art: OCK.someset(pal), label: 'This sunset' });
+  });
 
   // seed instantly, then begin drifting
   const seed = nextPalette();
