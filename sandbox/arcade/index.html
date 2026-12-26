@@ -338,7 +338,7 @@ function paint(){
   doors.forEach(function(d){
     var e=R.exits[d.i], a=wallPoint(d.side,d.sa,0), b=wallPoint(d.side,d.sb,0), t=wallPoint(d.side,d.sb,.6);
     var x0=Math.min(a[0],b[0])*W, x1=Math.max(a[0],b[0])*W, ytop=Math.min(wallPoint(d.side,d.sb,.6)[1],wallPoint(d.side,d.sa,.6)[1])*H, ybot=Math.max(a[1],b[1])*H;
-    var lab=(e.flip?mirrorText(e.label):e.label), lines=wrapWords(lab,Math.max(10,Math.floor(W*.3/(fs*.6))));
+    var lines=wrapWords(e.label,Math.max(10,Math.floor(W*.3/(fs*.6)))); if(e.flip) lines=lines.map(mirrorText);
     var lx=d.side<0?Math.max(8,x0+4):Math.min(W-8,x1-4), ly=Math.min(H-lines.length*fs*1.15-6,ybot+6);
     ctx.textAlign=d.side<0?'left':'right';
     ctx.save();
@@ -364,7 +364,8 @@ function inBag(R){ return bag.some(function(b){ return R.item?b.id===R.item.id:R
 function show(){
   var R=cur;
   $('name').textContent=R.kind==='doors'?'the doors':R.kind==='counter'?'the counter':R.kind==='mirror'?'a mirror of '+(R.of?roomTitle(R.of):'nothing'):R.kind==='window'?'the window onto Bluesky':R.item?R.item.title:R.made.words.join(' ');
-  $('where').textContent=(R.kind==='stall'||R.kind==='bin'?WINGS[R.wing].name+', ':'')+(R.depth?R.depth+' rooms in':'the way in')+', '+R.exits.length+' ways on';
+  if(R.kind==='counter') $('where').textContent='your bag laid out, '+R.exits.length+' ways on'; else
+  $('where').textContent=(R.kind==='stall'||R.kind==='bin'?WINGS[R.wing].name+', ':'')+(R.depth?R.depth+(R.depth===1?' room in':' rooms in'):'the way in')+', '+R.exits.length+' ways on';
   var T=$('thing'); T.textContent='';
   var p=document.createElement('p'), row=document.createElement('div'); row.className='row';
   if(R.item){
@@ -393,7 +394,7 @@ function show(){
     var s=document.createElement('span'); s.textContent=e.flip?mirrorText(e.label):e.label; if(e.flip) s.className='mirror';
     b.appendChild(s);
     if(e.flip) b.setAttribute('aria-label',(i+1)+' '+kind+', written backwards');
-    b.onclick=function(){ user(); go(i); };
+    b.onclick=function(){ user(); toRoom(); go(i); };
     X.appendChild(b);
   });
   drawBag();
@@ -474,7 +475,8 @@ document.addEventListener('keydown',function(ev){
   var n=+ev.key; if(n>=1&&n<=4){ user(); go(n-1); }
   else if(ev.key===' '&&ev.target===document.body){ ev.preventDefault(); user(); toggleBag(cur); }
 });
-$('tocounter').onclick=function(){ user(); prevShot=null; enter(makeRoom('c'+Date.now(),{kind:'counter'})); };
+function toRoom(){ var t=cv.getBoundingClientRect().top; if(t<-cv.clientHeight*.4) window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); }
+$('tocounter').onclick=function(){ user(); toRoom(); prevShot=null; enter(makeRoom('c'+Date.now(),{kind:'counter'})); };
 $('newmall').onclick=function(){ user(); reroll++; store('arcade-reroll',String(reroll)); setSeed(); ROOMS={}; seen=[]; prevShot=null; enter(makeRoom('e',{})); };
 
 /* ---------- walking by itself: on when the page opens, off once you take a step ---------- */
