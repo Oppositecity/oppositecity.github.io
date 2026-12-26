@@ -1,0 +1,190 @@
+// opposite.city/shop — the live product list (items.json), laid out like the Merch yard.
+// Products are grouped into designs by the title before " — "; a design opens over the grid,
+// where you pick the object, colour and size and go to that product in its Pop-Up Store.
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dollars = c => '$' + Math.floor(c / 100) + '.' + String(c % 100).padStart(2, '0');
+const BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'};
+const ORDER = ['Tee', 'Tote', 'Poster'];
+const CLOTHING = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
+const HIDE_TAGS = ['opposite city', 'merch yard'];
+const STEP = 60;
+let D = [], STORES = {}, shelf = 'all', query = '', list = [], shown = 0, cur = -1, ki = 0, ci = 0, pi = 0;
+
+function familyOf(base, desc, tags) {
+  const t = tags.find(x => x.startsWith('family:'));
+  if (t) return t.slice(7).trim();
+  let m = base.match(/^([A-Za-z]+): /);
+  if (m) return m[1].toLowerCase();
+  if (base.includes(' → ')) return 'path';
+  const d = (desc || '').toLowerCase();
+  if (d.includes('syllable engine') || d.includes('syllababbler')) return 'coined words';
+  if (d.includes('motif index')) return 'folk motifs';
+  if (d.includes('as a field')) return 'fields';
+  if (d.includes('football')) return 'football';
+  return 'memes';
+}
+function group(items) {
+  const out = [], idx = {};
+  for (const it of items) {
+    if (it.gone) continue;
+    let base = it.title, kind;
+    const k = it.title.lastIndexOf(' — ');
+    if (k > 0) { base = it.title.slice(0, k).trim(); kind = it.title.slice(k + 3).trim(); }
+    else kind = BLUEPRINT[it.blueprint_id] || 'Item';
+    const key = it.store + '|' + base;
+    if (!(key in idx)) {
+      idx[key] = out.length;
+      out.push({store: it.store, title: base, desc: it.description, tags: [], products: []});
+    }
+    const d = out[idx[key]];
+    d.products.push(Object.assign({}, it, {kind}));
+    for (const t of it.tags || []) if (!HIDE_TAGS.includes(t) && !t.startsWith('family:') && !d.tags.includes(t)) d.tags.push(t);
+  }
+  for (const d of out) {
+    d.products.sort((a, b) => (ORDER.indexOf(a.kind) + 9) % 9 - (ORDER.indexOf(b.kind) + 9) % 9);
+    d.family = familyOf(d.title, d.desc, d.products[0].tags || []);
+    d.low = Math.min(...d.products.flatMap(p => p.colors.flatMap(c => c.sizes.map(z => z.cents))));
+    d.kinds = d.products.map(p => p.kind.toLowerCase());
+    d.hay = [d.title, d.desc, d.family, d.store, ...d.tags, ...d.kinds, ...d.products.flatMap(p => p.colors.map(c => c.name))].join(' ').toLowerCase();
+  }
+  return out;
+}
+const firstImage = p => (p.colors.find(c => c.images.length) || {images: ['']}).images[0];
+const open = s => !!(STORES[s] && STORES[s].open);
+
+function shelves() {
+  const c = {};
+  const add = k => c[k] = (c[k] || 0) + 1;
+  D.forEach(d => new Set([...d.tags, d.family, ...d.kinds.map(k => k + 's')]).forEach(add));
+  const sets = [...new Set(D.flatMap(d => d.tags))];
+  const kinds = ORDER.map(k => k.toLowerCase() + 's').filter(k => c[k]);
+  const fams = [...new Set(D.map(d => d.family))].filter(f => !sets.includes(f)).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
+  const items = [['all', D.length], ...sets.map(k => [k, c[k]]), ...kinds.map(k => [k, c[k]]), ...fams.map(k => [k, c[k]])];
+  $('shelves').innerHTML = items.map(([k, n]) => `<button type="button" data-shelf="${esc(k)}" aria-pressed="${k === shelf}">${esc(k)} ${n}</button>`).join('');
+}
+function inShelf(d) {
+  if (shelf === 'all') return true;
+  return d.tags.includes(shelf) || d.family === shelf || d.kinds.some(k => k + 's' === shelf);
+}
+function buildList() {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  list = D.map((d, i) => i).filter(i => inShelf(D[i]) && words.every(w => D[i].hay.includes(w)));
+}
+function tile(i) {
+  const d = D[i], p = d.products[0];
+  return `<a class="tile" href="/shop/${esc(p.slug)}/" data-i="${i}"><div class="pic"><img src="${esc(firstImage(p))}" alt="${esc(d.title)}" loading="lazy"></div>` +
+    `<div class="nm">${esc(d.title)}<br>${esc(d.kinds.join(' · '))}<br><span class="st">from ${dollars(d.low)}</span></div></a>`;
+}
+function grow() {
+  if (shown >= list.length) return;
+  const end = Math.min(shown + STEP, list.length);
+  $('grid').insertAdjacentHTML('beforeend', list.slice(shown, end).map(tile).join(''));
+  shown = end;
+}
+function render() {
+  buildList(); shown = 0; $('grid').innerHTML = ''; grow();
+  $('empty').hidden = list.length > 0;
+  $('count').textContent = list.length === D.length ? `${D.length} designs` : `${list.length} of ${D.length} designs`;
+  shelves();
+}
+
+function sizeLines(c) {
+  if (!c.sizes.every(z => CLOTHING.includes(z.size))) return c.sizes.map(z => [z.size, dollars(z.cents)]);
+  const out = []; let run = [];
+  for (const z of c.sizes) { if (run.length && run[run.length - 1].cents !== z.cents) { out.push(run); run = []; } run.push(z); }
+  if (run.length) out.push(run);
+  return out.map(r => [r.length === 1 ? r[0].size : r[0].size + ' to ' + r[r.length - 1].size, dollars(r[0].cents)]);
+}
+function priceRange(p) {
+  const all = p.colors.flatMap(c => c.sizes.map(z => z.cents));
+  const lo = Math.min(...all), hi = Math.max(...all);
+  return lo === hi ? dollars(lo) : dollars(lo) + ' to ' + dollars(hi);
+}
+function show(i, kind) {
+  cur = i; const d = D[i];
+  ki = kind != null ? kind : 0; ci = 0; pi = 0;
+  $('open').hidden = false; document.body.style.overflow = 'hidden';
+  draw();
+}
+function draw() {
+  const d = D[cur], p = d.products[ki], c = p.colors[ci], n = c.images.length;
+  $('where').textContent = `${list.indexOf(cur) + 1 || '?'} of ${list.length} · ${d.family}`;
+  $('title').textContent = d.title;
+  $('desc').textContent = d.desc || '';
+  $('img').src = n ? c.images[pi] : '';
+  $('img').alt = p.title + (c.name !== 'One colour' ? ' in ' + c.name : '') + ', picture ' + (pi + 1) + ' of ' + n;
+  $('v-pic').textContent = `Picture ${n ? pi + 1 : 0} of ${n}. Tap it for the next one.`;
+  $('v-obj').textContent = `${p.kind}, ${priceRange(p)}`;
+  $('objs').innerHTML = d.products.length > 1
+    ? d.products.map((q, j) => `<button type="button" data-k="${j}" aria-pressed="${j === ki}">${esc(q.kind)}</button>`).join('') : '';
+  const one = p.colors.length === 1;
+  $('g-col').hidden = one && c.name === 'One colour';
+  $('v-col').textContent = c.name;
+  $('cols').innerHTML = one ? '' : p.colors.map((q, j) => `<button type="button" data-c="${j}" aria-pressed="${j === ci}">${esc(q.name)}</button>`).join('');
+  $('sizes').innerHTML = sizeLines(c).map(([z, price]) => `<li>${esc(z)}  ${price}</li>`).join('');
+  $('v-size').textContent = `${c.sizes.length} size${c.sizes.length === 1 ? '' : 's'}`;
+  const store = esc(p.store);
+  $('buy').innerHTML = open(p.store)
+    ? `<a class="buy" href="${esc(p.link)}" rel="noopener">Buy the ${esc(p.kind.toLowerCase())} at the ${store} store</a><p class="note">Made to order. Printify prints it, ships it and takes the payment.</p>`
+    : `<p class="val">Not for sale yet. The ${store} store isn't taking orders.</p><a class="buy" href="${esc(p.link)}" rel="noopener">See it in the ${store} store</a>`;
+  const path = '/shop/' + p.slug + '/';
+  if (location.pathname !== path) history.replaceState({open: p.slug}, '', path);
+  document.title = p.title + ' | shop';
+}
+function close() {
+  $('open').hidden = true; document.body.style.overflow = ''; cur = -1;
+  if (location.pathname !== '/shop/') history.replaceState(null, '', '/shop/');
+  document.title = 'shop | opposite.city';
+}
+function stepPic(dir) { const n = D[cur].products[ki].colors[ci].images.length; if (n) { pi = (pi + dir + n) % n; draw(); } }
+function stepDesign(dir) {
+  if (!list.length) return;
+  let at = list.indexOf(cur); at = at < 0 ? 0 : (at + dir + list.length) % list.length;
+  show(list[at]);
+}
+
+function wire() {
+  $('shelves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shelf = b.dataset.shelf; render(); });
+  let qT; $('search').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { query = e.target.value; render(); }, 160); });
+  $('grid').addEventListener('click', e => {
+    const a = e.target.closest('.tile'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); show(+a.dataset.i);
+  });
+  new IntersectionObserver(e => { if (e[0].isIntersecting) grow(); }, {rootMargin: '1600px'}).observe($('more'));
+  $('back').onclick = close;
+  $('prev').onclick = () => stepDesign(-1);
+  $('next').onclick = () => stepDesign(1);
+  $('stage').onclick = () => stepPic(1);
+  $('picprev').onclick = () => stepPic(-1);
+  $('picnext').onclick = () => stepPic(1);
+  $('objs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ki = +b.dataset.k; ci = 0; pi = 0; draw(); });
+  $('cols').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ci = +b.dataset.c; pi = 0; draw(); });
+  document.addEventListener('keydown', e => {
+    if (cur < 0) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') stepPic(1);
+    else if (e.key === 'ArrowLeft') stepPic(-1);
+  });
+}
+
+async function start() {
+  wire();
+  try {
+    const [items, stores] = await Promise.all([fetch('/shop/items.json').then(r => r.json()), fetch('/shop/stores.json').then(r => r.json())]);
+    STORES = stores; D = group(items.items);
+  } catch (err) {
+    $('lede').textContent = "The shop couldn't load its list just now. Reload the page to try again.";
+    return;
+  }
+  $('lede').textContent = `Every design in the Opposite City stores, printed to order and shipped by Printify. Search a word, or pick a shelf. Open a design to choose tee, tote or poster, then colour and size.`;
+  render();
+  const want = document.body.dataset.open;
+  if (want) {
+    const i = D.findIndex(d => d.products.some(p => p.slug === want));
+    if (i >= 0) show(i, D[i].products.findIndex(p => p.slug === want));
+  }
+}
+start();
+})();

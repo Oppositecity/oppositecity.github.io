@@ -1,0 +1,54 @@
+/* The shop, laid out like the Merch yard: search, shelves, a grid of designs, and a design opened over it.
+   Courier Prime, white on black. Controls are thin boxes in their text colour; the one that is on fills. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:#fff;font:16px/1.4 "Courier Prime","Courier New",Courier,monospace;-webkit-text-size-adjust:100%}
+a{color:#fff}
+button,input{font:inherit;color:#fff;background:#000;border:1px solid #fff;border-radius:0}
+button{padding:7px 11px;cursor:pointer;touch-action:manipulation;min-height:40px}
+button.on,button[aria-pressed="true"]{background:#fff;color:#000}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input[type=search]{width:100%;padding:9px 10px}
+h1{font-size:30px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:16px;font-weight:700;margin:0 0 6px}
+p{margin:0}
+[hidden]{display:none!important}
+#browse{padding:22px 14px 80px;max-width:1100px;margin:0 auto}
+#top{margin:0 0 14px}
+#lede{margin:0 0 18px;max-width:40em}
+#search{margin:0 0 14px}
+#shelves{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0 0 8px;scrollbar-width:none}
+#shelves::-webkit-scrollbar{display:none}
+#shelves button{flex:none;white-space:nowrap}
+#count{margin:0 0 18px;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 12px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(5,1fr)}}
+.tile{display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:#fff;text-decoration:none;min-height:0}
+.tile .pic{aspect-ratio:5/6;overflow:hidden;background:#fff}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
+.tile .nm{font-size:13px;line-height:1.25;margin-top:6px;overflow-wrap:anywhere}
+.tile .st{font-size:13px;font-weight:700}
+#more{height:1px}
+#empty{margin:20px 0}
+#open{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:5}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 12px 6px;flex:none}
+#bar .grow{flex:1;font-size:14px;line-height:1.2;overflow:hidden}
+#bar button{padding:4px 8px;font-size:14px}
+#stage{flex:none;height:54vh;display:flex;align-items:center;justify-content:center;background:#fff;padding:0;border:0;width:100%;cursor:pointer;min-height:0}
+#stage img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#picbar{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px 0;font-size:14px}
+#picbar .grow{flex:1}
+#picbar button{padding:4px 8px;font-size:14px}
+#panel{flex:1;overflow-y:auto;padding:12px 12px 50px;-webkit-overflow-scrolling:touch;font-size:14px}
+#panel button{padding:4px 8px;font-size:14px}
+@media(min-width:860px){
+  #open{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar panel" "stage panel" "pic panel"}
+  #bar{grid-area:bar}#stage{grid-area:stage;height:auto}#picbar{grid-area:pic;padding-bottom:12px}#panel{grid-area:panel;padding-top:14px}
+}
+.grp{margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.val{margin:0 0 5px}
+.sizes{margin:0;padding:0;list-style:none;column-width:10em;column-gap:20px}
+.buy{display:inline-block;padding:9px 14px;border:1px solid #fff;text-decoration:none;font-weight:700;font-size:16px}
+.note{margin-top:8px}
+#title{font-size:22px;line-height:1.1;margin:0 0 6px}

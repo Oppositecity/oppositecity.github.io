@@ -1,6 +1,67 @@
 {
- "generated_at": "2026-12-26T03:45:30.400Z",
+ "generated_at": "2026-12-26T04:22:03.103Z",
  "items": [
+  {
+   "slug": "diamond-too-very-extremely-very-too-tee",
+   "printify_id": "6b2f3d2c84f4f1087405206c",
+   "store": "Opposite City",
+   "blueprint_id": 6,
+   "title": "Diamond: too very extremely very too — Tee",
+   "description": "Words from the Opposite City word atlas, set as a diamond.",
+   "tags": [
+    "opposite city",
+    "merch yard"
+   ],
+   "link": "https://oppositecity.printify.me/product/36822675",
+   "colors": [
+    {
+     "name": "Black",
+     "hex": "#000000",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      },
+      {
+       "size": "4XL",
+       "cents": 2999
+      },
+      {
+       "size": "5XL",
+       "cents": 2999
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b2f3d2c84f4f1087405206c/12124/102005/diamond-too-very-extremely-very-too-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b2f3d2c84f4f1087405206c/12124/102006/diamond-too-very-extremely-very-too-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b2f3d2c84f4f1087405206c/12124/102001/diamond-too-very-extremely-very-too-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b2f3d2c84f4f1087405206c/12124/127735/diamond-too-very-extremely-very-too-tee.jpg?camera_label=folded-2",
+      "https://images-api.printify.com/mockup/6b2f3d2c84f4f1087405206c/12124/101998/diamond-too-very-extremely-very-too-tee.jpg?camera_label=size-chart"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-26T04:22:03.103Z"
+  },
   {
    "slug": "win95-no-word-for-doomscrolling-poster",
    "printify_id": "6b2f379aaa1eb707420a8530",

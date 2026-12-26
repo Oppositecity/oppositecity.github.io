@@ -144,28 +144,19 @@ overwriting the other's work.
   splices the new words in where the old ones were; it refuses if the page's
   code would stop parsing. Its commits then read `words in <slug> edited in
   the editor`. Pull before touching any page for the same reason.
-- `shop/` (2026-12-26, from chat): one square per design on `/shop/`
-  (owner: "tiled squares that open to selection options"). Each product in the
-  Printify Pop-Up Stores keeps its own page at `/shop/<slug>/`, which shows its
-  whole design: object (tee, tote, poster), colour, size, and a link to buy
-  that product there. Products are grouped into a design by the title before
-  ` — `. Built by `scripts/shop-build.py`
-  from `shop/items.json`; never edit the pages by hand. To refresh: in the
-  private shop repo run the catalog workflow with deep = `items`, take the
-  JSON between `===ITEMS===` and `===END===` in its log, run
-  `python3 -I shop/compact.py LISTING.json shop/items.json > new.json`, move
-  `new.json` over `shop/items.json`, then build. An item keeps its slug and
-  address for good; one that leaves the store keeps a page saying so.
+- `shop/` (2026-12-26, from chat): the shop, laid out like the private Merch
+  yard at the owner's word ("much more interesting than shop design wise"):
+  search, shelves (sets, objects, families), a grid of designs, and a design
+  opened over it to choose tee, tote or poster, colour and size, with a link to
+  that product in its Printify Pop-Up Store. `shop/shop.js` reads
+  `shop/items.json` in the browser; products group into a design by the title
+  before ` — `, and a family comes from a `family:` tag, the `X: ` title
+  prefix, or the description. Each product keeps a permanent page at
+  `/shop/<slug>/` that opens the shop on it. Refresh from the stores with
+  `python3 -I scripts/shop-refresh.py` (runs the shop repo's item listing,
+  rebuilds, updates the sitemap), then commit and open a pull request.
   `shop/stores.json` says which stores take orders (checked by hand: a closed
-  store's product pages say "This product is coming soon!"). While a store is
-  closed its items say "Not for sale yet" and link to see it in the store.
-- `syllababbler/` shirts (2026-12-25, from chat): `shirt.js` draws the print
-  for the page and for the real shirt. The shirt maker is `maker/` in the
-  private shop repo, run by Netlify (`opposite-city-shirts`). It accepts only
-  words its own copy of the engine can rebuild, so after changing
-  `morphemes.js`, `app.js` or `shirt.js` here, run `maker/sync.mjs` there and
-  merge that first. When the maker is off, the page still shows shirts and
-  sells the coined words listed in `shop/items.json`.
+  store's product pages say "This product is coming soon!").
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 

@@ -1,0 +1,55 @@
+"""Refresh opposite.city/shop/ from the live Printify Pop-Up Stores, in one command.
+
+    python3 -I scripts/shop-refresh.py
+
+Needs the gh CLI with access to Oppositecity/shoppositecity (the private shop
+repo that holds the Printify key). It runs that repo's catalog workflow on the
+items/list branch with deep = items, which lists every published product in
+every store into its run log; reads the list from the log; turns it into
+shop/items.json with shop/compact.py (every product keeps its slug and address);
+then builds the pages with scripts/shop-build.py and updates sitemap.xml.
+Commit and open a pull request afterwards as usual.
+"""
+import json, pathlib, re, subprocess, sys, time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REPO = 'Oppositecity/shoppositecity'
+
+def gh(*args):
+    return subprocess.run(['gh', 'api', *args], check=True, capture_output=True, text=True).stdout
+
+def main():
+    before = json.loads(gh(f'repos/{REPO}/actions/workflows/catalog.yml/runs?branch=items/list&per_page=1'))
+    last = before['workflow_runs'][0]['id'] if before['workflow_runs'] else 0
+    gh('-X', 'POST', f'repos/{REPO}/actions/workflows/catalog.yml/dispatches', '-f', 'ref=items/list', '-f', 'inputs[deep]=items')
+    run = None
+    for _ in range(80):
+        time.sleep(10)
+        r = json.loads(gh(f'repos/{REPO}/actions/workflows/catalog.yml/runs?branch=items/list&per_page=1'))['workflow_runs']
+        if r and r[0]['id'] != last and r[0]['status'] == 'completed':
+            run = r[0]; break
+    if not run or run['conclusion'] != 'success':
+        sys.exit(f'listing run did not succeed: {run and run["conclusion"]}')
+    job = json.loads(gh(f'repos/{REPO}/actions/runs/{run["id"]}/jobs'))['jobs'][0]['id']
+    log = gh(f'repos/{REPO}/actions/jobs/{job}/logs')
+    m = re.search(r'===ITEMS===\s*\n(?:\S+ )?(\{.*?\})\s*\n\S* ?===END===', log, re.S)
+    if not m:
+        sys.exit('no item list in the run log')
+    listing = ROOT / 'shop' / '.listing.json'
+    listing.write_text(m.group(1))
+    out = subprocess.run([sys.executable, '-I', str(ROOT / 'shop' / 'compact.py'), str(listing), str(ROOT / 'shop' / 'items.json')],
+                         check=True, capture_output=True, text=True).stdout
+    listing.unlink()
+    json.loads(out)
+    (ROOT / 'shop' / 'items.json').write_text(out)
+    subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'shop-build.py')], check=True)
+    items = json.loads(out)['items']
+    sm = ROOT / 'sitemap.xml'
+    s = re.sub(r'  <url><loc>https://opposite\.city/shop/[^<]*</loc></url>\n', '', sm.read_text())
+    add = '  <url><loc>https://opposite.city/shop/</loc></url>\n' + ''.join(
+        f'  <url><loc>https://opposite.city/shop/{i["slug"]}/</loc></url>\n' for i in items if not i.get('gone'))
+    sm.write_text(s.replace('</urlset>', add + '</urlset>'))
+    print(f'{len(items)} products in shop/items.json')
+
+if __name__ == '__main__':
+    main()
