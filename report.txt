@@ -1,0 +1,52 @@
+wrote /home/runner/work/oppositecity.github.io/oppositecity.github.io/shared/words/full.js 57957 words, 7098 forms, 1865644 bytes
+agrees with the common list on 62.9% of fields (mean Jaccard, 2000 words)
+openai-community/gpt2: 4 weight files
+openai-community/gpt2-medium: 4 weight files
+openai-community/gpt2-large: 4 weight files
+Xenova/distilgpt2: 32 weight files
+HuggingFaceTB/SmolLM2-360M-Instruct: 9 weight files
+onnx-community/Qwen2.5-0.5B-Instruct: 8 weight files
+onnx-community/Qwen2.5-1.5B-Instruct: 8 weight files
+web-llm 0.2.79 lists Qwen2.5-0.5B-Instruct-q4f16_1-MLC
+web-llm 0.2.79 lists Qwen2.5-1.5B-Instruct-q4f16_1-MLC
+web-llm 0.2.79 lists Qwen2.5-3B-Instruct-q4f16_1-MLC
+prefill: 23 fields, chances agree to 7.4e-07
+branch end: 1 fields, chances agree to 4.2e-07
+branch reused 9 cached positions
+branch fresh: 15 fields, chances agree to 7.4e-07
+one token at a time: 23 fields, chances agree to 7.4e-07
+lens: 5 steps x 3 layers, chances agree to 4.4e-07
+lm-check: passed
+fetching model.safetensors
+fetching vocab.json
+fetching merges.txt
+tokenizer agrees with tiktoken on 15 tokens
+prefill: 16 fields, chances agree to 1.2e-06
+branch end: 1 fields, chances agree to 6.1e-07
+branch reused 8 cached positions
+branch fresh: 10 fields, chances agree to 1.1e-06
+one token at a time: 16 fields, chances agree to 1.2e-06
+lens: 4 steps x 13 layers, chances agree to 1.8e-06
+lm-check: passed
+fetching model.safetensors
+fetching vocab.json
+fetching merges.txt
+tokenizer agrees with tiktoken on 15 tokens
+prefill: 16 fields, chances agree to 6.2e-07
+branch end: 1 fields, chances agree to 5.7e-07
+branch reused 8 cached positions
+branch fresh: 10 fields, chances agree to 5.7e-07
+one token at a time: 16 fields, chances agree to 6.2e-07
+lens: 4 steps x 25 layers, chances agree to 2.9e-06
+lm-check: passed
+fetching model.safetensors
+fetching vocab.json
+fetching merges.txt
+tokenizer agrees with tiktoken on 15 tokens
+prefill: 16 fields, chances agree to 5.4e-07
+branch end: 1 fields, chances agree to 2.0e-07
+branch reused 8 cached positions
+branch fresh: 10 fields, chances agree to 3.8e-07
+one token at a time: 16 fields, chances agree to 5.4e-07
+lens: 4 steps x 37 layers, chances agree to 1.4e-06
+lm-check: passed
