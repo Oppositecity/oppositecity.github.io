@@ -528,10 +528,16 @@
      "wait": 3000
     },
     {
-     "eval": "openCard(byId('penalties'))"
+     "click": "#rb"
     },
     {
-     "wait": 5000
+     "wait": 800
+    },
+    {
+     "click": "[data-s=\"penalties\"]"
+    },
+    {
+     "wait": 6000
     }
    ]
   },
@@ -542,15 +548,25 @@
      "wait": 3000
     },
     {
-     "eval": "openCard(byId('holding'))"
+     "click": "#rb"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": "[data-s=\"holding\"]"
     },
     {
      "wait": 3000
     }
    ]
   },
-  "lp-check-list": {
+  "lp-check-origtall": {
    "path": "/legalize-penalties/",
+   "viewport": [
+    600,
+    900
+   ],
    "steps": [
     {
      "wait": 3000
@@ -559,7 +575,13 @@
      "click": "#rb"
     },
     {
-     "wait": 2000
+     "wait": 800
+    },
+    {
+     "click": "[data-s=\"penalties\"]"
+    },
+    {
+     "wait": 6000
     }
    ]
   }
