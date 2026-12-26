@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<title>Murmur</title>
+<meta name="claude:search" content="A Bluesky thread reader that speaks every reply in every branch of a thread at the same time, each author in their own synthetic voice. Paste a post link; replies can all start together, start as the post they answer ends, or follow the thread's real clock. A score shows every reply as a bar in time with its reply links, and the thread below lights up word by word as it plays. White typewriter type on black. Also: thread sonification, conversation chorus, social media babble.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--link:#8fd3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",Courier,monospace;overflow-x:clip}
+h1,h2,p{margin:0}
+h2{font-size:16px;font-weight:700;margin-bottom:12px}
+button,select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ink);padding:8px 12px;min-height:44px;border-radius:0}
+button{cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,.post:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:980px;margin:0 auto;padding:26px 18px 64px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:22px}
+h1{font-size:44px;line-height:1.05;font-weight:700}
+#state{font-size:15px}
+#link{flex:1 1 260px}
+#src{margin-top:8px}
+</style>
+<header>
+  <div>
+    <h1>MURMUR</h1>
+    <p>every reply in a Bluesky thread, spoken at once</p>
+  </div>
+  <p id="state" role="status">voicing…</p>
+</header>
+<form class="row" id="form">
+  <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="paste a bsky.app post link" aria-label="Bluesky post link">
+  <button type="submit">load thread</button>
+  <button type="button" id="sample">sample</button>
+</form>
+<p id="src"> </p>
+
+<style>
+.score{margin-top:22px}
+#cv{display:block;width:100%;height:240px;cursor:crosshair;touch-action:manipulation}
+.tax{display:flex;justify-content:space-between;font-size:13px;margin-top:2px}
+#key{margin-top:8px}
+#key b{font-weight:400;color:var(--link)}
+.transport{margin-top:14px}
+#time{margin-left:auto}
+.ctl{margin-top:18px;display:grid;gap:14px}
+.ctl .lab{display:block;margin-bottom:6px}
+</style>
+<section class="score" aria-label="Score">
+  <canvas id="cv" tabindex="0" aria-label="Score of the thread: one row per post, time running left to right. Tap to play from that moment."></canvas>
+  <div class="tax" aria-hidden="true"><span>0 s</span><span>tap to play from here</span><span id="dur"></span></div>
+  <p id="key">each row is a post, its bar is when it speaks · <b>blue: who it replies to</b></p>
+  <div class="row transport">
+    <button id="play" type="button">play</button>
+    <button id="loop" type="button" aria-pressed="false">loop</button>
+    <span id="time">0.0 / 0.0 s</span>
+  </div>
+  <div class="ctl">
+    <div><span class="lab">replies start</span><div class="row seg" data-k="align"><button type="button" data-v="once">all at once</button><button type="button" data-v="turn">in turn</button><button type="button" data-v="clock">by the clock</button></div></div>
+    <div><span class="lab">pace</span><div class="row seg" data-k="pace"><button type="button" data-v="0.1">quick</button><button type="button" data-v="0.13">talk</button><button type="button" data-v="0.19">slow</button></div></div>
+  </div>
+</section>
+
+<style>
+#thread{margin-top:40px;display:grid;gap:18px}
+.post{cursor:pointer;font-size:17px;line-height:1.5}
+.post .who{font-size:14px;margin-bottom:2px}
+.post .w.now{background:var(--ink);color:var(--bg)}
+.post.solo .who{text-decoration:underline;text-underline-offset:4px}
+.notes{margin-top:44px;display:grid;gap:10px}
+</style>
+<section aria-label="Thread">
+  <h2 id="threadh" style="margin-top:40px">thread</h2>
+  <p>tap a post to hear it alone</p>
+  <div id="thread"></div>
+</section>
+
+<section class="notes">
+  <h2>how it works</h2>
+  <p>Every post in every branch gets its own voice, a small formant synthesizer that reads spelling rather than pronunciation. Each author keeps one untempered pitch and one place in the stereo field, so a person who replies five times is one voice coming back.</p>
+  <p>All at once starts every post together. In turn starts each reply as the post it answers finishes, so branches unfold side by side like a conversation heard from every table. By the clock follows when the posts were actually written, squeezed on a log scale so a thread that ran for days fits in under a minute.</p>
+  <p>Threads load from Bluesky's public API, so only public posts are read and nothing is stored. Up to 300 posts and two minutes of sound.</p>
+</section>
+
+</div>
+
+<script>
+{
+/* ---------- constants & state ---------- */
+const API = 'https://public.api.bsky.app/xrpc/';
+const SR = 22050, MAXP = 300, MAXLEN = 120;
+const st = { align: 'once', pace: '0.13' };
+const $ = id => document.getElementById(id);
+const setState = s => { $('state').textContent = s; };
+const t0s = Date.UTC(2026, 11, 15, 18, 2);
+const SAMPLE = [
+  [0, -1, 'wren.sample', 'What if a thread could be heard all at once, every reply talking over every other reply?', 0],
+  [1, 0, 'moth.sample', 'Like a party where you hear every table at once. Loud and useless and kind of beautiful.', 4],
+  [2, 1, 'wren.sample', 'Useless is the point. You stop following the words and start hearing the shape of the argument.', 9],
+  [3, 2, 'gull.sample', 'The shape of an argument is mostly two people repeating themselves.', 21],
+  [4, 3, 'moth.sample', 'Then the shape is a loop. That is still a shape.', 26],
+  [2, 1, 'fern.sample', 'Party is right. The quiet ones would vanish under the long posts.', 13],
+  [3, 5, 'wren.sample', 'Unless each voice has its own pitch, so you can still pick someone out.', 19],
+  [1, 0, 'kite.sample', 'Replies should start when the post they answer ends. Call and response, branching.', 7],
+  [2, 7, 'gull.sample', 'Then the deepest branch wins, because it lasts longest.', 31],
+  [3, 8, 'kite.sample', 'The deepest branch always wins. That is how threads work already.', 38],
+  [4, 9, 'fern.sample', 'Ha. Fair.', 40],
+  [2, 7, 'moth.sample', 'Or follow the real clock, so the burst of early replies piles up and the late stragglers drift in alone.', 62],
+  [1, 0, 'heron.sample', 'I want to hear a ratio. Hundreds of quote posts arriving as one roar.', 95],
+  [2, 12, 'wren.sample', 'A ratio would sound like weather.', 110],
+  [1, 0, 'fern.sample', 'Would it be readable at all, or only a texture?', 180],
+  [2, 14, 'kite.sample', 'Texture first. Then tap one voice and it comes forward and reads to you alone.', 196]
+].map(([depth, parent, handle, text, min]) => ({ depth, parent, did: 'did:sample:' + handle, handle, text, t: t0s + min * 60000 }));
+
+/* ---------- helpers ---------- */
+function h01(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function rng(seed) { let a = Math.floor(seed * 4294967296) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const SPLIT = /([\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*)/u;
+
+/* ---------- letters to phonemes ---------- */
+const VF = { IY: [[280, 2250, 2900], [60, 90, 140]], IH: [[400, 1920, 2560], [70, 100, 140]], EH: [[550, 1770, 2490], [75, 105, 145]], AE: [[690, 1660, 2490], [85, 115, 150]], AA: [[730, 1090, 2440], [90, 110, 150]], AO: [[570, 840, 2410], [80, 100, 145]], UH: [[440, 1020, 2240], [75, 100, 140]], UW: [[300, 870, 2240], [65, 95, 140]], AH: [[620, 1220, 2550], [80, 105, 145]], ER: [[490, 1350, 1690], [80, 110, 140]] };
+const CP = { S: ['f', 6400, 3.2, .42, 0], Z: ['f', 5800, 3, .34, .45], SH: ['f', 3100, 2.2, .46, 0], F: ['f', 4800, 1.4, .28, 0], V: ['f', 4200, 1.5, .24, .5], TH: ['f', 5200, 1.6, .25, .15], H: ['f', 1800, 1, .3, .15], P: ['p', 1400, 1.5, .5, 0], B: ['p', 1100, 1.5, .42, .55], T: ['p', 3900, 2.4, .52, 0], D: ['p', 3200, 2.2, .42, .55], K: ['p', 2200, 2, .52, 0], G: ['p', 1900, 2, .42, .55], N: ['n', 290, 4.5, .55, .9], M: ['n', 260, 4.8, .55, .9], L: ['l', 380, 3.5, .6, .92], R: ['l', 460, 3.2, .6, .92], W: ['l', 320, 3.5, .6, .92], Y: ['l', 310, 3.5, .6, .92] };
+const DI = { sh: 'C:SH', ch: 'C:SH', ti: 'C:SH', ci: 'C:SH', th: 'C:TH', ph: 'C:F', ee: 'V:IY', ea: 'V:IY', ie: 'V:IY', oo: 'V:UW', ou: 'V:UW', ew: 'V:UW', ai: 'V:EH', ay: 'V:EH', ey: 'V:EH', oa: 'V:AO', ow: 'V:AO', au: 'V:AO', aw: 'V:AO', er: 'V:ER', ir: 'V:ER', ur: 'V:ER', or: 'V:ER' };
+const V1 = { a: 'AE', e: 'EH', i: 'IH', o: 'AA', u: 'AH', y: 'IY' };
+const C1 = { b: 'B', c: 'K', d: 'D', f: 'F', g: 'G', h: 'H', j: 'SH', k: 'K', l: 'L', m: 'M', n: 'N', p: 'P', q: 'K', r: 'R', s: 'S', t: 'T', v: 'V', w: 'W', x: 'S', z: 'Z' };
+const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+function latin(word) { return word.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[0-9]/g, d => NUMS[d]).replace(/[^a-z]/g, ''); }
+function phonemes(w) {
+  const out = [];
+  for (let i = 0; i < w.length;) {
+    const d = DI[w.slice(i, i + 2)];
+    if (d) { out.push(d.split(':')); i += 2; continue; }
+    const ch = w[i];
+    if (V1[ch]) { if (!(ch === 'e' && i === w.length - 1 && w.length > 3 && out.some(p => p[0] === 'V'))) out.push(['V', V1[ch]]); }
+    else if (C1[ch]) out.push(['C', C1[ch]]);
+    i++;
+  }
+  if (!out.some(p => p[0] === 'V')) out.push(['V', 'AH']);
+  return out;
+}
+
+/* ---------- posts ---------- */
+let posts = [], cut = 0, srcNote = '';
+function prepare(raw) {
+  posts = raw.slice(0, MAXP).map((p, i) => {
+    const shown = p.text.replace(/https?:\/\/\S+/g, 'link');
+    const parts = shown.split(SPLIT), words = [];
+    for (let k = 1; k < parts.length; k += 2) {
+      const l = latin(parts[k]);
+      if (!l) continue;
+      const after = parts[k + 1] || '';
+      words.push({ part: k, ph: phonemes(l), stop: /[.!?]/.test(after) ? 0.24 : /[,;:—]/.test(after) ? 0.1 : 0 });
+    }
+    const semis = (h01(p.did) * 2 - 1) * 7;
+    return { ...p, i, parts, words, f0: 120 * Math.pow(2, semis / 12), pan: (h01(p.did + '#pan') * 2 - 1) * 0.85 };
+  });
+  time();
+}
+function time() {
+  const pace = +st.pace;
+  for (const p of posts) {
+    let s = 0;
+    for (const w of p.words) {
+      const nV = w.ph.filter(x => x[0] === 'V').length, nC = w.ph.length - nV;
+      w.s = s; w.d = 0.04 + nV * pace + nC * pace * 0.44;
+      s += w.d + 0.07 + w.stop;
+    }
+    p.dur = Math.max(0.2, s);
+  }
+  const tmin = Math.min(...posts.map(p => p.t)), tmax = Math.max(...posts.map(p => p.t));
+  const span = Math.max(1, (tmax - tmin) / 1000);
+  for (const p of posts) {
+    if (st.align === 'once' || p.parent < 0) p.on = st.align === 'clock' ? 40 * Math.log1p((p.t - tmin) / 60000) / Math.log1p(span / 60) : 0;
+    else if (st.align === 'turn') { const q = posts[p.parent]; p.on = q ? q.on + q.dur : 0; }
+    else p.on = 40 * Math.log1p(Math.max(0, p.t - tmin) / 60000) / Math.log1p(span / 60);
+  }
+  cut = posts.filter(p => p.on > MAXLEN).length;
+}
+
+/* ---------- formant voice, one per post ---------- */
+function kit(ctx) {
+  const hs = 28, re = new Float32Array(hs), im = new Float32Array(hs);
+  for (let n = 1; n < hs; n++) im[n] = 1 / Math.pow(n, 1.32);
+  const noise = ctx.createBuffer(1, SR * 2, SR), nd = noise.getChannelData(0), r = rng(0.4142);
+  for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
+  return { glottal: ctx.createPeriodicWave(re, im), noise };
+}
+function voicePost(ctx, K, out, p, on) {
+  if (!p.words.length) return;
+  const f0 = p.f0, tract = Math.pow(f0 / 120, 0.22), end = on + p.dur + 0.1, pace = +st.pace;
+  const osc = ctx.createOscillator(); osc.setPeriodicWave(K.glottal); osc.frequency.setValueAtTime(f0, 0);
+  const vib = ctx.createOscillator(), vg = ctx.createGain();
+  vib.frequency.value = 4.6 + h01(p.did + '#v') * 1.8; vg.gain.value = f0 * 0.012; vib.connect(vg); vg.connect(osc.frequency);
+  const fs = [0, 1, 2].map(() => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 600; return f; });
+  const venv = ctx.createGain(); venv.gain.setValueAtTime(0.0001, 0);
+  [1, 0.62, 0.28].forEach((g, i) => { const gn = ctx.createGain(); gn.gain.value = g; osc.connect(fs[i]); fs[i].connect(gn); gn.connect(venv); });
+  const ns = ctx.createBufferSource(); ns.buffer = K.noise; ns.loop = true;
+  const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 3200; nf.Q.value = 2;
+  const nenv = ctx.createGain(); nenv.gain.setValueAtTime(0.0001, 0);
+  ns.connect(nf); nf.connect(nenv);
+  const pan = ctx.createStereoPanner(); pan.pan.value = p.pan;
+  venv.connect(pan); nenv.connect(pan); pan.connect(out);
+  const grit = 0.5;
+  for (const w of p.words) {
+    const s = on + w.s, d = w.d;
+    if (s > MAXLEN) break;
+    osc.frequency.setValueAtTime(f0 * 1.03, s); osc.frequency.linearRampToValueAtTime(f0 * 1.07, s + d * 0.3); osc.frequency.linearRampToValueAtTime(f0 * (w.stop > 0.2 ? 0.82 : 0.92), s + d);
+    venv.gain.setValueAtTime(0.0001, s); nenv.gain.setValueAtTime(0.0001, s);
+    let cur = s, last = VF.AH;
+    for (const [kind, code] of w.ph) {
+      if (kind === 'V') {
+        const f = VF[code] || VF.AH, seg = pace; last = f;
+        fs.forEach((b, i) => { b.frequency.linearRampToValueAtTime(f[0][i] * tract, cur + Math.min(0.035, seg * 0.28)); b.Q.setValueAtTime(f[0][i] / f[1][i], cur); });
+        venv.gain.linearRampToValueAtTime(0.88, cur + 0.018); venv.gain.setValueAtTime(0.82, cur + Math.max(0.02, seg - 0.018));
+        nenv.gain.linearRampToValueAtTime(0.015 * grit, cur + 0.02);
+        cur += seg;
+      } else {
+        const [type, freq, q, gain, voiced] = CP[code] || CP.S, seg = pace * 0.44;
+        fs.forEach((b, i) => b.frequency.linearRampToValueAtTime(last[0][i] * [0.85, 0.92, 0.95][i] * tract, cur + 0.015));
+        venv.gain.linearRampToValueAtTime(0.85 * voiced, cur + 0.012);
+        nf.frequency.setValueAtTime(freq, cur); nf.Q.setValueAtTime(q, cur);
+        const b = gain * (0.25 + grit * 1.15);
+        if (type === 'p') { nenv.gain.setValueAtTime(0.0001, cur); nenv.gain.setValueAtTime(0.0001, cur + seg * 0.45); nenv.gain.linearRampToValueAtTime(b, cur + seg * 0.55); nenv.gain.exponentialRampToValueAtTime(0.001, cur + seg); }
+        else { nenv.gain.linearRampToValueAtTime(b * 0.72, cur + 0.014); nenv.gain.linearRampToValueAtTime(0.001, cur + seg); }
+        cur += seg;
+      }
+    }
+    venv.gain.linearRampToValueAtTime(0.0001, cur + 0.035); nenv.gain.linearRampToValueAtTime(0.0001, cur + 0.035);
+  }
+  osc.start(on); osc.stop(Math.min(end, MAXLEN + 1)); vib.start(on); vib.stop(Math.min(end, MAXLEN + 1));
+  ns.start(on, h01(p.did + p.i) * 1.5); ns.stop(Math.min(end, MAXLEN + 1));
+}
+async function render(list, solo) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const len = Math.min(MAXLEN + 1, list.reduce((m, p) => Math.max(m, (solo ? 0 : p.on) + p.dur), 0.5) + 0.4);
+  const ctx = new OAC(2, Math.ceil(len * SR), SR), K = kit(ctx);
+  const master = ctx.createGain(); master.gain.value = 1 / Math.sqrt(Math.max(1, list.length)); master.connect(ctx.destination);
+  for (const p of list) if (solo || p.on <= MAXLEN) voicePost(ctx, K, master, p, solo ? 0 : p.on);
+  const buf = await ctx.startRendering();
+  let pk = 0; for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); }
+  const g = pk ? 0.9 / pk : 0; for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= g; }
+  return buf;
+}
+
+/* ---------- forge ---------- */
+let mixBuf = null, job = 0;
+async function forge() {
+  const id = ++job; stop(); mixBuf = null;
+  if (!posts.length) { setState('no posts to voice'); drawScore(); return; }
+  setState('voicing ' + posts.length + (posts.length === 1 ? ' post…' : ' posts…'));
+  drawScore();
+  await new Promise(r => setTimeout(r, 30)); if (id !== job) return;
+  const buf = await render(posts); if (id !== job) return;
+  mixBuf = buf;
+  const authors = new Set(posts.map(p => p.did)).size;
+  $('dur').textContent = buf.duration.toFixed(1) + ' s';
+  $('time').textContent = '0.0 / ' + buf.duration.toFixed(1) + ' s';
+  setState(posts.length + ' posts, ' + authors + ' voices, ' + buf.duration.toFixed(1) + ' s' + (cut ? ', ' + cut + ' past the two-minute cut' : ''));
+}
+
+/* ---------- score ---------- */
+const cv = $('cv');
+function scoreGeom() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth;
+  const rowH = Math.max(3, Math.min(16, 420 / Math.max(1, posts.length)));
+  const H = Math.max(160, Math.round(rowH * posts.length + 12));
+  return { dpr, W, H, rowH, len: Math.max(0.5, mixBuf ? mixBuf.duration : Math.min(MAXLEN, posts.reduce((m, p) => Math.max(m, p.on + p.dur), 0.5))) };
+}
+let base = null;
+function drawScore() {
+  const g = scoreGeom();
+  cv.style.height = g.H + 'px'; cv.width = Math.round(g.W * g.dpr); cv.height = Math.round(g.H * g.dpr);
+  base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
+  const x = base.getContext('2d'); x.scale(g.dpr, g.dpr);
+  x.fillStyle = '#000'; x.fillRect(0, 0, g.W, g.H);
+  const X = t => Math.min(g.W, t / g.len * g.W), Y = i => 6 + i * g.rowH, bh = Math.max(1.5, g.rowH * 0.62);
+  x.strokeStyle = '#8fd3ff'; x.lineWidth = 1;
+  for (const p of posts) if (p.parent >= 0 && posts[p.parent]) { const q = posts[p.parent], xx = Math.round(X(p.on)) + 0.5; x.beginPath(); x.moveTo(xx, Y(q.i) + bh / 2); x.lineTo(xx, Y(p.i) + bh / 2); x.stroke(); }
+  x.fillStyle = '#fff';
+  for (const p of posts) { if (p.on > MAXLEN) continue; x.fillRect(X(p.on), Y(p.i), Math.max(1.5, X(p.on + p.dur) - X(p.on)), bh); }
+  paint(-1);
+}
+function paint(t) {
+  if (!base) return;
+  const x = cv.getContext('2d'); x.drawImage(base, 0, 0);
+  if (t < 0) return;
+  const g = scoreGeom(), px = t / g.len * cv.width;
+  x.save(); x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(px - g.dpr, 0, 2 * g.dpr, cv.height); x.restore();
+}
+
+/* ---------- thread text ---------- */
+function drawThread() {
+  const el = $('thread'); el.textContent = '';
+  $('threadh').textContent = posts.length ? 'thread, ' + posts.length + (posts.length === 1 ? ' post' : ' posts') : 'thread';
+  for (const p of posts) {
+    const d = document.createElement('div'); d.className = 'post'; d.tabIndex = 0; d.dataset.i = p.i;
+    d.style.paddingLeft = Math.min(p.depth, 8) * 14 + 'px';
+    const who = document.createElement('p'); who.className = 'who';
+    who.textContent = '@' + p.handle + ' · ' + Math.round(p.f0) + ' Hz';
+    const body = document.createElement('p');
+    p.spans = [];
+    const map = new Map(p.words.map((w, k) => [w.part, k]));
+    for (let k = 0; k < p.parts.length; k++) {
+      if (k % 2 === 0 || !map.has(k)) { body.append(p.parts[k]); continue; }
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = p.parts[k]; body.append(s); p.spans[map.get(k)] = s;
+    }
+    d.append(who, body); el.append(d);
+    p.cur = -1;
+  }
+}
+function light(t, only) {
+  for (const p of posts) {
+    let k = -1;
+    if (t >= 0 && (only == null || only === p.i)) {
+      const local = t - (only != null ? 0 : p.on);
+      if (local >= 0 && local <= p.dur) { let lo = 0, hi = p.words.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (p.words[m].s <= local) { k = m; lo = m + 1; } else hi = m - 1; } if (k >= 0 && local > p.words[k].s + p.words[k].d + 0.05) k = -1; }
+    }
+    if (k !== p.cur) { if (p.cur >= 0 && p.spans[p.cur]) p.spans[p.cur].classList.remove('now'); if (k >= 0 && p.spans[k]) p.spans[k].classList.add('now'); p.cur = k; }
+  }
+}
+
+/* ---------- playback ---------- */
+let actx = null, src = null, raf = 0, looping = false, soloIdx = null;
+function ctx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function stop() {
+  if (src) { src.onended = null; try { src.stop(); } catch (e) {} src = null; }
+  cancelAnimationFrame(raf); light(-1); paint(-1);
+  for (const el of document.querySelectorAll('.post.solo')) el.classList.remove('solo');
+  soloIdx = null;
+  $('play').textContent = 'play'; $('play').classList.remove('on');
+}
+function playBuf(buf, from, only) {
+  const a = ctx(); stop();
+  src = a.createBufferSource(); src.buffer = buf; src.loop = looping && only == null; src.connect(a.destination);
+  const off = Math.max(0, Math.min(buf.duration - 0.05, from || 0)), t0 = a.currentTime;
+  src.start(0, off); soloIdx = only;
+  src.onended = () => { if (!src || !src.loop) stop(); };
+  $('play').textContent = 'stop'; $('play').classList.add('on');
+  const step = () => {
+    if (!src) return;
+    let e = off + a.currentTime - t0;
+    if (src.loop) e %= buf.duration; else if (e > buf.duration) return stop();
+    if (only == null) { $('time').textContent = e.toFixed(1) + ' / ' + buf.duration.toFixed(1) + ' s'; paint(e); }
+    light(e, only);
+    raf = requestAnimationFrame(step);
+  };
+  step();
+}
+$('play').addEventListener('click', () => { if (src) stop(); else if (mixBuf) playBuf(mixBuf, 0); });
+$('loop').addEventListener('click', () => { looping = !looping; $('loop').classList.toggle('on', looping); $('loop').setAttribute('aria-pressed', looping); if (src && soloIdx == null) src.loop = looping; });
+cv.addEventListener('click', e => { if (!mixBuf) return; const r = cv.getBoundingClientRect(); playBuf(mixBuf, (e.clientX - r.left) / r.width * scoreGeom().len); });
+cv.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (src) stop(); else if (mixBuf) playBuf(mixBuf, 0); } });
+$('thread').addEventListener('click', async e => {
+  const d = e.target.closest('.post'); if (!d) return;
+  const p = posts[+d.dataset.i]; if (!p || !p.words.length) return;
+  ctx();
+  const buf = await render([p], true);
+  playBuf(buf, 0, p.i); d.classList.add('solo');
+});
+$('thread').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('post')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- loading from Bluesky ---------- */
+async function xrpc(m, params) {
+  const r = await fetch(API + m + '?' + new URLSearchParams(params));
+  if (!r.ok) { let msg = r.status + ''; try { msg = (await r.json()).message || msg; } catch (e) {} throw new Error(msg); }
+  return r.json();
+}
+function flatten(root) {
+  const out = [];
+  (function walk(n, depth, parent) {
+    if (!n || n.$type !== 'app.bsky.feed.defs#threadViewPost' || out.length >= MAXP) return;
+    const p = n.post, rec = p.record || {}, i = out.length;
+    out.push({ depth, parent, did: p.author.did, handle: p.author.handle, text: rec.text || '', t: Date.parse(rec.createdAt || p.indexedAt) || 0 });
+    for (const r of (n.replies || [])) walk(r, depth + 1, i);
+  })(root, 0, -1);
+  return out;
+}
+async function loadLink(link) {
+  let uri = link.trim();
+  const m = uri.match(/bsky\.app\/profile\/([^/?#]+)\/post\/([A-Za-z0-9]+)/);
+  if (m) {
+    let who = decodeURIComponent(m[1]);
+    if (!who.startsWith('did:')) who = (await xrpc('com.atproto.identity.resolveHandle', { handle: who })).did;
+    uri = 'at://' + who + '/app.bsky.feed.post/' + m[2];
+  }
+  if (!uri.startsWith('at://')) throw new Error('that is not a bsky.app post link');
+  let d = await xrpc('app.bsky.feed.getPostThread', { uri, depth: 1000, parentHeight: 0 });
+  const rootUri = d.thread && d.thread.post && d.thread.post.record && d.thread.post.record.reply && d.thread.post.record.reply.root && d.thread.post.record.reply.root.uri;
+  if (rootUri && rootUri !== uri) { try { const r = await xrpc('app.bsky.feed.getPostThread', { uri: rootUri, depth: 1000, parentHeight: 0 }); if (r.thread && r.thread.post) d = r; } catch (e) {} }
+  const list = flatten(d.thread);
+  if (!list.length) throw new Error('that post is deleted, blocked or private');
+  return { list, root: d.thread.post };
+}
+async function open(link) {
+  stop(); setState('reading the thread…');
+  try {
+    const { list, root } = await loadLink(link);
+    prepare(list);
+    $('src').textContent = '';
+    const a = document.createElement('a'); a.href = 'https://bsky.app/profile/' + root.author.handle + '/post/' + root.uri.split('/').pop(); a.textContent = 'thread started by @' + root.author.handle;
+    $('src').append(a, list.length >= MAXP ? ', first ' + MAXP + ' posts' : '');
+    marks(false); drawThread(); forge();
+  } catch (err) {
+    const blocked = err instanceof TypeError;
+    setState(blocked ? 'Bluesky is out of reach from this page; it works when the page is hosted on the open web' : 'could not load: ' + err.message);
+  }
+}
+function loadSample() { stop(); prepare(SAMPLE); $('src').textContent = 'sample thread, invented'; drawThread(); forge(); marks(true); }
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = $('link').value; if (v.trim()) open(v); });
+$('sample').addEventListener('click', loadSample);
+
+/* ---------- controls ---------- */
+function marks(sample) {
+  if (sample != null) $('sample').classList.toggle('on', sample);
+  for (const seg of document.querySelectorAll('.seg')) for (const b of seg.querySelectorAll('button')) { const on = st[seg.dataset.k] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+}
+for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = seg.dataset.k; if (st[k] === b.dataset.v) return;
+  st[k] = b.dataset.v; marks(); if (!posts.length) return;
+  time(); drawThread(); forge();
+});
+let rz = 0; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (!src) drawScore(); }, 150); }).observe(cv);
+
+marks();
+const q = new URLSearchParams(location.search).get('post');
+if (q) { $('link').value = q; open(q); } else loadSample();
+}
+</script>
+</body>
+</html>

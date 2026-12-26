@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<title>n-gon</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{
+  --bg:#000;--fg:#fff;--l:#6fe6ff;--r:#ff9ae6;--xy:#fff;--tick:#c8b4ff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#000;--fg:#fff;--l:#6fe6ff;--r:#ff9ae6;--xy:#fff;--tick:#c8b4ff}
+}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--l:#6fe6ff;--r:#ff9ae6;--xy:#fff;--tick:#c8b4ff}
+:root[data-theme="light"]{--bg:#fff;--fg:#000;--l:#00657f;--r:#9a0072;--xy:#000;--tick:#4b2bb3}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Courier Prime","Courier New",Courier,monospace;font-size:16px;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:30px;font-weight:700;margin:0 0 4px;letter-spacing:.02em}
+.lede{margin:0 0 18px}
+canvas{display:block;width:100%}
+#xy{aspect-ratio:1/1;touch-action:none;cursor:crosshair}
+.strip{height:84px}
+#spec{height:110px}
+.cap{margin:4px 0 16px;font-size:14px}
+.cl{color:var(--l)} .cr{color:var(--r)} .ct{color:var(--tick)}
+button{font:inherit;color:var(--fg);background:none;border:0;padding:8px 0;cursor:pointer;font-size:18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.bar{display:flex;gap:28px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.row output{font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0 0 6px}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--fg)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--fg);margin-top:-9px}
+input[type=range]::-moz-range-track{height:2px;background:var(--fg)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--fg)}
+label.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+input[type=checkbox]{accent-color:var(--fg);width:18px;height:18px}
+#parts{font-size:14px;margin:2px 0 0;word-break:break-word}
+</style>
+</head>
+<body>
+<main>
+<h1>n-gon</h1>
+<p class="lede">A point runs around a polygon. Its horizontal shadow is your left channel, its vertical shadow your right.</p>
+
+<div class="bar">
+  <button id="go">▶ sound on</button>
+  <button id="still">stop spin</button>
+</div>
+
+<canvas id="xy" aria-label="XY scope: left channel against right channel"></canvas>
+<p class="cap">Left plotted against right, so the sound draws its own polygon. The dotted circle is the pure sine it approximates. Drag here: sideways sets sides, up and down sets spin.</p>
+
+<canvas id="wl" class="strip"></canvas>
+<p class="cap cl">Left, the horizontal shadow</p>
+<canvas id="wr" class="strip"></canvas>
+<p class="cap cr">Right, the vertical shadow</p>
+
+<canvas id="spec"></canvas>
+<p class="cap">Measured spectrum, 20 Hz to the top of hearing. <span class="ct">Violet ticks are where the math says the partials should land</span> (whole sides only).</p>
+
+<div class="row"><label for="f">Pitch</label><output id="fo"></output></div>
+<input type="range" id="f" min="0" max="1000" step="1">
+
+<div class="row"><label for="n">Sides</label><output id="no"></output></div>
+<input type="range" id="n" min="2.2" max="16" step="0.01">
+<label class="chk"><input type="checkbox" id="snap" checked> Whole sides only</label>
+
+<div class="row"><label for="s">Spin</label><output id="so"></output></div>
+<input type="range" id="s" min="-12" max="12" step="0.01">
+
+<div class="row"><label for="a">Amplitude</label><output id="ao"></output></div>
+<input type="range" id="a" min="0" max="1" step="0.01">
+
+<p id="parts"></p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+const S={freq:110,sides:4,spin:0,amp:0.8,snap:true};
+const FMIN=30,FMAX=2000;
+const v2f=v=>FMIN*Math.pow(FMAX/FMIN,v/1000);
+const f2v=f=>1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN);
+const effN=()=>S.snap?Math.max(3,Math.round(S.sides)):S.sides;
+
+let ctx=null,node,master,anL,anR,on=false;
+let th=0,ps=0,phi=0,cf=S.freq,cn=S.sides,cs=0,ca=S.amp;
+
+function build(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const sr=ctx.sampleRate;
+  node=ctx.createScriptProcessor(1024,0,2);
+  node.onaudioprocess=e=>{
+    const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1);
+    const tf=S.freq,tn=effN(),ts=S.spin,ta=S.amp,k=0.002;
+    for(let i=0;i<L.length;i++){
+      cf+=(tf-cf)*k;cn+=(tn-cn)*k;cs+=(ts-cs)*k;ca+=(ta-ca)*k;
+      const dth=TAU*cf/sr,dph=TAU*cs/sr;
+      th+=dth;if(th>=TAU)th-=TAU;
+      phi+=dph;phi-=TAU*Math.floor(phi/TAU);
+      // position along the current edge of the (rotated) polygon
+      ps+=(dth-dph)*cn/TAU;ps-=Math.floor(ps);
+      const h=Math.PI/cn;
+      const p=Math.cos(h)/Math.cos(2*h*ps-h);
+      L[i]=ca*p*Math.cos(th);
+      R[i]=ca*p*Math.sin(th);
+    }
+  };
+  master=ctx.createGain();master.gain.value=0;
+  node.connect(master);master.connect(ctx.destination);
+  const split=ctx.createChannelSplitter(2);node.connect(split);
+  anL=ctx.createAnalyser();anR=ctx.createAnalyser();
+  anL.fftSize=anR.fftSize=4096;anL.smoothingTimeConstant=0.6;
+  split.connect(anL,0);split.connect(anR,1);
+}
+
+async function toggle(){
+  if(!ctx)build();
+  if(ctx.state!=='running')await ctx.resume();
+  on=!on;
+  const t=ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setTargetAtTime(on?0.35:0,t,0.03);
+  $('go').textContent=on?'■ sound off':'▶ sound on';
+}
+$('go').onclick=toggle;
+
+function fmtHz(f){return f>=1000?(f/1000).toFixed(2)+' kHz':Math.round(f)+' Hz'}
+function sync(){
+  $('f').value=f2v(S.freq);$('fo').textContent=fmtHz(S.freq);
+  $('n').value=S.sides;$('no').textContent=S.snap?String(effN()):S.sides.toFixed(2);
+  $('s').value=S.spin;$('so').textContent=(S.spin>=0?'+':'')+S.spin.toFixed(2)+' turns/s';
+  $('a').value=S.amp;$('ao').textContent=S.amp.toFixed(2);
+}
+$('f').oninput=e=>{S.freq=v2f(+e.target.value);sync()};
+$('n').oninput=e=>{S.sides=+e.target.value;sync()};
+$('s').oninput=e=>{S.spin=+e.target.value;sync()};
+$('a').oninput=e=>{S.amp=+e.target.value;sync()};
+$('snap').onchange=e=>{S.snap=e.target.checked;sync()};
+$('still').onclick=()=>{S.spin=0;sync()};
+
+const xy=$('xy');let drag=false;
+function pd(e){
+  const r=xy.getBoundingClientRect();
+  const u=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  const v=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  S.sides=2.2+u*13.8;S.spin=(0.5-v)*24;sync();
+}
+xy.addEventListener('pointerdown',e=>{drag=true;xy.setPointerCapture(e.pointerId);pd(e)});
+xy.addEventListener('pointermove',e=>{if(drag)pd(e)});
+xy.addEventListener('pointerup',()=>drag=false);
+xy.addEventListener('pointercancel',()=>drag=false);
+
+// Where partials should land: fundamental f, then rungs m*N±1 shifted by m*N*spin
+function predict(N,f,s,ny){
+  const out=[f];
+  for(let m=1;m<200;m++){
+    const a=Math.abs((m*N+1)*f-m*N*s),b=Math.abs((m*N-1)*f-m*N*s);
+    if(a<ny)out.push(a);if(b<ny)out.push(b);
+    if((m*N-1)*f-m*N*Math.abs(s)>ny)break;
+  }
+  return out;
+}
+
+function fit(c){
+  const d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return [g,w,h];
+}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const bL=new Float32Array(4096),bR=new Float32Array(4096),fq=new Float32Array(2048);
+let lastParts='';
+
+function strip(c,b,col,start){
+  const [g,w,h]=fit(c);if(!ctx)return;
+  const per=ctx.sampleRate/cf;
+  const n=Math.min(b.length-start,Math.max(32,Math.round(per*2)));
+  g.strokeStyle=col;g.lineWidth=2;g.beginPath();
+  for(let i=0;i<n;i++){const x=i/(n-1)*w,y=h/2-b[start+i]*h*0.48;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();
+}
+
+function draw(){
+  requestAnimationFrame(draw);
+  const C={fg:css('--fg'),l:css('--l'),r:css('--r'),xy:css('--xy'),t:css('--tick')};
+  let [g,w,h]=fit(xy);
+  const cx=w/2,cy=h/2,rad=w*0.46;
+  g.strokeStyle=C.fg;g.globalAlpha=.55;g.setLineDash([2,6]);g.lineWidth=1;
+  g.beginPath();g.arc(cx,cy,rad*S.amp,0,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  if(!ctx){
+    g.fillStyle=C.fg;g.font='16px "Courier Prime","Courier New",monospace';g.textAlign='center';
+    g.fillText('tap ▶ sound on',cx,cy+5);
+    fit($('wl'));fit($('wr'));fit($('spec'));return;
+  }
+  anL.getFloatTimeDomainData(bL);anR.getFloatTimeDomainData(bR);
+  g.strokeStyle=C.xy;g.lineWidth=1.5;g.beginPath();
+  for(let i=0;i<bL.length;i++){const x=cx+bL[i]*rad,y=cy-bR[i]*rad;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();
+
+  let s0=0;for(let i=1;i<bL.length/2;i++){if(bL[i-1]<0&&bL[i]>=0){s0=i;break}}
+  strip($('wl'),bL,C.l,s0);strip($('wr'),bR,C.r,s0);
+
+  [g,w,h]=fit($('spec'));
+  anL.getFloatFrequencyData(fq);
+  const ny=ctx.sampleRate/2,lo=20,X=f=>Math.log(f/lo)/Math.log(ny/lo)*w;
+  g.strokeStyle=C.fg;g.lineWidth=1.25;g.beginPath();let first=true;
+  for(let i=1;i<fq.length;i++){
+    const f=i*ny/fq.length;if(f<lo)continue;
+    const m=Math.max(0,Math.min(1,(fq[i]+100)/90)),x=X(f),y=h-m*(h-14);
+    first?(g.moveTo(x,y),first=false):g.lineTo(x,y);
+  }
+  g.stroke();
+  let txt='Fractional sides: the shape never closes, so the partials stop following a rule.';
+  if(S.snap){
+    const N=effN(),P=predict(N,cf,cs,ny);
+    g.fillStyle=C.t;for(const f of P){if(f>=lo)g.fillRect(X(f)-1,0,2,10)}
+    const shift=N*cs;
+    txt='Predicted partials: '+P.slice(0,7).map(f=>Math.round(f)).join(', ')+' Hz. '+
+      (Math.abs(shift)<0.005?'No spin, so they sit on the harmonic series.':
+      'Spin moves rung m of the overtones by m × '+N+' × spin = '+Math.abs(shift).toFixed(2)+' Hz per rung, '+(shift>0?'down':'up')+', while the fundamental holds.');
+  }
+  if(txt!==lastParts){$('parts').textContent=txt;lastParts=txt}
+}
+sync();draw();
+</script>
+</body>
+</html>
