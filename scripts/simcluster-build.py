@@ -7,7 +7,8 @@ DOES = {'riffle': 'riffled', 'substitution': 'substituted', 'swaps': 'swapped', 
         'the list': 'rearranged thirteen times', 'sheet of fifteen': 'rearranged fifteen times', 'all 96': 'rearranged ninety-six times', 'sheet of ninety-six': 'rearranged ninety-six times'}
 # The owner, 2026-12-26: "just ciphers and lists for now". Black tees, in this order; the other
 # anagrams, white tees and posters stay on the shop's simcluster shelf.
-SHOW = list(DOES)
+FEW = ['cults me, sir', 'cult misers', 'litmus recs', 'Clem is rust']  # "maybe few anagrams are okay", same day
+SHOW = FEW + list(DOES)
 esc = html.escape
 
 def main():
@@ -19,7 +20,7 @@ def main():
         if not pics: continue
         pic = next((u for u in pics if 'camera_label=front' in u), pics[0])
         cents = min(z['cents'] for c in i['colors'] for z in c['sizes'])
-        rows.append((SHOW.index(key), key, f'<a href="{esc(i["link"])}"><img src="{esc(pic)}" width="1200" height="1200" loading="lazy" alt="Black tee: simcluster, {DOES[key]}"><span>{DOES[key]}</span> <span>${cents/100:.2f}</span></a>'))
+        rows.append((SHOW.index(key), key, f'<a href="{esc(i["link"])}"><img src="{esc(pic)}" width="1200" height="1200" loading="lazy" alt="Black tee: simcluster, {esc(DOES.get(key, key))}"><span>{DOES.get(key, "rearranged")}</span> <span>${cents/100:.2f}</span></a>'))
     rows.sort()
     p = ROOT / 'simcluster' / 'index.html'
     s = p.read_text()
