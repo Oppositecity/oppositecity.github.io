@@ -520,6 +520,68 @@
      "wait": 12000
     }
    ]
+  },
+  "lp-check-carry": {
+   "path": "/legalize-penalties/",
+   "steps": [
+    {
+     "wait": 4000
+    },
+    {
+     "click": "#yb"
+    },
+    {
+     "wait": 7000
+    }
+   ]
+  },
+  "lp-check-orig": {
+   "path": "/legalize-penalties/#penalties",
+   "steps": [
+    {
+     "wait": 15000
+    }
+   ]
+  },
+  "lp-check-hold": {
+   "path": "/legalize-penalties/#holding",
+   "steps": [
+    {
+     "wait": 15000
+    }
+   ]
+  },
+  "lp-check-phone": {
+   "path": "/legalize-penalties/#penalties",
+   "viewport": [
+    390,
+    844
+   ],
+   "touch": true,
+   "steps": [
+    {
+     "wait": 15000
+    }
+   ]
+  },
+  "lp-check-phonecarry": {
+   "path": "/legalize-penalties/",
+   "viewport": [
+    390,
+    844
+   ],
+   "touch": true,
+   "steps": [
+    {
+     "wait": 4000
+    },
+    {
+     "click": "#yb"
+    },
+    {
+     "wait": 7000
+    }
+   ]
   }
  }
 }
