@@ -21,8 +21,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0 auto;max-width:1500px;background:#fff;color:#000;font:17px/1.35 "Courier Prime","Courier New",Courier,monospace;-webkit-text-size-adjust:100%}
 h1{font-size:clamp(40px,14vw,150px);line-height:1;margin:18px 16px 14px;font-weight:700}
-main{display:grid;grid-template-columns:1fr 1fr;gap:22px 8px;padding:10px 16px 24px;scroll-margin-top:10px}
-@media(min-width:760px){main{grid-template-columns:repeat(3,1fr)}}
+/* one shirt to a screen, on every device (owner, 2026-12-26) */
+main{display:grid;grid-template-columns:min(100%,calc(100svh - 90px));justify-content:center;gap:40px;padding:10px 16px 24px}
 a{color:#000}
 main a{text-decoration:none}
 :focus-visible{outline:3px solid #000;outline-offset:3px}
