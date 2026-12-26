@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>EPHEMERIS: Towards an Astrology of Unnatural Bodies</title>
+<meta name="description" content="A chart cast on the objects people have put in space: satellites, stations, telescopes, probes and debris. Name, function and astrological analysis for each.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/ephemeris/">
+<meta property="og:title" content="EPHEMERIS">
+<meta property="og:description" content="A chart cast on the objects people have put in space: satellites, stations, telescopes, probes and debris. Name, function and astrological analysis for each.">
+<meta property="og:image" content="https://opposite.city/og/ephemeris.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff}
+body{font:16px/1.55 'Courier Prime','Courier New',Courier,monospace;-webkit-font-smoothing:antialiased;
+  height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
+/* The chart never leaves the screen; everything that acts on it scrolls beside or below it. */
+#sky{position:relative;height:calc(min(100vw,50dvh) + 54px);width:100%}
+#wheel{position:absolute;left:50%;top:54px;height:calc(100% - 54px);aspect-ratio:1;transform:translateX(-50%);display:block;cursor:pointer;touch-action:none}
+.corner{position:absolute;font-size:13px;line-height:1.35}
+#name{max-width:calc(100% - 215px)}
+#name{left:12px;top:8px}
+h1{font-size:15px;line-height:1.35}
+#clock{display:none;text-align:right}
+#fs{right:108px;top:7px}#fh{right:12px;top:7px}
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(60px + env(safe-area-inset-bottom,0));-webkit-overflow-scrolling:touch}
+#panel>*{max-width:600px;margin-left:auto;margin-right:auto}
+button,select,input,textarea{font:inherit;color:#fff;background:#000;border:1px solid #fff;border-radius:0}
+button{cursor:pointer;padding:7px 11px;min-height:40px;font-size:14px;line-height:1.2}
+button.on{background:#fff;color:#000}
+button.word{border:0;padding:6px 0;text-align:left;font-size:16px;background:none;min-height:36px}
+select,input,textarea{padding:8px 10px;font-size:16px;min-height:42px;max-width:100%}
+textarea{width:100%;min-height:110px;font-size:13px}
+.set{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.grp{margin-top:20px}
+h2{font-size:16px;line-height:1.4;margin:30px 0 8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px}
+#now{font-size:17px;line-height:1.5;min-height:4.5em}
+#tabs{margin-top:22px}
+a{color:#fff;text-underline-offset:3px}
+.r{display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;gap:9px;width:100%;align-items:baseline}
+.r .v{text-align:right;font-variant-numeric:tabular-nums}
+.thing{grid-template-columns:84px minmax(0,1fr);align-items:center;margin-bottom:8px}.two{grid-template-columns:1.3em minmax(0,1fr);margin-bottom:8px}.thing canvas{width:84px;height:58px;display:block}
+#card canvas{width:100%;height:210px;display:block;margin-bottom:8px}
+.life{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:2px 8px}
+.sy{font-family:'Noto Sans Symbols','Noto Sans Symbols 2','Apple Symbols','Segoe UI Symbol','DejaVu Sans',sans-serif;font-style:normal;font-weight:400}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:0}
+#card{margin-top:22px}
+#card h2{margin-top:0;font-size:20px}
+:focus-visible{outline:2px solid #7fe3ff;outline-offset:2px}
+@media (min-width:640px) and (min-aspect-ratio:1/1){
+  body{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(300px,36vw);justify-content:center}
+  #sky{height:100dvh}
+  #name{max-width:22%}
+  #wheel{top:50%;transform:translate(-50%,-50%);height:auto;width:min(100%,100dvh - 16px)}
+  #clock{display:block}#tclock{display:none}#name,#clock{top:18px}#name{left:22px}#clock{right:22px}#fs,#fh{top:auto;bottom:22px}#fs{left:22px;right:auto}#fh{right:22px}
+  #panel{padding:22px 30px 60px 20px}
+}
+@media (min-width:1000px) and (min-aspect-ratio:1/1){.corner{font-size:15px}h1{font-size:19px}}
+@media (max-height:500px) and (min-width:640px){body{grid-template-columns:minmax(0,56vw) minmax(0,1fr)}#clock{display:none}#tclock{display:inline}#name{left:10px;top:8px}#fs{left:10px;bottom:10px}#fh{right:6px;bottom:10px}#fs,#fh{max-width:76px}}
+</style>
+</head>
+<body>
+<div id="sky">
+  <canvas id="wheel" tabindex="0" role="img" aria-label="The chart"></canvas>
+  <div class="corner" id="name"><h1>EPHEMERIS</h1><span id="sub"></span></div>
+  <div class="corner" id="clock"></div>
+  <button class="corner" id="fs" data-frame="sign">By sign</button>
+  <button class="corner" id="fh" data-frame="house">By house</button>
+</div>
+<div id="panel">
+  <p id="now" aria-live="off"></p>
+  <div class="grp"><h3>Time <span id="tstate"></span><span id="tclock" style="font-weight:400"></span></h3><div class="set" id="speeds"></div></div>
+  <div id="place"></div>
+  <div class="set" id="tabs"></div>
+  <div id="card"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+"use strict";
+/* EPHEMERIS. Two ways to read one sky.
+   By sign:  where a body stands against the zodiac, seen from the Earth's centre.
+   By house: where it stands in the sky of one place, horizon across the middle.
+   A body that is still in one is moving in the other. That is the piece. */
+
+/* 1. SIGNS, HOUSES, RULERS */
+const T=s=>s+"\uFE0E";                       // text form, never emoji
+const SIGNS=[..."♈♉♊♋♌♍♎♏♐♑♒♓"].map(T);
+const SIGN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const EL=["fire","earth","air","water"], MODE=["cardinal","fixed","mutable"];
+const SIGN_GLOSS=["starting things","ownership and resources","exchange of information","protection","visibility","maintenance and routine","agreements","hidden or destroyed things","exploration","authority","networks","endings"];
+const ORD=["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth"];
+const HOUSE=["self and body","money and possessions","neighbours and short trips","home and family","leisure and creativity","work and health","partners","debt and shared resources","travel and belief","career and public life","friends and groups","private or hidden matters"];
+const RULERS={
+ sun:{s:"☉",n:"Sun",c:"#ffe14a",d:"being first"},
+ moon:{s:"☽",n:"Moon",c:"#e9edff",d:"weather and change"},
+ mercury:{s:"☿",n:"Mercury",c:"#6fd3ff",d:"communication"},
+ venus:{s:"♀",n:"Venus",c:"#ff93cf",d:"images and appearance"},
+ mars:{s:"♂",n:"Mars",c:"#ff5b4d",d:"defence and conflict"},
+ jupiter:{s:"♃",n:"Jupiter",c:"#ffab52",d:"institutions and growth"},
+ saturn:{s:"♄",n:"Saturn",c:"#8fe651",d:"time and position"},
+ uranus:{s:"♅",n:"Uranus",c:"#2fecc4",d:"sudden change"},
+ neptune:{s:"♆",n:"Neptune",c:"#8195ff",d:"distance and seeing far"},
+ pluto:{s:"♇",n:"Pluto",c:"#d77bff",d:"extremes and the unseen"},
+ unruled:{s:"⊘",n:"Unruled",c:"#c3ccda",d:"no function"}};
+for(const k in RULERS) RULERS[k].s=T(RULERS[k].s);
+const NAT=["sun","moon","mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"];
+
+/* 2. THE BODIES
+   Orbits come from the weekly catalogue (ephemeris/elements.json, clouds.json).
+   born: launch, or for a fragment the moment it was made. eye: bright enough to see.
+   What each one is for, in words, is in INFO below. */
+const BODIES=[
+{n_:"ISS",norad:25544,rule:"jupiter",born:"1998-11-20T06:40Z",who:"NASA, Roscosmos, ESA, JAXA, CSA",mass:420000,eye:1,yrs:"about 4 to 6 years",yr:4,
+ end:"NASA's plan is to push it into the Pacific at the end of 2030 or early 2031. In December 2026 Congress passed a bill to run it through September 2032."},
+{n_:"Tiangong",norad:48274,rule:"jupiter",born:"2021-04-29T03:23Z",who:"China Manned Space Agency",mass:100000,eye:1,
+ end:"A controlled reentry at the end of its service."},
+{n_:"Hubble",norad:20580,rule:"neptune",born:"1990-04-24T12:34Z",who:"NASA, ESA",mass:11110,eye:1,yrs:"several years",yr:7,
+ end:"No mission is funded to raise its orbit."},
+{n_:"Chandra",norad:25867,rule:"pluto",born:"1999-07-23T04:31Z",who:"NASA",mass:4790,
+ end:"Too high to re-enter soon."},
+{n_:"Landsat 8",norad:39084,rule:"venus",born:"2013-02-11T18:02Z",who:"NASA, USGS",mass:2071,
+ end:"Planned re-entry."},
+{n_:"GPS IIR-2",norad:24876,rule:"saturn",born:"1997-07-23T03:43Z",who:"US Space Force",mass:2030},
+{n_:"GPS IIR-11",norad:28190,rule:"saturn",born:"2004-03-20T17:53Z",who:"US Space Force",mass:2030},
+{n_:"GPS IIF-1",norad:36585,rule:"saturn",born:"2010-05-28T03:00Z",who:"US Space Force",mass:1630},
+{n_:"GPS III-1",norad:43873,rule:"saturn",born:"2018-12-23T13:51Z",who:"US Space Force",mass:3880},
+{n_:"GPS III-5",norad:48859,rule:"saturn",born:"2021-06-17T16:09Z",who:"US Space Force",mass:3880},
+{n_:"GLONASS-K",norad:40315,rule:"saturn",born:"2014-11-30T21:52Z",who:"Russian Ministry of Defence",mass:935},
+{n_:"Galileo 5",norad:40128,rule:"saturn",born:"2014-08-22T12:27Z",who:"European Union",mass:715},
+{n_:"Starlink-3588",norad:51869,rule:"mercury",born:"2022-03-03T14:25Z",who:"SpaceX",mass:300,yrs:"a few years",yr:3,
+ end:"Planned re-entry at end of service."},
+{n_:"Iridium 102",norad:41920,rule:"mercury",born:"2017-01-14T17:54Z",who:"Iridium Communications",mass:860,
+ end:"Planned re-entry at end of service."},
+{n_:"Inmarsat 5-F4",norad:42698,rule:"mercury",born:"2017-05-15T23:21Z",who:"Viasat",mass:6100},
+{n_:"SBIRS GEO-5",norad:48618,rule:"mars",born:"2021-05-18T17:37Z",who:"US Space Force",mass:4850},
+{n_:"GOES-16",norad:41866,rule:"moon",born:"2016-11-19T23:42Z",who:"NOAA, NASA",mass:5192},
+{n_:"GOES-18",norad:51850,rule:"moon",born:"2022-03-01T21:38Z",who:"NOAA, NASA",mass:5192},
+{n_:"Vanguard 1",norad:5,rule:"sun",born:"1958-03-17T12:15Z",who:"US Naval Research Laboratory",mass:1.46,
+ end:"Estimated late in the 22nd century."},
+{n_:"Telstar 1",norad:340,rule:"mercury",born:"1962-07-10T08:35Z",who:"AT&T, Bell Labs",mass:77,
+ end:"Not for centuries."},
+{n_:"LAGEOS-1",norad:8820,rule:"saturn",born:"1976-05-04T08:00Z",who:"NASA",mass:407,
+ end:"About 8 million years (estimate)."},
+{n_:"OSCAR 7",norad:7530,rule:"mercury",born:"1974-11-15T17:11Z",who:"AMSAT, a radio amateurs' society",mass:29},
+{n_:"Envisat",norad:27386,rule:"unruled",born:"2002-03-01T01:08Z",who:"European Space Agency, until 2012",mass:8211,eye:1,
+ end:"More than a century, unless removed."},
+{n_:"H-2A upper stage",norad:33500,rule:"unruled",born:"2009-01-23T03:54Z",who:"None. Japan is responsible for it",mass:3000,eye:1,
+ end:"Planned removal by a second spacecraft."},
+{n_:"Zenit upper stage",norad:16182,rule:"unruled",born:"1985-10-22T07:00Z",who:"None. Russia is responsible for it",mass:9000,eye:1,
+ end:"Centuries."},
+{n_:"Iridium 33 fragment",norad:33776,rule:"unruled",born:"2009-02-10T16:56Z",made:1,who:"None",cloud:"iridium-33-debris"},
+{n_:"Fengyun-1C fragment",norad:29733,rule:"unruled",born:"2007-01-11T22:26Z",made:1,who:"None",cloud:"fengyun-1c-debris"},
+{n_:"Cosmos 1408 fragment",norad:50032,rule:"unruled",born:"2021-11-15T02:47Z",made:1,who:"None",cloud:"cosmos-1408-debris",yrs:"a year or two",yr:1.5},
+// left the Earth
+{n_:"Voyager 1",far:"voyager1",rule:"neptune",born:"1977-09-05T12:56Z",who:"NASA",mass:722,
+ end:"None expected. It will keep going."},
+{n_:"Voyager 2",far:"voyager2",rule:"neptune",born:"1977-08-20T14:29Z",who:"NASA",mass:722,end:"None expected. It will keep going."},
+{n_:"New Horizons",far:"newhorizons",rule:"pluto",born:"2006-01-19T19:00Z",who:"NASA",mass:478,end:"None expected. It will keep going."},
+{n_:"Pioneer 10",far:"pioneer10",rule:"neptune",born:"1972-03-03T01:49Z",who:"NASA",mass:258,end:"None expected. It will keep going."},
+{n_:"Pioneer 11",far:"pioneer11",rule:"neptune",born:"1973-04-06T02:11Z",who:"NASA",mass:259,end:"None expected. It will keep going."},
+{n_:"The Roadster",far:"roadster",rule:"venus",born:"2018-02-06T20:45Z",who:"SpaceX (launched), no longer controlled",mass:1300,end:"Millions of years (estimate)."},
+// re-entered, or orbit not published
+{n_:"Starlink-2241",norad:48586,rule:"mercury",born:"2021-05-15T22:56Z",who:"SpaceX"},
+{n_:"Cosmos 482",norad:6073,rule:"venus",born:"1972-03-31T04:02Z",who:"Soviet Union"},
+{n_:"Starlink-1007",norad:44713,rule:"mercury",born:"2019-11-11T14:56Z",who:"SpaceX"},
+{n_:"Cosmos 2542",norad:44797,rule:"mars",born:"2019-11-25T17:52Z",who:"Russian Ministry of Defence"},
+{n_:"USA-224",norad:37348,rule:"mars",born:"2011-01-20T21:10Z",who:"US National Reconnaissance Office",end:"Not disclosed."},
+];
+/* g group, fn function, st status, is what it is, has what it carries, fx practical effect */
+const INFO={
+"ISS":{"g": "station", "fn": "Crewed space station and laboratory", "st": "In use, crewed since November 2000", "is": "Pressurised modules on a truss with solar arrays at both ends. Run jointly by the US, Russia, Europe, Japan and Canada.", "has": "Usually seven crew, laboratories, docking ports.", "fx": "Visible to the naked eye on many evenings. Hosts research that can't be done in gravity."},
+"Tiangong":{"g": "station", "fn": "Crewed space station and laboratory", "st": "In use", "is": "Three modules joined in a T. Built and run by China.", "has": "Three crew, six at changeover. Two laboratory modules and a robotic arm.", "fx": "Visible to the naked eye."},
+"Hubble":{"g": "telescope", "fn": "Telescope: visible, ultraviolet and near-infrared light", "st": "Operating. Its orbit is slowly dropping", "is": "A reflecting telescope with a 2.4 m mirror.", "has": "Cameras and spectrographs. Corrective optics were added in 1993 because the mirror was ground to the wrong shape.", "fx": "Source of much of what is known about the age and expansion of the universe."},
+"Chandra":{"g": "telescope", "fn": "Telescope: X-rays", "st": "Operating", "is": "An X-ray telescope with four nested pairs of mirrors, on a 63-hour orbit that reaches more than a third of the way to the Moon.", "has": "Two X-ray cameras and gratings for splitting X-rays by energy.", "fx": "Observes black holes, exploded stars and hot gas. No direct effect on daily life."},
+"Landsat 8":{"g": "earth", "fn": "Land imaging", "st": "Operating", "is": "A single-wing imaging satellite. It covers all land every 16 days.", "has": "A camera for visible and infrared light, and a thermal camera that measures ground temperature.", "fx": "Free public images used for farming, water, wildfire and land-use maps."},
+"GPS IIR-2":{"g": "nav", "fn": "Navigation and time signal (GPS)", "st": "Past its design life", "is": "One of about 30 GPS satellites. It replaced one lost in a launch explosion in January 1997.", "has": "Three atomic clocks and a navigation transmitter.", "fx": "Gives phones their position. Sets clocks for phone networks, power grids and banks."},
+"GPS IIR-11":{"g": "nav", "fn": "Navigation and time signal (GPS)", "st": "Past its design life", "is": "The same model as IIR-2.", "has": "Three atomic clocks and a navigation transmitter.", "fx": "Gives phones their position. Sets clocks for phone networks, power grids and banks."},
+"GPS IIF-1":{"g": "nav", "fn": "Navigation and time signal (GPS)", "st": "Past its design life", "is": "The first of the IIF model, built by Boeing.", "has": "Three atomic clocks, and an extra civilian signal designed for aviation.", "fx": "Gives phones their position. Sets clocks for phone networks, power grids and banks."},
+"GPS III-1":{"g": "nav", "fn": "Navigation and time signal (GPS)", "st": "In service since January 2020", "is": "The first of the GPS III model, which is more accurate and harder to jam.", "has": "Three rubidium atomic clocks.", "fx": "Gives phones their position. Sets clocks for phone networks, power grids and banks."},
+"GPS III-5":{"g": "nav", "fn": "Navigation and time signal (GPS)", "st": "In service", "is": "The fifth GPS III satellite.", "has": "Three rubidium atomic clocks.", "fx": "Gives phones their position. Sets clocks for phone networks, power grids and banks."},
+"GLONASS-K":{"g": "nav", "fn": "Navigation and time signal (Russian system)", "st": "In orbit", "is": "The second satellite of the K model.", "has": "Atomic clocks and a receiver for distress beacons.", "fx": "Most recent phones use GLONASS together with GPS."},
+"Galileo 5":{"g": "nav", "fn": "Navigation (European system); used for physics", "st": "Not available for navigation", "is": "Released into the wrong orbit in 2014 by a faulty upper stage. The oval orbit made it useful for testing relativity.", "has": "Two hydrogen clocks and two rubidium clocks.", "fx": "Its clocks gave a more precise measurement of how gravity slows time."},
+"Starlink-3588":{"g": "comms", "fn": "Broadband internet", "st": "In orbit", "is": "One of more than 11,000 Starlink satellites. A flat body with one solar array, launched in a stack of 47.", "has": "Phased-array antennas, laser links to other satellites, and a krypton thruster.", "fx": "Internet service for users below. Leaves streaks in telescope images."},
+"Iridium 102":{"g": "comms", "fn": "Satellite phone and data", "st": "In service", "is": "One of 66 working satellites that cover the whole Earth, poles included.", "has": "A 48-beam antenna, and a receiver that tracks aircraft.", "fx": "Phone calls from anywhere. Tracks airliners over oceans."},
+"Inmarsat 5-F4":{"g": "comms", "fn": "Broadband for ships and aircraft", "st": "In orbit", "is": "A geostationary satellite: it goes round once a day, so it stays over one spot on the equator.", "has": "89 radio beams and a xenon thruster.", "fx": "Internet on ships and planes."},
+"Telstar 1":{"g": "comms", "fn": "Television and telephone relay", "st": "Dead since February 1963", "is": "The first satellite to relay live television across the Atlantic. Radiation from a US nuclear test in space, the day before launch, damaged its electronics.", "has": "3,600 solar cells and one amplifier.", "fx": "None now. It showed that satellite television worked."},
+"SBIRS GEO-5":{"g": "military", "fn": "Missile launch detection", "st": "In orbit", "is": "A US military infrared satellite in geostationary orbit.", "has": "Two infrared sensors: one scans, one stares.", "fx": "Gives warning of missile launches."},
+"GOES-16":{"g": "earth", "fn": "Weather imaging: the Americas and Atlantic", "st": "Standby since April 2025, replaced by GOES-19", "is": "A geostationary weather satellite.", "has": "A camera that images the full disc of the Earth every 10 minutes, and a lightning detector.", "fx": "Provided hurricane and storm images from 2017 to 2025."},
+"GOES-18":{"g": "earth", "fn": "Weather imaging: western US and Pacific", "st": "In service as GOES-West", "is": "A geostationary weather satellite. It replaced GOES-17, whose camera overheated.", "has": "A camera that images the full disc of the Earth every 10 minutes, and a lightning detector.", "fx": "Supplies data for western US forecasts, fires and Pacific storms."},
+"Vanguard 1":{"g": "history", "fn": "Test satellite and orbit measurement", "st": "Dead since 1964", "is": "The oldest human-made object in orbit. An aluminium sphere with six antennas.", "has": "Two radio transmitters. The first satellite to use solar cells.", "fx": "None now. Tracking it showed that the Earth is slightly pear-shaped."},
+"LAGEOS-1":{"g": "science", "fn": "Laser ranging target", "st": "In use. It has no electronics to fail", "is": "A solid metal sphere covered in 426 reflectors. Ground stations bounce lasers off it.", "has": "Reflectors, and a plaque designed by Carl Sagan showing the continents at three dates.", "fx": "Measures the movement of continents to within centimetres."},
+"OSCAR 7":{"g": "comms", "fn": "Amateur radio relay", "st": "Works in sunlight only", "is": "Built by volunteers. Its battery failed in 1981. It was heard again in 2002, running directly from its solar cells.", "has": "Two radio relays.", "fx": "Licensed radio amateurs still talk through it."},
+"Envisat":{"g": "debris", "fn": "Debris: dead environmental satellite", "st": "Dead since April 2012", "is": "A bus-sized satellite weighing eight tonnes. It can't be steered.", "has": "Ten instruments, for ice, ozone, oceans and pollution. None work.", "fx": "A collision risk. Working satellites may have to avoid it."},
+"H-2A upper stage":{"g": "debris", "fn": "Debris: used rocket stage", "st": "Abandoned since 2009. Inspected in 2024", "is": "An empty Japanese rocket stage. The ADRAS-J spacecraft came within about 15 m of it, and a second mission is meant to remove it.", "has": "Nothing.", "fx": "A collision risk, and a test case for debris removal."},
+"Zenit upper stage":{"g": "debris", "fn": "Debris: used rocket stage", "st": "Abandoned since 1985", "is": "An empty nine-tonne Soviet rocket stage. About twenty others share similar orbits.", "has": "Nothing.", "fx": "A collision risk. Stages like this rank among the most dangerous debris."},
+"Iridium 33 fragment":{"g": "debris", "fn": "Debris: piece of a phone satellite", "st": "Uncontrolled", "is": "From the 2009 collision between Iridium 33 and the dead Cosmos 2251. Its exact size and shape are unknown.", "has": "", "fx": "A collision risk."},
+"Fengyun-1C fragment":{"g": "debris", "fn": "Debris: piece of a weather satellite", "st": "Uncontrolled", "is": "From a 2007 Chinese weapon test that destroyed the satellite. Its exact size and shape are unknown.", "has": "", "fx": "A collision risk."},
+"Cosmos 1408 fragment":{"g": "debris", "fn": "Debris: piece of a spy satellite", "st": "Uncontrolled, low and falling", "is": "From a 2021 Russian weapon test. One of two catalogued pieces left. Its exact size and shape are unknown.", "has": "", "fx": "The test sent the ISS crew into their capsules for shelter."},
+"Voyager 1":{"g": "probe", "fn": "Deep space probe: Jupiter, Saturn, interstellar space", "st": "Leaving the solar system", "is": "The most distant human-made object, more than a light-day away.", "has": "A dish antenna, instruments, and a gold-plated record of sounds and greetings from Earth.", "fx": "Measured conditions outside the Sun's influence directly."},
+"Voyager 2":{"g": "probe", "fn": "Deep space probe: the four outer planets", "st": "Leaving the solar system", "is": "The only spacecraft to have visited Uranus and Neptune.", "has": "The same instruments and record as Voyager 1.", "fx": "Source of nearly all close-up images of Uranus and Neptune."},
+"New Horizons":{"g": "probe", "fn": "Deep space probe: Pluto", "st": "Leaving the solar system", "is": "It passed Pluto in 2015 and the small body Arrokoth in 2019.", "has": "Seven instruments, and some of the ashes of Clyde Tombaugh, who discovered Pluto.", "fx": "Took the first close-up images of Pluto."},
+"Pioneer 10":{"g": "probe", "fn": "Deep space probe: Jupiter", "st": "Silent since January 2003", "is": "The first spacecraft to reach Jupiter.", "has": "A plaque showing a man, a woman and the Sun's position.", "fx": "None now."},
+"Pioneer 11":{"g": "probe", "fn": "Deep space probe: Jupiter and Saturn", "st": "Silent since 1995", "is": "The first spacecraft to reach Saturn.", "has": "The same plaque as Pioneer 10.", "fx": "None now."},
+"The Roadster":{"g": "other", "fn": "Rocket test load and publicity", "st": "Uncontrolled, orbiting the Sun", "is": "A used Tesla sports car, launched on the first Falcon Heavy and still attached to the rocket's upper stage.", "has": "A mannequin in a spacesuit.", "fx": "None physically. It was widely seen as advertising."},
+"Starlink-2241":{"g": "comms", "fn": "Broadband internet", "st": "Re-entered", "is": "A Starlink satellite.", "has": "", "fx": "None now."},
+"Starlink-1007":{"g": "comms", "fn": "Broadband internet", "st": "Re-entered", "is": "A Starlink satellite, one of 60 launched together in November 2019.", "has": "", "fx": "None now."},
+"Cosmos 482":{"g": "probe", "fn": "Venus lander that never left Earth orbit", "st": "Re-entered", "is": "Its rocket shut off too early in 1972. The lander was built to survive Venus and may have reached the surface intact.", "has": "A parachute and instruments for Venus.", "fx": "None now."},
+"Cosmos 2542":{"g": "military", "fn": "Satellite inspection", "st": "Re-entered", "is": "A Russian military satellite. In 2020 it followed a US spy satellite.", "has": "It released a second, smaller satellite.", "fx": "None now."},
+"USA-224":{"g": "military", "fn": "Reconnaissance imaging", "st": "In orbit. Its position is left out of the public catalogue", "is": "A US spy satellite, believed to resemble Hubble. Not placed on this chart.", "has": "", "fx": "Not publicly known."}};
+const CLOUDS={"fengyun-1c-debris":"Fengyun-1C","cosmos-2251-debris":"Cosmos 2251","iridium-33-debris":"Iridium 33","cosmos-1408-debris":"Cosmos 1408"};
+const CLOUD_NOTE={"fengyun-1c-debris":"Destroyed in a Chinese weapon test, 2007","cosmos-2251-debris":"Collided with Iridium 33, 2009","iridium-33-debris":"Collided with Cosmos 2251, 2009","cosmos-1408-debris":"Destroyed in a Russian weapon test, 2021"};
+/* A copy of the catalogue as the page was made, used only if the weekly file cannot be read. */
+const SNAP={"elements":{"fetched":"2026-12-23","source":"CelesTrak","bodies":{"5":{"name":"VANGUARD 1","i":34.2594,"raan":90.3506,"e":0.1840816,"argP":271.6227,"M0":67.5491,"n":10.86120709,"ndot":2.48e-06,"epoch":9852.868615,"launch":"1958-03-17"},"340":{"name":"TELSTAR 1","i":44.801,"raan":327.8402,"e":0.2427316,"argP":158.4869,"M0":214.8215,"n":9.12888466,"ndot":-2.08e-06,"epoch":9852.94622,"launch":"1962-07-10"},"778":{"name":"SL-6 DEB","gone":"1964-04-05","launch":"1964-04-02"},"6073":{"name":"COSMOS 482 DESCENT CRAFT","gone":"2025-05-10","launch":"1972-03-31"},"7530":{"name":"OSCAR 7 (AO-7)","i":101.9844,"raan":12.5041,"e":0.0012419,"argP":129.9127,"M0":241.9009,"n":12.53701165,"ndot":-3.5e-07,"epoch":9852.832244,"launch":"1974-11-15"},"8820":{"name":"LAGEOS 1","i":109.8389,"raan":244.0993,"e":0.00444469,"argP":261.8279,"M0":283.0383,"n":6.38664952,"ndot":1.3e-07,"epoch":9852.817507,"launch":"1976-05-04"},"16182":{"name":"SL-16 R/B","i":71.0023,"raan":252.5959,"e":0.0007766,"argP":193.9769,"M0":341.0699,"n":14.16629455,"ndot":-2.35e-06,"epoch":9852.958457,"launch":"1985-10-22"},"20580":{"name":"HST","i":28.4716,"raan":228.0377,"e":0.00023737,"argP":83.4559,"M0":276.6308,"n":15.32674273,"ndot":2.228e-05,"epoch":9852.526354,"launch":"1990-04-24"},"24876":{"name":"NAVSTAR 43 (USA 132)","i":56.1081,"raan":91.2276,"e":0.0106992,"argP":59.4451,"M0":301.6033,"n":2.00564914,"ndot":-2e-07,"epoch":9851.665931,"launch":"1997-07-23"},"25544":{"name":"ISS (ZARYA)","i":51.6328,"raan":83.0428,"e":0.0006747,"argP":159.0065,"M0":201.1202,"n":15.4996445,"ndot":4.187e-05,"epoch":9853.010457,"launch":"1998-11-20"},"25867":{"name":"CXO","i":58.8025,"raan":111.73,"e":0.7544235,"argP":308.2591,"M0":0.3415,"n":0.37803664,"ndot":7e-06,"epoch":9855.279896,"launch":"1999-07-23"},"27386":{"name":"ENVISAT","i":98.4102,"raan":304.6535,"e":0.00010596,"argP":87.0752,"M0":78.399,"n":14.39102294,"ndot":0,"epoch":9852.81842,"launch":"2002-03-01"},"28190":{"name":"NAVSTAR 54 (USA 177)","i":54.683,"raan":268.0455,"e":0.01196405,"argP":178.5244,"M0":189.5727,"n":2.00569695,"ndot":-2e-08,"epoch":9852.362766,"launch":"2004-03-20"},"29733":{"name":"FENGYUN 1C DEB","i":99.1991,"raan":0.9894,"e":0.05649067,"argP":54.4141,"M0":323.0861,"n":12.97061967,"ndot":8.39e-06,"epoch":9852.757138,"launch":"1999-05-10"},"33500":{"name":"H-2A R/B","i":98.202,"raan":33.5392,"e":0.0030259,"argP":229.1835,"M0":130.6764,"n":15.03185749,"ndot":1.317e-05,"epoch":9852.765984,"launch":"2009-01-23"},"33776":{"name":"IRIDIUM 33 DEB","i":86.4035,"raan":283.0067,"e":0.00162263,"argP":49.2747,"M0":108.4066,"n":14.38721884,"ndot":2.53e-06,"epoch":9852.739336,"launch":"1997-09-14"},"36585":{"name":"NAVSTAR 65 (USA 213)","i":54.2453,"raan":200.9437,"e":0.0119045,"argP":56.9723,"M0":306.049,"n":2.00554962,"ndot":1.02e-06,"epoch":9852.919266,"launch":"2010-05-28"},"37348":{"name":"USA 224","withheld":true,"launch":"2011-01-20"},"39084":{"name":"LANDSAT 8","i":98.2103,"raan":65.1504,"e":0.0001187,"argP":95.1448,"M0":264.9886,"n":14.57112876,"ndot":1.26e-06,"epoch":9852.984628,"launch":"2013-02-11"},"40128":{"name":"GSAT0201 (GALILEO 5)","i":48.6734,"raan":265.6647,"e":0.1700048,"argP":186.545,"M0":170.9855,"n":1.85519584,"ndot":-9e-08,"epoch":9852.561922,"launch":"2014-08-22"},"40315":{"name":"COSMOS 2501 [GLONASS-K]","i":63.6167,"raan":183.8268,"e":0.0021123,"argP":204.4314,"M0":155.5128,"n":2.13101268,"ndot":1.09e-06,"epoch":9852.912303,"launch":"2014-11-30"},"41866":{"name":"GOES 16","i":0.7927,"raan":83.4729,"e":0.0003012,"argP":192.1932,"M0":243.3666,"n":1.00270255,"ndot":-7.7e-07,"epoch":9852.9769,"launch":"2016-11-19"},"41920":{"name":"IRIDIUM 102","i":86.396,"raan":9.5737,"e":0.00021906,"argP":91.9334,"M0":268.2113,"n":14.34217612,"ndot":3.3e-07,"epoch":9852.281276,"launch":"2017-01-14"},"42698":{"name":"INMARSAT 5-F4","i":0.0172,"raan":357.8717,"e":5.323e-05,"argP":261.0996,"M0":335.2586,"n":1.00268079,"ndot":9.2e-07,"epoch":9852.738793,"launch":"2017-05-15"},"43873":{"name":"NAVSTAR 77 (USA 289)","i":55.8105,"raan":84.7546,"e":0.00420539,"argP":198.8053,"M0":333.622,"n":2.00567932,"ndot":-2.5e-07,"epoch":9852.216552,"launch":"2018-12-23"},"44713":{"name":"STARLINK-1007","gone":"2024-10-02","launch":"2019-11-11"},"44797":{"name":"COSMOS 2542","gone":"2023-10-24","launch":"2019-11-25"},"48274":{"name":"CSS (TIANHE)","i":41.4694,"raan":253.5119,"e":0.00053751,"argP":111.1292,"M0":249.0121,"n":15.59395813,"ndot":7.63e-05,"epoch":9852.668555,"launch":"2021-04-29"},"48586":{"name":"STARLINK-2241","gone":"2026-12-14","launch":"2021-05-15"},"48618":{"name":"SBIRS GEO-5 (USA 315)","i":4.8819,"raan":330.771,"e":0.0002332,"argP":290.4561,"M0":84.7425,"n":1.00270799,"ndot":-2.5e-06,"epoch":9852.944919,"launch":"2021-05-18"},"48859":{"name":"NAVSTAR 81 (USA 319)","i":55.0701,"raan":324.8424,"e":0.00293879,"argP":235.5172,"M0":315.8265,"n":2.00557934,"ndot":-7.1e-07,"epoch":9852.736704,"launch":"2021-06-17"},"50032":{"name":"COSMOS 1408 DEB","i":82.5613,"raan":32.3629,"e":0.0012946,"argP":287.0277,"M0":72.9555,"n":15.49136641,"ndot":1.943e-05,"epoch":9852.883138,"launch":"1982-09-16"},"51850":{"name":"GOES 18","i":0.0914,"raan":93.7742,"e":4.822e-05,"argP":201.7015,"M0":114.5979,"n":1.00270222,"ndot":1.13e-06,"epoch":9852.76459,"launch":"2022-03-01"},"51869":{"name":"STARLINK-3588","i":53.1626,"raan":124.6242,"e":0.000119,"argP":73.2948,"M0":286.8185,"n":15.34391426,"ndot":4.15e-06,"epoch":9852.853904,"launch":"2022-03-03"}}},"clouds":{"far":{"voyager1":{"jd":2461397.5,"r":[-32.262226,-137.477079,99.466523],"v":[-0.001194902,-0.007861265,0.005677957]},"voyager2":{"jd":2461397.5,"r":[40.09177,-105.912085,-90.24577],"v":[0.002427748,-0.005394365,-0.006535271]},"newhorizons":{"jd":2461397.5,"r":[21.101547,-62.874355,2.314073],"v":[0.003064106,-0.007208622,0.000283671]},"pioneer10":{"jd":2461397.5,"r":[24.129887,140.241311,7.421326],"v":[0.000708812,0.006796196,0.000348212]},"pioneer11":{"jd":2461397.5,"r":[29.280545,-111.252404,28.345748],"v":[0.002331796,-0.005829976,0.00140381]},"roadster":{"jd":2461397.5,"r":[0.944267,0.829766,0.023472],"v":[-0.013017626,0.008830413,-4.6051e-05]}}}};
+
+/* THE THINGS THEMSELVES. d: size. l: timeline. w: a drawing in metres, plain but
+   to scale: white is the body, colour is solar cells. r box, c round, l line, p panel. */
+const wings=(bw,bh,span,ph)=>{const L=(span-bw)/2-.4;return[["r",0,0,bw,bh],["p",-(bw/2+.4+L/2),0,L,ph],["p",bw/2+.4+L/2,0,L,ph],["l",-bw/2-.4,0,-bw/2,0],["l",bw/2,0,bw/2+.4,0]]};
+const THING={
+"ISS":{d:"109 metres across",l:[[1998,"First modules launched and joined."],[2000,"First crew arrives, 2 November."],[2011,"Main assembly finished."]],
+ w:[["l",-54,0,54,0],["r",0,0,60,3],...[-49,-34,34,49].flatMap(x=>[["p",x,-20,11,33],["p",x,20,11,33]]),["r",0,2,4.4,50],["r",0,-14,20,4.4],["r",0,14,14,4]]},
+"Tiangong":{d:"55 metres across the sails",l:[[2021,"Core module launched. First crew arrives."],[2022,"Two laboratory modules added."]],
+ w:[["r",0,4,4.2,16.6],["r",-11,-2,17.9,4.2],["r",11,-2,17.9,4.2],["p",-19,-15.5,4.5,24],["p",-19,11.5,4.5,24],["p",19,-15.5,4.5,24],["p",19,11.5,4.5,24]]},
+"Hubble":{d:"13 metres long",l:[[1990,"Launched with a flawed mirror."],[1993,"Repaired by astronauts."],[2009,"Last servicing mission."]],
+ w:[["r",0,-2.6,3.1,8],["r",0,3.4,4.3,4],["p",-3.8,0,2.6,7.1],["p",3.8,0,2.6,7.1],["l",-2.5,0,2.5,0],["l",-1.5,-6.6,-3,-9]]},
+"Chandra":{d:"14 metres long, 19.5 across the wings",l:[[1999,"Launched from the Space Shuttle Columbia."]],
+ w:[["r",0,-3,2.6,8],["r",0,3.5,4.2,5],["p",-6,3,7.2,2.2],["p",6,3,7.2,2.2],["l",-2.4,3,2.4,3]]},
+"Landsat 8":{d:"about 10 metres to the tip of its one sail",l:[[2013,"Launched."]],
+ w:[["r",-3.6,0,3,2.4],["p",3.2,0,9.7,2.2],["l",-2,0,-1.6,0]]},
+"GPS IIR-2":{d:"11.6 metres across the wings",l:[[1997,"Launched."]],w:wings(1.9,1.9,11.6,1.8)},
+"GPS IIR-11":{d:"11.6 metres across the wings",l:[[2004,"Launched."]],w:wings(1.9,1.9,11.6,1.8)},
+"GPS IIF-1":{d:"13 metres across the wings",l:[[2010,"Launched."]],w:wings(2.4,3.9,13.1,2)},
+"GPS III-1":{d:"about 15 metres across the wings",l:[[2018,"Launched 23 December."],[2020,"Entered service."]],w:wings(2.5,3.4,15,2.1)},
+"GPS III-5":{d:"about 15 metres across the wings",l:[[2021,"Launched."]],w:wings(2.5,3.4,15,2.1)},
+"GLONASS-K":{d:"a body about the height of a door, with two wings",l:[[2014,"Launched."]],w:wings(1.6,2.2,10,1.6)},
+"Galileo 5":{d:"14.7 metres across the wings",l:[[2014,"Released into the wrong orbit, then partly corrected."],[2018,"Relativity results published."]],w:wings(1.1,2.5,14.67,1.2)},
+"Starlink-3588":{d:"a slab about 3 metres wide, with one sail about 8",l:[[2022,"Launched."]],w:[["r",0,4.6,2.8,.35],["p",0,0,2.8,8.1],["l",0,4.1,0,4.5]]},
+"Iridium 102":{d:"9.4 metres across the wings",l:[[2017,"Launched."]],w:wings(2.4,3.1,9.4,1.5)},
+"Inmarsat 5-F4":{d:"about 34 metres across the wings",l:[[2017,"Launched."]],w:wings(3.2,7,33.8,2.6)},
+"SBIRS GEO-5":{d:"a body several metres tall, with two wings",l:[[2021,"Launched."]],w:wings(2.4,5,14.8,2.2)},
+"GOES-16":{d:"6 metres tall, with one sail",l:[[2016,"Launched."],[2017,"Became GOES-East."],[2025,"Replaced by GOES-19."]],w:[["r",-2.5,0,3.9,6.1],["p",3.4,0,6.6,4.4],["l",-.5,0,.2,0],["l",-2.5,-3,-6,-9]]},
+"GOES-18":{d:"6 metres tall, with one sail",l:[[2022,"Launched."],[2023,"Became GOES-West."]],w:[["r",-2.5,0,3.9,6.1],["p",3.4,0,6.6,4.4],["l",-.5,0,.2,0],["l",-2.5,-3,-6,-9]]},
+"Vanguard 1":{d:"16.5 centimetres",l:[[1958,"Launched."],[1964,"Last signal."]],w:[["c",0,0,.0825],["l",-.0825,0,-.33,0],["l",.0825,0,.33,0],["l",0,-.0825,0,-.33],["l",0,.0825,0,.33],["p",0,-.03,.05,.05],["p",-.045,.02,.04,.04]]},
+"Telstar 1":{d:"88 centimetres",l:[[1962,"Launched. First live transatlantic television."],[1963,"Transmitter failed, 21 February."]],w:[["c",0,0,.44],...[-.26,0,.26].flatMap(x=>[["p",x,-.2,.16,.16],["p",x,.2,.16,.16]]),["l",-.44,-.03,.44,-.03],["l",-.44,.03,.44,.03],["l",0,-.44,0,-.62]]},
+"LAGEOS-1":{d:"60 centimetres",l:[[1976,"Launched."]],w:[["c",0,0,.3],...[[-.15,-.12],[0,-.15],[.15,-.12],[-.19,0],[-.06,0],[.06,0],[.19,0],[-.15,.12],[0,.15],[.15,.12]].map(p=>["c",p[0],p[1],.025])]},
+"OSCAR 7":{d:"about 42 centimetres across",l:[[1974,"Launched."],[1981,"Battery failed."],[2002,"Signal heard again."]],w:[["r",0,0,.42,.36],["p",-.13,0,.11,.3],["p",0,0,.11,.3],["p",.13,0,.11,.3],["l",-.21,.18,-.5,.36],["l",.21,.18,.5,.36],["l",0,-.18,0,-.4]]},
+"Envisat":{d:"26 metres long",l:[[2002,"Launched."],[2012,"Contact lost, 8 April."]],w:[["r",-6,0,10,4],["p",7.5,0,14,5],["l",-1,0,.5,0],["r",-6,3.2,10,1.3]]},
+"H-2A upper stage":{d:"11 metres long",l:[[2009,"Launched a greenhouse-gas satellite, then abandoned."],[2024,"Inspected by ADRAS-J."]],w:[["r",0,-.6,4,8],["r",0,-5,2.4,.8],["r",0,4.4,1.6,2]]},
+"Zenit upper stage":{d:"11 metres long",l:[[1985,"Launched Cosmos 1697, then abandoned."]],w:[["r",0,-.6,3.9,8.6],["r",0,4.6,2,1.8]]},
+"Iridium 33 fragment":{d:"ten centimetres or more",l:[[1997,"Iridium 33 launched."],[2009,"Collision, 10 February."]],w:[["q",0,0,.1,.1]]},
+"Fengyun-1C fragment":{d:"ten centimetres or more",l:[[1999,"Fengyun-1C launched."],[2007,"Destroyed, 11 January."]],w:[["q",0,0,.1,.1]]},
+"Cosmos 1408 fragment":{d:"ten centimetres or more",l:[[1982,"Cosmos 1408 launched."],[2021,"Destroyed, 15 November."]],w:[["q",0,0,.1,.1]]},
+"Voyager 1":{d:"a dish 3.7 metres wide, with a boom of 13",l:[[1977,"Launched."],[1979,"Passed Jupiter."],[1980,"Passed Saturn."],[2012,"Entered interstellar space."]],w:[["r",0,.5,1.8,.5],["d",0,-.4,3.7,1],["l",.9,.6,13,3],["l",-.9,.6,-3.4,1.8],["r",-3.4,1.8,.5,1.4],["l",0,-.9,0,-2]]},
+"Voyager 2":{d:"a dish 3.7 metres wide, with a boom of 13",l:[[1977,"Launched."],[1979,"Passed Jupiter."],[1981,"Passed Saturn."],[1986,"Passed Uranus."],[1989,"Passed Neptune."],[2018,"Entered interstellar space."]],w:[["r",0,.5,1.8,.5],["d",0,-.4,3.7,1],["l",.9,.6,13,3],["l",-.9,.6,-3.4,1.8],["r",-3.4,1.8,.5,1.4],["l",0,-.9,0,-2]]},
+"New Horizons":{d:"about 2.7 metres across",l:[[2006,"Launched."],[2015,"Passed Pluto."],[2019,"Passed Arrokoth."]],w:[["r",0,.4,2.1,.7],["d",0,-.4,2.1,.7],["r",1.7,.4,1.1,.4]]},
+"Pioneer 10":{d:"a dish 2.7 metres wide",l:[[1972,"Launched."],[1973,"Passed Jupiter."],[2003,"Last signal."]],w:[["r",0,.4,1.4,.4],["d",0,-.3,2.74,.8],["l",.7,.4,6,1],["l",-.7,.4,-3,1.4],["r",-3,1.4,.4,.7],["l",.4,.6,2,2.6],["r",2,2.6,.4,.7]]},
+"Pioneer 11":{d:"a dish 2.7 metres wide",l:[[1973,"Launched."],[1974,"Passed Jupiter."],[1979,"Passed Saturn."],[1995,"Last signal."]],w:[["r",0,.4,1.4,.4],["d",0,-.3,2.74,.8],["l",.7,.4,6,1],["l",-.7,.4,-3,1.4],["r",-3,1.4,.4,.7],["l",.4,.6,2,2.6],["r",2,2.6,.4,.7]]},
+"The Roadster":{d:"4 metres long",l:[[2018,"Launched. Batteries lasted a few hours."],[2025,"Briefly catalogued as an asteroid by mistake."]],w:[["r",0,.25,3.95,.55],["r",.1,-.15,1.5,.35],["c",-1.2,.55,.32],["c",1.2,.55,.32],["c",.25,-.5,.14]]},
+"Starlink-2241":{d:"a slab about 3 metres wide, with one sail about 8",l:[[2021,"Launched."],[2026,"Re-entered, 14 December."]],w:[["r",0,4.6,2.8,.35],["p",0,0,2.8,8.1],["l",0,4.1,0,4.5]]},
+"Starlink-1007":{d:"a slab about 3 metres wide, with one sail about 8",l:[[2019,"Launched."],[2024,"Re-entered, 2 October."]],w:[["r",0,4.6,2.8,.35],["p",0,0,2.8,8.1],["l",0,4.1,0,4.5]]},
+"Cosmos 482":{d:"about 1 metre",l:[[1972,"Launched. Stranded in Earth orbit."],[2025,"Re-entered, 10 May."]],w:[["c",0,0,.5]]},
+"Cosmos 2542":{l:[[2019,"Launched."],[2023,"Re-entered, 24 October."]]},
+"USA-224":{l:[[2011,"Launched."]]}
+};
+/* Draw one, beside something you know the size of: a person, or for small things a hand. */
+const isSmall=t=>Math.max(...t.w.map(o=>o[0]==="c"?o[3]*2:o[0]==="l"?Math.max(Math.abs(o[1]-o[3]),Math.abs(o[2]-o[4])):Math.max(o[3],o[4])))<1.3;
+function sketch(c,b,big){const t=THING[b.n_];if(!t||!t.w)return;const w=c.clientWidth;if(!w)return;
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const ex=(a,b,c,d)=>{x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,c);y1=Math.max(y1,d)};
+ for(const[k,x,y,a,b2]of t.w)k==="c"?ex(x-a,x+a,y-a,y+a):k==="l"?ex(Math.min(x,a),Math.max(x,a),Math.min(y,b2),Math.max(y,b2)):ex(x-a/2,x+a/2,y-b2/2,y+b2/2);
+ const small=isSmall(t),rh=small?.19:1.72,rw=small?.1:.6,gap=Math.max((x1-x0)*.08,rw*.6),W=x1-x0+gap+rw,H=Math.max(y1-y0,rh),h=big?Math.min(230,(w-6)/W*H+8):c.clientHeight,s=Math.min((w-6)/W,(h-6)/H),ox=(w-W*s)/2-x0*s,oy=(h-H*s)/2+(H-(y1-y0))*s-y0*s;
+ if(big)c.style.height=h+"px";const q=Math.min(devicePixelRatio||1,2.5);c.width=w*q;c.height=h*q;const g=c.getContext("2d");g.scale(q,q);
+ const col=RULERS[b.rule].c;g.lineWidth=1.2;g.lineJoin="round";
+ for(const o of[...t.w].sort((a,b)=>(b[0]==="l")-(a[0]==="l"))){const[k,x,y,a,b2]=o,X=ox+x*s,Y=oy+y*s;g.beginPath();g.setLineDash([]);
+  if(k==="l"){g.moveTo(X,Y);g.lineTo(ox+a*s,oy+b2*s);g.strokeStyle="#fff";g.stroke();continue}
+  if(k==="c")g.arc(X,Y,Math.max(a*s,.8),0,7);else if(k==="d"){g.moveTo(X-a*s/2,Y-b2*s/2);g.quadraticCurveTo(X,Y+b2*s*1.3,X+a*s/2,Y-b2*s/2);g.closePath()}else g.rect(X-Math.max(a*s,1)/2,Y-Math.max(b2*s,1)/2,Math.max(a*s,1),Math.max(b2*s,1));
+  if(k==="p"){g.fillStyle=col;g.fill()}else if(k==="q"){g.setLineDash([3,3]);g.strokeStyle="#fff";g.stroke()}else{g.fillStyle="#fff";g.fill();g.strokeStyle="#000";g.lineWidth=.8;g.stroke();g.lineWidth=1.2}}
+ const px=ox+(x1+gap)*s,py=oy+y1*s,u=rh*s;g.setLineDash([]);g.fillStyle="#9fb0ff";
+ if(small){g.beginPath();const f=(x,y,a,b)=>g.rect(px+x*u,py-y*u,a*u,b*u);f(.05,.5,.42,.5);f(.05,.92,.085,.5);f(.16,1,.085,.55);f(.27,.98,.085,.55);f(.38,.86,.085,.45);f(-.1,.62,.13,.3);g.fill()}
+ else{g.beginPath();g.arc(px+u*.17,py-u*.93,Math.max(u*.07,.6),0,7);g.fill();g.fillRect(px+u*.06,py-u*.85,Math.max(u*.22,.8),u*.4);g.fillRect(px+u*.08,py-u*.46,Math.max(u*.08,.5),u*.46);g.fillRect(px+u*.18,py-u*.46,Math.max(u*.08,.5),u*.46)}}
+const sketches=()=>document.querySelectorAll("canvas[data-draw]").forEach(c=>sketch(c,BODIES[+c.dataset.draw],"big"in c.dataset));
+
+/* 3. THE NATURAL BODIES: JPL approximate elements, carried to the equinox of date */
+const D2R=Math.PI/180,R2D=180/Math.PI,mod=x=>((x%360)+360)%360,wrap=x=>mod(x+180)-180;
+const jdOf=ms=>2440587.5+ms/864e5,J0=2451545,PREC=1.39697,AU=149597870.7,RE=6378.137;
+const PL={
+ mercury:[.38709927,.20563593,7.00497902,252.25032350,77.45779628,48.33076593,.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],
+ venus:[.72333566,.00677672,3.39467605,181.97909950,131.60246718,76.67984255,.00000390,-.00004107,-.00078890,58517.81538729,.00268329,-.27769418],
+ earth:[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],
+ mars:[1.52371034,.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],
+ jupiter:[5.20288700,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],
+ saturn:[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.00125060,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794],
+ uranus:[19.18916464,.04725744,.77263783,313.23810451,170.95427630,74.01692503,-.00196176,-.00004397,-.00242939,428.48202785,.40805281,.04240589],
+ neptune:[30.06992276,.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,.00026291,.00005105,.00035372,218.45945325,-.32241464,-.00508664],
+ pluto:[39.48211675,.24882730,17.14001206,238.92903833,224.06891629,110.30393684,-.00031596,.00005170,.00004818,145.20780515,-.04062942,-.01183482]};
+function kepler(M,e){let E=e>.6?Math.PI:M;for(let k=0;k<60;k++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-10)break}return E}
+function orient(x,y,w,O,i){const cw=Math.cos(w),sw=Math.sin(w),co=Math.cos(O),so=Math.sin(O),ci=Math.cos(i),si=Math.sin(i);
+ return[(cw*co-sw*so*ci)*x+(-sw*co-cw*so*ci)*y,(cw*so+sw*co*ci)*x+(-sw*so+cw*co*ci)*y,sw*si*x+cw*si*y]}
+function helio(k,jd){const p=PL[k],t=(jd-J0)/36525,a=p[0]+p[6]*t,e=p[1]+p[7]*t,vp=p[4]+p[10]*t,O=p[5]+p[11]*t;
+ const E=kepler(mod(p[3]+p[9]*t-vp)*D2R,e);
+ return orient(a*(Math.cos(E)-e),a*Math.sqrt(1-e*e)*Math.sin(E),(vp-O)*D2R,O*D2R,(p[2]+p[8]*t)*D2R)}
+function eclOf(v,jd){const d=Math.hypot(...v);return{lon:mod(Math.atan2(v[1],v[0])*R2D+PREC*(jd-J0)/36525),lat:Math.asin(v[2]/d)*R2D,d:d*AU}}
+function moonOf(jd){const d=jd-J0,s=x=>Math.sin(x*D2R),D=297.8501921+12.19074912*d,M=357.5291092+.98560028*d,m=134.9633964+13.06499295*d,F=93.2720950+13.22935024*d;
+ return{lon:mod(218.3164477+13.17639648*d+6.289*s(m)+1.274*s(2*D-m)+.658*s(2*D)+.214*s(2*m)-.186*s(M)-.114*s(2*F)+.059*s(2*D-2*m)+.057*s(2*D-m-M)+.053*s(2*D+m)+.046*s(2*D-M)+.041*s(m-M)-.035*s(D)-.030*s(m+M)),
+ lat:5.128*s(F)+.281*s(m+F)+.278*s(m-F)+.173*s(2*D-F),d:385000-20905*Math.cos(m*D2R)}}
+function natural(jd){const e=helio("earth",jd),o={sun:eclOf(e.map(x=>-x),jd),moon:moonOf(jd)};
+ for(const k of NAT)if(PL[k]){const p=helio(k,jd);o[k]=eclOf([p[0]-e[0],p[1]-e[1],p[2]-e[2]],jd)}return o}
+
+/* 4. THE ARTIFICIAL BODIES
+   Around the Earth: two-body motion with the bulge's drift of node and perigee, and drag. */
+const OB=23.4393*D2R,cO=Math.cos(OB),sO=Math.sin(OB);
+function prep(b){const nr=b.n*2*Math.PI/86400;b.a=Math.cbrt(398600.4418/(nr*nr));b.ci=Math.cos(b.i*D2R);b.si=Math.sin(b.i*D2R);
+ const k=1.08262668e-3*Math.pow(RE/(b.a*(1-b.e*b.e)),2)*b.n*360;b.dO=-1.5*k*b.ci;b.dw=.75*k*(5*b.ci*b.ci-1);
+ b.per=1440/b.n;b.alt=b.a-RE;b.geo=b.n>.99&&b.n<1.01&&b.i<15;
+ b.keep=b.alt<600?30:b.alt<2000?120:b.geo?200:400;return b}
+function sat(b,jd){const t=jd-J0-b.epoch,M=mod(b.M0+(b.n+(b.ndot||0)*t)*360*t)*D2R;let v,r;
+ if(b.e<.03){v=M+2*b.e*Math.sin(M)+1.25*b.e*b.e*Math.sin(2*M);r=b.a*(1-b.e*Math.cos(M))}
+ else{const E=kepler(M,b.e);v=Math.atan2(Math.sqrt(1-b.e*b.e)*Math.sin(E),Math.cos(E)-b.e);r=b.a*(1-b.e*Math.cos(E))}
+ const u=(b.argP+b.dw*t)*D2R+v,O=(b.raan+b.dO*t)*D2R,cu=Math.cos(u),su=Math.sin(u),co=Math.cos(O),so=Math.sin(O);
+ return[r*(co*cu-so*su*b.ci),r*(so*cu+co*su*b.ci),r*su*b.si]}
+const eqLon=v=>mod(Math.atan2(v[1]*cO+v[2]*sO,v[0])*R2D);
+function eqOf(p){const l=p.lon*D2R,b=p.lat*D2R,x=Math.cos(b)*Math.cos(l),y=Math.cos(b)*Math.sin(l),z=Math.sin(b);return[p.d*x,p.d*(y*cO-z*sO),p.d*(y*sO+z*cO)]}
+/* Away from the Earth: a straight line for the five that left, an ellipse round the Sun for the car. */
+const MU=2.9591220828e-4;
+function farPrep(b,f){b.f=f;b.keep=1100;if(b.far!=="roadster")return;
+ const r=f.r,v=f.v,R=Math.hypot(...r),V2=v[0]**2+v[1]**2+v[2]**2,rv=r[0]*v[0]+r[1]*v[1]+r[2]*v[2];
+ const h=[r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]],H=Math.hypot(...h);
+ const e=r.map((x,k)=>((V2-MU/R)*x-rv*v[k])/MU),ec=Math.hypot(...e),a=1/(2/R-V2/MU),O=Math.atan2(h[0],-h[1]),i=Math.acos(h[2]/H);
+ const w=Math.atan2(e[2]/Math.sin(i),e[0]*Math.cos(O)+e[1]*Math.sin(O)),E=Math.atan2(rv/Math.sqrt(MU*a),1-R/a);
+ b.k={a,e:ec,O,i,w,M:E-ec*Math.sin(E),n:Math.sqrt(MU/a**3)}}
+function farPos(b,jd){const t=jd-b.f.jd,e=helio("earth",jd);let p;
+ if(b.k){const k=b.k,E=kepler(mod((k.M+k.n*t)*R2D)*D2R,k.e);p=orient(k.a*(Math.cos(E)-k.e),k.a*Math.sqrt(1-k.e*k.e)*Math.sin(E),k.w,k.O,k.i)}
+ else p=b.f.r.map((x,k)=>x+b.f.v[k]*t);
+ return eclOf([p[0]-e[0],p[1]-e[1],p[2]-e[2]],jd)}
+
+/* 5. ONE PLACE. Houses are Campanus: the sky divided evenly along the great
+   circle that runs east, overhead, west and underfoot, so any body has a house,
+   on the ecliptic or off it. The first begins at the eastern horizon and counts down. */
+function site(jd,pl){const th=mod(280.46061837+360.98564736629*(jd-J0)+pl.lon)*D2R,f=pl.lat*D2R,sf=Math.sin(f),cf=Math.cos(f),N=RE/Math.sqrt(1-.00669438*sf*sf);
+ const ct=Math.cos(th),st=Math.sin(th);return{ct,st,sf,cf,o:[N*cf*ct,N*cf*st,N*.99330562*sf]}}
+function look(v,s){const x=v[0]-s.o[0],y=v[1]-s.o[1],z=v[2]-s.o[2],e=-s.st*x+s.ct*y,n=-s.sf*(s.ct*x+s.st*y)+s.cf*z,u=s.cf*(s.ct*x+s.st*y)+s.sf*z,d=Math.hypot(e,n,u);
+ return{phi:mod(Math.atan2(-u,e)*R2D),el:Math.asin(u/d)*R2D,az:mod(Math.atan2(e,n)*R2D),dist:d}}
+const COMPASS=["north","north-east","east","south-east","south","south-west","west","north-west"],dir=a=>COMPASS[Math.round(a/45)%8];
+
+/* 6. STATE */
+const CITIES=[["Los Angeles",34.05,-118.24],["Oakland",37.8,-122.27],["Vancouver",49.28,-123.12],["Denver",39.74,-104.99],["Phoenix",33.45,-112.07],["Chicago",41.88,-87.63],["New York",40.71,-74.01],["Toronto",43.65,-79.38],["Anchorage",61.22,-149.9],["Honolulu",21.31,-157.86],["Mexico City",19.43,-99.13],["Bogotá",4.71,-74.07],["São Paulo",-23.55,-46.63],["Lima",-12.05,-77.04],["Buenos Aires",-34.6,-58.38],["Reykjavík",64.15,-21.94],["Dakar",14.69,-17.45],["London",51.51,-.13],["Lisbon",38.72,-9.14],["Paris",48.86,2.35],["Berlin",52.52,13.4],["Rome",41.9,12.5],["Athens",37.98,23.73],["Istanbul",41.01,28.98],["Tromsø",69.65,18.96],["Moscow",55.76,37.62],["Cairo",30.04,31.24],["Lagos",6.52,3.38],["Nairobi",-1.29,36.82],["Johannesburg",-26.2,28.05],["Tehran",35.69,51.39],["Karachi",24.86,67.01],["Mumbai",19.08,72.88],["Bangkok",13.76,100.5],["Singapore",1.35,103.82],["Beijing",39.9,116.4],["Tokyo",35.68,139.69],["Perth",-31.95,115.86],["Sydney",-33.87,151.21],["Auckland",-36.85,174.76]].map(c=>({name:c[0],lat:c[1],lon:c[2]}));
+const store={get(k){try{return JSON.parse(localStorage.getItem("ephemeris."+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("ephemeris."+k,JSON.stringify(v))}catch(e){}}};
+/* No city until the viewer names one. Until then the chart reads by sign only,
+   which is the same from everywhere, and says nothing about anyone's sky. */
+const NOWHERE={none:1,name:"",lat:0,lon:0};
+function firstPlace(){const s=store.get("place"),k=s&&CITIES.find(c=>c.name===s.name);return k?{...k}:NOWHERE}
+const S={frame:"sign",m:0,speed:1,sim:Date.now(),place:firstPlace(),birth:"",sel:null,sector:null,tab:"bodies",cast:null,off:{},clouds:{},cloudOn:true,fetched:"",pos:[]};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function ground(el,cl){
+ if(el&&el.bodies){S.fetched=el.fetched;for(const b of BODIES){const c=b.norad&&el.bodies[b.norad];if(!c)continue;
+  if(c.gone){b.gone=c.gone;continue}if(c.withheld){b.withheld=1;continue}
+  Object.assign(b,{i:c.i,raan:c.raan,e:c.e,argP:c.argP,M0:c.M0,n:c.n,ndot:c.ndot,epoch:c.epoch});prep(b)}}
+ if(cl){for(const b of BODIES)if(b.far&&cl.far&&cl.far[b.far])farPrep(b,cl.far[b.far]);
+  for(const g in cl.clouds||{})S.clouds[g]=cl.clouds[g].map(r=>prep({i:r[0],raan:r[1],e:r[2],argP:r[3],M0:r[4],n:r[5],ndot:r[6],epoch:r[7]}))}}
+
+const flies=b=>!b.gone&&!b.withheld&&(b.n||b.f);
+/* A low satellite is dragged about by the upper air, so a prediction goes stale.
+   Past that point the chart leaves it out. */
+function placed(b,jd){if(!flies(b)||jd<jdOf(Date.parse(b.born||0)))return false;const t=Math.abs(jd-(b.f?b.f.jd:J0+b.epoch));return t<=b.keep}
+function where(b,jd,s){if(b.f){const p=farPos(b,jd),v=eqOf(p);return{lon:p.lon,d:p.d,v,...look(v,s)}}
+ const v=sat(b,jd);return{lon:eqLon(v),d:Math.hypot(...v),v,...look(v,s)}}
+function skyAt(jd,pl=S.place){const s=site(jd,pl),nat=natural(jd),N={};
+ for(const k of NAT){const v=eqOf(nat[k]);N[k]={...nat[k],v,...look(v,s)}}
+ const B=[];BODIES.forEach((b,i)=>{if(placed(b,jd))B.push({b,i,...where(b,jd,s)})});return{jd,s,N,B}}
+const shown=o=>!S.off[o.b.rule];
+const signOf=l=>Math.floor(mod(l)/30),houseOf=p=>Math.floor(mod(p)/30);
+const kind=b=>b.far==="roadster"?"wander":b.far?"fixed":b.geo?"house":"neither";
+const birthMs=()=>S.birth?new Date(S.birth.length>10?S.birth:S.birth+"T12:00").getTime():null;
+
+/* 7. TIMES */
+const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const day=ms=>new Date(ms).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});
+const dayU=ms=>new Date(ms).toLocaleDateString([],{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+function dur(s){s=Math.abs(s);if(s<90)return Math.max(1,Math.round(s))+" seconds";if(s<5400)return Math.round(s/60)+" minutes";if(s<129600)return Math.round(s/3600)+" hours";if(s<86400*60)return Math.round(s/86400)+" days";if(s<86400*730)return Math.round(s/2629800)+" months";return Math.round(s/31557600)+" years"}
+function untilSign(o,jd){const b=o.b;if(!b.n)return null;const st=b.per/1440/720,s0=signOf(o.lon);for(let k=1;k<1500;k++)if(signOf(eqLon(sat(b,jd+k*st)))!==s0)return k*st*86400;return null}
+const lit=(v,sun)=>{const m=Math.hypot(...sun),k=(v[0]*sun[0]+v[1]*sun[1]+v[2]*sun[2])/m;return k>0||Math.hypot(v[0]-k*sun[0]/m,v[1]-k*sun[1]/m,v[2]-k*sun[2]/m)>RE};
+let passMemo={};
+function nextPass(b,jd){ // the next time it comes up here
+ const key=b.n_+S.place.lat+S.place.lon;const m=passMemo[key];if(m&&jd<m.set&&jd>m.asked-1/1440)return m;
+ const st=(b.per<200?40:300)/86400,N=Math.min(Math.round(1.6/st),4000);let up=look(sat(b,jd),site(jd,S.place)).el>0,r=null;const now=up;
+ for(let k=1;k<N;k++){const t=jd+k*st,l=look(sat(b,t),site(t,S.place));
+  if(!r&&!up&&l.el>0)r={rise:t,from:l.az,top:-1};up=l.el>0;
+  if(r){if(l.el>r.top){r.top=l.el;r.at=t;r.az=l.az}if(l.el<=0){r.set=t;break}}else if(now&&!up&&!r)up=false}
+ if(!r)return null;r.set=r.set||jd+N*st;r.asked=jd;
+ const nat=natural(r.at),sun=eqOf(nat.sun);r.dark=look(sun,site(r.at,S.place)).el<-6;r.lit=lit(sat(b,r.at),sun);return passMemo[key]=r}
+
+/* 8. CONTACTS */
+const ASP=[["Conjunction","☌",0,8,"combined with"],["Sextile","⚹",60,4,"supported by"],["Square","□",90,6,"in tension with"],["Trine","△",120,6,"working easily with"],["Opposition","☍",180,8,"working against"]].map(a=>({n:a[0],s:T(a[1]),a:a[2],orb:a[3],t:a[4]}));
+const CHANCE=ASP.reduce((t,a)=>t+a.orb*2*(a.a%180?2:1),0)/360;   // share of the circle that counts as contact
+function contacts(K){const ms=birthMs(),ref=ms!=null?natural(jdOf(ms)):K.N,later=ms!=null?null:natural(K.jd+.02),out=[];
+ for(const o of K.B)if(shown(o)){let rate=null;for(const k of NAT){const sep=Math.abs(wrap(o.lon-ref[k].lon));for(const a of ASP){const off=Math.abs(sep-a.a);if(off<=a.orb){
+  if(rate===null){const h=o.b.n?o.b.per/1440/2000:1;rate=wrap((o.b.n?eqLon(sat(o.b,K.jd+h)):farPos(o.b,K.jd+h).lon)-o.lon)/(h*86400)}
+  const rel=rate-(later?wrap(later[k].lon-ref[k].lon)/1728:0),s1=Math.abs(wrap(o.lon+rel-ref[k].lon)),closing=Math.abs(s1-a.a)<off;
+  out.push({o,k,a,off,hold:(closing?a.orb+off:a.orb-off)/Math.max(Math.abs(rel),1e-12)})}}}}
+ return out.sort((x,y)=>x.off-y.off)}
+
+/* 9. THE CHART. Distance from the centre is distance from the Earth, on a stretched scale. */
+const RAD=[[6378,.115],[6720,.19],[7700,.43],[12500,.49],[26500,.55],[42164,.61],[384400,.665],[3e7,.69],[6e9,.775],[7.5e9,.80],[2.7e10,.835],[1e12,.84]].map(a=>[Math.log(a[0]),a[1]]);
+function rad(d){const l=Math.log(Math.max(d,6378));for(let k=1;k<RAD.length;k++)if(l<=RAD[k][0]){const a=RAD[k-1],b=RAD[k];return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0])}return .84}
+const cv=$("wheel"),g=cv.getContext("2d");let W=0,R=0,hits=[];
+const xy=(ang,r)=>{const a=ang*D2R;return[W/2-R*r*Math.cos(a),W/2+R*r*Math.sin(a)]};   // zero at the left, counting down and round, as charts do
+const mix=(lon,phi)=>S.m<=0?lon:S.m>=1?phi:lon+wrap(phi-lon)*S.m;
+const COUR="'Courier Prime','Courier New',monospace",SYM="'Noto Sans Symbols','Noto Sans Symbols 2','Apple Symbols','Segoe UI Symbol','DejaVu Sans',sans-serif";
+function ringText(t,ang,r,size,font){const[x,y]=xy(ang,r),a=Math.atan2(y-W/2,x-W/2);g.save();g.translate(x,y);g.rotate(a>0?a-Math.PI/2:a+Math.PI/2);g.font=`${size}px ${font||COUR}`;g.fillText(t,0,0);g.restore()}
+function draw(K){
+ const w=cv.clientWidth;if(!w)return;const dpr=Math.min(devicePixelRatio||1,2.5);if(cv.width!==Math.round(w*dpr)){cv.width=cv.height=Math.round(w*dpr)}
+ W=w;R=W/2-3;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);g.textAlign="center";g.textBaseline="middle";hits=[];
+ const boxes=[[W/2-R*.105,W/2-R*.09,W/2+R*.105,W/2+R*.09]];
+ const big=W>520,fs=big?14:11,jd=K.jd,H=S.m;
+ // the ground: everything below the horizon of this place
+ if(H>.02){g.globalAlpha=H;g.fillStyle="#1b2130";g.beginPath();g.arc(W/2,W/2,R*.86,0,Math.PI);g.fill();g.globalAlpha=1}
+ // the band of signs. By house it turns with the sky, unevenly, because that is how it crosses this place
+ const z=l=>{if(H<=0)return l;return mix(l,look(eqOf({lon:mod(l),lat:0,d:1e12}),K.s).phi)};
+ for(let s=0;s<12;s++){const pts=[];for(let q=0;q<=10;q++)pts.push(z(s*30+q*3));
+  g.beginPath();pts.forEach((a,k)=>{const p=xy(a,.995);k?g.lineTo(...p):g.moveTo(...p)});for(let k=10;k>=0;k--)g.lineTo(...xy(pts[k],.88));g.closePath();
+  const on=S.sector&&S.sector.t==="sign"&&S.sector.k===s;g.fillStyle=on?"#fff":s%2?"#262d3f":"#3a4359";g.fill();
+  const wide=Math.abs(wrap(pts[10]-pts[0]));g.fillStyle=on?"#000":"#fff";
+  if(wide>9)ringText(wide*R*D2R*.93>SIGN[s].length*fs*.64+fs*2.4?SIGNS[s]+" "+SIGN[s]:SIGNS[s],pts[5],.937,wide*R*D2R>60?fs+1:fs+3,COUR+","+SYM)}
+ // houses: fixed to the ground
+ if(H>.4){g.globalAlpha=(H-.4)/.6;for(let h=0;h<12;h++){const on=S.sector&&S.sector.t==="house"&&S.sector.k===h;
+  if(on){g.fillStyle="#46526e";g.beginPath();g.moveTo(...xy(h*30,.12));for(let q=0;q<=10;q++)g.lineTo(...xy(h*30+q*3,.875));g.lineTo(...xy(h*30+30,.12));g.fill()}
+  g.fillStyle="#fff";g.font=`${fs}px ${COUR}`;const p=xy(h*30+15,.852);g.fillText(h+1,...p);if(H>=1)boxes.push([p[0]-fs*.7,p[1]-fs*.5,p[0]+fs*.7,p[1]+fs*.5])}
+  g.globalAlpha=1}
+ // the clouds: every catalogued fragment
+ if(S.cloudOn&&!S.off.unruled){g.fillStyle=RULERS.unruled.c;const z2=big?1.6:1.1;g.globalAlpha=.8;for(const c in S.clouds)for(const b of S.clouds[c]){if(Math.abs(jd-J0-b.epoch)>b.keep)continue;const v=sat(b,jd),r=Math.hypot(...v);
+   const a=H>=1?look(v,K.s).phi:H<=0?eqLon(v):mix(eqLon(v),look(v,K.s).phi);const p=xy(a,rad(r));g.fillRect(p[0]-z2/2,p[1]-z2/2,z2,z2)}g.globalAlpha=1}
+ // the Earth
+ g.fillStyle="#fff";g.beginPath();g.arc(W/2,W/2,R*.105,0,7);g.fill();g.fillStyle="#000";g.font=`bold ${fs}px ${COUR}`;g.fillText(H>.5?"you":"Earth",W/2,W/2+1);
+ const labels=[];
+ const sel=S.sel&&(S.sel.t==="nat"?null:K.B.find(o=>o.i===S.sel.k));
+ // the selected body: its path, and the planets it is in contact with
+ if(sel){const c=RULERS[sel.b.rule].c;if(sel.b.n){const n=140,span=Math.min(sel.b.per,1440)/1440;g.strokeStyle=c;g.lineWidth=1.3;g.setLineDash([2,4]);g.beginPath();let q=null;
+   for(let k=0;k<=n;k++){const t=jd+k/n*span,o=where(sel.b,t,site(t,S.place)),p=xy(mix(o.lon,o.phi),rad(o.d));if(q&&Math.hypot(p[0]-q[0],p[1]-q[1])<R*.3)g.lineTo(...p);else g.moveTo(...p);q=p}g.stroke();g.setLineDash([])}
+  if(H<.5&&!birthMs())for(const x of contacts({...K,B:[sel]})){const n=K.N[x.k];g.strokeStyle=RULERS[x.k].c;g.lineWidth=1.3;g.beginPath();g.moveTo(...xy(mix(sel.lon,sel.phi),rad(sel.d)));g.lineTo(...xy(mix(n.lon,n.phi),rad(n.d)));g.stroke()}}
+ // natural bodies
+ for(const k of NAT){const n=K.N[k],p=xy(mix(n.lon,n.phi),rad(n.d)),on=S.sel&&S.sel.t==="nat"&&S.sel.k===k;g.fillStyle=RULERS[k].c;g.font=`${big?26:18}px ${SYM}`;g.fillText(RULERS[k].s,...p);
+  hits.push({t:"nat",k,x:p[0],y:p[1]});boxes.push([p[0]-9,p[1]-9,p[0]+9,p[1]+9]);labels.push({p,t:RULERS[k].n,c:RULERS[k].c,w:on?100:3,o:big?14:10})}
+ // artificial bodies: filled above the horizon, hollow below it
+ const fast=S.speed>600;
+ for(const o of K.B){if(!shown(o)&&!(sel&&sel.i===o.i))continue;const c=RULERS[o.b.rule].c,on=sel&&sel.i===o.i,p=xy(mix(o.lon,o.phi),rad(o.d)),r=(on?6.5:4)*(big?1.25:1);
+  if(o.b.n&&o.b.per<800){const n=8;g.strokeStyle=c;g.lineWidth=2;g.beginPath();for(let k=0;k<=n;k++){const t=jd-k/n*120/86400*Math.max(1,Math.min(S.speed/60,4)),q=where(o.b,t,site(t,S.place)),x=xy(mix(q.lon,q.phi),rad(q.d));k?g.lineTo(...x):g.moveTo(...x)}g.stroke()}
+  const hollow=H>.5&&o.el<0;g.beginPath();if(o.b.f)g.rect(p[0]-r,p[1]-r,2*r,2*r);else g.arc(p[0],p[1],r,0,7);g.fillStyle=hollow?"#000":c;g.fill();g.strokeStyle=hollow?c:"#000";g.lineWidth=hollow?1.8:1;g.stroke();
+  hits.push({t:"body",k:o.i,x:p[0],y:p[1]});boxes.push([p[0]-r,p[1]-r,p[0]+r,p[1]+r]);
+  if(on||!fast||o.b.geo||o.b.f)labels.push({p,t:o.b.n_,c,w:on?100:o.b.far?2.6:o.b.geo?2.4:o.el>0&&H>.5?2:big?1:-1,o:r+4})}
+ // names, wherever there is room for one
+ labels.sort((a,b)=>b.w-a.w);const lf=big?14:12;for(const l of labels){if(l.w<0)continue;g.font=`${l.w>99?"bold ":""}${lf}px ${COUR}`;const tw=g.measureText(l.t).width;
+  const put=[[l.o,0,0],[-l.o,0,1],[0,l.o+6,.5],[0,-l.o-6,.5]];if(l.w>99)put.push([...put[l.p[0]>W/2?1:0],1]);for(const[dx,dy,al,force]of put){const x0=l.p[0]+dx-tw*al,y0=l.p[1]+dy-lf/2,b=[x0-2,y0,x0+tw+2,y0+lf];
+   const far=Math.max(...[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(q=>Math.hypot(q[0]-W/2,q[1]-W/2)));if(far>R*.875&&!force)continue;
+   if(!force&&boxes.some(q=>q[0]-4<b[2]&&q[2]+4>b[0]&&q[1]-1<b[3]&&q[3]+1>b[1]&&!(Math.abs((q[0]+q[2])/2-l.p[0])<.5&&Math.abs((q[1]+q[3])/2-l.p[1])<.5)))continue;
+   boxes.push(b);g.textAlign="left";g.lineWidth=4;g.strokeStyle="#000";g.lineJoin="round";g.strokeText(l.t,x0,l.p[1]+dy+1);g.fillStyle="#fff";g.fillText(l.t,x0,l.p[1]+dy+1);g.textAlign="center";break}}
+}
+
+/* 10. WORDS. Plain on purpose (owner, 2026-12-23): name, function, analysis.
+   Every meaning is a stated keyword, so a reader can see how each line was made. */
+const GROUP=[["nav","Navigation"],["comms","Communications"],["earth","Weather and Earth imaging"],["station","Space stations"],["telescope","Telescopes"],["science","Science"],["military","Military"],["probe","Deep space probes"],["history","Historic"],["other","Other"],["debris","Debris"]];
+const sy=(k,c)=>`<i class="sy" style="color:${c||"#fff"}">${k}</i>`;
+const posW=o=>`${degs(o.lon)} ${SIGN[signOf(o.lon)]}`,degs=l=>Math.floor(mod(l)%30)+"°";
+const the=k=>k==="sun"||k==="moon"?"the "+RULERS[k].n:RULERS[k].n;
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const many=(n,w)=>`${n.toLocaleString()} ${w}${n===1?"":"s"}`;
+const aloft=o=>o.el>=0?`${Math.round(o.el)}° above the horizon, ${dir(o.az)}`:`below the horizon`;
+const houseW=o=>`${ORD[houseOf(o.phi)]} house`;
+const far$=d=>d>AU*.05?(d/AU<10?(d/AU).toFixed(2):Math.round(d/AU))+" times the Earth-Sun distance":Math.round(d).toLocaleString()+" km";
+const place$=()=>S.place.name,here=()=>!S.place.none;
+const info=b=>INFO[b.n_]||{g:"other",fn:"Added by you",st:"",is:"",has:"",fx:""};
+const drift=b=>`its position can only be predicted for about ${b.keep} days`;
+function nowLine(K){
+ if(S.sel&&S.sel.t==="nat"){const o=K.N[S.sel.k];return`${RULERS[S.sel.k].n}, ${S.sel.k==="sun"?"star":S.sel.k==="moon"?"moon":"planet"}. ${posW(o)}${here()?`, ${houseW(o)}, ${aloft(o)}`:""}.`}
+ const o=S.sel&&K.B.find(o=>o.i===S.sel.k);
+ if(S.sel&&!o){const b=BODIES[S.sel.k],n=`${b.n_}. ${info(b).fn}. `;return n+(b.gone?`Re-entered ${dayU(Date.parse(b.gone))}.`:b.withheld?"Its orbit is not published, so it is not on the chart.":jdOf(Date.parse(b.born))>K.jd?"Not launched yet on this date.":`Not shown on this date: ${drift(b)}.`)}
+ if(!o)return K.B.length?"Tap an object for its analysis.":"No artificial objects can be placed on this date. The planets can.";
+ const b=o.b,k=kind(b),u=k==="neither"||k==="house"?untilSign(o,K.jd):null;
+ return`${b.n_}. ${info(b).fn}. ${posW(o)}${here()?`, ${houseW(o)}, ${aloft(o)}`:""}. ${u?`Enters ${SIGN[nextSign(o,K.jd,u)]} in ${dur(u)}.`:k==="fixed"?"It stays in this sign.":""}`}
+const nextSign=(o,jd,u)=>signOf(eqLon(sat(o.b,jd+(u+1)/86400)));
+function passLine(o,K){const b=o.b;if(b.geo)return o.el>0?`Always ${Math.round(o.el)}° above the horizon, ${dir(o.az)}. It does not rise or set.`:"Always below the horizon.";
+ const p=nextPass(b,K.jd);if(!p)return"Does not rise in the next day and a half.";
+ return`${o.el>0?`Now ${aloft(o)}. Next rises`:"Next rises"} at ${hm((p.rise-2440587.5)*864e5)} (in ${dur((p.rise-K.jd)*86400)}) in the ${dir(p.from)}, reaching about ${Math.round(p.top)}°. ${b.eye?(p.dark&&p.lit&&p.top>15?"Should be visible to the naked eye.":p.dark?"Not visible: it will be in the Earth's shadow or too low.":"Not visible: the sky will be too bright."):"Too faint to see without equipment."}`}
+function launchChart(b){const n=natural(jdOf(Date.parse(b.born)));return NAT.slice(0,7).map(k=>`${RULERS[k].n} in ${SIGN[signOf(n[k].lon)]}`).join(", ")}
+function years(b,ms){const a=new Date(b.born),d=new Date(ms);let y=d.getUTCFullYear()-a.getUTCFullYear(),n=Date.UTC(d.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate()),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+ if(n<t){n=Date.UTC(d.getUTCFullYear()+1,a.getUTCMonth(),a.getUTCDate());return{next:y+1,days:(n-t)/864e5}}return{next:y,days:(n-t)/864e5}}
+
+/* THE ANALYSIS: ruler, sign, house, contacts, and how much each one counts. */
+const topic=b=>b.rule==="unruled"?"uncontrolled objects":RULERS[b.rule].d;
+const contactW=x=>`<b>${x.a.n} ${S.birth?"your birth ":""}${RULERS[x.k].n}</b>: ${topic(x.o.b)} ${x.a.t} ${RULERS[x.k].d}. ${x.off.toFixed(1)}° from exact, lasts ${dur(x.hold)}.`;
+function weigh(b){const k=kind(b);
+ return k==="fixed"?["High for sign, low for house","Its sign does not change. Its house changes about every two hours, as with a star."]
+ :k==="wander"?["Medium","It moves through the signs over months, like a planet."]
+ :k==="house"?["Low for sign, high for house","It passes through all twelve signs every day, but from any one city its house does not change."]
+ :["Low",`It passes through all twelve signs every ${b.per<200?Math.round(b.per)+" minutes":(b.per/60).toFixed(1)+" hours"}, so its sign describes a moment, not a day.`]}
+const low=t=>t.split(" ")[0]==="Venus"?t:t[0].toLowerCase()+t.slice(1);
+/* Where the ruler does not follow from the function alone, the reason is given here. */
+const WHY={"Vanguard 1":"it is the oldest object in orbit","Chandra":"it observes extreme events in light the eye can't see","New Horizons":"it was built to reach Pluto","The Roadster":"it is known mainly as an image","Landsat 8":"it makes pictures of the Earth's surface","ISS":"it is run by several governments together","Tiangong":"it is a large, long-term government programme","LAGEOS-1":"it is used to measure position over time","Cosmos 482":"it was sent to Venus"};
+function analysis(o,K){const b=o.b,r=RULERS[b.rule],s=signOf(o.lon),h=houseOf(o.phi),w=weigh(b),C=contacts({...K,B:[o]}).slice(0,5),L=(t,v)=>`<dt>${t}</dt><dd>${v}</dd>`;
+ return`<h2>Analysis</h2><dl>
+ ${b.rule==="unruled"?L("Ruler","None. It has no working function, so no planet is assigned to it."):L("Ruler",`${sy(r.s,r.c)} ${r.n}, which stands for ${r.d}. Assigned because ${WHY[b.n_]||`its function is ${low(info(b).fn)}`}.`)}
+ ${L("Sign",`${posW(o)}. ${SIGN[s]} stands for ${SIGN_GLOSS[s]}. Combined: ${topic(b)}, applied to ${SIGN_GLOSS[s]}.`)}
+ ${here()?L("House",`${cap(ORD[h])}, from ${esc(place$())}. This house stands for ${HOUSE[h]}. Combined: ${topic(b)}, in the area of ${HOUSE[h]}.`):L("House","Choose a city to see this.")}
+ ${L(S.birth?"Contacts with your birth chart":"Contacts with the planets",C.length?C.map(contactW).join("<br>"):"None at this moment.")}
+ ${L("Weight",`${w[0]}. ${w[1]}`)}</dl>`}
+function card(K){
+ if(S.sector){const{t,k}=S.sector,sg=t==="sign",A=K.B.filter(o=>shown(o)&&(sg?signOf(o.lon):houseOf(o.phi))===k),N=NAT.filter(n=>(sg?signOf(K.N[n].lon):houseOf(K.N[n].phi))===k);
+  return`<h2>${sg?sy(SIGNS[k])+" "+SIGN[k]:cap(ORD[k])+" house"}</h2><p>Stands for ${sg?SIGN_GLOSS[k]:HOUSE[k]}.${sg?` ${cap(EL[k%4])} sign, ${MODE[k%3]}.`:""}</p>
+  <p>${A.length+N.length?"In it now:":"Nothing is in it now."}</p>${A.map(row).join("")}${N.map(natRow).join("")}${close$}`}
+ if(!S.sel||S.sel.auto)return"";
+ if(S.sel.t==="nat"){const k=S.sel.k,o=K.N[k],mine=K.B.filter(o=>o.b.rule===k),s=signOf(o.lon);return`<h2>${sy(RULERS[k].s,RULERS[k].c)} ${RULERS[k].n}</h2><dl><dt>Stands for</dt><dd>${cap(RULERS[k].d)}.</dd><dt>Sign</dt><dd>${posW(o)}: ${SIGN_GLOSS[s]}.</dd>${here()?`<dt>House</dt><dd>${cap(ORD[houseOf(o.phi)])}: ${HOUSE[houseOf(o.phi)]}.</dd>`:""}<dt>Distance</dt><dd>${cap(far$(o.d))}.</dd><dt>Objects assigned to it</dt><dd>${mine.length?"":"None."}</dd></dl>${mine.map(row).join("")}${close$}`}
+ const b=BODIES[S.sel.k],I=info(b),o=K.B.find(o=>o.b===b),L=(t,v)=>v?`<dt>${t}</dt><dd>${v}</dd>`:"";
+ const kg=b.mass?b.mass>=1000?(b.mass/1000).toLocaleString([],{maximumFractionDigits:1})+" tonnes":b.mass+" kg":"";
+ const orb=b.n?`${b.e>.02?`${Math.round(b.a*(1-b.e)-RE).toLocaleString()} to ${Math.round(b.a*(1+b.e)-RE).toLocaleString()} km`:`${Math.round(b.alt).toLocaleString()} km`} above the Earth. One orbit takes ${b.per<200?Math.round(b.per)+" minutes":(b.per/60).toFixed(1)+" hours"}. Tilted ${b.i.toFixed(1)}° to the equator. Data from ${day((b.epoch+J0-2440587.5)*864e5)}.`:o?`${cap(far$(o.d))} from the Earth.`:"";
+ const t=THING[b.n_]||{};
+ return`${t.w?`<canvas data-draw="${S.sel.k}" data-big role="img" aria-label="${esc(b.n_)} drawn to scale"></canvas>`:""}<h2>${esc(b.n_)}</h2><dl>
+ ${L("Function",I.fn+".")}
+ ${L("Status",I.st&&I.st+".")}
+ ${L("What it is",I.is)}
+ ${L("Carries",I.has)}
+ ${L("Size",[t.d?`${cap(t.d)}. Drawn beside a ${isSmall(t)?"hand":"person"}.`:"",kg?`Mass ${kg}.`:""].join(" ").trim())}
+ ${L("Operator",cap(esc(b.who))+".")}
+ ${L("Practical effect",I.fx)}</dl>
+ ${o?analysis(o,K):`<h2>Analysis</h2><p>None: ${b.gone?"it is no longer in orbit":b.withheld?"its orbit is not published":drift(b)}.</p>`}
+ <h2>Record</h2><dl>
+ ${t.l?L("Timeline",`<div class="life">${t.l.map(x=>`<span>${x[0]}</span><span>${x[1]}</span>`).join("")}</div>`):""}
+ ${L("Orbit",orb)}
+ ${o&&b.n&&here()?L(`Seen from ${esc(place$())}`,passLine(o,K)):""}
+ ${b.born?L(b.made?"Chart at break-up":"Launch chart",`${dayU(Date.parse(b.born))}. ${launchChart(b)}. <button class="word" data-wind="${b.born}" style="text-decoration:underline;text-underline-offset:3px">Show the sky on that date</button>`):""}
+ ${b.gone?"":L("Expected end",[b.yrs?`${cap(b.yrs)} (estimate).`:"",b.end||(b.geo||b.alt>19000?"Too high to re-enter naturally.":b.f?"":"Decades to centuries.")].join(" ").trim())}
+ ${b.norad?L("Catalogue number",`${String(b.norad).padStart(5,"0")}: <a target="_blank" rel="noopener" href="https://celestrak.org/satcat/table.php?CATNR=${b.norad}">record at CelesTrak</a>`):""}</dl>${close$}`}
+const close$=`<p style="margin-top:16px"><button data-close>Close</button></p>`;
+const row=o=>`<button class="word r two" data-body="${o.i}"><span>${sy(RULERS[o.b.rule].s,RULERS[o.b.rule].c)}</span><span><b>${esc(o.b.n_)}</b><br>${info(o.b).fn}<br><span data-live="${o.i}"></span></span></button>`;
+const thing=o=>`<button class="word r thing" data-body="${o.i}"><canvas data-draw="${o.i}" aria-hidden="true"></canvas><span>${sy(RULERS[o.b.rule].s,RULERS[o.b.rule].c)} <b>${esc(o.b.n_)}</b><br>${info(o.b).fn}<br><span data-live="${o.i}"></span></span></button>`;
+const natRow=k=>`<button class="word r" data-nat="${k}"><span>${sy(RULERS[k].s,RULERS[k].c)}</span><span>${RULERS[k].n}</span><span class="v" data-live="${k}"></span></button>`;
+const liveW=o=>!here()?posW(o):`${posW(o)}, house ${houseOf(o.phi)+1}`;
+
+function reading(K){
+ const B=K.B.filter(shown),out=[],p=t=>out.push(`<p>${t}</p>`),h=t=>out.push(`<h2>${t}</h2>`),nm=o=>`<b>${esc(o.b.n_)}</b>`;
+ if(!B.length)return`<p>No artificial objects can be placed on this date. Predictions for them only hold for weeks to months.</p>`;
+ // 1. functions
+ const ct={};B.forEach(o=>(ct[o.b.rule]=ct[o.b.rule]||[]).push(o));const F=Object.entries(ct).sort((a,b)=>b[1].length-a[1].length),top=F.find(e=>e[0]!=="unruled");
+ h("Main function");if(top){const r=RULERS[top[0]];p(`${sy(r.s,r.c)} <b>${r.n}</b> (${r.d}) has the most objects: ${top[1].length} of ${B.length}. The chart as a whole is weighted towards ${r.d}.`)}
+ F.forEach(([k,a])=>p(`${sy(RULERS[k].s,RULERS[k].c)} <b>${RULERS[k].n}: ${a.length}</b> (${RULERS[k].d})<br>${a.map(o=>esc(o.b.n_)).join(", ")}`));
+ // 2. signs, counting only what stays put long enough to matter
+ const slow=B.filter(o=>o.b.f);if(slow.length){h("Lasting positions by sign");p("Only objects far from the Earth stay in a sign for long. These carry the most weight in a sign reading.");slow.forEach(o=>p(`${nm(o)}<br>${info(o.b).fn}<br>${posW(o)} (${SIGN_GLOSS[signOf(o.lon)]})`))}
+ // 3. houses
+ const near=B.filter(o=>o.b.n);
+ if(!here()){h("Houses");p("Choose a city to see which objects are overhead and which house each is in.")}
+ else{const G=near.filter(o=>o.b.geo),up=near.filter(o=>o.el>0&&!o.b.geo).sort((a,b)=>b.el-a.el);
+  h(`Lasting positions by house, from ${esc(place$())}`);p("Geostationary satellites stay in one house for as long as you stay in one city. These carry the most weight in a house reading.");G.forEach(o=>p(`${nm(o)}<br>${info(o.b).fn}<br>${cap(houseW(o))} (${HOUSE[houseOf(o.phi)]}), ${aloft(o)}. Reads as ${topic(o.b)} in the area of ${HOUSE[houseOf(o.phi)]}.`));
+  h("Overhead now");p(up.length?`${many(up.length,"moving satellite")} of ${near.length-G.length} above the horizon, highest first.`:"None of the moving satellites are above the horizon.");up.forEach(o=>p(`${nm(o)}<br>${info(o.b).fn}<br>${aloft(o)}, ${houseW(o)} (${HOUSE[houseOf(o.phi)]})`))}
+ // 4. contacts
+ const X=contacts(K),n=B.length*NAT.length;h("Closest contacts");X.slice(0,5).forEach(x=>p(`${nm(x.o)}<br>${info(x.o.b).fn}<br>${contactW(x)}`));
+ p(`${many(X.length,"contact")} in total. Random positions would give about ${Math.round(n*CHANCE)}, so the number itself is ${Math.abs(X.length-n*CHANCE)<3*Math.sqrt(n*CHANCE*(1-CHANCE))?"not unusual":"unusual"}.`);
+ // 5. debris
+ const C=S.clouds,tot=Object.values(C).reduce((t,c)=>t+c.length,0);
+ if(tot&&!S.off.unruled){h("Debris");let u=0,con=0;const ms=birthMs(),sun=ms!=null?natural(jdOf(ms)).sun.lon:K.N.sun.lon;for(const c in C)for(const b of C[c]){if(Math.abs(K.jd-J0-b.epoch)>b.keep)continue;const v=sat(b,K.jd);if(look(v,K.s).el>0)u++;if(Math.abs(wrap(eqLon(v)-sun))<1)con++}
+  p(`${many(tot,"tracked fragment")} from four destroyed satellites. They have no function, so no ruler.${here()?` ${u.toLocaleString()} are above your horizon now.`:""} ${con} ${con===1?"is":"are"} within 1° of ${ms!=null?"your birth":"the"} Sun. An even spread would give about ${Math.round(tot/180)}.`)}
+ // 6. dates
+ const bd=BODIES.filter(b=>flies(b)&&b.born).map(b=>({b,y:years(b,S.sim)})).filter(x=>x.y.days===0&&x.y.next>0);
+ if(bd.length){h("Anniversaries today");bd.forEach(x=>p(`<b>${esc(x.b.n_)}</b>, ${info(x.b).fn}: ${x.b.made?"broken off":"launched"} ${many(x.y.next,"year")} ago. The Sun has returned to its launch position, which astrologers call a solar return.`))}
+ h("What this is based on");
+ p("The positions are calculated from published orbits. The meanings are keywords: one for each planet, sign, house and contact, combined by rule. There is no evidence that they predict anything. Each object's practical effect is listed separately.");
+ return out.join("")}
+
+function view(K){const t=S.tab;
+ if(t==="reading")return`<div class="grp"><h3>Your birth date (optional)</h3><div class="set"><input type="datetime-local" id="birth" aria-label="Your birth date and time" value="${S.birth}">${S.birth?`<button data-act="nobirth">Clear</button>`:""}</div><p style="margin-top:8px">${S.birth?bornLine():"Contacts will be measured to your birth chart instead of today's planets. The date is not saved or sent. If you don't know the time, use noon. Only the Moon will be off, by up to 7°."}</p></div>
+  <div class="grp"><h3>Analysis for ${here()?esc(place$())+", ":""}${new Date(S.sim).toLocaleString([],{dateStyle:"medium",timeStyle:"medium"})}</h3><div class="set"><button data-act="cast">Update to this moment</button><button data-act="copy">Copy a summary</button></div></div>${reading(K)}`;
+ if(t==="bodies"){let h=`<div class="grp"><h3>Show on chart</h3><div class="set">${Object.keys(RULERS).map(k=>{const n=BODIES.filter(b=>b.rule===k&&flies(b)).length;return n?`<button class="${S.off[k]?"":"on"}" aria-pressed="${!S.off[k]}" data-rule="${k}">${sy(RULERS[k].s,S.off[k]?RULERS[k].c:"#000")} ${RULERS[k].n} ${n}</button>`:""}).join("")}<button class="${S.cloudOn?"on":""}" aria-pressed="${S.cloudOn}" data-act="clouds">Fragments ${Object.values(S.clouds).reduce((t,c)=>t+c.length,0).toLocaleString()}</button></div></div>`;
+  for(const[g,title]of GROUP){const a=K.B.filter(o=>info(o.b).g===g&&shown(o));if(a.length)h+=`<h2>${title}</h2>${a.map(thing).join("")}`}
+  h+=`<h2>Debris clouds</h2><p>Each speck on the chart is one tracked fragment.</p>${Object.entries(S.clouds).map(([g,c])=>`<p><b>${CLOUDS[g]}</b>: ${many(c.length,"fragment")}. ${CLOUD_NOTE[g]}.</p>`).join("")}`;
+  return h+`<h2>Planets, Sun and Moon</h2>${NAT.map(natRow).join("")}`}
+ if(t==="contacts"){const X=contacts(K);return`<h2>${many(X.length,"contact")} ${S.birth?"with your birth chart":"with today's planets"}</h2><p>A contact is an angle near 0°, 60°, 90°, 120° or 180° between two bodies. Random positions would give about ${Math.round(K.B.filter(shown).length*NAT.length*CHANCE)}. Contacts with low satellites last seconds or minutes. Contacts between planets last days.</p><p>Counted at ${hm(S.sim)}. <button data-act="view">Count again</button></p>${X.slice(0,60).map(x=>`<button class="word r two" data-body="${x.o.i}"><span>${sy(x.a.s)}</span><span><b>${esc(x.o.b.n_)}</b>, ${info(x.o.b).fn}<br>${contactW(x)}</span></button>`).join("")}`}
+ if(t==="births"){const A=BODIES.map((b,i)=>({b,i,y:years(b,S.sim)})).filter(x=>flies(x.b)&&x.y.next>0).sort((a,b)=>a.y.days-b.y.days),D=BODIES.map((b,i)=>({b,i})).filter(x=>x.b.gone).sort((a,b)=>Date.parse(b.b.gone)-Date.parse(a.b.gone)),Wd=BODIES.map((b,i)=>({b,i})).filter(x=>x.b.withheld);
+  const sm=b=>{const n=natural(jdOf(Date.parse(b.born)));return`Sun in ${SIGN[signOf(n.sun.lon)]}, Moon in ${SIGN[signOf(n.moon.lon)]}`},plain=(x,s)=>`<button class="word r two" data-body="${x.i}"><span>${sy(RULERS[x.b.rule].s,RULERS[x.b.rule].c)}</span><span><b>${esc(x.b.n_)}</b><br>${info(x.b).fn}<br>${s}</span></button>`;
+  return`<h2>Launch anniversaries, next first</h2><p>Fragments are dated from the break-up that made them.</p>${A.map(x=>plain(x,`${dayU(Date.parse(x.b.born))}. ${x.y.days?`${many(x.y.next,"year")} old in ${many(x.y.days,"day")}`:`${many(x.y.next,"year")} old today`}. ${sm(x.b)}.`)).join("")}
+  <h2>No longer in orbit</h2>${D.map(x=>plain(x,`${new Date(x.b.born).getUTCFullYear()} to ${dayU(Date.parse(x.b.gone))}.`)).join("")}
+  ${Wd.length?`<h2>Orbit not published</h2>${Wd.map(x=>plain(x,`Launched ${dayU(Date.parse(x.b.born))}.`)).join("")}`:""}`}
+ return`<h2>Reading the chart</h2>
+ <p>The Earth is at the centre. Objects further out on the chart are further away, on a compressed scale. In order: low orbit, navigation satellites, geostationary satellites, the Moon, the planets, then probes leaving the solar system. Colour shows the ruling planet. Drag around the chart to change the time.</p>
+ <p><b>By sign</b> shows each object's position against the zodiac, seen from the centre of the Earth. It is the same for every place.</p>
+ <p><b>By house</b> shows each object's position in the sky of one city. East is left, straight up is the top, and the dark half is below the horizon. Hollow marks are below the horizon. Houses use the Campanus system: twelve equal divisions of the circle running east, overhead, west and underfoot.</p>
+ <p>A city is precise enough. A house is 30° wide. Moving 100 km shifts planets, probes and geostationary satellites by 1° to 2°, and low satellites by 3° to 4° on average.</p>
+ <h2>How the analysis works</h2>
+ <p>Each object gets a ruling planet from its function. The planet, sign, house and contacts each have a fixed keyword. The analysis combines those keywords and says how long the position lasts.</p>
+ <h3>Planets</h3>${Object.keys(RULERS).map(k=>`<p>${sy(RULERS[k].s,RULERS[k].c)} <b>${RULERS[k].n}</b>: ${RULERS[k].d}. ${list(BODIES.filter(b=>b.rule===k&&flies(b)).map(b=>esc(b.n_)))||"No objects"}.</p>`).join("")}
+ <h3>Signs</h3>${SIGN.map((n,k)=>`<p>${sy(SIGNS[k])} <b>${n}</b>: ${SIGN_GLOSS[k]}.</p>`).join("")}
+ <h3>Houses</h3>${HOUSE.map((n,k)=>`<p><b>${k+1}</b>: ${n}.</p>`).join("")}
+ <h3>Contacts</h3>${ASP.map(a=>`<p>${sy(a.s)} <b>${a.n}</b>, ${a.a}°, within ${a.orb}°: ${a.t}.</p>`).join("")}
+ <h2>The drawings</h2><p>Simplified, but to scale, beside a person or a hand. White is the body. Colour is solar panels. A dashed square is a fragment whose shape is unknown.</p>
+ <h2>The name</h2><p>Astronomers call planets and moons natural bodies. These are unnatural bodies: made by people. Some are debris, but many are working machines.</p>
+ <h2>Accuracy</h2>
+ <p>Satellite orbits come from <a target="_blank" rel="noopener" href="https://celestrak.org/">CelesTrak</a> and probe positions from <a target="_blank" rel="noopener" href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, every Monday. Last read ${S.fetched||"when this page was made"}. Between readings the page calculates each position itself. Compared with SGP4, the standard satellite model, positions stay within about 0.25° over a week, not counting air drag. Planets are within about 0.17°.</p>
+ <p>Low satellites are removed from the chart 30 days from their last published orbit, because drag makes longer predictions unreliable. Higher ones are kept for 120 days or more.</p>
+ <p>The <a target="_blank" rel="noopener" href="https://sdup.esoc.esa.int/discosweb/statistics/">European Space Agency</a> counted about 47,370 tracked objects in November 2026. This chart shows ${(BODIES.filter(flies).length+Object.values(S.clouds).reduce((t,c)=>t+c.length,0)).toLocaleString()}.</p>
+ <h2>Add an object</h2><p>Paste two-line element sets from a public catalogue and choose a ruling planet.</p>
+ <textarea id="tle" aria-label="Two-line element sets" placeholder="NAME&#10;1 27386U ...&#10;2 27386 ..."></textarea><div class="set" style="margin-top:8px"><select id="tler" aria-label="Ruling planet">${Object.keys(RULERS).map(k=>`<option value="${k}"${k==="unruled"?" selected":""}>${RULERS[k].n}: ${RULERS[k].d}</option>`).join("")}</select><button data-act="tle">Add</button></div><p id="tleout" role="status"></p>`}
+function placeBox(){const k=CITIES.findIndex(c=>c.name===S.place.name);return`<div class="grp"><h3>${S.ask?"Choose a city to see houses":here()?"City":"City: none chosen"}</h3><div class="set"><select id="city" aria-label="City"><option value="-1"${k<0?" selected":""}>${k<0?"Choose a city":"No city"}</option>${CITIES.map((c,i)=>`<option value="${i}"${i===k?" selected":""}>${c.name}</option>`).join("")}</select></div></div>`}
+function bornLine(){const ms=birthMs(),n=natural(jdOf(ms)),live=BODIES.filter(b=>b.born),older=live.filter(b=>Date.parse(b.born)<ms).sort((a,b)=>Date.parse(a.born)-Date.parse(b.born));
+ return`Sun in ${SIGN[signOf(n.sun.lon)]}, Moon in ${SIGN[signOf(n.moon.lon)]}. Launched before you were born: ${older.length} of ${live.length}${older.length&&older.length<9?` (${list(older.map(b=>esc(b.n_)))})`:""}.`}
+
+/* 11. RUNNING */
+const TABS=[["bodies","Objects"],["reading","Analysis"],["contacts","Contacts"],["births","Launch dates"],["method","How it works"]];
+const SPEEDS=[[1,"Real speed"],[60,"1 min/s"],[600,"10 min/s"],[3600,"1 hour/s"],[86400,"1 day/s"]];
+let K=null;
+function chrome(){$("speeds").innerHTML=SPEEDS.map(([v,l])=>`<button class="${S.speed===v?"on":""}" aria-pressed="${S.speed===v}" data-speed="${v}">${l}</button>`).join("")+`<button data-act="now">Back to now</button>`;
+ $("place").innerHTML=placeBox();$("tabs").innerHTML=TABS.map(([v,l])=>`<button class="${S.tab===v?"on":""}" aria-pressed="${S.tab===v}" data-tab="${v}">${l}</button>`).join("");
+ for(const id of["fs","fh"]){const on=$(id).dataset.frame===S.frame;$(id).className="corner"+(on?" on":"");$(id).setAttribute("aria-pressed",on)}
+ $("sub").textContent=S.frame==="house"?`houses, ${place$()}`:"signs"}
+function words(full){if(full){$("card").innerHTML=card(K);$("view").innerHTML=view(K);sketches()}live()}
+function live(){const d=new Date(S.sim);$("clock").innerHTML=`${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}<br>${d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short",year:"numeric"})}`;
+ const off=(S.sim-Date.now())/1000;$("tclock").textContent=" · "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+", "+d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});$("tstate").textContent=Math.abs(off)<3?"is now":`is ${dur(off)} ${off<0?"ago":"ahead"}`;
+ const t=nowLine(K);$("now").textContent=t.replace(/&amp;/g,"&");cv.setAttribute("aria-label",`Chart ${S.frame==="house"?"by house":"by sign"}. ${t}`);
+ document.querySelectorAll("[data-live]").forEach(e=>{const k=e.dataset.live,o=K.N[k]||K.B.find(o=>o.i===+k);e.textContent=o?liveW(o):"not placed"})}
+let last=performance.now(),tDraw=0,tLive=0,dirty=true;
+function tick(t){const dt=Math.min(t-last,1000);last=t;if(!drag)S.sim+=dt*S.speed;
+ const goal=S.frame==="house"?1:0;if(S.m!==goal){S.m=calm?goal:Math.max(0,Math.min(1,S.m+Math.sign(goal-S.m)*dt/900));dirty=true}
+ const gap=S.speed===1?250:33;
+ if(dirty||t-tDraw>gap){K=skyAt(jdOf(S.sim));draw(K);tDraw=t;dirty=false}
+ if(t-tLive>(S.speed===1?1000:250)){live();tLive=t}
+ requestAnimationFrame(tick)}
+function refresh(full=true){K=skyAt(jdOf(S.sim));draw(K);chrome();words(full)}
+const toCard=()=>{const p=$("panel"),c=$("card");p.scrollTo({top:c.offsetTop-p.offsetTop-10,behavior:calm?"auto":"smooth"})};
+function pick(s,sector,scroll){S.sel=s;S.sector=sector||null;refresh();if(scroll)toCard()}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+ if(d.frame==="house"&&!here()){S.ask=true;chrome();const c=$("city");$("place").scrollIntoView({block:"start",behavior:calm?"auto":"smooth"});c.focus({preventScroll:true})}
+ else if(d.frame){S.ask=false;S.frame=d.frame;S.sector=null;dirty=true;chrome();$("card").innerHTML=card(K);sketches()}
+ else if(d.speed){S.speed=+d.speed;chrome()}
+ else if(d.tab){S.tab=d.tab;chrome();$("view").innerHTML=view(K);sketches();live()}
+ else if(d.body)pick({t:"body",k:+d.body},null,true)
+ else if(d.nat)pick({t:"nat",k:d.nat},null,true)
+ else if("close"in d){S.sel=null;S.sector=null;refresh()}
+ else if(d.rule){S.off[d.rule]=!S.off[d.rule];refresh()}
+ else if(d.wind){S.sim=Date.parse(d.wind);S.speed=1;S.frame="sign";passMemo={};refresh();$("panel").scrollTo({top:0})}
+ else if(d.act==="now"){S.sim=Date.now();S.speed=1;passMemo={};refresh()}
+ else if(d.act==="cast"||d.act==="view"){refresh()}
+ else if(d.act==="clouds"){S.cloudOn=!S.cloudOn;refresh()}
+ else if(d.act==="nobirth"){S.birth="";refresh()}
+ else if(d.act==="copy"){const u=here()&&K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0&&shown(o)).sort((a,b)=>b.el-a.el)[0],l=(u?`Highest above ${place$()} now: ${u.b.n_} (${info(u.b).fn}), ${posW(u)}, ${houseW(u)}.`:nowLine(K))+" https://opposite.city/ephemeris/";
+  const ok=()=>{t.textContent="Copied"};navigator.clipboard?navigator.clipboard.writeText(l).then(ok,()=>prompt("Copy this",l)):prompt("Copy this",l)}
+ else if(d.act==="tle"){const got=tle($("tle").value,$("tler").value);if(got.length){BODIES.push(...got);refresh();$("tleout").textContent=`Added ${list(got.map(b=>b.n_))}. Find ${got.length>1?"them":"it"} under Objects.`}else $("tleout").textContent="No element sets found. Each needs a line beginning 1 and a line beginning 2."}
+});
+function setPlace(p){S.place=p;store.set("place",p);passMemo={};refresh()}
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="city"){const c=CITIES[+e.target.value];if(c&&!here())S.frame="house";if(!c)S.frame="sign";S.ask=false;S.sector=null;setPlace(c?{...c}:NOWHERE);if(S.frame==="house")$("panel").scrollTo({top:0,behavior:calm?"auto":"smooth"})}
+ else if(i==="birth"){if(!e.target.value||isFinite(new Date(e.target.value))){S.birth=e.target.value;refresh()}}});
+function tle(text,rule){const L=text.split(/\r?\n/).map(s=>s.trimEnd()).filter(Boolean),out=[];for(let i=0;i<L.length;i++){if(!/^1 /.test(L[i])||!/^2 /.test(L[i+1]||""))continue;const a=L[i],b=L[i+1],y=+a.slice(18,20),jd=Date.UTC(y<57?2000+y:1900+y,0,1)/864e5+2440587.5+parseFloat(a.slice(20,32))-1;
+  const o={n_:i&&!/^[12] /.test(L[i-1])?L[i-1].trim():"Object "+a.slice(2,7).trim(),rule,i:+b.slice(8,16),raan:+b.slice(17,25),e:+("."+b.slice(26,33).trim()),argP:+b.slice(34,42),M0:+b.slice(43,51),n:+b.slice(52,63),ndot:+a.slice(33,43)||0,epoch:jd-J0,who:"unknown",norad:+a.slice(2,7)||0};
+  if([o.i,o.raan,o.e,o.argP,o.M0,o.n,o.epoch].every(isFinite)&&o.n>0)out.push(prep(o));i++}return out}
+
+/* The chart is a dial. Tap to choose; drag round it to turn time. By house, one
+   turn is one day. By sign, one turn is one orbit of the chosen body. */
+let drag=null,down=null;
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const angAt=p=>mod(Math.atan2(p[1]-W/2,-(p[0]-W/2))*R2D);
+cv.addEventListener("pointerdown",e=>{const p=at(e);if(Math.hypot(p[0]-W/2,p[1]-W/2)>R+6)return;down={p,a:angAt(p)};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!down)return;const p=at(e);if(!drag&&Math.hypot(p[0]-down.p[0],p[1]-down.p[1])<8)return;drag=true;
+ if(Math.hypot(p[0]-W/2,p[1]-W/2)<R*.12)return;const a=angAt(p),b=S.sel&&S.sel.t==="body"&&BODIES[S.sel.k];
+ const turn=S.frame==="house"?-86164:(b&&b.n?b.per*60:86400);S.sim+=wrap(a-down.a)/360*turn*1000;down.a=a;dirty=true});
+const up=e=>{if(!down)return;const was=drag,p=at(e);down=null;drag=null;if(was){passMemo={};if(S.sel||S.sector)$("card").innerHTML=card(K);sketches();live();return}
+ if(e.type==="pointercancel")return;let best=null,bd=e.pointerType==="mouse"?13:22;for(const h of hits){const d=Math.hypot(p[0]-h.x,p[1]-h.y);if(d<bd){bd=d;best=h}}
+ if(best){pick(S.sel&&!S.sel.auto&&S.sel.k===best.k?null:{t:best.t,k:best.k});return}
+ const r=Math.hypot(p[0]-W/2,p[1]-W/2)/R,a=angAt(p);if(r>.875){let k=signOf(a);if(S.m>.5){let b=1e9;for(let l=0;l<360;l+=2){const f=Math.abs(wrap(look(eqOf({lon:l,lat:0,d:1e12}),K.s).phi-a));if(f<b){b=f;k=signOf(l)}}}pick(null,{t:"sign",k})}
+ else if(S.m>.5&&r>.12)pick(null,{t:"house",k:houseOf(a)});else pick(null)};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("keydown",e=>{const s={ArrowRight:60,ArrowLeft:-60,ArrowUp:3600,ArrowDown:-3600}[e.key];if(s){e.preventDefault();S.sim+=s*1000;passMemo={};dirty=true;live()}});
+addEventListener("resize",()=>{dirty=true;sketches()});
+
+ground(SNAP.elements,SNAP.clouds);
+const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+function begin(){if(here()){S.frame="house";S.m=1}K=skyAt(jdOf(S.sim));const u=here()&&K.B.filter(o=>o.b.n&&!o.b.geo&&o.el>0).sort((a,b)=>b.el-a.el)[0]||K.B.find(o=>o.b.norad===25544);if((!S.sel||S.sel.auto)&&!S.sector&&u)S.sel={t:"body",k:u.i,auto:1};refresh()}
+begin();requestAnimationFrame(tick);
+Promise.all([get("/ephemeris/elements.json"),get("/ephemeris/clouds.json")]).then(([e,c])=>{ground(e,c);begin()});
+document.fonts&&document.fonts.ready.then(()=>{dirty=true;sketches()});
+</script>
+</body>
+</html>
