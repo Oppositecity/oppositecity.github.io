@@ -155,6 +155,10 @@ overwriting the other's work.
   `/shop/<slug>/` that opens the shop on it. Refresh from the stores with
   `python3 -I scripts/shop-refresh.py` (runs the shop repo's item listing,
   rebuilds, updates the sitemap), then commit and open a pull request.
+  Once the shop repo has its HUB_TOKEN secret, its shop-feed workflow does
+  this by itself after every batch and pushes the refresh straight to `main`
+  as "shop: refresh" (owner said yes, 2026-12-26), with
+  `shop-refresh.py --listing ITEMS.json`.
   The build also writes the hub's SHOPPOSITECITY link (between
   `<!-- SHOP:BEGIN -->` and `<!-- SHOP:END -->` in `index.html`), which the
   hub's `chips()` puts last in the row of section buttons, with the design
