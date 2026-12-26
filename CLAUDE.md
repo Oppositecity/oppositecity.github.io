@@ -144,6 +144,14 @@ overwriting the other's work.
   splices the new words in where the old ones were; it refuses if the page's
   code would stop parsing. Its commits then read `words in <slug> edited in
   the editor`. Pull before touching any page for the same reason.
+- `shop/` (2026-12-26, from chat): a page for each item in the Printify
+  Pop-Up Stores, each linking to buy it there. Built by `scripts/shop-build.py`
+  from `shop/items.json`; never edit the pages by hand. To refresh: in the
+  private shop repo run the catalog workflow with deep = `items`, take the
+  JSON between `===ITEMS===` and `===END===` in its log, run
+  `python3 -I shop/compact.py LISTING.json shop/items.json > new.json`, move
+  `new.json` over `shop/items.json`, then build. An item keeps its slug and
+  address for good; one that leaves the store keeps a page saying so.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 

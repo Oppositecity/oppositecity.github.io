@@ -1,0 +1,137 @@
+{
+ "generated_at": "2026-12-26T03:10:25.656Z",
+ "items": [
+  {
+   "slug": "selenimin",
+   "printify_id": "6b2ee48d4d6efae0ca047ebe",
+   "store": "Opposite City",
+   "title": "Selenimin",
+   "description": "A word coined by Syllababbler, the morpheme engine at opposite.city: selen (moon) + min (small).",
+   "tags": [
+    "opposite city",
+    "syllababbler"
+   ],
+   "link": "https://oppositecity.printify.me/product/36809170",
+   "colors": [
+    {
+     "name": "Blackberry",
+     "hex": "#221C35",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 3299
+      },
+      {
+       "size": "3XL",
+       "cents": 3699
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/11818/102005/selenimin.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/11818/102006/selenimin.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/11818/102001/selenimin.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/11818/127735/selenimin.jpg?camera_label=folded-2",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/11818/101998/selenimin.jpg?camera_label=size-chart"
+     ]
+    },
+    {
+     "name": "Black",
+     "hex": "#000000",
+     "sizes": [
+      {
+       "size": "4XL",
+       "cents": 3699
+      },
+      {
+       "size": "5XL",
+       "cents": 3699
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/12124/102005/selenimin.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/12124/102006/selenimin.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/12124/102001/selenimin.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b2ee48d4d6efae0ca047ebe/12124/127735/selenimin.jpg?camera_label=folded-2"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-26T03:10:25.656Z"
+  },
+  {
+   "slug": "legalize-penalties-tee",
+   "printify_id": "6b2f2f2d8151ccc136094c94",
+   "store": "LEGALIZE PENALTIES",
+   "title": "LEGALIZE PENALTIES — Tee",
+   "description": "A football field, yard lines and all, with one demand across the middle. For every fan who has watched the flag come out at the worst possible moment.",
+   "tags": [
+    "legalize penalties",
+    "football"
+   ],
+   "link": "https://legalizepenalties.printify.me/product/36820272",
+   "colors": [
+    {
+     "name": "Black",
+     "hex": "#000000",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      },
+      {
+       "size": "4XL",
+       "cents": 2999
+      },
+      {
+       "size": "5XL",
+       "cents": 2999
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b2f2f2d8151ccc136094c94/12124/102005/legalize-penalties-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b2f2f2d8151ccc136094c94/12124/102006/legalize-penalties-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b2f2f2d8151ccc136094c94/12124/102001/legalize-penalties-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b2f2f2d8151ccc136094c94/12124/127735/legalize-penalties-tee.jpg?camera_label=folded-2",
+      "https://images-api.printify.com/mockup/6b2f2f2d8151ccc136094c94/12124/101998/legalize-penalties-tee.jpg?camera_label=size-chart"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-26T03:10:25.656Z"
+  }
+ ]
+}
