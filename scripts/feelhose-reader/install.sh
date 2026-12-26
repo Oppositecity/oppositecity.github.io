@@ -46,6 +46,9 @@ else
   echo
 fi
 
+# A copy on Tangled too, if asked for: FEELHOSE_TANGLED=handle/repo before bash. Kept for later runs.
+if [ -n "${FEELHOSE_TANGLED:-}" ]; then printf '%s\n' "$FEELHOSE_TANGLED" > "$HOME_DIR/tangled"; fi
+
 echo "Checking it can write to the data repository..."
 if ! "$NODE" "$HOME_DIR/reader.mjs" --check; then
   echo
