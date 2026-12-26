@@ -11,99 +11,45 @@
 <meta property="og:url" content="https://opposite.city/shop/chance-rey-jackson-editing-concerning-poster/">
 <meta property="og:image" content="https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/94677/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=front">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images-api.printify.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; base-uri 'self'; object-src 'none'; form-action 'none'">
-
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images-api.printify.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;background:#000;color:#fff}
-body{font-family:'Courier Prime','Courier New',Courier,monospace;font-size:17px;line-height:1.45;
-  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-a{color:#fff}
-.top{margin:0 0 18px}
-h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
-h2{font-size:17px;font-weight:700;margin:28px 0 8px}
-p{margin:0 0 10px;max-width:38em}
-button,.buy{font:inherit;color:#fff;background:#000;border:1px solid #fff;border-radius:0;
-  padding:9px 14px;margin:0 8px 8px 0;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
-button.on,button[aria-pressed="true"]{background:#fff;color:#000}
-button:focus-visible,.buy:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.buy{font-weight:700}
-</style>
+<link rel="stylesheet" href="/shop/shop.css">
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this"; filled means it is on. */
 button,.buy{color:#fff;border:1px solid #fff;border-radius:0}
 button:is(.on,[aria-pressed="true"]){background:#fff;color:#000}
 </style>
-<style>
-.pic{display:block;width:100%;max-width:760px;padding:0;margin:0 0 10px;border:0;background:#000;cursor:pointer;min-height:0}
-.pic img{display:block;width:100%;aspect-ratio:1/1;height:auto;max-height:72vh;object-fit:contain;background:#fff}
-.count{margin:0 0 4px}
-.sizes{margin:0;padding:0;list-style:none;column-width:11em;column-gap:24px}
-.sizes li{margin:0 0 2px}
-.note{margin-top:10px}
-@media (min-width:980px){
-  main{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,1fr);gap:40px;align-items:start}
-  .side h1{margin-top:0}
-}
-</style>
 </head>
-<body>
-<p class="top"><a href="/shop/">shop</a> · <a href="/">opposite.city</a></p>
-<main>
-<div>
-<button class="pic" id="pic" type="button" aria-label="Show the next picture"><img id="img" src="https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/94677/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=front" alt="Chance: rey jackson editing concerning — Poster"></button>
-<p class="count" id="count" aria-live="polite"></p>
-</div>
-<div class="side">
-<h1>Chance: rey jackson editing concerning</h1>
-<p>Far-apart words from the Opposite City word atlas, an unlikely combination.</p>
-<h2>Object</h2>
-<div id="kinds"><button type="button" data-k="0" aria-pressed="false">Tee</button><button type="button" data-k="1" aria-pressed="false">Tote</button><button type="button" data-k="2" aria-pressed="true">Poster</button></div>
-<div id="colorgroup"><h2>Colour</h2><div id="colors"></div></div>
-<h2>Picture</h2>
-<div><button type="button" id="prev">back</button><button type="button" id="next">next</button></div>
-<h2>Sizes and prices</h2>
-<ul class="sizes" id="sizes"></ul>
-<h2>Buy</h2>
-<div id="buy"></div>
-</div>
-</main>
-<script>
-const P=[{"kind": "Tee", "slug": "chance-rey-jackson-editing-concerning-tee", "title": "Chance: rey jackson editing concerning — Tee", "link": "https://oppositecity.printify.me/product/36821252", "open": true, "colors": [{"name": "Black", "images": ["https://images-api.printify.com/mockup/6b2f3635aa1eb707420a83da/12124/102005/chance-rey-jackson-editing-concerning-tee.jpg?camera_label=front-2", "https://images-api.printify.com/mockup/6b2f3635aa1eb707420a83da/12124/102006/chance-rey-jackson-editing-concerning-tee.jpg?camera_label=back-2", "https://images-api.printify.com/mockup/6b2f3635aa1eb707420a83da/12124/102001/chance-rey-jackson-editing-concerning-tee.jpg?camera_label=folded", "https://images-api.printify.com/mockup/6b2f3635aa1eb707420a83da/12124/127735/chance-rey-jackson-editing-concerning-tee.jpg?camera_label=folded-2", "https://images-api.printify.com/mockup/6b2f3635aa1eb707420a83da/12124/101998/chance-rey-jackson-editing-concerning-tee.jpg?camera_label=size-chart"], "sizes": [["S to XL", "$21.99"], ["2XL", "$25.99"], ["3XL", "$28.99"], ["4XL to 5XL", "$29.99"]]}]}, {"kind": "Tote", "slug": "chance-rey-jackson-editing-concerning-tote", "title": "Chance: rey jackson editing concerning — Tote", "link": "https://oppositecity.printify.me/product/36821254", "open": true, "colors": [{"name": "Black", "images": ["https://images-api.printify.com/mockup/6b2f363884f4f108740519b3/70603/128043/chance-rey-jackson-editing-concerning-tote.jpg?camera_label=front", "https://images-api.printify.com/mockup/6b2f363884f4f108740519b3/70603/127687/chance-rey-jackson-editing-concerning-tote.jpg?camera_label=back", "https://images-api.printify.com/mockup/6b2f363884f4f108740519b3/70603/127693/chance-rey-jackson-editing-concerning-tote.jpg?camera_label=lifestyle-1", "https://images-api.printify.com/mockup/6b2f363884f4f108740519b3/70603/127848/chance-rey-jackson-editing-concerning-tote.jpg?camera_label=lifestyle-2"], "sizes": [["One size", "$42.99"]]}]}, {"kind": "Poster", "slug": "chance-rey-jackson-editing-concerning-poster", "title": "Chance: rey jackson editing concerning — Poster", "link": "https://oppositecity.printify.me/product/36821250", "open": true, "colors": [{"name": "One colour", "images": ["https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/94677/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=front", "https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/94718/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=front-2", "https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/99397/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=close-up", "https://images-api.printify.com/mockup/6b2f363184f4f108740519ab/43135/95138/chance-rey-jackson-editing-concerning-poster.jpg?camera_label=context-1"], "sizes": [["8″ x 10″", "$15.99"], ["8″ x 12″", "$20.99"], ["9″ x 11″", "$15.99"], ["10″ x 10″", "$21.99"], ["10″ x 13″", "$20.99"], ["12″ x 12″", "$23.99"], ["11″ x 14″", "$17.99"], ["8″ x 20″", "$23.99"], ["10″ x 17″", "$24.99"], ["11″ x 16″", "$18.99"], ["11″ x 17″", "$24.99"], ["12″ x 16″", "$24.99"], ["14″ x 14″", "$24.99"], ["10″ x 20″", "$24.99"], ["12″ x 18″", "$18.99"], ["10″ x 24″", "$26.99"], ["11″ x 22″", "$26.99"], ["13″ x 19″", "$24.99"], ["14″ x 18″", "$24.99"], ["16″ x 16″", "$26.99"], ["16″ x 20″", "$21.99"], ["14″ x 23″", "$29.99"], ["18″ x 18″", "$29.99"], ["17″ x 20″", "$26.99"], ["16″ x 24″", "$23.99"], ["20″ x 20″", "$33.99"], ["18″ x 24″", "$24.99"], ["15″ x 30″", "$30.99"], ["20″ x 24″", "$31.99"], ["23″ x 23″", "$33.99"], ["20″ x 28″", "$38.99"], ["24″ x 24″", "$29.99"], ["20″ x 30″", "$30.99"], ["22″ x 28″", "$31.99"], ["22″ x 30″", "$33.99"], ["22″ x 34″", "$35.99"], ["24″ x 32″", "$36.99"], ["28″ x 28″", "$50.99"], ["20″ x 40″", "$50.99"], ["24″ x 36″", "$39.99"], ["27″ x 40″", "$62.99"], ["28″ x 40″", "$47.99"], ["24″ x 48″", "$65.99"], ["30″ x 40″", "$68.99"], ["36″ x 48″", "$69.99"], ["36″ x 54″", "$102.99"]]}]}];
-const STORE="Opposite City";
-let ki=2,ci=0,pi=0;
-const $=id=>document.getElementById(id);
-function el(tag,attrs,text){const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
-function draw(){
-  const p=P[ki],c=p.colors[ci],n=c.images.length,one=p.colors.length===1;
-  if(n){$('img').src=c.images[pi];$('img').alt=p.title+(c.name!=='One colour'?' in '+c.name:'')+', picture '+(pi+1)+' of '+n;}
-  $('count').textContent=p.kind+(c.name!=='One colour'?', '+c.name:'')+', picture '+(n?pi+1:0)+' of '+n+'. Tap it for the next one.';
-  document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===ki)));
-  const cg=$('colors');cg.replaceChildren();
-  $('colorgroup').hidden=one&&c.name==='One colour';
-  if(one){cg.appendChild(el('p',{},c.name));}
-  else p.colors.forEach((col,i)=>{const b=el('button',{type:'button','aria-pressed':String(i===ci)},col.name);b.onclick=()=>{ci=i;pi=0;draw();};cg.appendChild(b);});
-  $('sizes').replaceChildren(...c.sizes.map(([z,price])=>el('li',{},z+'  '+price)));
-  const buy=$('buy');buy.replaceChildren();
-  if(p.open){
-    buy.appendChild(el('p',{})).appendChild(el('a',{class:'buy',href:p.link,rel:'noopener'},'Buy the '+p.kind.toLowerCase()+' at the '+STORE+' store'));
-    buy.appendChild(el('p',{class:'note'},'Made to order. Printify prints it, ships it and takes the payment.'));
-  }else{
-    buy.appendChild(el('p',{},"Not for sale yet. The "+STORE+" store isn't taking orders, so its page says coming soon."));
-    buy.appendChild(el('p',{})).appendChild(el('a',{class:'buy',href:p.link,rel:'noopener'},'See it in the '+STORE+' store'));
-  }
-  const path='/shop/'+p.slug+'/';
-  if(location.pathname!==path&&history.replaceState)history.replaceState(null,'',path);
-  document.title=p.title+' | shop';
-}
-function step(d){const n=P[ki].colors[ci].images.length;if(n){pi=(pi+d+n)%n;draw();}}
-document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{ki=+b.dataset.k;ci=0;pi=0;draw();});
-$('pic').onclick=()=>step(1);$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
-draw();
-</script>
-<noscript><p><a href="https://oppositecity.printify.me/product/36821250">Open it in the Opposite City store</a></p></noscript>
+<body data-open="chance-rey-jackson-editing-concerning-poster">
+<section id="browse">
+  <p id="top"><a href="/">opposite.city</a></p>
+  <h1>shop</h1>
+  <p id="lede">Loading the designs…</p>
+  <input id="search" type="search" placeholder="Search a word, a family, tee, tote or poster" aria-label="Search the designs">
+  <div id="shelves" role="group" aria-label="Shelves"></div>
+  <p id="count" aria-live="polite"></p>
+  <div id="grid"></div>
+  <p id="empty" hidden>Nothing matches that search.</p>
+  <div id="more"></div>
+  <noscript><p>Chance: rey jackson editing concerning — Poster. <a href="https://oppositecity.printify.me/product/36821250">Open it in the Opposite City store</a></p></noscript>
+</section>
+<section id="open" hidden aria-label="Open design">
+  <div id="bar">
+    <button type="button" id="back">All designs</button>
+    <span class="grow" id="where"></span>
+    <button type="button" id="prev" aria-label="Previous design">Prev</button>
+    <button type="button" id="next" aria-label="Next design">Next</button>
+  </div>
+  <button type="button" id="stage" aria-label="Show the next picture"><img id="img" alt=""></button>
+  <div id="picbar"><span class="grow" id="v-pic"></span><button type="button" id="picprev" aria-label="Previous picture">back</button><button type="button" id="picnext" aria-label="Next picture">next</button></div>
+  <div id="panel">
+    <div class="grp"><p id="title"></p><p id="desc"></p></div>
+    <div class="grp"><h2>Print on</h2><p class="val" id="v-obj"></p><div class="row" id="objs"></div></div>
+    <div class="grp" id="g-col"><h2>Colour</h2><p class="val" id="v-col"></p><div class="row" id="cols"></div></div>
+    <div class="grp"><h2>Sizes and prices</h2><p class="val" id="v-size"></p><ul class="sizes" id="sizes"></ul></div>
+    <div class="grp"><h2>Buy</h2><div id="buy"></div></div>
+  </div>
+</section>
+<script src="/shop/shop.js"></script>
 </body>
 </html>
