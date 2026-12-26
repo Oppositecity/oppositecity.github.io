@@ -2,532 +2,415 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src wss://jetstream2.us-east.bsky.network">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' wss://jetstream2.us-east.bsky.network https://images-api.printify.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>ARCADE, a shop you walk through</title>
-<meta name="description" content="A shop you walk through. Every design is a room, every visitor gets a different mall, and the bag ends at the real shop.">
+<meta name="description" content="A shop you walk through. Every design hangs in a room, every visitor gets a different floor plan, and every room leads to the real shop.">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<!-- ARCADE (working name). Unlisted sandbox build, Dec 2026.
-     Design rule note: the yard-line bars on the LEGALIZE PENALTIES floor are lines on purpose:
-     they are the football field, the subject of that wing, not decoration. -->
+<!-- ARCADE (working name), sandbox build 2: a lit 3D shop floor in place of the pixel rooms.
+     Design rule note: walls, floors and frames are drawn as real surfaces on purpose (the owner asked
+     for "realistic"); the yard lines on the LEGALIZE PENALTIES floor are the football field. -->
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 *{box-sizing:border-box}
 html{background:#000;color:#fff;-webkit-text-size-adjust:100%}
 body{margin:0;font:16px/1.5 "Courier Prime","Courier New",Courier,monospace;background:#000;color:#fff}
-#stage{display:block;width:100%;max-width:1100px;margin:0 auto;touch-action:manipulation;cursor:pointer}
-#stage canvas{display:block;width:100%;height:clamp(340px,64vh,760px);image-rendering:pixelated}
+#stage{position:relative;width:100%;height:clamp(360px,66vh,820px);touch-action:pan-y;cursor:grab;background:#000}
+#stage canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:15px;line-height:1.35;text-shadow:0 0 6px #000,0 0 3px #000;pointer-events:none}
 main{max-width:46rem;margin:0 auto;padding:18px calc(18px + env(safe-area-inset-right,0px)) calc(72px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px))}
-h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:.01em;overflow-wrap:anywhere}
-h2{font-size:17px;margin:34px 0 10px;font-weight:700}
+h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 6px;font-weight:700}
+h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 p{margin:0 0 10px}
 a{color:#fff;text-underline-offset:3px}
-#walking{min-height:1.5em}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
-ul.bag{list-style:none;margin:0;padding:0}
-ul.bag li{margin:0 0 12px}
-ul.bag .t{font-weight:700}
-.mirror{display:inline-block;transform:scaleX(-1)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{margin:0 0 16px}
+ul.list .t{font-weight:700}
 </style>
 <style id="controls-box">
 /* controls are thin boxes in their text colour; filled when on */
-button,a.ctl{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;padding:10px 14px;margin:0;cursor:pointer;text-decoration:none;display:inline-block;text-align:left;touch-action:manipulation;line-height:1.3}
+button,a.ctl{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;padding:10px 14px;margin:0;cursor:pointer;text-decoration:none;display:inline-block;text-align:left;touch-action:manipulation;line-height:1.3;min-height:44px}
 button[aria-pressed="true"]{background:#fff;color:#000}
 button:hover,a.ctl:hover,button:focus-visible,a.ctl:focus-visible{background:#fff;color:#000;outline:none}
-button .k{font-weight:700}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="cv" aria-label="the room you are in"></canvas></div>
+<div id="stage"><div id="hint" aria-live="polite"></div></div>
 <main>
 <h1 id="name">the doors</h1>
 <p id="where"></p>
-<p id="walking" aria-live="polite"></p>
 
-<div id="thing"></div>
+<h2>In this room</h2>
+<ul class="list" id="things"></ul>
 
 <h2>Ways on</h2>
 <div id="exits" class="row"></div>
 
 <h2 id="baghead">Your bag</h2>
-<ul class="bag" id="bag"></ul>
-<div class="row"><button id="tocounter">go to the counter</button></div>
+<ul class="list" id="bag"></ul>
 
-<h2>This mall</h2>
+<h2>This shop</h2>
 <p id="mallline"></p>
 <div class="row">
-<button id="newmall">make me a new mall</button>
+<a class="ctl" href="/shop/">the plain shop page</a>
 <button id="walk" aria-pressed="true">walks itself: on</button>
+<button id="newmall">new floor plan</button>
 </div>
-<p style="margin-top:16px">Tap a door to go through it. Square doors say where they go, arched doors follow a word, slanted doors don't say. Tap the thing on the wall to put it in your bag. Keys: 1 to 4 for doors, space for the bag.</p>
+<p style="margin-top:16px">Drag to look around. Tap a doorway to walk through it, or tap something on a wall to look at it. The sign over each doorway says where it goes: a wing of the shop, or a word to follow.</p>
 </main>
 
 <script src="/shared/words/common.js"></script>
 <script src="/shared/words.js"></script>
-<script>
-'use strict';
-var ITEMS=[{"id":"selenimin","title":"Selenimin","what":"tee","wing":"words","status":"sale","price":"$21.99","buy":"https://oppositecity.printify.me/product/36809170","from":"/syllababbler/","note":"a word the Syllababbler made","w":560,"h":183},{"id":"lp-field","title":"LEGALIZE PENALTIES","what":"tee","wing":"field","status":"opening","note":"the first shirt for the LEGALIZE PENALTIES store","w":560,"h":436},{"id":"titivillus-poster","title":"44 copies","what":"poster","wing":"words","status":"soon","from":"/titivillus/","note":"a line copied 44 times by the demon of scribes","w":420,"h":560},{"id":"titivillus-tee","title":"The last copies","what":"tee","wing":"words","status":"soon","from":"/titivillus/","w":560,"h":151},{"id":"could-have","title":"This shirt could have said something else","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":377,"h":560},{"id":"sorry","title":"Sorry, and the words beside it","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":381},{"id":"instead","title":"Instead","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":388},{"id":"bag-anything","title":"This bag could have held anything","what":"tote","wing":"words","status":"soon","from":"/semantic-voyage/","w":357,"h":560},{"id":"aesthomelodocrani","title":"Aesthomelodocrani","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":171},{"id":"nihilargentotech","title":"Nihilargentotech","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":176},{"id":"bird-flies","title":"K233.1 Bird flies away without paying","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":547},{"id":"sack-lies","title":"H1045 Sack full of lies","what":"tote","wing":"stories","status":"soon","from":"/stories/","w":560,"h":310},{"id":"mirror","title":"J1795.1 Mirror","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":255},{"id":"fool-repeats","title":"J2671.2 Fool repeats instructions","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":494,"h":560},{"id":"endless-tales","title":"Z11 Endless tales","what":"sticker","wing":"stories","status":"soon","from":"/stories/","w":560,"h":560},{"id":"naked-clad","title":"H1054 Neither naked nor clad","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":172},{"id":"bz-spectra","title":"BZ spectra","what":"poster","wing":"vision","status":"soon","from":"/bz/","w":420,"h":560},{"id":"bz-tote","title":"BZ in one ink","what":"tote","wing":"vision","status":"soon","from":"/bz/","w":560,"h":560},{"id":"somesets","title":"20 sunsets","what":"poster","wing":"vision","status":"soon","from":"/somesets/","w":420,"h":560},{"id":"split-dazzle","title":"Dazzle","what":"tee","wing":"vision","status":"soon","from":"/split/","w":560,"h":417},{"id":"sator","title":"SATOR AREPO TENET OPERA ROTAS","what":"sticker","wing":"vision","status":"soon","from":"/sator/","w":560,"h":560},{"id":"sator-201","title":"201 English squares","what":"poster","wing":"vision","status":"soon","from":"/sator/","w":420,"h":560},{"id":"care-label","title":"Care label","what":"tee","wing":"notions","status":"soon","w":560,"h":369},{"id":"robots","title":"robots.txt","what":"tee","wing":"notions","status":"soon","w":560,"h":221},{"id":"atproto-record","title":"An atproto record","what":"tee","wing":"notions","status":"soon","w":560,"h":268},{"id":"win95","title":"No word for doomscrolling","what":"tee","wing":"notions","status":"soon","w":560,"h":347},{"id":"hat-city","title":"CITY OPPOSITE","what":"cap","wing":"notions","status":"soon","w":560,"h":49},{"id":"hat-closing","title":"Closing tag","what":"cap","wing":"notions","status":"soon","w":560,"h":139},{"id":"hat-luck","title":"N135.3 Luck","what":"cap","wing":"stories","status":"soon","from":"/stories/","w":560,"h":97}];
-var SHOP={sale:'the Opposite City shop'};
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+var LOCAL=[{"id":"selenimin","title":"Selenimin","what":"tee","wing":"words","status":"sale","price":"$21.99","buy":"https://oppositecity.printify.me/product/36809170","from":"/syllababbler/","note":"a word the Syllababbler made","w":560,"h":183,"shop":"selenimin"},{"id":"lp-field","title":"LEGALIZE PENALTIES","what":"tee","wing":"field","status":"opening","note":"the first shirt for the LEGALIZE PENALTIES store","w":560,"h":436,"shop":"legalize-penalties-tee"},{"id":"titivillus-poster","title":"44 copies","what":"poster","wing":"words","status":"soon","from":"/titivillus/","note":"a line copied 44 times by the demon of scribes","w":420,"h":560},{"id":"titivillus-tee","title":"The last copies","what":"tee","wing":"words","status":"soon","from":"/titivillus/","w":560,"h":151},{"id":"could-have","title":"This shirt could have said something else","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":377,"h":560},{"id":"sorry","title":"Sorry, and the words beside it","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":381},{"id":"instead","title":"Instead","what":"tee","wing":"words","status":"soon","from":"/semantic-voyage/","w":560,"h":388},{"id":"bag-anything","title":"This bag could have held anything","what":"tote","wing":"words","status":"soon","from":"/semantic-voyage/","w":357,"h":560},{"id":"aesthomelodocrani","title":"Aesthomelodocrani","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":171},{"id":"nihilargentotech","title":"Nihilargentotech","what":"tee","wing":"words","status":"soon","from":"/syllababbler/","w":560,"h":176},{"id":"bird-flies","title":"K233.1 Bird flies away without paying","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":547},{"id":"sack-lies","title":"H1045 Sack full of lies","what":"tote","wing":"stories","status":"soon","from":"/stories/","w":560,"h":310},{"id":"mirror","title":"J1795.1 Mirror","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":255},{"id":"fool-repeats","title":"J2671.2 Fool repeats instructions","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":494,"h":560},{"id":"endless-tales","title":"Z11 Endless tales","what":"sticker","wing":"stories","status":"soon","from":"/stories/","w":560,"h":560},{"id":"naked-clad","title":"H1054 Neither naked nor clad","what":"tee","wing":"stories","status":"soon","from":"/stories/","w":560,"h":172},{"id":"bz-spectra","title":"BZ spectra","what":"poster","wing":"vision","status":"soon","from":"/bz/","w":420,"h":560},{"id":"bz-tote","title":"BZ in one ink","what":"tote","wing":"vision","status":"soon","from":"/bz/","w":560,"h":560},{"id":"somesets","title":"20 sunsets","what":"poster","wing":"vision","status":"soon","from":"/somesets/","w":420,"h":560},{"id":"split-dazzle","title":"Dazzle","what":"tee","wing":"vision","status":"soon","from":"/split/","w":560,"h":417},{"id":"sator","title":"SATOR AREPO TENET OPERA ROTAS","what":"sticker","wing":"vision","status":"soon","from":"/sator/","w":560,"h":560},{"id":"sator-201","title":"201 English squares","what":"poster","wing":"vision","status":"soon","from":"/sator/","w":420,"h":560},{"id":"care-label","title":"Care label","what":"tee","wing":"notions","status":"soon","w":560,"h":369},{"id":"robots","title":"robots.txt","what":"tee","wing":"notions","status":"soon","w":560,"h":221},{"id":"atproto-record","title":"An atproto record","what":"tee","wing":"notions","status":"soon","w":560,"h":268},{"id":"win95","title":"No word for doomscrolling","what":"tee","wing":"notions","status":"soon","w":560,"h":347},{"id":"hat-city","title":"CITY OPPOSITE","what":"cap","wing":"notions","status":"soon","w":560,"h":49},{"id":"hat-closing","title":"Closing tag","what":"cap","wing":"notions","status":"soon","w":560,"h":139},{"id":"hat-luck","title":"N135.3 Luck","what":"cap","wing":"stories","status":"soon","from":"/stories/","w":560,"h":97}];
+var $=function(i){ return document.getElementById(i); };
+
+/* ---------- catalogue: what is in the shops (from /shop/items.json) plus designs not in a shop yet ---------- */
+var CAT=[];
 var WINGS={
-  words:{name:'the words wing',  p:[[215,45,15],[214,40,30],[212,42,54],[218,50,9]]},
-  stories:{name:'the stories wing',p:[[282,40,14],[280,32,30],[278,30,55],[284,45,8]]},
-  vision:{name:'the vision wing', p:[[172,45,12],[170,40,26],[168,38,48],[175,50,7]]},
-  notions:{name:'notions',        p:[[180,100,12],[180,100,24],[0,0,64],[180,100,7]]},
-  field:{name:'the LEGALIZE PENALTIES field', p:[[140,60,9],[138,55,19],[136,45,40],[134,60,24]]},
-  mirror:{name:'the mirrors',     p:[[215,10,13],[215,10,30],[214,12,60],[215,12,8]]},
-  window:{name:'the window',      p:[[228,80,9],[226,70,24],[222,70,48],[230,80,6]]},
-  counter:{name:'the counter',    p:[[300,28,12],[300,24,26],[200,30,52],[300,35,8]]},
-  doors:{name:'the doors',        p:[[200,60,11],[198,55,26],[196,50,52],[202,60,7]]}
+  words:{name:'the words wing',wall:[0.80,0.82,0.85],floor:'concrete',trim:0x23272d},
+  stories:{name:'the stories wing',wall:[0.17,0.28,0.24],floor:'oak',trim:0x0d1512},
+  vision:{name:'the vision wing',wall:[0.20,0.21,0.24],floor:'concrete',trim:0x0a0a0c},
+  notions:{name:'notions',wall:[0.0,0.42,0.42],floor:'tile',trim:0x003030},
+  field:{name:'the LEGALIZE PENALTIES field',wall:[0.06,0.20,0.10],floor:'turf',trim:0x04140a},
+  doors:{name:'the doors',wall:[0.86,0.86,0.86],floor:'concrete',trim:0x111111},
+  window:{name:'the window',wall:[0.07,0.09,0.18],floor:'concrete',trim:0x05060c},
+  made:{name:'the workroom',wall:[0.55,0.56,0.58],floor:'concrete',trim:0x1a1a1a}
 };
 var SHOPWINGS=['words','stories','vision','notions','field'];
-var PEN=['holding','offside','pass interference','roughing the passer','delay of game','intentional grounding','false start','encroachment','clipping','spearing','illegal motion','facemask','horse-collar','targeting','too many men','illegal formation','neutral zone infraction','unsportsmanlike conduct','illegal contact','tripping','illegal shift','running into the kicker'];
-ITEMS.forEach(function(it){
-  it.word=(it.title.toLowerCase().match(/[a-z]{3,}/g)||['thing']).sort(function(a,b){return b.length-a.length;})[0];
-  var im=new Image(); im.src='img/'+it.id+'.webp'; im.onload=function(){ if(cur) paint(); }; it.img=im;
-});
+function money(c){ return '$'+(c/100).toFixed(2); }
+function loadShop(){
+  return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
+    (j.items||[]).forEach(function(s){
+      var col=(s.colors||[])[0]||{}, cents=Math.min.apply(null,(col.sizes||[{cents:0}]).map(function(z){return z.cents;}));
+      var wing=/legalize/i.test(s.store)?'field':(s.tags||[]).indexOf('syllababbler')>=0?'words':'words';
+      var local=LOCAL.filter(function(l){ return l.shop===s.slug; })[0];
+      CAT.push({id:'shop-'+s.slug,title:s.title.replace(/\s+—\s+Tee$/,''),what:'tee',wing:wing,status:'sale',price:'from '+money(cents),page:'/shop/'+s.slug+'/',
+        photo:(col.images||[])[0],local:local?local.id:null,w:local?local.w:1,h:local?local.h:1,note:s.description||''});
+    });
+    LOCAL.forEach(function(l){ if(!l.shop||!(j.items||[]).length) CAT.push(l); });
+  });
+}
 
-/* ---------- seeded randomness ---------- */
+/* ---------- seeds: every device gets its own floor plan, rearranged each day ---------- */
 function h32(s){ var h=1779033703^s.length; for(var i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); return (h^h>>>16)>>>0; }
 function rng(s){ var a=h32(s); return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function pick(r,a){ return a[Math.floor(r()*a.length)]; }
-
-/* ---------- who is visiting: each device gets its own mall, rearranged daily ---------- */
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 var vid=store('arcade-id'); if(!vid){ vid=Math.random().toString(36).slice(2,10); store('arcade-id',vid); }
-var reroll=+(store('arcade-reroll')||0);
-var today=new Date(); var dayKey=today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
-var SEED, mallNo;
-function setSeed(){ SEED=vid+'|'+dayKey+'|'+reroll; mallNo=h32(SEED)%10000; }
+var reroll=+(store('arcade-reroll')||0), d0=new Date(), SEED, planNo;
+function setSeed(){ SEED=vid+'|'+d0.getFullYear()+'-'+(d0.getMonth()+1)+'-'+d0.getDate()+'|'+reroll; planNo=h32(SEED)%10000; }
 setSeed();
 
-/* ---------- words ---------- */
+/* ---------- words for the signs that follow a word ---------- */
 var D=OCWords.now(), FIELD={}, ALLW=[];
 Object.keys(D.LEX).forEach(function(w){ if(!/^[a-z]{3,12}$/.test(w)) return; ALLW.push(w); D.LEX[w].forEach(function(f){ (FIELD[f]=FIELD[f]||[]).push(w); }); });
-function neighbour(r,w,avoid){
-  var fs=D.LEX[w]||D.LEX[D.ALIAS[w]];
-  for(var t=0;t<6;t++){
-    var pool=fs&&fs.length?FIELD[pick(r,fs)]:null;
-    var c=pool&&pool.length>1?pick(r,pool):pick(r,ALLW);
-    if(c!==w&&(!avoid||avoid.indexOf(c)<0)) return c;
-  }
-  return pick(r,ALLW);
+function neighbour(r,w){ var fs=D.LEX[w]; var pool=fs&&fs.length?FIELD[pick(r,fs)]:null; var c=pool&&pool.length>1?pick(r,pool):pick(r,ALLW); return c===w?pick(r,ALLW):c; }
+
+/* ---------- the floor plan: an endless grid of rooms; wings are districts of 3 by 3 rooms ---------- */
+var DIRS=[{k:'N',dx:0,dz:-1,yaw:0},{k:'E',dx:1,dz:0,yaw:-Math.PI/2},{k:'S',dx:0,dz:1,yaw:Math.PI},{k:'W',dx:-1,dz:0,yaw:Math.PI/2}];
+function key(i,j){ return i+','+j; }
+function spine(i,j){ return Math.floor(rng(SEED+'sp'+key(i,j))()*4); }
+function open(i,j,d){ // is the wall between room (i,j) and its neighbour in direction d open?
+  var D2=DIRS[d], ni=i+D2.dx, nj=j+D2.dz, a=key(i,j)<key(ni,nj)?key(i,j)+'|'+key(ni,nj):key(ni,nj)+'|'+key(i,j);
+  if(spine(i,j)===d||spine(ni,nj)===(d+2)%4) return true;
+  return rng(SEED+'e'+a)()<.55;
 }
-function mirrorText(s){ return s.split('').reverse().join(''); }
+function wingAt(i,j){ if(i===0&&j===0) return 'doors'; var bi=Math.floor((i+1)/3), bj=Math.floor((j+1)/3); return SHOPWINGS[h32(SEED+'w'+bi+','+bj)%SHOPWINGS.length]; }
+var ROOMS={};
+function room(i,j){
+  var k=key(i,j); if(ROOMS[k]) return ROOMS[k];
+  var r=rng(SEED+'r'+k), R={i:i,j:j,k:k,wing:wingAt(i,j)};
+  R.doors=DIRS.map(function(_,d){ return open(i,j,d); });
+  var x=r();
+  if(R.wing==='doors'){ R.kind='doors'; R.items=CAT.filter(function(c){return c.status==='sale';}).slice(0,3); }
+  else if(x<.1){ R.kind='window'; R.items=[]; }
+  else if(x<.24){ R.kind='made'; var w0=pick(r,ALLW), ws=[w0]; while(ws.length<4) ws.push(neighbour(r,ws[ws.length-1]));
+    R.made=R.wing==='field'?{kind:'legalize',words:['LEGALIZE',pick(r,PEN).toUpperCase()]}:{kind:'stack',words:ws}; R.items=[]; }
+  else { R.kind='stall'; var pool=CAT.filter(function(c){return c.wing===R.wing;}); if(!pool.length) pool=CAT;
+    var n=1+Math.floor(r()*3), sh=pool.slice().sort(function(){return r()-.5;}); R.items=sh.slice(0,Math.min(n,sh.length));
+    var sale=pool.filter(function(c){return c.status==='sale';}); if(sale.length&&r()<.5&&R.items.indexOf(sale[0])<0) R.items[0]=sale[0]; }
+  R.word=R.kind==='made'?R.made.words[1].toLowerCase():R.items[0]?(R.items[0].title.toLowerCase().match(/[a-z]{3,}/g)||['room']).sort(function(a,b){return b.length-a.length;})[0]:R.kind==='window'?'window':'shop';
+  R.name=R.kind==='doors'?'the doors':R.kind==='window'?'the window onto Bluesky':R.kind==='made'?'the workroom':R.items.map(function(it){return it.title;}).join(', ');
+  ROOMS[k]=R; return R;
+}
+var PEN=['holding','offside','pass interference','roughing the passer','delay of game','intentional grounding','false start','encroachment','clipping','spearing','illegal motion','facemask','horse-collar','targeting','too many men','neutral zone infraction','unsportsmanlike conduct','illegal contact','tripping','running into the kicker'];
+function signFor(R,d){ // what the sign over a doorway says: a wing when the wing changes, otherwise a word to follow
+  var D2=DIRS[d], N=room(R.i+D2.dx,R.j+D2.dz);
+  if(N.wing!==R.wing) return 'to '+WINGS[N.wing].name;
+  if(N.kind==='window') return 'the window';
+  if(N.kind==='made') return 'the workroom';
+  return N.word;
+}
 
-/* ---------- the rooms: an endless graph, made when you first look ---------- */
-var ROOMS={}, seen=[], cur=null, prevShot=null;
-var bag=[]; try{ bag=JSON.parse(store('arcade-bag')||'[]')||[]; }catch(e){ bag=[]; }
-function saveBag(){ store('arcade-bag',JSON.stringify(bag)); }
+/* ---------- 3D ---------- */
+var stage=$('stage'), renderer, scene, camera, pmrem, clock=new THREE.Clock();
+var S=8, H=3.3, T=0.2, DW=1.7, DH=2.45, EYE=1.6;
+var cur=null, yaw=0, pos=new THREE.Vector3(), built={}, picks=[], tweening=null;
+var texCache={}, loader=new THREE.TextureLoader(), LAMPS=[], SPOTS=[];
+function setup(){
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  stage.insertBefore(renderer.domElement,stage.firstChild);
+  scene=new THREE.Scene(); scene.background=new THREE.Color(0x050505);
+  pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
+  camera=new THREE.PerspectiveCamera(62,1,0.05,60);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x303030,0.35));
+  // a fixed set of lights, moved to whichever rooms are built, so the scene never recompiles mid-walk
+  for(var i=0;i<5;i++){ var l=new THREE.PointLight(0xfff4e8,0,15,1.5); scene.add(l); LAMPS.push(l); }
+  for(var k=0;k<3;k++){ var sp=new THREE.SpotLight(0xffffff,0,8,.4,.55,1.3); var tg=new THREE.Object3D(); scene.add(tg); sp.target=tg; scene.add(sp); SPOTS.push(sp); }
+  resize();
+}
+function resize(){ var w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?72:58; camera.updateProjectionMatrix(); }
 
-function makeRoom(id,via){
-  if(ROOMS[id]) return ROOMS[id];
-  var r=rng(SEED+'#'+id), R={id:id,depth:id.split('/').length-1};
-  var kind=via.kind, wing=via.wing;
-  if(id==='e'){ kind='doors'; }
-  else if(!kind){
-    var x=r();
-    kind=x<.46?'stall':x<.64?'bin':x<.78?'mirror':x<.85?'window':x<.97?'stall-field':'counter';
-    if(kind==='stall-field'){ kind='stall'; wing='field'; }
-  }
-  if(kind==='stall'&&!wing) wing=pick(r,['words','words','stories','stories','vision','notions','field']);
-  if(kind==='bin'&&!wing) wing=pick(r,['words','stories','vision','notions','field']);
-  R.kind=kind; R.wing=(kind==='stall'||kind==='bin')?wing:kind;
-  var P=WINGS[R.wing].p, j=(r()-.5)*22;
-  R.pal=P.map(function(c){ return hsl(c[0]+(c[1]>12?j:0),c[1],c[2]); });
-  R.word=via.word||null;
-  if(kind==='doors'){ R.item=ITEMS.filter(function(i){return i.status==='sale';})[0]; R.word='doors'; }
-  if(kind==='stall'){
-    var pool=ITEMS.filter(function(i){ return i.wing===wing&&(!via.from||!via.from.item||i!==via.from.item); });
-    if(wing==='field'&&r()<.5){ R.kind=kind='bin'; }
-    else{ R.item=pick(r,pool.length?pool:ITEMS); if(!R.word) R.word=R.item.word; }
-  }
-  if(kind==='bin'){
-    var w0=R.word||pick(r,ALLW);
-    if(R.wing==='field'){ var pen=r()<.7?pick(r,PEN):w0; R.made={kind:'legalize',words:['LEGALIZE',pen.toUpperCase()],wing:'field'}; R.word=pen; }
-    else{ var ws=[w0]; while(ws.length<4) ws.push(neighbour(r,ws[ws.length-1],ws)); R.made={kind:'stack',words:ws,wing:R.wing}; R.word=w0; }
-  }
-  if(kind==='mirror'){ R.of=via.from||null; R.word=R.of?R.of.word:(R.word||'mirror'); }
-  if(kind==='window'){ R.word='window'; R.live=[]; }
-  if(kind==='counter'){ R.word='counter'; }
-  if(!R.word) R.word=pick(r,ALLW);
-  /* ways on */
-  var n=kind==='counter'?3:2+Math.floor(r()*3), ex=[];
-  var plainTo=pick(r,SHOPWINGS.filter(function(w){return w!==R.wing;}));
-  if(kind!=='doors'&&(bag.length&&r()<.22)&&kind!=='counter') ex.push({kind:'plain',to:'counter',label:'to the counter',id:'c'+Math.floor(r()*1e6)});
-  else if(kind==='counter') ex.push({kind:'plain',to:'doors',label:'back to the doors',id:'e'});
-  else ex.push({kind:'plain',to:plainTo,label:'to '+WINGS[plainTo].name,id:id+'/p'});
-  for(var k=1;k<n;k++){
-    if(r()<.34&&kind!=='doors'){
-      var into=r()<.5&&seen.length>2?pick(r,seen):null;
-      var lw=neighbour(r,R.word);
-      ex.push({kind:'strange',label:lw,plain:lw,id:into?into:id+'/m'+k,loop:!!into});
+function canvasTex(w,h,draw,cs){ var c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); var t=new THREE.CanvasTexture(c); t.colorSpace=cs===false?THREE.NoColorSpace:THREE.SRGBColorSpace; t.anisotropy=4; t.userData.canvas=c; return t; }
+function noise(g,w,h,base,amp,speck){ var d=g.createImageData(w,h), r=rng('n'+base+amp); for(var p=0;p<w*h;p++){ var v=base+(r()-.5)*amp+(r()<speck?-30:0); d.data[p*4]=d.data[p*4+1]=d.data[p*4+2]=v; d.data[p*4+3]=255; } g.putImageData(d,0,0); }
+function floorTex(kind){
+  if(texCache['f'+kind]) return texCache['f'+kind];
+  var t;
+  if(kind==='concrete') t=canvasTex(512,512,function(g,w,h){ noise(g,w,h,150,26,.004); g.globalAlpha=.08; for(var i=0;i<60;i++){ g.fillStyle=i%2?'#000':'#fff'; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,20+Math.random()*90,0,7); g.fill(); } });
+  else if(kind==='oak') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<h;y+=32){ var b=100+Math.random()*40; for(var x=0;x<w;x++){ var v=b+Math.sin(x*.05+y)*8+Math.random()*10; g.fillStyle='rgb('+(v*1.05|0)+','+(v*.78|0)+','+(v*.55|0)+')'; g.fillRect(x,y,1,31); } g.fillStyle='#2a1c10'; g.fillRect(0,y+31,w,1); } });
+  else if(kind==='tile') t=canvasTex(512,512,function(g,w,h){ for(var y=0;y<8;y++) for(var x=0;x<8;x++){ g.fillStyle=(x+y)%2?'#d8d8d4':'#1d1d1d'; g.fillRect(x*64,y*64,64,64); } g.fillStyle='rgba(0,0,0,.25)'; for(var i=0;i<=8;i++){ g.fillRect(i*64-1,0,2,h); g.fillRect(0,i*64-1,w,2); } });
+  else t=canvasTex(1024,1024,function(g,w,h){ var d=g.createImageData(w,h); for(var p=0;p<w*h;p++){ var v=Math.random(); d.data[p*4]=30+v*30; d.data[p*4+1]=105+v*55; d.data[p*4+2]=40+v*25; d.data[p*4+3]=255; } g.putImageData(d,0,0); g.fillStyle='rgba(245,245,240,.92)'; for(var i=0;i<5;i++) g.fillRect(0,i*w/5+w/10-5,w,10); });
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(kind==='tile'?2:kind==='turf'?1:2,kind==='tile'?2:kind==='turf'?1:2);
+  return texCache['f'+kind]=t;
+}
+function wallMat(R){ var c=WINGS[R.wing].wall; return new THREE.MeshStandardMaterial({color:new THREE.Color(c[0],c[1],c[2]),roughness:.9,metalness:0,envMapIntensity:.45}); }
+function textTex(lines,w,h,opt){
+  opt=opt||{}; return canvasTex(w,h,function(g){ g.fillStyle=opt.bg||'#0b0b0b'; g.fillRect(0,0,w,h); g.fillStyle=opt.fg||'#fff'; g.textAlign=opt.align||'left'; g.textBaseline='top';
+    var y=opt.pad||h*.12; lines.forEach(function(L){ var f=L.size*h; g.font=(L.bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace';
+      wrap(g,L.text,w-(opt.pad||h*.12)*2).forEach(function(s){ g.fillText(s,opt.align==='center'?w/2:(opt.pad||h*.12),y); y+=f*1.18; }); y+=f*.25; }); });
+}
+function wrap(g,t,max){ var out=[],line=''; String(t).split(' ').forEach(function(w){ var tt=(line+' '+w).trim(); if(g.measureText(tt).width>max&&line){ out.push(line); line=w; } else line=tt; }); out.push(line); return out; }
+function madeTex(m,size){ return canvasTex(size,size,function(g,S2){ g.fillStyle=m.kind==='legalize'?'#1d6b2e':'#050505'; g.fillRect(0,0,S2,S2); g.textAlign='center'; g.textBaseline='middle';
+  if(m.kind==='legalize'){ g.fillStyle='#f5d400'; fitFont(g,m.words[0],S2*.86,S2*.16,true); g.fillText(m.words[0],S2/2,S2*.36); fitFont(g,m.words[1],S2*.86,S2*.12,true); g.fillText(m.words[1],S2/2,S2*.56); }
+  else { g.fillStyle='#fff'; var y=S2*.26; m.words.forEach(function(w,i){ var f=S2*.16*Math.pow(.74,i); fitFont(g,w,S2*.86,f,i===0); g.fillText(w,S2/2,y); y+=f*1.3+S2*.03; }); } }); }
+function fitFont(g,t,max,f,bold){ g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; var w=g.measureText(t).width; if(w>max){ f*=max/w; g.font=(bold?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; } }
+function itemTex(it,mat,onAspect){
+  function local(){ if(!it.local&&!it.id) return; var src='img/'+(it.local||it.id)+'.webp'; loader.load(src,function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; mat.map=t; mat.color.set(0xffffff); mat.needsUpdate=true; onAspect(t.image.width/t.image.height,false); }); }
+  if(it.photo){ var L2=new THREE.TextureLoader(); L2.setCrossOrigin('anonymous'); L2.load(it.photo,function(t){ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; mat.map=t; mat.color.set(0xffffff); mat.needsUpdate=true; onAspect(t.image.width/t.image.height,true); },undefined,local); }
+  else local();
+}
+
+/* one room: floor, ceiling, four walls with doorways, lights, and what hangs on the walls */
+function buildRoom(R){
+  var G=new THREE.Group(); G.position.set(R.i*S,0,R.j*S); G.userData.room=R;
+  var fm=new THREE.MeshStandardMaterial({map:floorTex(WINGS[R.wing].floor),roughness:WINGS[R.wing].floor==='turf'?1:.42,metalness:0,envMapIntensity:.6});
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(S,S),fm); floor.rotation.x=-Math.PI/2; G.add(floor);
+  var ceil=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshStandardMaterial({color:0xe9eaec,roughness:1,envMapIntensity:.3})); ceil.rotation.x=Math.PI/2; ceil.position.y=H; G.add(ceil);
+  var wm=wallMat(R), bm=new THREE.MeshStandardMaterial({color:WINGS[R.wing].trim,roughness:.6});
+  var slots=[];
+  DIRS.forEach(function(D2,d){
+    var wall=new THREE.Group(); wall.rotation.y=D2.yaw; // the wall sits at -z after rotation
+    var z=-S/2;
+    if(R.doors[d]){
+      var side=(S-DW)/2;
+      [-1,1].forEach(function(sg){ var m=new THREE.Mesh(new THREE.BoxGeometry(side,H,T),wm); m.position.set(sg*(DW/2+side/2),H/2,z); wall.add(m);
+        var sk=new THREE.Mesh(new THREE.BoxGeometry(side,.12,T+.02),bm); sk.position.set(sg*(DW/2+side/2),.06,z); wall.add(sk); });
+      var lin=new THREE.Mesh(new THREE.BoxGeometry(DW,H-DH,T),wm); lin.position.set(0,DH+(H-DH)/2,z); wall.add(lin);
+      var sign=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.36),new THREE.MeshStandardMaterial({map:textTex([{text:signFor(R,d),size:.42,bold:true}],760,144,{align:'center',pad:20,bg:'#0a0a0a'}),roughness:.5,envMapIntensity:.2}));
+      sign.position.set(0,DH+.3,z+T/2+.01); wall.add(sign);
+      var trig=new THREE.Mesh(new THREE.PlaneGeometry(DW,DH),new THREE.MeshBasicMaterial({visible:false})); trig.position.set(0,DH/2,z); trig.userData={door:d}; wall.add(trig); picks.push(trig);
+      slots.push({wall:wall,x:-DW/2-(side/2),w:side*.8,z:z},{wall:wall,x:DW/2+side/2,w:side*.8,z:z});
     } else {
-      var w=neighbour(r,R.word,ex.map(function(e){return e.plain||e.label;}));
-      ex.push({kind:'word',label:w,plain:w,id:id+'/w'+k});
+      var m2=new THREE.Mesh(new THREE.BoxGeometry(S,H,T),wm); m2.position.set(0,H/2,z); wall.add(m2);
+      var sk2=new THREE.Mesh(new THREE.BoxGeometry(S,.12,T+.02),bm); sk2.position.set(0,.06,z); wall.add(sk2);
+      slots.unshift({wall:wall,x:0,w:S*.5,z:z,big:true});
     }
-  }
-  if(kind==='doors'){ ex=[{kind:'plain',to:'words',label:'to the words wing',id:'e/p'},{kind:'plain',to:'field',label:'to '+WINGS.field.name,id:'e/f'}];
-    var a=neighbour(r,'shop'), b=neighbour(r,'door',[a]); ex.push({kind:'word',label:a,plain:a,id:'e/w1'},{kind:'word',label:b,plain:b,id:'e/w2'}); }
-  ex.forEach(function(e){ e.flip=e.kind==='strange'||kind==='mirror'; });
-  R.exits=ex.slice(0,4);
-  ROOMS[id]=R; return R;
-}
-function viaFor(e,from){
-  if(e.kind==='plain'){
-    if(e.to==='counter') return {kind:'counter',from:from};
-    if(e.to==='doors') return {kind:'doors'};
-    return {kind:'stall',wing:e.to,from:from};
-  }
-  if(e.kind==='strange') return {kind:'mirror',from:from,word:e.plain};
-  var keep=SHOPWINGS.indexOf(from.wing)>=0&&rng(SEED+'@'+e.id)()<.6;
-  return {word:e.plain,wing:keep?from.wing:null,from:from};
-}
-function destOf(e){ return ROOMS[e.id]||makeRoom(e.id,viaFor(e,cur)); }
-
-/* ---------- colour ---------- */
-function hsl(h,s,l){ h=((h%360)+360)%360/360; s/=100; l/=100; var q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
-  function f(t){ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }
-  return [Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)]; }
-function css(c,a){ return a==null?'rgb('+c+')':'rgba('+c+','+a+')'; }
-function dim(c,k){ return [c[0]*k|0,c[1]*k|0,c[2]*k|0]; }
-
-/* ---------- drawing ---------- */
-var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-var px=document.createElement('canvas'), pctx=px.getContext('2d');
-var W=0,H=0,DPR=1,PW=0,PH=0, hits=[], itemRect=null, glow=-1, zoom=null;
-var BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-var G={cx:.5,cy:.43,hw:.17,hh:.25};
-function size(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
-  var r=cv.getBoundingClientRect(); W=r.width; H=r.height;
-  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
-  PW=Math.max(96,Math.round(W/4)); PH=Math.max(60,Math.round(PW*H/W));
-  px.width=PW; px.height=PH;
-  G.land=W>H; G.hw=G.land?.15:.23; G.hh=G.land?.26:.2;
-}
-function wallPoint(side,s,h){ // side -1 left wall, 1 right wall; s depth (1 = back), h 0 floor .. 1 ceiling ; returns normalised x,y
-  return [G.cx+side*G.hw*s, G.cy+G.hh*s*(1-2*h)];
-}
-function doorSlots(n){
-  var a=G.land?[1.25,1.75]:[1.16,1.58], b=G.land?[1.95,2.7]:[1.7,2.14];
-  var sl=[[-1,a[0],a[1]],[1,a[0],a[1]],[-1,b[0],b[1]],[1,b[0],b[1]]];
-  return sl.slice(0,n);
-}
-function inDoor(d,s,h){
-  if(d.kind!=='strange'&&(s<d.sa||s>d.sb)) return false;
-  if(d.kind==='strange'){ var sh=(d.sb-d.sa)*.4*h; return h>=0&&h<=.62&&s>=d.sa+sh&&s<=Math.min(d.sb,d.sb+sh); }
-  var m=(s-d.sa)/(d.sb-d.sa), top=.6;
-  if(d.kind==='word') top=.6-.14*(1-Math.sqrt(Math.max(0,1-(2*m-1)*(2*m-1))));
-  return h>=0&&h<=top;
-}
-function paintRoom(R){
-  var img=pctx.createImageData(PW,PH), D8=img.data, pal=R.pal;
-  var doors=doorSlots(R.exits.length).map(function(sl,i){
-    var e=R.exits[i], dest=ROOMS[e.id]?ROOMS[e.id]:null;
-    var glimpse=dest?dest.pal[2]:hsl(0,0,40);
-    return {side:sl[0],sa:sl[1],sb:sl[2],kind:e.kind,col:dim(glimpse,glow===i?.75:.2),i:i};
+    G.add(wall);
   });
-  for(var y=0;y<PH;y++) for(var x=0;x<PW;x++){
-    var u=(x+.5)/PW, v=(y+.5)/PH, dx=(u-G.cx)/G.hw, dy=(v-G.cy)/G.hh, ax=Math.abs(dx), ay=Math.abs(dy), c, s, lit;
-    var th=(BAYER[(y&3)*4+(x&3)]+.5)/16;
-    if(ax<=1&&ay<=1){ c=pal[2]; lit=1; s=1; }
-    else if(ax>ay){ s=ax; c=pal[1]; lit=Math.pow(1/s,.75);
-      var side=dx<0?-1:1, hh=(1-dy/s)/2, dd=null;
-      for(var k=0;k<doors.length;k++) if(doors[k].side===side&&inDoor(doors[k],s,hh)){ dd=doors[k]; break; }
-      if(dd){ c=dd.col; lit=1; }
-    }
-    else { s=ay; lit=Math.pow(1/s,.75);
-      if(dy<0) c=pal[0]; else { c=pal[3];
-        if(R.wing==='field'){ var yd=(s*2.2)%1; if(yd<.07*s) { c=[235,240,235]; lit=1; } }
-      }
-    }
-    var k2=lit*.62+.38, q=k2+(th-.5)*.16; q=q>.92?1:q>.7?.82:q>.52?.66:.5; q=Math.min(1,q/.82);
-    var o=(y*PW+x)*4; D8[o]=Math.min(255,c[0]*q); D8[o+1]=Math.min(255,c[1]*q); D8[o+2]=Math.min(255,c[2]*q); D8[o+3]=255;
-  }
-  pctx.putImageData(img,0,0);
-  return doors;
+  // what hangs in the room
+  var hang=[];
+  if(R.kind==='made') hang.push({made:R.made});
+  else if(R.kind==='window') hang.push({window:true});
+  else R.items.forEach(function(it){ hang.push({item:it}); });
+  hang.forEach(function(h,n){ var s=slots[n]; if(!s) return; hangOn(s,h,G,R); });
+  // light: a warm-neutral ceiling lamp and a spot for each thing on a wall
+  var fix=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.05,24),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff6ea,emissiveIntensity:2})); fix.position.set(0,H-.03,0); G.add(fix);
+  return G;
 }
-function garment(what,x,y,w,h){ // drawn into the pixel buffer, in pixel units
-  pctx.fillStyle='#000'; pctx.beginPath();
-  if(what==='tee'){ pctx.moveTo(x+w*.3,y); pctx.lineTo(x+w*.7,y); pctx.lineTo(x+w,y+h*.2); pctx.lineTo(x+w*.88,y+h*.36); pctx.lineTo(x+w*.78,y+h*.3); pctx.lineTo(x+w*.78,y+h); pctx.lineTo(x+w*.22,y+h); pctx.lineTo(x+w*.22,y+h*.3); pctx.lineTo(x+w*.12,y+h*.36); pctx.lineTo(x,y+h*.2); }
-  else if(what==='tote'){ pctx.rect(x+w*.1,y+h*.25,w*.8,h*.75); pctx.rect(x+w*.3,y,w*.08,h*.27); pctx.rect(x+w*.62,y,w*.08,h*.27); pctx.rect(x+w*.3,y,w*.4,h*.06); }
-  else if(what==='cap'){ pctx.ellipse(x+w*.5,y+h*.62,w*.42,h*.42,0,Math.PI,0); pctx.rect(x+w*.08,y+h*.6,w*.84,h*.12); pctx.rect(x+w*.5,y+h*.66,w*.48,h*.1); }
-  else return;
-  pctx.fill();
+function hangOn(s,h,G,R){
+  var maxW=s.big?2.6:Math.min(1.55,s.w), maxH=1.7, cy=1.65;
+  var mat=new THREE.MeshStandardMaterial({color:0x111111,roughness:.55,envMapIntensity:.4});
+  var art=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);
+  var frame=new THREE.Mesh(new THREE.BoxGeometry(1,1,.05),new THREE.MeshStandardMaterial({color:0x0c0c0c,roughness:.35,metalness:.1}));
+  var grp=new THREE.Group(); grp.position.set(s.x,cy,s.z+T/2+.04); grp.add(frame); art.position.z=.03; grp.add(art);
+  function aspect(a,photo){ var w=maxW,hh=w/a; if(hh>maxH){ hh=maxH; w=hh*a; } var pad=photo?.04:.14; art.scale.set(w,hh,1); frame.scale.set(w+pad*2,hh+pad*2,1); }
+  aspect(1,false);
+  var label;
+  if(h.item){ var it=h.item; if(it.status!=='sale'){ mat.color.set(0x050505); } itemTex(it,mat,aspect); if(!it.photo&&it.w) aspect(it.w/it.h,false); label=[{text:it.title,size:.2,bold:true},{text:it.what+', '+(it.status==='sale'?it.price:'not in the shop yet'),size:.15}]; }
+  else if(h.made){ mat.map=madeTex(h.made,1024); mat.color.set(0xffffff); aspect(1,false); label=[{text:'made for your visit',size:.18,bold:true},{text:'not printed yet',size:.15}]; }
+  else { var lt=madeTex({kind:'stack',words:['listening']},1024); mat.map=lt; mat.color.set(0xffffff); mat.emissive=new THREE.Color(0xffffff); mat.emissiveMap=lt; mat.emissiveIntensity=.6; aspect(1.6,false); R.liveTex=lt; label=[{text:'live from Bluesky',size:.18,bold:true},{text:'one word from each new post',size:.14}]; }
+  art.userData={hang:h}; frame.userData={hang:h}; picks.push(art,frame);
+  var pl=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshStandardMaterial({map:textTex(label,620,310,{pad:26,bg:'#f2f2f0',fg:'#0a0a0a'}),roughness:.8,envMapIntensity:.2}));
+  pl.position.set(s.x+(s.big?1.75:0),s.big?1.2:.5,s.z+T/2+.02); if(!s.big){ pl.position.y=.55; }
+  s.wall.add(grp); s.wall.add(pl);
 }
-function itemBox(){ // the space on the back wall, in css px
-  var bx=(G.cx-G.hw)*W, by=(G.cy-G.hh)*H, bw=2*G.hw*W, bh=2*G.hh*H;
-  return {x:bx,y:by,w:bw,h:bh};
+function ensure(){
+  var need={};
+  need[cur.k]=1; DIRS.forEach(function(D2,d){ if(cur.doors[d]) need[key(cur.i+D2.dx,cur.j+D2.dz)]=1; });
+  Object.keys(built).forEach(function(k){ if(!need[k]){ scene.remove(built[k]); dispose(built[k]); delete built[k]; } });
+  picks=[];
+  Object.keys(need).forEach(function(k){ if(!built[k]){ var p=k.split(','); built[k]=buildRoom(room(+p[0],+p[1])); scene.add(built[k]); } });
+  var ks=Object.keys(built); LAMPS.forEach(function(l,n){ var g=built[ks[n]]; if(g){ l.position.set(g.position.x,H-.35,g.position.z); l.intensity=g.userData.room===cur?34:20; } else l.intensity=0; });
+  var arts=[]; built[cur.k].traverse(function(o){ if(o.userData&&o.userData.hang&&o.geometry&&o.geometry.type==='PlaneGeometry') arts.push(o); });
+  built[cur.k].updateMatrixWorld(true);
+  SPOTS.forEach(function(sp,n){ var a=arts[n]; if(!a){ sp.intensity=0; return; } var wp=new THREE.Vector3(), nd=new THREE.Vector3(); a.getWorldPosition(wp); a.getWorldDirection(nd);
+    sp.target.position.copy(wp); sp.target.updateMatrixWorld(); sp.position.copy(wp).addScaledVector(nd,1.5); sp.position.y=H-.12; sp.intensity=40; });
+  picks=[]; scene.traverse(function(o){ if(o.userData&&(o.userData.door!==undefined||o.userData.hang)&&o.parent) { var g=o; while(g&&!g.userData.room) g=g.parent; if(g&&g.userData.room===cur) picks.push(o); } });
 }
-function madeCanvas(m,S){ // a design made for this visit
-  var c=document.createElement('canvas'); c.width=S; c.height=S; var g=c.getContext('2d');
-  g.textAlign='center'; g.textBaseline='middle';
-  if(m.kind==='legalize'){
-    g.fillStyle='#f5d400'; var f1=S*.16; g.font='700 '+f1+'px "Courier Prime","Courier New",monospace';
-    fitText(g,m.words[0],S*.92,f1); g.fillText(m.words[0],S/2,S*.36);
-    var lines=wrapWords(m.words[1],13); var f2=S*.13;
-    lines.forEach(function(l,i){ g.font='700 '+f2+'px "Courier Prime","Courier New",monospace'; fitText(g,l,S*.92,f2); g.fillText(l,S/2,S*.58+i*f2*1.05); });
-  } else {
-    g.fillStyle='#fff'; var y=S*.24;
-    m.words.forEach(function(w,i){ var f=S*(i===0?.17:.17*Math.pow(.72,i)); g.font=(i===0?'700 ':'400 ')+f+'px "Courier Prime","Courier New",monospace'; fitText(g,w,S*.92,f); g.globalAlpha=1; g.fillText(w,S/2,y); y+=f*1.25+S*.02; });
-  }
-  return c;
-}
-function fitText(g,t,max,f){ var w=g.measureText(t).width; if(w>max){ var nf=f*max/w; g.font=g.font.replace(/[\d.]+px/,nf+'px'); } }
-function wrapWords(t,n){ var out=[],line=''; t.split(' ').forEach(function(w){ if((line+' '+w).trim().length>n&&line){ out.push(line); line=w; } else line=(line+' '+w).trim(); }); out.push(line); return out; }
-function liveCanvas(R,S){ return madeCanvas({kind:'stack',words:R.live.length?R.live.slice(-4).reverse():['listening']},S); }
+function dispose(g){ g.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map&&!Object.values(texCache).includes(o.material.map)) o.material.map.dispose(); o.material.dispose(); } }); }
 
-function paint(){
-  if(!cur||!W) return;
-  var R=cur, doors=paintRoom(R), B=itemBox();
-  var ppx=PW/W; // css px -> pixel units
-  // the object on the back wall
-  var th=null, what=null;
-  if(R.item){ th=R.item.img; what=R.item.what; }
-  else if(R.made){ what=R.made.wing==='field'?'tee':'tee'; }
-  else if(R.kind==='window'){ what='tee'; }
-  var slot={x:B.x+B.w*.08,y:B.y+B.h*.06,w:B.w*.84,h:B.h*.88};
-  if(R.kind==='counter'){ slot=null; }
-  if(slot&&(what==='tee'||what==='tote'||what==='cap')){
-    var gw=Math.min(slot.w,slot.h*1.05), gh=what==='cap'?gw*.6:gw*1.0;
-    var gx=slot.x+(slot.w-gw)/2, gy=slot.y+(slot.h-gh)/2;
-    garment(what,gx*ppx,gy*PH/H,gw*ppx,gh*PH/H);
-    slot={x:gx+gw*(what==='cap'?.24:.27),y:gy+gh*(what==='tee'?.26:what==='tote'?.4:.3),w:gw*(what==='cap'?.52:.46),h:gh*(what==='cap'?.3:.52)};
-  }
-  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.imageSmoothingEnabled=false;
-  ctx.clearRect(0,0,W,H);
-  if(zoom){ var zt=zoom.t; ctx.translate(zoom.x,zoom.y); ctx.scale(1+zt*1.6,1+zt*1.6); ctx.translate(-zoom.x,-zoom.y); }
-  ctx.drawImage(px,0,0,W,H);
-  ctx.imageSmoothingEnabled=true;
-  itemRect=null;
-  if(R.kind==='mirror'&&prevShot){ // hall of mirrors: the room you came from, inside itself, flipped each time
-    var bx=B.x,by=B.y,bw=B.w,bh=B.h;
-    for(var lv=0;lv<5;lv++){
-      ctx.save(); ctx.translate(bx+bw/2,by+bh/2); ctx.scale(lv%2?1:-1,1);
-      ctx.globalAlpha=1-lv*.12; ctx.drawImage(prevShot,-bw/2,-bh/2,bw,bh); ctx.restore();
-      bx+=bw*.16; by+=bh*.16; bw*=.68; bh*=.68;
-    }
-    ctx.globalAlpha=1; itemRect=B;
-  }
-  else if(slot&&R.kind!=='mirror'){
-    var src=th&&th.complete&&th.naturalWidth?th:R.made?madeCanvas(R.made,600):R.kind==='window'?liveCanvas(R,600):null;
-    if(src){
-      var iw=src.naturalWidth||src.width, ih=src.naturalHeight||src.height, k=Math.min(slot.w/iw,slot.h/ih);
-      var dw=iw*k, dh=ih*k, dx=slot.x+(slot.w-dw)/2, dy=slot.y+(slot.h-dh)/2;
-      ctx.drawImage(src,dx,dy,dw,dh); itemRect={x:B.x,y:B.y,w:B.w,h:B.h};
-    }
-  }
-  if(R.kind==='counter'){ // what is in the bag, on the counter wall
-    var n=bag.length, cols=Math.max(1,Math.ceil(Math.sqrt(n))), rows=Math.max(1,Math.ceil(n/cols)), cw=B.w/cols, ch=B.h/rows;
-    bag.forEach(function(b,i){
-      var it=b.id?ITEMS.filter(function(x){return x.id===b.id;})[0]:null, src=it&&it.img.complete?it.img:b.made?madeCanvas(b.made,300):null; if(!src) return;
-      var iw=src.naturalWidth||src.width, ih=src.naturalHeight||src.height, k=Math.min(cw*.82/iw,ch*.82/ih);
-      var cx=B.x+(i%cols)*cw+cw/2, cy=B.y+Math.floor(i/cols)*ch+ch/2;
-      ctx.fillStyle='#000'; ctx.fillRect(cx-iw*k/2-4,cy-ih*k/2-4,iw*k+8,ih*k+8);
-      ctx.drawImage(src,cx-iw*k/2,cy-ih*k/2,iw*k,ih*k);
-    });
-    ctx.fillStyle='#fff'; ctx.font='700 '+Math.round(Math.min(22,W/22))+'px "Courier Prime","Courier New",monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    if(!n) ctx.fillText('the bag is empty',B.x+B.w/2,B.y+B.h/2);
-  }
-  // door labels, on the floor in front of each door
-  hits=[];
-  var fs=Math.round(Math.max(13,Math.min(18,W/30)));
-  ctx.font='700 '+fs+'px "Courier Prime","Courier New",monospace'; ctx.textBaseline='top';
-  doors.forEach(function(d){
-    var e=R.exits[d.i], a=wallPoint(d.side,d.sa,0), b=wallPoint(d.side,d.sb,0), t=wallPoint(d.side,d.sb,.6);
-    var x0=Math.min(a[0],b[0])*W, x1=Math.max(a[0],b[0])*W, ytop=Math.min(wallPoint(d.side,d.sb,.6)[1],wallPoint(d.side,d.sa,.6)[1])*H, ybot=Math.max(a[1],b[1])*H;
-    var lines=wrapWords(e.label,Math.max(10,Math.floor(W*.3/(fs*.6)))); if(e.flip) lines=lines.map(mirrorText);
-    var lx=d.side<0?Math.max(8,x0+4):Math.min(W-8,x1-4), ly=Math.min(H-lines.length*fs*1.15-6,ybot+6);
-    ctx.textAlign=d.side<0?'left':'right';
-    ctx.save();
-    lines.forEach(function(l,i){
-      if(e.flip){ ctx.save(); var mw=ctx.measureText(l).width, ox=d.side<0?lx:lx-mw; ctx.translate(ox+mw/2,0); ctx.scale(-1,1); ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(l,0,ly+i*fs*1.15); ctx.restore(); }
-      else { ctx.fillStyle='#fff'; ctx.fillText(l,lx,ly+i*fs*1.15); }
-    });
-    ctx.restore();
-    var lw=Math.min(W*.42,Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width;})));
-    hits.push({i:d.i,x0:Math.min(x0,d.side<0?lx:lx-lw),x1:Math.max(x1,d.side<0?lx+lw:lx),y0:ytop,y1:ly+lines.length*fs*1.15});
-  });
-  ctx.setTransform(1,0,0,1,0,0);
+/* ---------- moving ---------- */
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function enter(R,fromDir){
+  if(cur&&cur.kind==='window') closeLive();
+  cur=R; seen[R.k]=1; pos.set(R.i*S,EYE,R.j*S);
+  ensure(); if(R.kind==='window') openLive(R);
+  show();
 }
+function walk(d){
+  if(tweening||!cur.doors[d]) return;
+  var D2=DIRS[d], next=room(cur.i+D2.dx,cur.j+D2.dz);
+  var y0=yaw, y1=D2.yaw, dy=((y1-y0+Math.PI*3)%(Math.PI*2))-Math.PI;
+  var p0=pos.clone(), p1=new THREE.Vector3(next.i*S,EYE,next.j*S), t0=performance.now(), dur=RM?0:1500;
+  hint('Walking to '+signFor(cur,d)+'.');
+  tweening=function(now){ var t=dur?Math.min(1,(now-t0)/dur):1, a=Math.min(1,t/.35), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    yaw=y0+dy*(a<1?a*a*(3-2*a):1); pos.lerpVectors(p0,p1,Math.max(0,(e-.12)/.88));
+    if(t>=1){ tweening=null; yaw=y1; enter(next,d); hint(''); } };
+}
+function lookAt(h){
+  // turn to face the thing and say what it is below
+  var best=null; picks.forEach(function(o){ if(o.userData.hang===h) best=o; });
+  if(!best) return; var wp=new THREE.Vector3(); best.getWorldPosition(wp);
+  var y1=Math.atan2(-(wp.x-pos.x),-(wp.z-pos.z)), y0=yaw, dy=((y1-y0+Math.PI*3)%(Math.PI*2))-Math.PI, t0=performance.now();
+  tweening=function(now){ var t=RM?1:Math.min(1,(now-t0)/700); yaw=y0+dy*(t*t*(3-2*t)); if(t>=1) tweening=null; };
+  var li=document.querySelector('[data-hang="'+cur.k+'|'+hangKey(h)+'"]'); if(li){ li.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}); }
+}
+function hangKey(h){ return h.item?h.item.id:h.made?'made':'window'; }
+
+/* ---------- input: drag to look, tap to walk or look ---------- */
+var down=null, ray=new THREE.Raycaster();
+stage.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,yaw:yaw,moved:false,id:e.pointerId}; stage.setPointerCapture(e.pointerId); user(); });
+stage.addEventListener('pointermove',function(e){ if(!down||tweening) return; var dx=e.clientX-down.x; if(Math.abs(dx)>6) down.moved=true; if(down.moved) yaw=down.yaw+dx*0.006; });
+stage.addEventListener('pointerup',function(e){ if(!down) return; var d=down; down=null; if(d.moved||tweening) return;
+  var r=stage.getBoundingClientRect(), v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(v,camera); var hit=ray.intersectObjects(picks,false)[0]; if(!hit) return;
+  var u=hit.object.userData; if(u.door!==undefined) walk(u.door); else if(u.hang) lookAt(u.hang);
+});
+document.addEventListener('keydown',function(e){
+  if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) return;
+  if(e.key==='ArrowLeft'){ user(); yaw+=.25; } else if(e.key==='ArrowRight'){ user(); yaw-=.25; }
+  else if(e.key==='ArrowUp'){ user(); var d=facingDoor(); if(d>=0) walk(d); }
+});
+function facingDoor(){ var best=-1,bd=9; DIRS.forEach(function(D2,d){ if(!cur.doors[d]) return; var df=Math.abs(((D2.yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI); if(df<bd){ bd=df; best=d; } }); return bd<.8?best:-1; }
 
 /* ---------- the page around the room ---------- */
-var $=function(i){ return document.getElementById(i); };
-function statusLine(it){
-  if(it.status==='sale') return 'on sale, '+it.price;
-  if(it.status==='opening') return "the LEGALIZE PENALTIES store isn't open yet";
-  return 'not on sale yet';
-}
-function inBag(R){ return bag.some(function(b){ return R.item?b.id===R.item.id:R.made?b.key===R.id+'|'+SEED:false; }); }
+var seen={}, bag=[]; try{ bag=JSON.parse(store('arcade-bag2')||'[]')||[]; }catch(e){ bag=[]; }
+function saveBag(){ store('arcade-bag2',JSON.stringify(bag)); }
+function rel(d){ var df=((DIRS[d].yaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI; return Math.abs(df)<Math.PI/4?'ahead':Math.abs(df)>3*Math.PI/4?'behind you':df>0?'on your left':'on your right'; }
+function steps(R){ return Math.abs(R.i)+Math.abs(R.j); }
+function hint(t){ $('hint').textContent=t; }
 function show(){
   var R=cur;
-  $('name').textContent=R.kind==='doors'?'the doors':R.kind==='counter'?'the counter':R.kind==='mirror'?'a mirror of '+(R.of?roomTitle(R.of):'nothing'):R.kind==='window'?'the window onto Bluesky':R.item?R.item.title:R.made.words.join(' ');
-  if(R.kind==='counter') $('where').textContent='your bag laid out, '+R.exits.length+' ways on'; else
-  $('where').textContent=(R.kind==='stall'||R.kind==='bin'?WINGS[R.wing].name+', ':'')+(R.depth?R.depth+(R.depth===1?' room in':' rooms in'):'the way in')+', '+R.exits.length+' ways on';
-  var T=$('thing'); T.textContent='';
-  var p=document.createElement('p'), row=document.createElement('div'); row.className='row';
-  if(R.item){
-    p.textContent=R.item.what+', '+statusLine(R.item)+(R.item.note?'. '+R.item.note.charAt(0).toUpperCase()+R.item.note.slice(1)+'.':'.');
-    if(R.kind==='doors') p.textContent='In the shop window: '+R.item.title+', '+R.item.what+', '+statusLine(R.item)+'. The only thing on sale today.';
-    if(R.item.buy) row.appendChild(link('buy it at '+SHOP.sale+', '+R.item.price,R.item.buy,true));
-    row.appendChild(bagBtn(R));
-    if(R.item.from) row.appendChild(link('see the piece it came from',R.item.from,false));
-  } else if(R.made){
-    p.textContent='tee, made for your visit, not printed yet. Nobody else is shown this one.';
-    row.appendChild(bagBtn(R));
-  } else if(R.kind==='window'){
-    p.textContent=R.live.length?'One word from each new post on Bluesky, as it is written. Put it in your bag to keep the words it shows now.':'Opening a line to Bluesky.';
-    row.appendChild(bagBtn(R));
-  } else if(R.kind==='mirror'){
-    p.textContent='The room you came from, reflected in itself. Its doors read backwards. Tap the mirror to step back.';
-  } else if(R.kind==='counter'){
-    p.textContent=bag.length?"Everything in your bag is listed below. There's no till here: buying happens at the shop it came from.":'Nothing in your bag yet.';
-  }
-  T.appendChild(p); if(row.childNodes.length) T.appendChild(row);
-  var X=$('exits'); X.textContent='';
-  R.exits.forEach(function(e,i){
-    var b=document.createElement('button');
-    var kind=e.kind==='plain'?'square door':e.kind==='word'?'arched door':'slanted door';
-    b.innerHTML='<span class="k">'+(i+1)+'</span> '+kind+', ';
-    var s=document.createElement('span'); s.textContent=e.flip?mirrorText(e.label):e.label; if(e.flip) s.className='mirror';
-    b.appendChild(s);
-    if(e.flip) b.setAttribute('aria-label',(i+1)+' '+kind+', written backwards');
-    b.onclick=function(){ user(); toRoom(); go(i); };
-    X.appendChild(b);
+  $('name').textContent=R.name;
+  $('where').textContent=WINGS[R.wing].name+(steps(R)?', '+steps(R)+(steps(R)===1?' room':' rooms')+' from the doors':'')+'.';
+  var U=$('things'); U.textContent='';
+  var hs=R.kind==='made'?[{made:R.made}]:R.kind==='window'?[{window:true}]:R.items.map(function(it){return {item:it};});
+  hs.forEach(function(h){
+    var li=document.createElement('li'); li.setAttribute('data-hang',R.k+'|'+hangKey(h));
+    var t=document.createElement('div'); t.className='t'; var s=document.createElement('div'); var row=document.createElement('div'); row.className='row';
+    if(h.item){ var it=h.item; t.textContent=it.title; s.textContent=it.what+', '+(it.status==='sale'?it.price+', in the shop now':it.status==='opening'?'for the LEGALIZE PENALTIES store, not listed yet':'not in the shop yet')+'.';
+      if(it.page) row.appendChild(link('open its shop page',it.page)); row.appendChild(bagBtn(h)); if(it.from) row.appendChild(link('see the piece it came from',it.from)); }
+    else if(h.made){ t.textContent=h.made.words.join(' '); s.textContent='Made for your visit. Nobody else gets this one, and it is not printed yet.'; row.appendChild(bagBtn(h)); }
+    else { t.textContent=R.live&&R.live.length?R.live.slice(-4).reverse().join(' '):'listening'; s.textContent='One word from each new post on Bluesky, as it is written.'; row.appendChild(bagBtn(h)); R.liveLine=t; }
+    var look=document.createElement('button'); look.textContent='look at it'; look.onclick=function(){ user(); lookAt(h); }; row.insertBefore(look,row.firstChild);
+    li.appendChild(t); li.appendChild(s); li.appendChild(row); U.appendChild(li);
   });
+  showExits();
   drawBag();
-  $('mallline').textContent='mall no. '+mallNo+', made for this device and rearranged each day. Rooms seen: '+seen.length+'.';
-  paint();
+  $('mallline').textContent='Floor plan no. '+planNo+', made for this device and rearranged each day. Rooms seen: '+Object.keys(seen).length+'.';
 }
-function roomTitle(R){ return R.item?R.item.title:R.made?R.made.words.join(' '):R.kind==='doors'?'the doors':R.kind; }
-function link(t,href,ext){ var a=document.createElement('a'); a.className='ctl'; a.textContent=t; a.href=href; if(ext){ a.target='_blank'; a.rel='noopener'; } return a; }
-function bagBtn(R){
-  var b=document.createElement('button'), on=inBag(R);
-  b.textContent=on?'in your bag':'put it in your bag'; b.setAttribute('aria-pressed',on?'true':'false');
-  b.onclick=function(){ user(); toggleBag(R); };
-  return b;
+function showExits(){
+  var X=$('exits'); X.textContent='';
+  DIRS.forEach(function(D2,d){ if(!cur.doors[d]) return; var b=document.createElement('button'); b.textContent=rel(d)+': '+signFor(cur,d); b.onclick=function(){ user(); toRoom(); walk(d); }; X.appendChild(b); });
 }
-function toggleBag(R){
-  if(R.kind==='mirror'||R.kind==='counter') return;
-  var key=R.item?R.item.id:R.id+'|'+SEED;
-  var i=bag.findIndex(function(b){ return (b.id||b.key)===key; });
-  if(i>=0) bag.splice(i,1);
-  else if(R.item) bag.push({id:R.item.id});
-  else if(R.made) bag.push({key:key,made:R.made});
-  else if(R.kind==='window'&&R.live.length) bag.push({key:key+'|'+Date.now(),made:{kind:'stack',words:R.live.slice(-4).reverse(),wing:'window'}});
-  saveBag(); show();
-}
+var lastRel='';
+function link(t,href){ var a=document.createElement('a'); a.className='ctl'; a.textContent=t; a.href=href; return a; }
+function bagKey(h){ return h.item?h.item.id:cur.k+'|'+SEED+'|'+(h.made?'made':Date.now()); }
+function bagBtn(h){ var k=h.item?h.item.id:h.made?cur.k+'|'+SEED+'|made':null, on=k&&bag.some(function(b){return b.key===k;});
+  var b=document.createElement('button'); b.textContent=on?'in your bag':'put it in your bag'; b.setAttribute('aria-pressed',on?'true':'false');
+  b.onclick=function(){ user(); var i=bag.findIndex(function(x){return x.key===k;}); if(k&&i>=0) bag.splice(i,1);
+    else if(h.item) bag.push({key:k,id:h.item.id}); else if(h.made) bag.push({key:k,made:h.made}); else if(cur.live&&cur.live.length) bag.push({key:'live'+Date.now(),made:{kind:'stack',words:cur.live.slice(-4).reverse()}});
+    saveBag(); show(); };
+  return b; }
 function drawBag(){
   $('baghead').textContent='Your bag, '+(bag.length===1?'1 thing':bag.length+' things');
   var U=$('bag'); U.textContent='';
-  bag.forEach(function(b,i){
-    var li=document.createElement('li'), it=b.id?ITEMS.filter(function(x){return x.id===b.id;})[0]:null;
-    var t=document.createElement('div'); t.className='t'; t.textContent=it?it.title:b.made.words.join(' '); li.appendChild(t);
-    var s=document.createElement('div'); s.textContent=it?it.what+', '+statusLine(it):'made for your visit, not printed yet'; li.appendChild(s);
-    var row=document.createElement('div'); row.className='row';
-    if(it&&it.buy) row.appendChild(link('buy it, '+it.price,it.buy,true));
-    if(!it){ var sv=document.createElement('button'); sv.textContent='save the picture'; sv.onclick=function(){ savePic(b); }; row.appendChild(sv); }
+  bag.forEach(function(b,i){ var it=b.id?CAT.filter(function(c){return c.id===b.id;})[0]:null; if(b.id&&!it) return;
+    var li=document.createElement('li'), t=document.createElement('div'); t.className='t'; t.textContent=it?it.title:b.made.words.join(' '); li.appendChild(t);
+    var s=document.createElement('div'); s.textContent=it?(it.status==='sale'?it.price+', in the shop now':'not in the shop yet'):'made for your visit, not printed yet'; li.appendChild(s);
+    var row=document.createElement('div'); row.className='row'; if(it&&it.page) row.appendChild(link('open its shop page',it.page));
+    if(!it){ var sv=document.createElement('button'); sv.textContent='save the picture'; sv.onclick=function(){ savePic(b.made); }; row.appendChild(sv); }
     var rm=document.createElement('button'); rm.textContent='take it out'; rm.onclick=function(){ bag.splice(i,1); saveBag(); show(); }; row.appendChild(rm);
-    li.appendChild(row); U.appendChild(li);
-  });
-  if(!bag.length){ var li=document.createElement('li'); li.textContent='Nothing yet. Tap the thing on a wall to pick it up.'; U.appendChild(li); }
+    li.appendChild(row); U.appendChild(li); });
+  if(!bag.length){ var li=document.createElement('li'); li.textContent='Nothing yet. Things you put in your bag stay here, with a link to their shop page.'; U.appendChild(li); }
 }
-function savePic(b){
-  var c=madeCanvas(b.made,1800), g=document.createElement('canvas'); g.width=1800; g.height=1800; var x=g.getContext('2d');
-  x.fillStyle=b.made.kind==='legalize'?'#1f7a33':'#000'; x.fillRect(0,0,1800,1800); x.drawImage(c,0,0);
-  g.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=b.made.words.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-')+'.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800); });
-}
+function savePic(m){ var c=madeTex(m,1800).userData.canvas; c.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=m.words.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-')+'.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800); }); }
+function toRoom(){ var t=stage.getBoundingClientRect().top; if(t<-stage.clientHeight*.4) window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); }
+$('newmall').onclick=function(){ user(); reroll++; store('arcade-reroll',String(reroll)); setSeed(); ROOMS={}; seen={}; Object.keys(built).forEach(function(k){ scene.remove(built[k]); dispose(built[k]); }); built={}; yaw=0; enter(room(0,0)); };
 
-/* ---------- moving between rooms ---------- */
-var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, busy=false;
-function enter(R){
-  if(cur&&cur.kind==='window') closeLive();
-  cur=R; if(seen.indexOf(R.id)<0) seen.push(R.id);
-  R.exits.forEach(function(e){ destOf(e); });
-  if(R.kind==='window') openLive(R);
-  show();
-}
-function go(i){
-  if(busy||!cur.exits[i]) return;
-  var e=cur.exits[i], h=hits.filter(function(x){return x.i===i;})[0];
-  var shot=document.createElement('canvas'); shot.width=cv.width; shot.height=cv.height; shot.getContext('2d').drawImage(cv,0,0);
-  var next=destOf(e);
-  if(next.kind==='mirror'&&!next.of) next.of=cur;
-  if(RM||!h){ prevShot=shot; enter(next); return; }
-  busy=true; glow=i; zoom={x:(h.x0+h.x1)/2,y:(h.y0+h.y1)/2,t:0}; var t0=performance.now();
-  (function step(now){
-    zoom.t=Math.min(1,(now-t0)/460); paint();
-    if(zoom.t<1) requestAnimationFrame(step); else { zoom=null; glow=-1; busy=false; prevShot=shot; enter(next); }
-  })(t0);
-}
-cv.addEventListener('click',function(ev){
-  user(); var r=cv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
-  for(var k=0;k<hits.length;k++){ var h=hits[k]; if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){ go(h.i); return; } }
-  if(itemRect&&x>=itemRect.x&&x<=itemRect.x+itemRect.w&&y>=itemRect.y&&y<=itemRect.y+itemRect.h){
-    if(cur.kind==='mirror'&&cur.of){ prevShot=null; enter(cur.of); return; }
-    toggleBag(cur);
-  }
-});
-document.addEventListener('keydown',function(ev){
-  if(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName)) return;
-  var n=+ev.key; if(n>=1&&n<=4){ user(); go(n-1); }
-  else if(ev.key===' '&&ev.target===document.body){ ev.preventDefault(); user(); toggleBag(cur); }
-});
-function toRoom(){ var t=cv.getBoundingClientRect().top; if(t<-cv.clientHeight*.4) window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); }
-$('tocounter').onclick=function(){ user(); toRoom(); prevShot=null; enter(makeRoom('c'+Date.now(),{kind:'counter'})); };
-$('newmall').onclick=function(){ user(); reroll++; store('arcade-reroll',String(reroll)); setSeed(); ROOMS={}; seen=[]; prevShot=null; enter(makeRoom('e',{})); };
-
-/* ---------- walking by itself: on when the page opens, off once you take a step ---------- */
-var walkOn=!RM, idle=0, walkT=null;
-function setWalk(v){ walkOn=v; var b=$('walk'); b.textContent='walks itself: '+(v?'on':'off'); b.setAttribute('aria-pressed',v?'true':'false'); if(!v) $('walking').textContent=''; }
+/* ---------- walking by itself: on when the page opens, off at the first touch ---------- */
+var walkOn=!RM, userSet=false, idle=performance.now();
+function setWalk(v){ walkOn=v; $('walk').textContent='walks itself: '+(v?'on':'off'); $('walk').setAttribute('aria-pressed',v?'true':'false'); if(!v) hint(''); }
 function user(){ idle=performance.now(); if(walkOn&&!userSet) setWalk(false); }
-var userSet=false;
 $('walk').onclick=function(){ userSet=true; idle=performance.now(); setWalk(!walkOn); };
 setWalk(walkOn);
-function tick(){
-  if(walkOn&&!busy&&cur&&performance.now()-idle>5200){
-    var ex=cur.exits, i=Math.floor(Math.random()*ex.length);
-    if(cur.kind!=='doors'&&Math.random()<.6){ var w=ex.map(function(e,k){return e.kind!=='plain'?k:-1;}).filter(function(k){return k>=0;}); if(w.length) i=w[Math.floor(Math.random()*w.length)]; }
-    $('walking').textContent='Walking by itself: through door '+(i+1)+', '+ex[i].label+'. Tap anything to take over.';
-    glow=i; paint(); idle=performance.now();
-    setTimeout(function(){ if(walkOn){ glow=-1; go(i); } else { glow=-1; paint(); } },1100);
-  }
+function autoWalk(now){
+  if(!walkOn||tweening||!cur) return;
+  var el=(now-idle)/1000;
+  if(el<6){ yaw+=0.0018; return; }
+  var ds=[]; DIRS.forEach(function(_,d){ if(cur.doors[d]) ds.push(d); });
+  idle=now; walk(ds[Math.floor(Math.random()*ds.length)]);
 }
-setInterval(tick,400);
 
-/* ---------- the window: live words from Bluesky's public stream, only while you are in that room ---------- */
-var ws=null, lastWord=0;
+/* ---------- the window room: live words from Bluesky's public stream, only while you stand in it ---------- */
+var ws=null, lastWord=0, fbT=null;
 function openLive(R){
+  R.live=R.live||[];
   try{ ws=new WebSocket('wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post'); }catch(e){ ws=null; }
-  var fallback=setTimeout(function(){ if(!R.live.length) feedFallback(R); },4000);
+  setTimeout(function(){ if(cur===R&&!R.live.length) fallback(R); },4500);
   if(!ws) return;
-  ws.onmessage=function(m){
-    var now=performance.now(); if(now-lastWord<1300) return;
+  ws.onmessage=function(m){ var now=performance.now(); if(now-lastWord<1300) return;
     try{ var j=JSON.parse(m.data), t=j.commit&&j.commit.record&&j.commit.record.text; if(!t) return;
-      var cand=(t.match(/(^|\s)[A-Za-z]{5,14}(?=[\s.,!?]|$)/g)||[]).map(function(w){return w.trim().toLowerCase();}); if(!cand.length) return;
-      lastWord=now; R.live.push(cand[Math.floor(Math.random()*cand.length)]); if(R.live.length>40) R.live.shift();
-      if(cur===R){ paint(); if(R.live.length===1) show(); }
-    }catch(e){}
-  };
-  ws.onerror=function(){ feedFallback(R); };
-  R._fb=fallback;
+      var c=(t.match(/(^|\s)[A-Za-z]{5,14}(?=[\s.,!?]|$)/g)||[]).map(function(w){return w.trim().toLowerCase();}); if(!c.length) return;
+      lastWord=now; addLive(R,c[Math.floor(Math.random()*c.length)]); }catch(e){} };
+  ws.onerror=function(){ fallback(R); };
 }
-var fbT=null;
-function feedFallback(R){
-  if(fbT||cur!==R) return; var r=rng(SEED+'fb');
-  $('walking').textContent='Bluesky is quiet from here, so these words come from the word list.';
-  fbT=setInterval(function(){ if(cur!==R){ clearInterval(fbT); fbT=null; return; } R.live.push(pick(r,ALLW)); paint(); if(R.live.length===1) show(); },1500);
-}
+function addLive(R,w){ R.live.push(w); if(R.live.length>40) R.live.shift(); if(R.liveTex){ var c=madeTex({kind:'stack',words:R.live.slice(-4).reverse()},1024).userData.canvas; var g=R.liveTex.userData.canvas.getContext('2d'); g.drawImage(c,0,0); R.liveTex.needsUpdate=true; } if(R.liveLine) R.liveLine.textContent=R.live.slice(-4).reverse().join(' '); }
+function fallback(R){ if(fbT||cur!==R) return; var r=rng(SEED+'fb'); hint('Bluesky is quiet from here, so these words come from the word list.'); fbT=setInterval(function(){ if(cur!==R){ clearInterval(fbT); fbT=null; return; } addLive(R,pick(r,ALLW)); },1500); }
 function closeLive(){ if(ws){ try{ ws.close(); }catch(e){} ws=null; } if(fbT){ clearInterval(fbT); fbT=null; } }
 
-/* ---------- start ---------- */
-var started=false;
-function start(){ if(started) return; started=true; size(); idle=performance.now(); enter(makeRoom('e',{})); }
-window.addEventListener('resize',function(){ size(); paint(); });
-(document.fonts&&document.fonts.load?document.fonts.load('700 16px "Courier Prime"'):Promise.resolve()).then(start,start);
-setTimeout(start,1500);
+/* ---------- run ---------- */
+function frame(now){
+  requestAnimationFrame(frame);
+  if(tweening) tweening(now); else autoWalk(now);
+  camera.position.copy(pos); camera.rotation.set(-0.03,yaw,0,'YXZ');
+  var r2=Math.round(yaw*2/Math.PI); if(cur&&r2!==lastRel){ lastRel=r2; showExits(); }
+  renderer.render(scene,camera);
+}
+window.addEventListener('resize',resize);
+Promise.all([loadShop(),document.fonts&&document.fonts.load?document.fonts.load('700 16px "Courier Prime"').catch(function(){}):0]).then(function(){
+  setup(); enter(room(0,0)); requestAnimationFrame(frame);
+}).catch(function(e){ hint('The shop could not open here: '+e.message); });
 </script>
 </body>
 </html>
