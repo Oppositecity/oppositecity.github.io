@@ -39,7 +39,9 @@ them: for one task, for one piece, or for good. The design rules are included.
 - Do not rewrite a piece's copy or concept. Fix what is asked. When a change
   leaves a blurb or a line of copy untrue, propose the new sentence with the
   change for the owner's yes or no; the owner can also write it in `/edit/`.
-- Pages caches hard. Tell the owner to check with `?v=2` on the URL.
+- Pages caches for up to ten minutes. Send the owner clean links, never with a
+  `?v=` tag (owner, 2026-12-26). If a page still looks old, say to reload it
+  in a few minutes.
 - When a change alters how a piece behaves or what it shows, update its blurb
   and tags in `surfaces.json` and `registry-master.json` in the same change,
   so no blurb describes something the piece no longer does. Then resync
