@@ -169,7 +169,8 @@ overwriting the other's work.
 - `simcluster/` (2026-12-26, from chat): a shop of its own for the simcluster
   shirts, public but not on the hub. `scripts/simcluster-build.py` writes the
   shirts into the page from `shop/items.json`, and `shop-refresh.py` runs it,
-  so new ones add themselves. Only the shirt, what it does to the word and the
+  on every refresh. Black tees of the ciphers and lists only (owner: "just
+  ciphers and lists for now"); the rest are on the shop's simcluster shelf. Only the shirt, what it does to the word and the
   price (owner: no explanation, no fulfilment line). Tees are $20.26.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
