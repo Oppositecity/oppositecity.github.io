@@ -56,6 +56,16 @@ The installer runs the reader under launchd with `KeepAlive` (restarted if it
 stops, started again at login) inside `caffeinate -i` (no idle sleep while it runs).
 It needs the Mac mini's user to be logged in, which it already is for the Claude app.
 
+## A copy on Tangled
+
+The reader can push the same commit to a Tangled repository as well, with the same
+deploy key. Make the repository on tangled.org (for example
+`oppositecity.bsky.social/feelhose-data`), add `~/.feelhose/deploy_key.pub` to that
+Tangled account's SSH keys, then run the installer with the repository named:
+`curl -fsSL …/install.sh | FEELHOSE_TANGLED=oppositecity.bsky.social/feelhose-data bash`
+It is remembered in `~/.feelhose/tangled`. If Tangled can't be reached, the reader logs
+it and carries on with GitHub.
+
 ## Day to day
 
 - Update the reader: run the installer again.

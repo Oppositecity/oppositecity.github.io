@@ -284,6 +284,18 @@ async function commitDir(F, msg) {
 async function pushFilesSSH(F) {
   const dir = await commitDir(F, 'feelhose: data as of ' + new Date().toISOString().slice(0, 16) + 'Z');
   await git(['push', '-q', '-f', SSH_URL(), 'HEAD:refs/heads/' + CFG.branch], dir);
+  await pushTangled(dir);
+}
+
+/* optional copy on Tangled: ~/.feelhose/tangled holds the repository, e.g. oppositecity.bsky.social/feelhose-data.
+   Same deploy key; a failure here is logged and never stops the GitHub copy. */
+const TANGLED_FILE = path.join(HOME, 'tangled');
+const tangledRepo = () => process.env.FEELHOSE_TANGLED || (fs.existsSync(TANGLED_FILE) ? fs.readFileSync(TANGLED_FILE, 'utf8').trim() : '');
+const TANGLED_URL = () => process.env.FEELHOSE_TANGLED_URL || `git@tangled.org:${tangledRepo()}`;
+async function pushTangled(dir) {
+  if (!tangledRepo()) return;
+  try { await git(['push', '-q', '-f', TANGLED_URL(), 'HEAD:refs/heads/' + CFG.branch], dir); }
+  catch (e) { log('tangled copy failed:', e.message); }
 }
 
 /* token: the git data API */
@@ -322,6 +334,11 @@ async function check() {
     const dir = await commitDir({ 'check.txt': 'reader check ' + new Date().toISOString() + '\n' }, 'reader check');
     await git(['push', '-q', '-f', SSH_URL(), 'HEAD:refs/heads/reader-check'], dir).catch(e => { throw new Error(`the deploy key can read ${CFG.repo} but can't write: tick "Allow write access" on the key (${e.message})`); });
     await git(['push', '-q', SSH_URL(), ':refs/heads/reader-check'], dir).catch(() => {});
+    if (tangledRepo()) {
+      await git(['ls-remote', TANGLED_URL()], HOME)
+        .then(() => log(`ok: can reach ${tangledRepo()} on Tangled`))
+        .catch(e => log(`warning: can't reach ${tangledRepo()} on Tangled yet, so only GitHub gets the data: add ${KEY}.pub to the Tangled account's SSH keys (${e.message})`));
+    }
   } else {
     const repo = await fetch('https://api.github.com/repos/' + CFG.repo, { headers: { authorization: 'Bearer ' + token(), 'user-agent': 'feelhose-reader' } });
     if (!repo.ok) throw new Error(`can't see ${CFG.repo} with this token (GitHub answered ${repo.status})`);
