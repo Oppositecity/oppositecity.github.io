@@ -1,0 +1,75 @@
+"""Turn the Printify item listing (shoppositecity scripts/items.mjs output) into shop/items.json.
+usage: python3 -I compact.py LISTING.json [OLD shop/items.json] > shop/items.json
+Keeps each item's slug once given, so its page address never changes."""
+import json, re, sys
+src, prev = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
+d = json.load(open(src))
+old = {}
+if prev:
+    try:
+        for it in json.load(open(prev))['items']:
+            old[it['printify_id']] = it
+    except FileNotFoundError:
+        pass
+STORE = {'oppositecity': 'Opposite City', 'legalizepenalties': 'LEGALIZE PENALTIES'}
+ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL']
+def slugify(t):
+    return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+items, used = [], {i['slug'] for i in old.values()}
+for s in d['shops']:
+    store = STORE.get(s['title'].strip(), s['title'].strip())
+    for p in s['products']:
+        link = (p.get('external') or {}).get('handle') or ''
+        if not p.get('visible') or not re.match(r'^https://[a-z0-9-]+\.printify\.me/product/\d+$', link):
+            continue
+        vals = {}
+        for o in p['options']:
+            for v in o['values']:
+                vals[v['id']] = (o['type'], v)
+        colors = {}
+        vcolor = {}
+        for v in p['variants']:
+            if v.get('is_available') is False:
+                continue
+            c = z = None
+            for oid in v['options']:
+                typ, val = vals.get(oid, (None, None))
+                if typ == 'color': c = val
+                elif typ == 'size': z = val['title']
+            name = c['title'] if c else 'One colour'
+            vcolor[v['id']] = name
+            col = colors.setdefault(name, {'name': name, 'hex': ((c or {}).get('colors') or ['#ffffff'])[0], 'sizes': {}, 'images': []})
+            col['sizes'][z or 'One size'] = v['price']
+        for img in p['images']:
+            u = img['src']
+            if not u.startswith('https://images-api.printify.com/'):
+                continue
+            for vid in img.get('variant_ids') or []:
+                if vid in vcolor:
+                    lst = colors[vcolor[vid]]['images']
+                    if u not in lst:
+                        (lst.insert(0, u) if img.get('is_default') and not lst else lst.append(u))
+                    break
+        cols = []
+        for c in colors.values():
+            c['sizes'] = [{'size': k, 'cents': c['sizes'][k]} for k in sorted(c['sizes'], key=lambda x: ORDER.index(x) if x in ORDER else 99)]
+            cols.append(c)
+        if p['id'] in old:
+            slug = old[p['id']]['slug']
+        else:
+            base = slugify(p['title']) or p['id'][:8]
+            slug, n = base, 2
+            while slug in used:
+                slug = f'{base}-{n}'; n += 1
+            used.add(slug)
+        items.append({
+            'slug': slug, 'printify_id': p['id'], 'store': store,
+            'title': p['title'], 'description': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', p['description'] or '')).strip(),
+            'tags': p['tags'], 'link': link, 'colors': cols,
+            'first_seen': old.get(p['id'], {}).get('first_seen', d['generated_at']),
+        })
+live = {i['printify_id'] for i in items}
+for pid, it in old.items():
+    if pid not in live:
+        it = dict(it); it['gone'] = True; items.append(it)
+print(json.dumps({'generated_at': d['generated_at'], 'items': items}, indent=1, ensure_ascii=False))
