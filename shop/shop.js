@@ -135,7 +135,7 @@ function draw() {
 }
 function close() {
   $('open').hidden = true; document.body.style.overflow = ''; cur = -1;
-  if (location.pathname !== '/shop/') history.replaceState(null, '', '/shop/');
+  history.replaceState(null, '', shelf === 'all' ? '/shop/' : '/shop/?shelf=' + encodeURIComponent(shelf));
   document.title = 'shop | opposite.city';
 }
 function stepPic(dir) { const n = D[cur].products[ki].colors[ci].images.length; if (n) { pi = (pi + dir + n) % n; draw(); } }
@@ -146,7 +146,10 @@ function stepDesign(dir) {
 }
 
 function wire() {
-  $('shelves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shelf = b.dataset.shelf; render(); });
+  $('shelves').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; shelf = b.dataset.shelf; render();
+    if (location.pathname === '/shop/') history.replaceState(null, '', shelf === 'all' ? '/shop/' : '/shop/?shelf=' + encodeURIComponent(shelf));
+  });
   let qT; $('search').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { query = e.target.value; render(); }, 160); });
   $('grid').addEventListener('click', e => {
     const a = e.target.closest('.tile'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -179,6 +182,9 @@ async function start() {
     return;
   }
   $('lede').textContent = `Every design in the Opposite City stores, printed to order and shipped by Printify. Search a word, or pick a shelf. Open a design to choose tee, tote or poster, then colour and size.`;
+  const params = new URLSearchParams(location.search);
+  if (params.get('shelf')) shelf = params.get('shelf');
+  if (params.get('q')) { query = params.get('q'); $('search').value = query; }
   render();
   const want = document.body.dataset.open;
   if (want) {
