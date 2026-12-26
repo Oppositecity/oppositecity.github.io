@@ -15,6 +15,11 @@ BLOCKS = ['sheet of fifteen', 'sheet of ninety-six']
 LISTS = ['the list', 'all 96']
 SHOW = CIPHERS + BLOCKS + LISTS + FEW
 RAUNCHY = re.compile(r"slut|\bcums?\b|\bclit|smut|\blust", re.I)
+# Asked for by buyers, 2026-12-26: tanks and shorts follow the tees, on the same page.
+KINDS = {6: ('tee', ''), 500: ('gym tank', ', gym tank'), 18: ('racerback tank', ', racerback tank'), 1110: ('booty shorts', ', booty shorts')}
+DOES['across the ass'] = 'across the ass'
+SHOW += ['muscle stir', 'across the ass']
+NO_TEE = {'muscle stir'}  # shown as tanks; its tee stays on the shop shelf
 assert set(DOES) <= set(SHOW)
 esc = html.escape
 
@@ -22,12 +27,14 @@ def main():
     rows, raunchy = [], []
     for i in json.loads((ROOT / 'shop' / 'items.json').read_text())['items']:
         key = i['title'].partition(' — ')[0].removeprefix('simcluster: ')
-        if not (key in SHOW or RAUNCHY.search(key) and not key.endswith(', on white')) or not i['title'].startswith('simcluster: ') or i['blueprint_id'] != 6 or i.get('gone') or not i.get('link'): continue
+        if not (key in SHOW or RAUNCHY.search(key) and not key.endswith(', on white')) or not i['title'].startswith('simcluster: ') or i['blueprint_id'] not in KINDS or i['blueprint_id'] == 6 and key in NO_TEE or i.get('gone') or not i.get('link'): continue
         pics = [u for c in i['colors'] for u in c['images']]
         if not pics: continue
-        pic = next((u for u in pics if 'camera_label=front' in u), pics[0])
+        noun, more = KINDS[i['blueprint_id']]; at = list(KINDS).index(i['blueprint_id']) * 100
+        view = 'person-back' if noun == 'booty shorts' else 'front'  # the word is on the back
+        pic = next((u for u in pics if 'camera_label=' + view in u), pics[0])
         cents = min(z['cents'] for c in i['colors'] for z in c['sizes'])
-        (rows if key in SHOW else raunchy).append((SHOW.index(key) if key in SHOW else 0, key.lower(), f'<a href="{esc(i["link"])}"><img src="{esc(pic)}" width="1200" height="1200" loading="lazy" alt="Black tee: simcluster, {esc(DOES.get(key, key))}"><span>{DOES.get(key, "rearranged")}</span> <span>${cents/100:.2f}</span></a>'))
+        (rows if key in SHOW else raunchy).append((at + (SHOW.index(key) if key in SHOW else 0), key.lower(), f'<a href="{esc(i["link"])}"><img src="{esc(pic)}" width="1200" height="1200" loading="lazy" alt="Black {noun}: simcluster, {esc(DOES.get(key, key))}"><span>{DOES.get(key, "rearranged")}{more}</span> <span>${cents/100:.2f}</span></a>'))
     for where, r in (('simcluster', rows), ('simcluster/raunchy', raunchy)):
         r.sort()
         p = ROOT / where / 'index.html'
