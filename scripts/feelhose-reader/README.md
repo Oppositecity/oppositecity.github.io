@@ -36,7 +36,7 @@ On the Mac mini everything lives in `~/.feelhose/`: the reader, the deploy key,
    if it doesn't).
 3. Run the installer (from main once this is merged; until then add
    `FEELHOSE_REF=feelhose-always-on` before `bash`):
-   `curl -fsSL https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash`
+   `curl -fsSL --retry 5 --retry-all-errors https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash`
    The first time, it makes a deploy key in `~/.feelhose/deploy_key`, prints its
    public half and stops.
 4. Add that public key at
@@ -62,7 +62,7 @@ The reader can push the same commit to a Tangled repository as well, with the sa
 deploy key. Make the repository on tangled.org (for example
 `oppositecity.bsky.social/feelhose-data`), add `~/.feelhose/deploy_key.pub` to that
 Tangled account's SSH keys, then run the installer with the repository named:
-`curl -fsSL …/install.sh | FEELHOSE_TANGLED=oppositecity.bsky.social/feelhose-data bash`
+`curl -fsSL --retry 5 --retry-all-errors …/install.sh | FEELHOSE_TANGLED=oppositecity.bsky.social/feelhose-data bash`
 It is remembered in `~/.feelhose/tangled`. If Tangled can't be reached, the reader logs
 it and carries on with GitHub.
 

@@ -2,7 +2,7 @@
 # Installs the FEELHOSE always-on reader on this Mac and starts it under launchd.
 # Run it again to update the reader; it keeps everything it has recorded.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash
+#   curl -fsSL --retry 5 --retry-all-errors https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/main/scripts/feelhose-reader/install.sh | bash
 #
 # Set FEELHOSE_REF to install from a branch other than main.
 set -euo pipefail
@@ -24,7 +24,7 @@ if [ "$MAJOR" -lt 22 ]; then
 fi
 
 mkdir -p "$HOME_DIR" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-curl -fsSL "$SRC/reader.mjs" -o "$HOME_DIR/reader.mjs.new"
+curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors "$SRC/reader.mjs" -o "$HOME_DIR/reader.mjs.new"
 mv "$HOME_DIR/reader.mjs.new" "$HOME_DIR/reader.mjs"
 
 if ! git --version >/dev/null 2>&1; then
