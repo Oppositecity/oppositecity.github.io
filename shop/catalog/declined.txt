@@ -1,4 +1,4 @@
-# Opposite City shop: the declined family, 147 designs. Updated 2026-12-27T16:01:35.863Z.
+# Opposite City shop: the declined family, 146 designs. Updated 2026-12-27T18:37:00.297Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -45,7 +45,6 @@ Declined: the mirror showed | declined | tee from $21.99, tote from $42.99, post
 Declined: The machine refused to work | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-machine-refused-to-work-tee/
 Declined: the letter said | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-letter-said-tee/
 Declined: The last word on the matter is that the only way to get | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-last-word-on-the-matter-is-that-the-only-way-to-get-tee/
-Declined: The hospital chief executive Dr | declined | spandex shorts from $46.99 | https://opposite.city/shop/declined-the-hospital-chief-executive-dr-spandex-shorts/
 Declined: The ghost in the machine is a ghost of the machine | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-ghost-in-the-machine-is-a-ghost-of-the-machine-tee/
 Declined: The flag of the United States of America with the words In | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-flag-of-the-united-states-of-america-with-the-words-in-tee/
 Declined: The fish is a bit of a mystery | declined | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-fish-is-a-bit-of-a-mystery-tee/

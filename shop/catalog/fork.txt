@@ -1,4 +1,4 @@
-# Opposite City shop: the fork family, 362 designs. Updated 2026-12-27T16:01:35.863Z.
+# Opposite City shop: the fork family, 361 designs. Updated 2026-12-27T18:37:00.297Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -250,7 +250,6 @@ Fork: Dear customer, your soul is in good → hands | fork | tee from $21.99, to
 Fork: Beauty is in the → eye | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-beauty-is-in-the-eye-tee/
 Fork: Attention passengers, the end of the line is at the → end | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-attention-passengers-the-end-of-the-line-is-at-the-end-tee/
 Fork: At the edge of the universe there is a black → hole | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-at-the-edge-of-the-universe-there-is-a-black-hole-tee/
-Fork: At the bottom of the sea the → ship | fork | spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-at-the-bottom-of-the-sea-the-ship-spandex-shorts/
 Fork: Art is what happens when you take a → piece | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-art-is-what-happens-when-you-take-a-piece-tee/
 Fork: A poem is not a poem unless it is a → poem | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-poem-is-not-a-poem-unless-it-is-a-poem-tee/
 Fork: A poem is not a → poem | fork | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-poem-is-not-a-poem-tee/
