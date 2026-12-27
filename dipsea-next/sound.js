@@ -1,19 +1,7 @@
-// Everything you hear is synthesised and heard through water: your regulator, your feet in ooze, pressure, and something far off calling.
+// Two sets of ears: one in the air, one under water.
+import { makeSound as land } from './sound-land.js';
+import { makeSound as wet } from './sound-wet.js';
 export function makeSound() {
-  let A, out, wet, nb, on = true, sea, rub, lastBreath = 0, inhale = false, next = 0;
-  const noise = (type, f, q, g0) => { const s = A.createBufferSource(); s.buffer = nb; s.loop = true; const f1 = A.createBiquadFilter(); f1.type = type; f1.frequency.value = f; f1.Q.value = q; const g = A.createGain(); g.gain.value = g0; s.connect(f1).connect(g).connect(out); s.start(0, Math.random() * 2); return { f: f1, g }; };
-  const burst = (type, f, q, vol, a, d, f2) => { const s = A.createBufferSource(); s.buffer = nb; const b = A.createBiquadFilter(); b.type = type; b.Q.value = q; const g = A.createGain(), t = A.currentTime; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.linearRampToValueAtTime(f2, t + a + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0005, t + a + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * 1.5, a + d + .05); };
-  const tone = (f, f2, vol, a, d, at = 0, to) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + at; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + a + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + a + d); o.connect(g).connect(to || out); o.start(t); o.stop(t + a + d + .05); };
-  const bubbles = (n, v) => { for (let i = 0; i < n; i++) { const f = 260 + Math.random() * 620; tone(f, f * (1.5 + Math.random() * .6), v * (.4 + Math.random() * .6), .006, .05 + Math.random() * .07, Math.random() * .75); } };
-  return {
-    start() { if (A) { A.resume(); return; } try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; out = A.createGain(); out.gain.value = on ? .9 : 0; out.connect(lp).connect(A.destination); nb = A.createBuffer(1, A.sampleRate * 3, A.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      wet = A.createGain(); const dl = A.createDelay(3), fb = A.createGain(), df = A.createBiquadFilter(); dl.delayTime.value = .83; fb.gain.value = .62; df.type = 'lowpass'; df.frequency.value = 700; wet.connect(out); wet.connect(dl); dl.connect(df).connect(fb).connect(dl); df.connect(out); sea = noise('lowpass', 110, .7, .32); rub = noise('bandpass', 420, .5, 0); next = A.currentTime + 5; },
-    toggle() { on = !on; if (out) out.gain.value = on ? .9 : 0; return on; }, hush(v) { if (out) out.gain.setTargetAtTime(v && on ? .9 : 0, A.currentTime, .1); },
-    step(surf, v) { if (!A) return; const k = .16 + v * .03; if (surf === 'wood' || surf === 'road') burst('lowpass', surf === 'wood' ? 170 : 240, 2.5, k * 2.4, .006, .2); else { burst('lowpass', 150, 1, k * 1.9, .012, .2); burst('bandpass', 620, .6, k * .4, .03, .26, 300); } },
-    hit() { if (A) { burst('lowpass', 120, 2, 1.3, .004, .4); bubbles(14, .10); } },
-    ping() { if (A) { tone(1187, 1171, .16, .004, 1.5, 0, wet); tone(1187 * 1.4983 * 1.021, 1790, .05, .004, .7, 0, wet); } },
-    tick(o) { if (!A) return; const t = A.currentTime; rub.g.gain.setTargetAtTime(o.v * .010 + o.crowd * .05, t, .5); sea.f.frequency.setTargetAtTime(95 + 30 * Math.sin(t * .13), t, 1);
-      if (t > next) { next = t + 11 + Math.random() * 16; const f = 58 * Math.pow(2, Math.floor(Math.random() * 17) / 17); tone(f, f * 1.31, .20, 1.3, 2.6, 0, wet); tone(f * 2.02, f * 2.5, .06, 1.1, 2.2, .2, wet); }
-      const per = 60 / (18 + Math.max(0, o.hr - 90) * .34) / 2; if (t - lastBreath > per) { lastBreath = t; inhale = !inhale; const k = Math.max(0, (o.hr - 95) / 100); if (inhale) burst('bandpass', 1150, 2.6, .10 + k * .16, per * .3, per * .5, 1420); else { burst('lowpass', 380, .8, .12 + k * .16, .05, per * .7); bubbles(9 + k * 12 | 0, .05 + k * .05); } } }
-  };
+  const L = land(), W = wet(); let w = false, h = true; const set = () => { L.hush(h && !w); W.hush(h && w); };
+  return { start() { L.start(); W.start(); set(); }, toggle() { L.toggle(); const v = W.toggle(); set(); return v; }, hush(v) { h = v; set(); }, wet(v) { if (v !== w) { w = v; set(); } }, step: (a, b) => (w ? W : L).step(a, b), hit: () => (w ? W : L).hit(), ping: () => w && W.ping(), chomp: () => W.hit(), kick: () => W.kick(), hum: v => W.hum(v), tick(o) { (w ? W : L).tick(o); } };
 }
