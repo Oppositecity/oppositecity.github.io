@@ -1,7 +1,10 @@
-# Opposite City shop: the rise family, 16 designs. Updated 2026-12-27T11:39:31.526Z.
+# Opposite City shop: the rise family, 16 designs. Updated 2026-12-27T13:05:39.055Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Rise: third fourth seventh eleventh | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-third-fourth-seventh-eleventh-tee/
+Rise: seldom frequently occasionally | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-seldom-frequently-occasionally-tee/
+Rise: polls elections parliamentary | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-polls-elections-parliamentary-tee/
 Rise: varied varying differing conflicting contradictory | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-varied-varying-differing-conflicting-contradictory-tee/
 Rise: upbeat optimistic pessimistic | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-upbeat-optimistic-pessimistic-tee/
 Rise: summit meeting conference | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-summit-meeting-conference-tee/
@@ -11,10 +14,7 @@ Rise: planes aircraft helicopter | rise | tee from $21.99, tote from $42.99, pos
 Rise: cried crying screaming | rise | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rise-cried-crying-screaming-tee/
 Rise: april october december september | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-april-october-december-september-tee/
 Rise: troops soldiers policemen bodyguards | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-troops-soldiers-policemen-bodyguards-tee/
-Rise: polls elections parliamentary | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-polls-elections-parliamentary-tee/
 Rise: absurd ridiculous unbelievable | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-absurd-ridiculous-unbelievable-tee/
-Rise: third fourth seventh eleventh | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-third-fourth-seventh-eleventh-tee/
-Rise: seldom frequently occasionally | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-seldom-frequently-occasionally-tee/
 Rise: punt fumble interceptions | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-punt-fumble-interceptions-tee/
 Rise: hitter baseman shortstop outfielder | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-hitter-baseman-shortstop-outfielder-tee/
 Rise: felony misdemeanor manslaughter | rise | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rise-felony-misdemeanor-manslaughter-tee/

@@ -1,7 +1,57 @@
-# Opposite City shop: the sator family, 212 designs. Updated 2026-12-27T11:39:31.526Z.
+# Opposite City shop: the sator family, 212 designs. Updated 2026-12-27T13:05:39.055Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+SATOR: WARD AVER REVA DRAW | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-ward-aver-reva-draw-tee/
+SATOR: WANG ARON NORA GNAW | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wang-aron-nora-gnaw-tee/
+SATOR: WANG ANON NONA GNAW | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wang-anon-nona-gnaw-tee/
+SATOR: TRAP REVA AVER PART | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-trap-reva-aver-part-tee/
+SATOR: TORT ODER REDO TROT | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tort-oder-redo-trot-tee/
+SATOR: TOOT OTTO OTTO TOOT | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-toot-otto-otto-toot-tee/
+SATOR: TARD AGAR RAGA DRAT | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tard-agar-raga-drat-tee/
+SATOR: STRAP TESSA RSFSR ASSET PARTS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-strap-tessa-rsfsr-asset-parts-tee/
+SATOR: STEP TIME EMIT PETS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-step-time-emit-pets-tee/
+SATOR: STEP TIDE EDIT PETS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-step-tide-edit-pets-tee/
+SATOR: STAB TUBA ABUT BATS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-stab-tuba-abut-bats-tee/
+SATOR: SNAP NORA ARON PANS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-snap-nora-aron-pans-tee/
+SATOR: SNAP NONA ANON PANS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-snap-nona-anon-pans-tee/
+SATOR: SLAP LARA ARAL PALS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slap-lara-aral-pals-tee/
+SATOR: SLAP LANA ANAL PALS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slap-lana-anal-pals-tee/
+SATOR: SLAG LARA ARAL GALS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slag-lara-aral-gals-tee/
+SATOR: SEES EIRE ERIE SEES | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sees-eire-erie-sees-tee/
+SATOR: SEEP ERIE EIRE PEES | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seep-erie-eire-pees-tee/
+SATOR: SATE ABUT TUBA ETAS | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sate-abut-tuba-etas-tee/
+SATOR: REED ERIE EIRE DEER | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-reed-erie-eire-deer-tee/
+SATOR: PRAT REVA AVER TARP | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-prat-reva-aver-tarp-tee/
+SATOR: POOH OTTO OTTO HOOP | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pooh-otto-otto-hoop-tee/
+SATOR: PEEP ERIE EIRE PEEP | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peep-erie-eire-peep-tee/
+SATOR: PEEP EIRE ERIE PEEP | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peep-eire-erie-peep-tee/
+SATOR: OTTO TOOT TOOT OTTO | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-otto-toot-toot-otto-tee/
+SATOR: MEET ERIE EIRE TEEM | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-meet-erie-eire-teem-tee/
+SATOR: MEET EIRE ERIE TEEM | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-meet-eire-erie-teem-tee/
+SATOR: MEES ERIE EIRE SEEM | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mees-erie-eire-seem-tee/
+SATOR: MEES EIRE ERIE SEEM | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mees-eire-erie-seem-tee/
+SATOR: MART AVER REVA TRAM | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mart-aver-reva-tram-tee/
+SATOR: LEON ERGO OGRE NOEL | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leon-ergo-ogre-noel-tee/
+SATOR: LEER ERIE EIRE REEL | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leer-erie-eire-reel-tee/
+SATOR: LARA AVER REVA ARAL | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lara-aver-reva-aral-tee/
+SATOR: LANA ARON NORA ANAL | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lana-aron-nora-anal-tee/
+SATOR: LANA ANON NONA ANAL | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lana-anon-nona-anal-tee/
+SATOR: KEEL ERIE EIRE LEEK | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-keel-erie-eire-leek-tee/
+SATOR: HOOP OTTO OTTO POOH | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-hoop-otto-otto-pooh-tee/
+SATOR: GARB AVER REVA BRAG | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-garb-aver-reva-brag-tee/
+SATOR: DRAW REVA AVER WARD | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-draw-reva-aver-ward-tee/
+SATOR: DRAT REVA AVER TARD | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-drat-reva-aver-tard-tee/
+SATOR: DRAB REVA AVER BARD | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-drab-reva-aver-bard-tee/
+SATOR: DEEP EIRE ERIE PEED | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deep-eire-erie-peed-tee/
+SATOR: DEEM ERIE EIRE MEED | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deem-erie-eire-meed-tee/
+SATOR: DEEM EIRE ERIE MEED | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deem-eire-erie-meed-tee/
+SATOR: DEED ERIE EIRE DEED | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deed-erie-eire-deed-tee/
+SATOR: DART AGAR RAGA TRAD | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-dart-agar-raga-trad-tee/
+SATOR: CORK ODER REDO KROC | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-cork-oder-redo-kroc-tee/
+SATOR: BRAG REVA AVER GARB | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-brag-reva-aver-garb-tee/
+SATOR: BOOB OTTO OTTO BOOB | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-boob-otto-otto-boob-tee/
+SATOR: ANNA NOON NOON ANNA | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anna-noon-noon-anna-tee/
 SATOR: YARD AGAR RAGA DRAY | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-yard-agar-raga-dray-tee/
 SATOR: WARD AGAR RAGA DRAW | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-ward-agar-raga-draw-tee/
 SATOR: TROT REDO ODER TORT | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-trot-redo-oder-tort-tee/
@@ -59,19 +109,14 @@ SATOR: BATS ABUT TUBA STAB | sator | tee from $21.99, poster from $15.99, spande
 SATOR: ANAL NOVA AVON LANA | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anal-nova-avon-lana-tee/
 SATOR: ANAL NORA ARON LANA | sator | tee from $21.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anal-nora-aron-lana-tee/
 SATOR: WETS EDIT TIDE STEW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wets-edit-tide-stew-tee/
-SATOR: WANG ARON NORA GNAW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wang-aron-nora-gnaw-tee/
-SATOR: TRAP REVA AVER PART | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-trap-reva-aver-part-tee/
 SATOR: TRAM RAGA AGAR MART | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tram-raga-agar-mart-tee/
 SATOR: TATS ABUT TUBA STAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tats-abut-tuba-stat-tee/
 SATOR: TARP AGAR RAGA PRAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tarp-agar-raga-prat-tee/
 SATOR: STRAW TESSA RSFSR ASSET WARTS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-straw-tessa-rsfsr-asset-warts-tee/
 SATOR: STAR TUBA ABUT RATS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-star-tuba-abut-rats-tee/
-SATOR: SLAP LARA ARAL PALS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slap-lara-aral-pals-tee/
 SATOR: SEEM EIRE ERIE MEES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seem-eire-erie-mees-tee/
 SATOR: SEAM ELBA ABLE MAES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seam-elba-able-maes-tee/
 SATOR: SEAL ELBA ABLE LAES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seal-elba-able-laes-tee/
-SATOR: SATE ABUT TUBA ETAS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sate-abut-tuba-etas-tee/
-SATOR: POOH OTTO OTTO HOOP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pooh-otto-otto-hoop-tee/
 SATOR: PART AVER REVA TRAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-part-aver-reva-trap-tee/
 SATOR: PANS ARON NORA SNAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pans-aron-nora-snap-tee/
 SATOR: PANS ANON NONA SNAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pans-anon-nona-snap-tee/
@@ -81,57 +126,36 @@ SATOR: NAAN ANNA ANNA NAAN | sator | tee from $21.99, poster from $15.99, hoodie
 SATOR: MARC AVER REVA CRAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-marc-aver-reva-cram-tee/
 SATOR: MARC AGAR RAGA CRAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-marc-agar-raga-cram-tee/
 SATOR: MALE ANAL LANA ELAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-male-anal-lana-elam-tee/
-SATOR: LEER ERIE EIRE REEL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leer-erie-eire-reel-tee/
 SATOR: LEER EIRE ERIE REEL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leer-eire-erie-reel-tee/
 SATOR: LANA AVON NOVA ANAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lana-avon-nova-anal-tee/
 SATOR: LAES ANTE ETNA SEAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-laes-ante-etna-seal-tee/
 SATOR: KEEP ERIE EIRE PEEK | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-keep-erie-eire-peek-tee/
-SATOR: KEEL ERIE EIRE LEEK | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-keel-erie-eire-leek-tee/
 SATOR: GNAW NORA ARON WANG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-gnaw-nora-aron-wang-tee/
 SATOR: GNAW NONA ANON WANG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-gnaw-nona-anon-wang-tee/
-SATOR: GARB AVER REVA BRAG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-garb-aver-reva-brag-tee/
 SATOR: GARB AGAR RAGA BRAG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-garb-agar-raga-brag-tee/
 SATOR: EDAM DIVA AVID MADE | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-edam-diva-avid-made-tee/
-SATOR: DEED ERIE EIRE DEED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deed-erie-eire-deed-tee/
 SATOR: DEED EIRE ERIE DEED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deed-eire-erie-deed-tee/
-SATOR: BOOB OTTO OTTO BOOB | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-boob-otto-otto-boob-tee/
 SATOR: ARAL RAGA AGAR LARA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-aral-raga-agar-lara-tee/
 SATOR: WARTS ASSET RSFSR TESSA STRAW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-warts-asset-rsfsr-tessa-straw-tee/
-SATOR: WARD AVER REVA DRAW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-ward-aver-reva-draw-tee/
 SATOR: TRAD RAGA AGAR DART | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-trad-raga-agar-dart-tee/
-SATOR: TORT ODER REDO TROT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tort-oder-redo-trot-tee/
 SATOR: TEEM ERIE EIRE MEET | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-teem-erie-eire-meet-tee/
-SATOR: STRAP TESSA RSFSR ASSET PARTS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-strap-tessa-rsfsr-asset-parts-tee/
-SATOR: STEP TIME EMIT PETS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-step-time-emit-pets-tee/
-SATOR: SNAP NORA ARON PANS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-snap-nora-aron-pans-tee/
-SATOR: SNAP NONA ANON PANS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-snap-nona-anon-pans-tee/
-SATOR: SEES EIRE ERIE SEES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sees-eire-erie-sees-tee/
 SATOR: SEER EIRE ERIE REES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seer-eire-erie-rees-tee/
 SATOR: SEEP EIRE ERIE PEES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seep-eire-erie-pees-tee/
 SATOR: SEAL ETNA ANTE LAES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seal-etna-ante-laes-tee/
 SATOR: ROOD OTTO OTTO DOOR | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-rood-otto-otto-door-tee/
 SATOR: REEL ERIE EIRE LEER | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-reel-erie-eire-leer-tee/
 SATOR: REEL EIRE ERIE LEER | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-reel-eire-erie-leer-tee/
-SATOR: PRAT REVA AVER TARP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-prat-reva-aver-tarp-tee/
 SATOR: POOL OTTO OTTO LOOP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pool-otto-otto-loop-tee/
 SATOR: PETS EMIT TIME STEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pets-emit-time-step-tee/
-SATOR: PEEP EIRE ERIE PEEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peep-eire-erie-peep-tee/
 SATOR: PEEK EIRE ERIE KEEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peek-eire-erie-keep-tee/
 SATOR: PARTS ASSET RSFSR TESSA STRAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-parts-asset-rsfsr-tessa-strap-tee/
 SATOR: PALS ARAL LARA SLAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pals-aral-lara-slap-tee/
-SATOR: MEET ERIE EIRE TEEM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-meet-erie-eire-teem-tee/
-SATOR: MEET EIRE ERIE TEEM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-meet-eire-erie-teem-tee/
-SATOR: MEES EIRE ERIE SEEM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mees-eire-erie-seem-tee/
 SATOR: MADE AVID DIVA EDAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-made-avid-diva-edam-tee/
-SATOR: LEON ERGO OGRE NOEL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leon-ergo-ogre-noel-tee/
-SATOR: LANA ANON NONA ANAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lana-anon-nona-anal-tee/
 SATOR: LAES ABLE ELBA SEAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-laes-able-elba-seal-tee/
 SATOR: IRAS RAGA AGAR SARI | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-iras-raga-agar-sari-tee/
-SATOR: HOOP OTTO OTTO POOH | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-hoop-otto-otto-pooh-tee/
 SATOR: GEL EVE LEG | sator | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/sator-gel-eve-leg-tee/
 SATOR: GALS ARAL LARA SLAG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-gals-aral-lara-slag-tee/
 SATOR: DRAY REVA AVER YARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-dray-reva-aver-yard-tee/
-SATOR: DRAT REVA AVER TARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-drat-reva-aver-tard-tee/
 SATOR: DRAB RAGA AGAR BARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-drab-raga-agar-bard-tee/
 SATOR: DEW EVE WED | sator | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/sator-dew-eve-wed-tee/
 SATOR: DEER ERIE EIRE REED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deer-erie-eire-reed-tee/
@@ -141,55 +165,40 @@ SATOR: BAAS ANNA ANNA SAAB | sator | tee from $21.99, poster from $15.99, hoodie
 SATOR: ARON REDO ODER NORA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-aron-redo-oder-nora-tee/
 SATOR: WETS EMIT TIME STEW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wets-emit-time-stew-tee/
 SATOR: TROW REDO ODER WORT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-trow-redo-oder-wort-tee/
-SATOR: TOOT OTTO OTTO TOOT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-toot-otto-otto-toot-tee/
 SATOR: TEEM EIRE ERIE MEET | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-teem-eire-erie-meet-tee/
 SATOR: TARP AVER REVA PRAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tarp-aver-reva-prat-tee/
 SATOR: TANG ARON NORA GNAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tang-aron-nora-gnat-tee/
 SATOR: TANG ANON NONA GNAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tang-anon-nona-gnat-tee/
 SATOR: STEW TIDE EDIT WETS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-stew-tide-edit-wets-tee/
-SATOR: STAB TUBA ABUT BATS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-stab-tuba-abut-bats-tee/
-SATOR: SLAP LANA ANAL PALS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slap-lana-anal-pals-tee/
-SATOR: SLAG LARA ARAL GALS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slag-lara-aral-gals-tee/
-SATOR: SEEP ERIE EIRE PEES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seep-erie-eire-pees-tee/
 SATOR: SARI AGAR RAGA IRAS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sari-agar-raga-iras-tee/
 SATOR: REES ERIE EIRE SEER | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-rees-erie-eire-seer-tee/
 SATOR: REED EIRE ERIE DEER | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-reed-eire-erie-deer-tee/
 SATOR: PRAT RAGA AGAR TARP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-prat-raga-agar-tarp-tee/
-SATOR: PEEP ERIE EIRE PEEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peep-erie-eire-peep-tee/
 SATOR: PEED EIRE ERIE DEEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-peed-eire-erie-deep-tee/
 SATOR: PARC AVER REVA CRAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-parc-aver-reva-crap-tee/
 SATOR: PARC AGAR RAGA CRAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-parc-agar-raga-crap-tee/
 SATOR: PANS AVON NOVA SNAP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pans-avon-nova-snap-tee/
 SATOR: OTTO TROT TORT OTTO | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-otto-trot-tort-otto-tee/
-SATOR: OTTO TOOT TOOT OTTO | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-otto-toot-toot-otto-tee/
 SATOR: ODER DINE ENID REDO | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-oder-dine-enid-redo-tee/
 SATOR: NET EVE TEN | sator | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/sator-net-eve-ten-tee/
-SATOR: MEES ERIE EIRE SEEM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mees-erie-eire-seem-tee/
-SATOR: MART AVER REVA TRAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-mart-aver-reva-tram-tee/
 SATOR: LOOT OTTO OTTO TOOL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-loot-otto-otto-tool-tee/
 SATOR: KEEP EIRE ERIE PEEK | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-keep-eire-erie-peek-tee/
 SATOR: ELAM LARA ARAL MALE | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-elam-lara-aral-male-tee/
 SATOR: DRAY RAGA AGAR YARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-dray-raga-agar-yard-tee/
-SATOR: DEEP EIRE ERIE PEED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deep-eire-erie-peed-tee/
 SATOR: CRAP RAGA AGAR PARC | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-crap-raga-agar-parc-tee/
 SATOR: CRAM REVA AVER MARC | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-cram-reva-aver-marc-tee/
 SATOR: CRAM RAGA AGAR MARC | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-cram-raga-agar-marc-tee/
 SATOR: BRAG RAGA AGAR GARB | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-brag-raga-agar-garb-tee/
 SATOR: ARAL REVA AVER LARA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-aral-reva-aver-lara-tee/
-SATOR: ANNA NOON NOON ANNA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anna-noon-noon-anna-tee/
 SATOR: ANNA NAAN NAAN ANNA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anna-naan-naan-anna-tee/
 SATOR: YARD AVER REVA DRAY | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-yard-aver-reva-dray-tee/
 SATOR: WORT ODER REDO TROW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wort-oder-redo-trow-tee/
 SATOR: WANG AVON NOVA GNAW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wang-avon-nova-gnaw-tee/
-SATOR: WANG ANON NONA GNAW | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-wang-anon-nona-gnaw-tee/
 SATOR: TRAM REVA AVER MART | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tram-reva-aver-mart-tee/
-SATOR: TARD AGAR RAGA DRAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tard-agar-raga-drat-tee/
 SATOR: TANG AVON NOVA GNAT | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-tang-avon-nova-gnat-tee/
-SATOR: STEP TIDE EDIT PETS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-step-tide-edit-pets-tee/
 SATOR: SORE ODER REDO EROS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-sore-oder-redo-eros-tee/
 SATOR: SLIM LODI IDOL MILS | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-slim-lodi-idol-mils-tee/
 SATOR: SEEM ERIE EIRE MEES | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-seem-erie-eire-mees-tee/
-SATOR: REED ERIE EIRE DEER | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-reed-erie-eire-deer-tee/
 SATOR: PEES EIRE ERIE SEEP | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-pees-eire-erie-seep-tee/
 SATOR: NORA ODER REDO ARON | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-nora-oder-redo-aron-tee/
 SATOR: NOON OTTO OTTO NOON | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-noon-otto-otto-noon-tee/
@@ -198,19 +207,10 @@ SATOR: MART AGAR RAGA TRAM | sator | tee from $21.99, poster from $15.99, hoodie
 SATOR: MALE ARAL LARA ELAM | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-male-aral-lara-elam-tee/
 SATOR: LOOP OTTO OTTO POOL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-loop-otto-otto-pool-tee/
 SATOR: LEEK EIRE ERIE KEEL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-leek-eire-erie-keel-tee/
-SATOR: LARA AVER REVA ARAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lara-aver-reva-aral-tee/
-SATOR: LANA ARON NORA ANAL | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-lana-aron-nora-anal-tee/
 SATOR: GNAT NONA ANON TANG | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-gnat-nona-anon-tang-tee/
-SATOR: DRAW REVA AVER WARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-draw-reva-aver-ward-tee/
-SATOR: DRAB REVA AVER BARD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-drab-reva-aver-bard-tee/
 SATOR: DOOR OTTO OTTO ROOD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-door-otto-otto-rood-tee/
 SATOR: DOOM OTTO OTTO MOOD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-doom-otto-otto-mood-tee/
-SATOR: DEEM ERIE EIRE MEED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deem-erie-eire-meed-tee/
-SATOR: DEEM EIRE ERIE MEED | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-deem-eire-erie-meed-tee/
-SATOR: DART AGAR RAGA TRAD | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-dart-agar-raga-trad-tee/
 SATOR: CRAP REVA AVER PARC | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-crap-reva-aver-parc-tee/
-SATOR: CORK ODER REDO KROC | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-cork-oder-redo-kroc-tee/
-SATOR: BRAG REVA AVER GARB | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-brag-reva-aver-garb-tee/
 SATOR: BARD AVER REVA DRAB | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-bard-aver-reva-drab-tee/
 SATOR: BARD AGAR RAGA DRAB | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-bard-agar-raga-drab-tee/
 SATOR: ANAL NONA ANON LANA | sator | tee from $21.99, poster from $15.99, hoodie from $51.99, sticker from $4.99 | https://opposite.city/shop/sator-anal-nona-anon-lana-tee/

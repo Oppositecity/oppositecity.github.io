@@ -1,11 +1,11 @@
-# Opposite City shop: the chance family, 7 designs. Updated 2026-12-27T11:39:31.526Z.
+# Opposite City shop: the chance family, 7 designs. Updated 2026-12-27T13:05:39.055Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
-Chance: rey jackson editing concerning | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-rey-jackson-editing-concerning-tee/
+Chance: rey jackson editing concerning | chance | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chance-rey-jackson-editing-concerning-tee/
+Chance: continent faults sparked miner | chance | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chance-continent-faults-sparked-miner-tee/
+Chance: bishop huh ultimatum sickness | chance | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chance-bishop-huh-ultimatum-sickness-tee/
+Chance: avatar narcotics unfounded tam | chance | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chance-avatar-narcotics-unfounded-tam-tee/
 Chance: chickens promoted overcrowding amazed | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-chickens-promoted-overcrowding-amazed-tee/
 Chance: mask raiding authors undersea | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-mask-raiding-authors-undersea-tee/
 Chance: cyclone allow vandalism walt | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-cyclone-allow-vandalism-walt-tee/
-Chance: bishop huh ultimatum sickness | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-bishop-huh-ultimatum-sickness-tee/
-Chance: avatar narcotics unfounded tam | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-avatar-narcotics-unfounded-tam-tee/
-Chance: continent faults sparked miner | chance | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chance-continent-faults-sparked-miner-tee/
