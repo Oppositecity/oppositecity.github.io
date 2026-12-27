@@ -3,6 +3,7 @@
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Search the shop in a browser: https://opposite.city/shop/?q=WORDS
 # The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json
+# Too long to read whole? One family per file, listed at https://opposite.city/shop/llms.txt
 
 Declined, all: The forecast was checked and the forecast was correct. | memes | poster from $15.99 | https://opposite.city/shop/declined-all-the-forecast-was-checked-and-the-forecast-was-correct-poster/
 Declined, all: The fog of war is thick. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/declined-all-the-fog-of-war-is-thick-tee/
