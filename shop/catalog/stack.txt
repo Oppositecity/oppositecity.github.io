@@ -1,0 +1,12 @@
+# Opposite City shop: the stack family, 8 designs. Updated 2026-12-27T02:15:13.956Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+Stack: whatever you say | stack | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/stack-whatever-you-say-tee/
+Stack: nothing lasts long | stack | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/stack-nothing-lasts-long-tee/
+Stack: language eats its own | stack | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/stack-language-eats-its-own-tee/
+Stack: attempting trying tried try | stack | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/stack-attempting-trying-tried-try-tee/
+Stack: silence speaks last | stack | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stack-silence-speaks-last-tee/
+Stack: read this slow | stack | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stack-read-this-slow-tee/
+Stack: free poem here | stack | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stack-free-poem-here-tee/
+Stack: possible words left | stack | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stack-possible-words-left-tee/

@@ -196,8 +196,23 @@ function wire() {
   });
 }
 
+// The ask-your-agent line (owner, 2026-12-27): one press copies the example request to paste into any assistant.
+function copier() {
+  const b = $('copy'), text = $('prompt').textContent.trim();
+  b.hidden = false;
+  b.onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const r = document.createRange(); r.selectNodeContents($('prompt'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ok = document.execCommand('copy');
+    }
+    b.textContent = ok ? 'Copied' : 'Select the request above and copy it';
+    setTimeout(() => { b.textContent = 'Copy the request'; }, 2200);
+  };
+}
+
 async function start() {
-  controls(); wire();
+  controls(); wire(); if ($('copy')) copier();
   try {
     const [items, stores] = await Promise.all([fetch('/shop/items.json').then(r => r.json()), fetch('/shop/stores.json').then(r => r.json())]);
     STORES = stores; D = group(items.items);

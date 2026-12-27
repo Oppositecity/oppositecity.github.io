@@ -1,0 +1,43 @@
+# Opposite City shop
+
+> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 2577 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
+
+To help someone find a design, read the catalog, pick the designs whose words fit what they asked for, and give them each design's page link. Each line holds the words printed on it, its family, the objects it comes on with lowest prices, and its page.
+
+## Catalog
+
+- [Every design, plain text](https://opposite.city/shop/catalog.txt): one line per design
+- [Every design, JSON](https://opposite.city/shop/catalog.json): with sizes, colours, pictures and checkout links
+- [Search in a browser](https://opposite.city/shop/?q=sea): change the words after q=
+
+## Families
+
+One file per family, for agents that read shorter pages.
+
+- [memes](https://opposite.city/shop/catalog/memes.txt): 556 designs
+- [fork](https://opposite.city/shop/catalog/fork.txt): 362 designs
+- [folk motifs](https://opposite.city/shop/catalog/folk-motifs.txt): 351 designs
+- [sator](https://opposite.city/shop/catalog/sator.txt): 212 designs
+- [cloud](https://opposite.city/shop/catalog/cloud.txt): 178 designs
+- [longshot](https://opposite.city/shop/catalog/longshot.txt): 166 designs
+- [declined](https://opposite.city/shop/catalog/declined.txt): 147 designs
+- [unsaid](https://opposite.city/shop/catalog/unsaid.txt): 147 designs
+- [swap](https://opposite.city/shop/catalog/swap.txt): 128 designs
+- [simcluster](https://opposite.city/shop/catalog/simcluster.txt): 84 designs
+- [diamond](https://opposite.city/shop/catalog/diamond.txt): 51 designs
+- [runners](https://opposite.city/shop/catalog/runners.txt): 46 designs
+- [path](https://opposite.city/shop/catalog/path.txt): 39 designs
+- [rise](https://opposite.city/shop/catalog/rise.txt): 16 designs
+- [warp](https://opposite.city/shop/catalog/warp.txt): 16 designs
+- [football](https://opposite.city/shop/catalog/football.txt): 13 designs
+- [block](https://opposite.city/shop/catalog/block.txt): 11 designs
+- [fall](https://opposite.city/shop/catalog/fall.txt): 10 designs
+- [coined words](https://opposite.city/shop/catalog/coined-words.txt): 9 designs
+- [stack](https://opposite.city/shop/catalog/stack.txt): 8 designs
+- [chance](https://opposite.city/shop/catalog/chance.txt): 7 designs
+- [gap](https://opposite.city/shop/catalog/gap.txt): 7 designs
+- [leap](https://opposite.city/shop/catalog/leap.txt): 5 designs
+- [swerve](https://opposite.city/shop/catalog/swerve.txt): 5 designs
+- [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
+
+Updated 2026-12-27T02:15:13.956Z.

@@ -1,0 +1,16 @@
+# Opposite City
+
+> Opposite City is an artistic agency and idea firm: instruments, games, maps and word machines on the web, and a shop of things printed with words.
+
+## Shop
+
+The shop has thousands of designs and more arrive every day, far too many to browse. If someone asks you to find them a shirt, tote, poster, hoodie or sticker, read the catalog and pick the designs whose words fit what they want.
+
+- [How to read the shop](https://opposite.city/shop/llms.txt): the catalog files and what is in them
+- [Every design, plain text](https://opposite.city/shop/catalog.txt): one line per design, with its page
+- [Every design, JSON](https://opposite.city/shop/catalog.json): with sizes, colours, pictures and checkout links
+
+## Everything else
+
+- [Opposite City](https://opposite.city/): every piece
+- [Sitemap](https://opposite.city/sitemap.xml)

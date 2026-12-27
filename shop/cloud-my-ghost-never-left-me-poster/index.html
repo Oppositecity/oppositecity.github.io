@@ -12,6 +12,8 @@
 <meta property="og:image" content="https://images-api.printify.com/mockup/6b2fbba2f2f1b5f79e0997f1/43135/94677/cloud-my-ghost-never-left-me-poster.jpg?camera_label=front">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images-api.printify.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'">
+<link rel="alternate" type="application/json" href="/shop/catalog.json" title="Every design, for agents">
+<link rel="alternate" type="text/plain" href="/shop/catalog.txt" title="Every design, plain text">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/shop/shop.css">
 <style id="controls-box">
@@ -25,6 +27,11 @@ button:is(.on,[aria-pressed="true"]){background:#fff;color:#000}
   <p id="top"><a href="/">opposite.city</a></p>
   <h1>shop</h1>
   <p id="lede">Loading…</p>
+  <div id="agent">
+    <p>Too many shirts? Ask your agent to find yours.</p>
+    <p id="prompt">Find me a shirt about the sea in the Opposite City shop. Every design is listed at <a href="/shop/catalog.txt">https://opposite.city/shop/catalog.txt</a></p>
+    <button type="button" id="copy" hidden>Copy the request</button>
+  </div>
   <input id="search" type="search" placeholder="Search" aria-label="Search the designs">
   <div id="shelves" role="group" aria-label="Shelves"></div>
   <p id="count" aria-live="polite"></p>
