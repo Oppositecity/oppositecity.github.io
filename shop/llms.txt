@@ -43,4 +43,4 @@ One file per family, for agents that read shorter pages.
 - [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
 - [heuristic](https://opposite.city/shop/catalog/heuristic.txt): 3 designs
 
-Updated 2026-12-27T19:39:59.694Z.
+Updated 2026-12-27T20:08:26.627Z.
