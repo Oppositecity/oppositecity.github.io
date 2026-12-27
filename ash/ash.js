@@ -94,8 +94,11 @@ $('#mode').onclick=()=>{auto=false;setWhole(!whole);begin()};
 
 /* ---- the line and its reading ---- */
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* how many other words leave exactly the same */
+function kinCount(w){if(!SIGS.length||!cells(w).c.length)return '';const i=SIG.get(toSig(ashOf(w))),n=i===undefined?0:SIGS[i].w.filter(x=>x!==w).length;
+  return `<span class="k">${n?n+(n===1?' match':' matches'):'no match'}</span>`}
 function paintLine(){const L=$('#line');
-  L.innerHTML=whole?'':words.map((w,i)=>`<button class="w" data-i="${i}" aria-pressed="${i===idx}"><b>${esc(w)}</b>${strip(ashOf(w))}</button>`).join('');
+  L.innerHTML=whole?'':words.map((w,i)=>`<button class="w" data-i="${i}" aria-pressed="${i===idx}"><b>${esc(w)}</b>${strip(ashOf(w))}${kinCount(w)}</button>`).join('');
   $('#say').textContent=R?sentence(cur,R.ash):cur?'Unifont has no drawing for '+q(cur)+'.':''}
 $('#line').onclick=e=>{const b=e.target.closest('.w');if(b){const i=+b.dataset.i;show(words[i],i)}};
 function near(ash){const v=new Map(Object.entries(ash).map(([id,k])=>[ID[id]?ID[id].n:-1,k]));let tot=0;for(const k of v.values())tot+=k;
@@ -150,5 +153,5 @@ function read(){try{text=decodeURIComponent(location.hash.slice(1)).slice(0,400)
   T.forEach((l,i)=>{const [a,b]=l.split('\t'),v=a?a.split(' ').map(x=>x.split('.').map(Number)):[],w=b.split(' ');
     SIGS.push({v,w:w.map(x=>{const [y,r]=x.split(':');W2.set(y,i);RANK.set(y,+r);return y})});SIG.set(a,i);n+=w.length;for(const [k] of v)SH[k].words+=w.length});
   $('#count').textContent=n.toLocaleString('en')+' English words have been read so far. They leave '+T.length.toLocaleString('en')+' different sets of shapes.';
-  paintShapes();paintKin();
+  paintShapes();paintLine();paintKin();
 })();
