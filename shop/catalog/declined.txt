@@ -1,4 +1,4 @@
-# Opposite City shop: the declined family, 147 designs. Updated 2026-12-27T02:15:13.956Z.
+# Opposite City shop: the declined family, 146 designs. Updated 2026-12-27T04:46:46.633Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -25,7 +25,6 @@ Declined: The prophet said The Lord will not fors ake you nor fors ake | decline
 Declined: The price of the new car is expected to be around which is | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-price-of-the-new-car-is-expected-to-be-around-which-is-tee/
 Declined: The neighbor's dog was also killed | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-neighbor-s-dog-was-also-killed-tee/
 Declined: The movie ended with a scene that was so shocking that it was almost | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-movie-ended-with-a-scene-that-was-so-shocking-that-it-was-almost-tee/
-Declined: The hospital chief executive Dr | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-hospital-chief-executive-dr-tee/
 Declined: The desert is a place of extremes | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-desert-is-a-place-of-extremes-tee/
 Declined: The coffee tasted like a cup of coffee but it was a little bitter | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-coffee-tasted-like-a-cup-of-coffee-but-it-was-a-little-bitter-tee/
 Declined: the city at night | declined | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/declined-the-city-at-night-tee/

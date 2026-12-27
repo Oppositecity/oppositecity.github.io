@@ -1,4 +1,4 @@
-# Opposite City shop: the unsaid family, 147 designs. Updated 2026-12-27T02:15:13.956Z.
+# Opposite City shop: the unsaid family, 146 designs. Updated 2026-12-27T04:46:46.633Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -77,7 +77,6 @@ Unsaid: The last word on the matter is that the only way to get | unsaid | tee f
 Unsaid: The last bookstore in the city to close was the one in the old | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-last-bookstore-in-the-city-to-close-was-the-one-in-the-old-tee/
 Unsaid: The joke was on me | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-joke-was-on-me-tee/
 Unsaid: The internet is a great place to find out about new products and | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-internet-is-a-great-place-to-find-out-about-new-products-and-tee/
-Unsaid: The hospital chief executive Dr | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-hospital-chief-executive-dr-tee/
 Unsaid: The highway was closed for several hours | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-highway-was-closed-for-several-hours-tee/
 Unsaid: The hand of the Lord is upon me and I will not | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-hand-of-the-lord-is-upon-me-and-i-will-not-tee/
 Unsaid: The ghost in the machine is a ghost of the machine | unsaid | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/unsaid-the-ghost-in-the-machine-is-a-ghost-of-the-machine-tee/

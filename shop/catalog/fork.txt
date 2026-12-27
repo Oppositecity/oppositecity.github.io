@@ -1,4 +1,4 @@
-# Opposite City shop: the fork family, 362 designs. Updated 2026-12-27T02:15:13.956Z.
+# Opposite City shop: the fork family, 361 designs. Updated 2026-12-27T04:46:46.633Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -362,5 +362,4 @@ Fork: Every word I chose to → write | fork | tee from $21.99, tote from $42.99
 Fork: Death is the only way to → save | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-death-is-the-only-way-to-save-tee/
 Fork: Death is the only → way | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-death-is-the-only-way-tee/
 Fork: Death is the → only | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-death-is-the-only-tee/
-Fork: At the bottom of the sea the → ship | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-at-the-bottom-of-the-sea-the-ship-tee/
 Fork: A shirt that says I a → feminist | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-a-shirt-that-says-i-a-feminist-tee/
