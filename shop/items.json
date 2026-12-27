@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T05:20:51.109Z",
+ "generated_at": "2026-12-27T06:05:51.395Z",
  "items": [
   {
    "slug": "we-are-all-in-this-together-poster",
@@ -24020,1849 +24020,6 @@
       "https://images-api.printify.com/mockup/6b309786cec4d718c30073c0/12124/102001/the-agentic-web-is-here-and-its-not-going-away-tee.jpg?camera_label=folded",
       "https://images-api.printify.com/mockup/6b309786cec4d718c30073c0/12124/127735/the-agentic-web-is-here-and-its-not-going-away-tee.jpg?camera_label=folded-2",
       "https://images-api.printify.com/mockup/6b309786cec4d718c30073c0/12124/101998/the-agentic-web-is-here-and-its-not-going-away-tee.jpg?camera_label=size-chart"
-     ]
-    }
-   ],
-   "first_seen": "2026-12-27T04:46:46.633Z"
-  },
-  {
-   "slug": "test-a-crew-tee-2",
-   "printify_id": "6b3097818c202f89e3018423",
-   "store": "Opposite City",
-   "blueprint_id": 5,
-   "title": "Test A — Crew Tee",
-   "description": "d",
-   "tags": [
-    "opposite city"
-   ],
-   "link": "https://oppositecity.printify.me/product/36897299",
-   "colors": [
-    {
-     "name": "Solid Indigo",
-     "hex": "#34414e",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Light Grey",
-     "hex": "#b0aeae",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Heather Grey",
-     "hex": "#a4a4a3",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      },
-      {
-       "size": "4XL",
-       "cents": 3899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Kelly Green",
-     "hex": "#009a48",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Natural",
-     "hex": "#f7ecc9",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Heavy Metal",
-     "hex": "#353734",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      },
-      {
-       "size": "4XL",
-       "cents": 3899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Maroon",
-     "hex": "#5b2c33",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/110129/test-a-crew-tee.jpg?camera_label=size-chart"
-     ]
-    },
-    {
-     "name": "Solid Dark Chocolate",
-     "hex": "#342b29",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Light Blue",
-     "hex": "#c5d8e4",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Midnight Navy",
-     "hex": "#041e2f",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Forest Green",
-     "hex": "#234139",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Cool Blue",
-     "hex": "#0a4f8c",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Black",
-     "hex": "#050505",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      },
-      {
-       "size": "4XL",
-       "cents": 3899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Banana Cream",
-     "hex": "#fae396",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Cream",
-     "hex": "#e2d9c2",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    },
-    {
-     "name": "Solid Light Pink",
-     "hex": "#e8a0ad",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 2999
-      },
-      {
-       "size": "3XL",
-       "cents": 3499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/103295/test-a-crew-tee.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/103296/test-a-crew-tee.jpg?camera_label=back",
-      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
-     ]
-    }
-   ],
-   "first_seen": "2026-12-27T04:46:46.633Z"
-  },
-  {
-   "slug": "test-a-tank-2",
-   "printify_id": "6b30977c757acc914705cfea",
-   "store": "Opposite City",
-   "blueprint_id": 10,
-   "title": "Test A — Tank",
-   "description": "d",
-   "tags": [
-    "opposite city"
-   ],
-   "link": "https://oppositecity.printify.me/product/36897295",
-   "colors": [
-    {
-     "name": "Black",
-     "hex": "#000000",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 6599
-      },
-      {
-       "size": "M",
-       "cents": 6599
-      },
-      {
-       "size": "L",
-       "cents": 6599
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11521/14/test-a-tank.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11521/15/test-a-tank.jpg?camera_label=back"
-     ]
-    },
-    {
-     "name": "White",
-     "hex": "#FFFFFF",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 6599
-      },
-      {
-       "size": "M",
-       "cents": 6599
-      },
-      {
-       "size": "L",
-       "cents": 6599
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11539/14/test-a-tank.jpg?camera_label=front",
-      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11539/15/test-a-tank.jpg?camera_label=back"
-     ]
-    }
-   ],
-   "first_seen": "2026-12-27T04:46:46.633Z"
-  },
-  {
-   "slug": "test-a-jersey-tee-2",
-   "printify_id": "6b3097754241e12bad0bc3dd",
-   "store": "Opposite City",
-   "blueprint_id": 12,
-   "title": "Test A — Jersey Tee",
-   "description": "d",
-   "tags": [
-    "opposite city"
-   ],
-   "link": "https://oppositecity.printify.me/product/36897293",
-   "colors": [
-    {
-     "name": "Canvas Red",
-     "hex": "#961623",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102048/test-a-jersey-tee.jpg?camera_label=hanging-1",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102050/test-a-jersey-tee.jpg?camera_label=size-chart"
-     ]
-    },
-    {
-     "name": "Army",
-     "hex": "#5C564A",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Burnt Orange",
-     "hex": "#e6814a",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Black",
-     "hex": "#000000",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Berry",
-     "hex": "#C13969",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Baby Blue",
-     "hex": "#BFD2EB",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Cardinal",
-     "hex": "#742123",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Aqua",
-     "hex": "#348FB8",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Dark Grey Heather",
-     "hex": "#1C1B1C",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Asphalt",
-     "hex": "#525455",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Athletic Heather",
-     "hex": "#C7C7C5",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Coral",
-     "hex": "#F97052",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    },
-    {
-     "name": "Dark Grey",
-     "hex": "#2A2930",
-     "sizes": [
-      {
-       "size": "XS",
-       "cents": 2499
-      },
-      {
-       "size": "S",
-       "cents": 2499
-      },
-      {
-       "size": "M",
-       "cents": 2499
-      },
-      {
-       "size": "L",
-       "cents": 2499
-      },
-      {
-       "size": "XL",
-       "cents": 2499
-      },
-      {
-       "size": "2XL",
-       "cents": 3099
-      },
-      {
-       "size": "3XL",
-       "cents": 3599
-      },
-      {
-       "size": "4XL",
-       "cents": 4199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102044/test-a-jersey-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102045/test-a-jersey-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102046/test-a-jersey-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
-     ]
-    }
-   ],
-   "first_seen": "2026-12-27T04:46:46.633Z"
-  },
-  {
-   "slug": "test-a-tee-2",
-   "printify_id": "6b30976a4237dcf29d0b2a1f",
-   "store": "Opposite City",
-   "blueprint_id": 6,
-   "title": "Test A — Tee",
-   "description": "d",
-   "tags": [
-    "opposite city"
-   ],
-   "link": "https://oppositecity.printify.me/product/36897276",
-   "colors": [
-    {
-     "name": "Charcoal",
-     "hex": "#585559",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Carolina Blue",
-     "hex": "#7BA4DB",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Dark Heather",
-     "hex": "#454545",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Coral Silk",
-     "hex": "#e67376",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Dark Chocolate",
-     "hex": "#31221D",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Cornsilk",
-     "hex": "#F7EF8F",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Daisy",
-     "hex": "#fed141",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Antique Irish Green",
-     "hex": "#018E54",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Antique Sapphire",
-     "hex": "#0082AE",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Antique Orange",
-     "hex": "#d96538",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Brown Savana",
-     "hex": "#948272",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Electric Green",
-     "hex": "#4FB039",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Tennessee Orange",
-     "hex": "#F79B2E",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Berry",
-     "hex": "#7F2952",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Ash",
-     "hex": "#F6F6F6",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/127735/test-a-tee.jpg?camera_label=folded-2"
-     ]
-    },
-    {
-     "name": "Antique Cherry Red",
-     "hex": "#A82235",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/127735/test-a-tee.jpg?camera_label=folded-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/101998/test-a-tee.jpg?camera_label=size-chart"
-     ]
-    },
-    {
-     "name": "Blackberry",
-     "hex": "#221C35",
-     "sizes": [
-      {
-       "size": "S",
-       "cents": 2199
-      },
-      {
-       "size": "M",
-       "cents": 2199
-      },
-      {
-       "size": "L",
-       "cents": 2199
-      },
-      {
-       "size": "XL",
-       "cents": 2199
-      },
-      {
-       "size": "2XL",
-       "cents": 2599
-      },
-      {
-       "size": "3XL",
-       "cents": 2899
-      }
-     ],
-     "images": [
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102005/test-a-tee.jpg?camera_label=front-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102006/test-a-tee.jpg?camera_label=back-2",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102001/test-a-tee.jpg?camera_label=folded",
-      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/127735/test-a-tee.jpg?camera_label=folded-2"
      ]
     }
    ],
@@ -920932,6 +919089,1853 @@
     }
    ],
    "first_seen": "2026-12-26T03:10:25.656Z"
+  },
+  {
+   "slug": "test-a-crew-tee-2",
+   "printify_id": "6b3097818c202f89e3018423",
+   "store": "Opposite City",
+   "blueprint_id": 5,
+   "title": "Test A — Crew Tee",
+   "description": "d",
+   "tags": [
+    "opposite city"
+   ],
+   "link": "https://oppositecity.printify.me/product/36897299",
+   "colors": [
+    {
+     "name": "Solid Indigo",
+     "hex": "#34414e",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17492/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Light Grey",
+     "hex": "#b0aeae",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17528/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Heather Grey",
+     "hex": "#a4a4a3",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      },
+      {
+       "size": "4XL",
+       "cents": 3899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17393/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Kelly Green",
+     "hex": "#009a48",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17510/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Natural",
+     "hex": "#f7ecc9",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17501/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Heavy Metal",
+     "hex": "#353734",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      },
+      {
+       "size": "4XL",
+       "cents": 3899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17483/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Maroon",
+     "hex": "#5b2c33",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17555/110129/test-a-crew-tee.jpg?camera_label=size-chart"
+     ]
+    },
+    {
+     "name": "Solid Dark Chocolate",
+     "hex": "#342b29",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17465/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Light Blue",
+     "hex": "#c5d8e4",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17519/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Midnight Navy",
+     "hex": "#041e2f",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17564/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Forest Green",
+     "hex": "#234139",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17474/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Cool Blue",
+     "hex": "#0a4f8c",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17447/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Black",
+     "hex": "#050505",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      },
+      {
+       "size": "4XL",
+       "cents": 3899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17429/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Banana Cream",
+     "hex": "#fae396",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17420/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Cream",
+     "hex": "#e2d9c2",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17456/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    },
+    {
+     "name": "Solid Light Pink",
+     "hex": "#e8a0ad",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 2999
+      },
+      {
+       "size": "3XL",
+       "cents": 3499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/103295/test-a-crew-tee.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/103296/test-a-crew-tee.jpg?camera_label=back",
+      "https://images-api.printify.com/mockup/6b3097818c202f89e3018423/17546/135035/test-a-crew-tee.jpg?camera_label=neck-label-inner"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-27T04:46:46.633Z",
+   "gone": true
+  },
+  {
+   "slug": "test-a-tank-2",
+   "printify_id": "6b30977c757acc914705cfea",
+   "store": "Opposite City",
+   "blueprint_id": 10,
+   "title": "Test A — Tank",
+   "description": "d",
+   "tags": [
+    "opposite city"
+   ],
+   "link": "https://oppositecity.printify.me/product/36897295",
+   "colors": [
+    {
+     "name": "Black",
+     "hex": "#000000",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 6599
+      },
+      {
+       "size": "M",
+       "cents": 6599
+      },
+      {
+       "size": "L",
+       "cents": 6599
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11521/14/test-a-tank.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11521/15/test-a-tank.jpg?camera_label=back"
+     ]
+    },
+    {
+     "name": "White",
+     "hex": "#FFFFFF",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 6599
+      },
+      {
+       "size": "M",
+       "cents": 6599
+      },
+      {
+       "size": "L",
+       "cents": 6599
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11539/14/test-a-tank.jpg?camera_label=front",
+      "https://images-api.printify.com/mockup/6b30977c757acc914705cfea/11539/15/test-a-tank.jpg?camera_label=back"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-27T04:46:46.633Z",
+   "gone": true
+  },
+  {
+   "slug": "test-a-jersey-tee-2",
+   "printify_id": "6b3097754241e12bad0bc3dd",
+   "store": "Opposite City",
+   "blueprint_id": 12,
+   "title": "Test A — Jersey Tee",
+   "description": "d",
+   "tags": [
+    "opposite city"
+   ],
+   "link": "https://oppositecity.printify.me/product/36897293",
+   "colors": [
+    {
+     "name": "Canvas Red",
+     "hex": "#961623",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102048/test-a-jersey-tee.jpg?camera_label=hanging-1",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18118/102050/test-a-jersey-tee.jpg?camera_label=size-chart"
+     ]
+    },
+    {
+     "name": "Army",
+     "hex": "#5C564A",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18062/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Burnt Orange",
+     "hex": "#e6814a",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18110/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Black",
+     "hex": "#000000",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18102/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Berry",
+     "hex": "#C13969",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18094/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Baby Blue",
+     "hex": "#BFD2EB",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18086/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Cardinal",
+     "hex": "#742123",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18126/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Aqua",
+     "hex": "#348FB8",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18054/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Dark Grey Heather",
+     "hex": "#1C1B1C",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18150/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Asphalt",
+     "hex": "#525455",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18070/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Athletic Heather",
+     "hex": "#C7C7C5",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18078/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Coral",
+     "hex": "#F97052",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18134/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    },
+    {
+     "name": "Dark Grey",
+     "hex": "#2A2930",
+     "sizes": [
+      {
+       "size": "XS",
+       "cents": 2499
+      },
+      {
+       "size": "S",
+       "cents": 2499
+      },
+      {
+       "size": "M",
+       "cents": 2499
+      },
+      {
+       "size": "L",
+       "cents": 2499
+      },
+      {
+       "size": "XL",
+       "cents": 2499
+      },
+      {
+       "size": "2XL",
+       "cents": 3099
+      },
+      {
+       "size": "3XL",
+       "cents": 3599
+      },
+      {
+       "size": "4XL",
+       "cents": 4199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102044/test-a-jersey-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102045/test-a-jersey-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102046/test-a-jersey-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b3097754241e12bad0bc3dd/18142/102048/test-a-jersey-tee.jpg?camera_label=hanging-1"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-27T04:46:46.633Z",
+   "gone": true
+  },
+  {
+   "slug": "test-a-tee-2",
+   "printify_id": "6b30976a4237dcf29d0b2a1f",
+   "store": "Opposite City",
+   "blueprint_id": 6,
+   "title": "Test A — Tee",
+   "description": "d",
+   "tags": [
+    "opposite city"
+   ],
+   "link": "https://oppositecity.printify.me/product/36897276",
+   "colors": [
+    {
+     "name": "Charcoal",
+     "hex": "#585559",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11872/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Carolina Blue",
+     "hex": "#7BA4DB",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11866/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Dark Heather",
+     "hex": "#454545",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11902/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Coral Silk",
+     "hex": "#e67376",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11878/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Dark Chocolate",
+     "hex": "#31221D",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11896/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Cornsilk",
+     "hex": "#F7EF8F",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11884/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Daisy",
+     "hex": "#fed141",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11890/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Antique Irish Green",
+     "hex": "#018E54",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11836/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Antique Sapphire",
+     "hex": "#0082AE",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11812/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Antique Orange",
+     "hex": "#d96538",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11842/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Brown Savana",
+     "hex": "#948272",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11860/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Electric Green",
+     "hex": "#4FB039",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11908/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Tennessee Orange",
+     "hex": "#F79B2E",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11824/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Berry",
+     "hex": "#7F2952",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11854/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Ash",
+     "hex": "#F6F6F6",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11848/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    },
+    {
+     "name": "Antique Cherry Red",
+     "hex": "#A82235",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/127735/test-a-tee.jpg?camera_label=folded-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11830/101998/test-a-tee.jpg?camera_label=size-chart"
+     ]
+    },
+    {
+     "name": "Blackberry",
+     "hex": "#221C35",
+     "sizes": [
+      {
+       "size": "S",
+       "cents": 2199
+      },
+      {
+       "size": "M",
+       "cents": 2199
+      },
+      {
+       "size": "L",
+       "cents": 2199
+      },
+      {
+       "size": "XL",
+       "cents": 2199
+      },
+      {
+       "size": "2XL",
+       "cents": 2599
+      },
+      {
+       "size": "3XL",
+       "cents": 2899
+      }
+     ],
+     "images": [
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102005/test-a-tee.jpg?camera_label=front-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102006/test-a-tee.jpg?camera_label=back-2",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/102001/test-a-tee.jpg?camera_label=folded",
+      "https://images-api.printify.com/mockup/6b30976a4237dcf29d0b2a1f/11818/127735/test-a-tee.jpg?camera_label=folded-2"
+     ]
+    }
+   ],
+   "first_seen": "2026-12-27T04:46:46.633Z",
+   "gone": true
   },
   {
    "slug": "declined-the-hospital-chief-executive-dr-hoodie",

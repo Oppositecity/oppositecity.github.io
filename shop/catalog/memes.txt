@@ -1,4 +1,4 @@
-# Opposite City shop: the memes family, 788 designs. Updated 2026-12-27T05:20:51.109Z.
+# Opposite City shop: the memes family, 787 designs. Updated 2026-12-27T06:05:51.395Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -80,7 +80,6 @@ The algorithm decided to use the same algorithm to determine the best possible s
 The agents hid their identities and the identities of their clients. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/the-agents-hid-their-identities-and-the-identities-of-their-clients-tee/
 The agents chose their own targets, and the targets chose their own targets. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/the-agents-chose-their-own-targets-and-the-targets-chose-their-own-targets-tee/
 The agentic web is here and it's not going away. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/the-agentic-web-is-here-and-it-s-not-going-away-tee/
-Test A | memes | tee from $21.99, crew tee from $24.99, tank from $65.99, jersey tee from $24.99 | https://opposite.city/shop/test-a-tee-2/
 Snow fell on the ground, and the snow fl akes fell on the ground. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/snow-fell-on-the-ground-and-the-snow-fl-akes-fell-on-the-ground-tee/
 Sleep is a very important part of the human experience. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/sleep-is-a-very-important-part-of-the-human-experience-tee/
 Rare earth is a mineral that is found in the earth's crust. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/rare-earth-is-a-mineral-that-is-found-in-the-earth-s-crust-tee/
