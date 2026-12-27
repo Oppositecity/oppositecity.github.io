@@ -1,7 +1,19 @@
-# Opposite City shop: the diamond family, 51 designs. Updated 2026-12-27T07:34:34.344Z.
+# Opposite City shop: the diamond family, 51 designs. Updated 2026-12-27T09:03:19.769Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Diamond: think really something anything nothing | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-think-really-something-anything-nothing-tee/
+Diamond: see come coming come get | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-see-come-coming-come-get-tee/
+Diamond: might likely expected likely might | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-might-likely-expected-likely-might-tee/
+Diamond: knows thinks believes thinks knows | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-knows-thinks-believes-thinks-knows-tee/
+Diamond: grief sorrow sadness sorrow grief | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-grief-sorrow-sadness-sorrow-grief-tee/
+Diamond: forty thirty fifteen twenty forty | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-forty-thirty-fifteen-twenty-forty-tee/
+Diamond: firms companies businesses companies firms | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-firms-companies-businesses-companies-firms-tee/
+Diamond: felt feeling obviously really think | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-felt-feeling-obviously-really-think-tee/
+Diamond: fact indeed certainly think know | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-fact-indeed-certainly-think-know-tee/
+Diamond: dame notre purdue notre dame | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-dame-notre-purdue-notre-dame-tee/
+Diamond: corps infantry battalion regiment cavalry | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-corps-infantry-battalion-regiment-cavalry-tee/
+Diamond: bomb blast explosion blast bomb | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-bomb-blast-explosion-blast-bomb-tee/
 Diamond: ten twenty fifteen twenty forty | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-ten-twenty-fifteen-twenty-forty-tee/
 Diamond: sons daughters grandchildren daughters sons | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-sons-daughters-grandchildren-daughters-sons-tee/
 Diamond: slump downturn recession downturn slump | diamond | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/diamond-slump-downturn-recession-downturn-slump-tee/
@@ -33,23 +45,11 @@ Diamond: april october december october april | diamond | tee from $21.99, tote 
 Diamond: sure really something anything nothing | diamond | tee from $21.99 | https://opposite.city/shop/diamond-sure-really-something-anything-nothing-tee/
 Diamond: size larger smaller larger size | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-size-larger-smaller-larger-size-tee/
 Diamond: sixth seventh eleventh twelfth tenth | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-sixth-seventh-eleventh-twelfth-tenth-tee/
-Diamond: see come coming come get | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-see-come-coming-come-get-tee/
 Diamond: night evening afternoon morning friday | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-night-evening-afternoon-morning-friday-tee/
 Diamond: month earlier thursday tuesday monday | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-month-earlier-thursday-tuesday-monday-tee/
-Diamond: might likely expected likely might | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-might-likely-expected-likely-might-tee/
 Diamond: march february september october april | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-march-february-september-october-april-tee/
 Diamond: lover boyfriend girlfriend boyfriend lover | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-lover-boyfriend-girlfriend-boyfriend-lover-tee/
-Diamond: knows thinks believes thinks knows | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-knows-thinks-believes-thinks-knows-tee/
 Diamond: knee ankle sprained ankle knee | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-knee-ankle-sprained-ankle-knee-tee/
-Diamond: grief sorrow sadness sorrow grief | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-grief-sorrow-sadness-sorrow-grief-tee/
 Diamond: glad pleased delighted thrilled excited | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-glad-pleased-delighted-thrilled-excited-tee/
-Diamond: forty thirty fifteen twenty forty | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-forty-thirty-fifteen-twenty-forty-tee/
-Diamond: firms companies businesses companies firms | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-firms-companies-businesses-companies-firms-tee/
-Diamond: felt feeling obviously really think | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-felt-feeling-obviously-really-think-tee/
-Diamond: fact indeed certainly think know | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-fact-indeed-certainly-think-know-tee/
-Diamond: dame notre purdue notre dame | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-dame-notre-purdue-notre-dame-tee/
-Diamond: corps infantry battalion regiment cavalry | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-corps-infantry-battalion-regiment-cavalry-tee/
-Diamond: bomb blast explosion blast bomb | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-bomb-blast-explosion-blast-bomb-tee/
 Diamond: ago months january august july | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-ago-months-january-august-july-tee/
 Diamond: thus therefore furthermore moreover indeed | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-thus-therefore-furthermore-moreover-indeed-tee/
-Diamond: think really something anything nothing | diamond | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/diamond-think-really-something-anything-nothing-tee/

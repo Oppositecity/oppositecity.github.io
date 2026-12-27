@@ -1,6 +1,6 @@
 # Opposite City shop
 
-> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 2935 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
+> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 2953 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
 
 To help someone find a design, read the catalog, pick the designs whose words fit what they asked for, and give them each design's page link. Each line holds the words printed on it, its family, the objects it comes on with lowest prices, and its page.
 
@@ -14,7 +14,7 @@ To help someone find a design, read the catalog, pick the designs whose words fi
 
 One file per family, for agents that read shorter pages.
 
-- [memes](https://opposite.city/shop/catalog/memes.txt): 788 designs
+- [memes](https://opposite.city/shop/catalog/memes.txt): 790 designs
 - [fork](https://opposite.city/shop/catalog/fork.txt): 362 designs
 - [folk motifs](https://opposite.city/shop/catalog/folk-motifs.txt): 351 designs
 - [sator](https://opposite.city/shop/catalog/sator.txt): 212 designs
@@ -23,7 +23,7 @@ One file per family, for agents that read shorter pages.
 - [odds](https://opposite.city/shop/catalog/odds.txt): 149 designs
 - [unsaid](https://opposite.city/shop/catalog/unsaid.txt): 147 designs
 - [declined](https://opposite.city/shop/catalog/declined.txt): 146 designs
-- [swap](https://opposite.city/shop/catalog/swap.txt): 103 designs
+- [swap](https://opposite.city/shop/catalog/swap.txt): 119 designs
 - [simcluster](https://opposite.city/shop/catalog/simcluster.txt): 84 designs
 - [diamond](https://opposite.city/shop/catalog/diamond.txt): 51 designs
 - [runners](https://opposite.city/shop/catalog/runners.txt): 46 designs
@@ -42,4 +42,4 @@ One file per family, for agents that read shorter pages.
 - [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
 - [heuristic](https://opposite.city/shop/catalog/heuristic.txt): 3 designs
 
-Updated 2026-12-27T07:34:34.344Z.
+Updated 2026-12-27T09:03:19.769Z.
