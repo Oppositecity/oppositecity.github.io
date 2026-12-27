@@ -1,14 +1,14 @@
-# Opposite City shop: the fall family, 10 designs. Updated 2026-12-27T06:05:51.395Z.
+# Opposite City shop: the fall family, 10 designs. Updated 2026-12-27T07:11:11.094Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Fall: divorced married wife | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-divorced-married-wife-tee/
+Fall: convinced believe say | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-convinced-believe-say-tee/
+Fall: arabia saudi uae | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-arabia-saudi-uae-tee/
 Fall: precisely exactly know why | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-precisely-exactly-know-why-tee/
 Fall: consider should must | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-consider-should-must-tee/
 Fall: buildings houses homes | fall | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fall-buildings-houses-homes-tee/
 Fall: understand know why | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-understand-know-why-tee/
 Fall: inmates prison jail | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-inmates-prison-jail-tee/
 Fall: fifteen twenty forty | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-fifteen-twenty-forty-tee/
-Fall: divorced married wife | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-divorced-married-wife-tee/
 Fall: climbed jumped fell | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-climbed-jumped-fell-tee/
-Fall: arabia saudi uae | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-arabia-saudi-uae-tee/
-Fall: convinced believe say | fall | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fall-convinced-believe-say-tee/

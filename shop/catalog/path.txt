@@ -1,7 +1,16 @@
-# Opposite City shop: the path family, 39 designs. Updated 2026-12-27T06:05:51.395Z.
+# Opposite City shop: the path family, 39 designs. Updated 2026-12-27T07:11:11.094Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Paper → fire | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/paper-fire-tee/
+Love → money | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/love-money-tee/
+Lock → heaven | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/lock-heaven-tee/
+Kiss → fight | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/kiss-fight-tee/
+Flower → weapon | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/flower-weapon-tee/
+Coffee → whiskey | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/coffee-whiskey-tee/
+Chose → refused | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/chose-refused-tee/
+Child → elder | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/child-elder-tee/
+Bed → grave | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/bed-grave-tee/
 Snow → ash | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/snow-ash-tee/
 Rain → fire | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/rain-fire-tee/
 Poetry → advertising | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/poetry-advertising-tee/
@@ -9,34 +18,25 @@ Poet → banker | path | tee from $21.99, tote from $42.99, poster from $15.99, 
 Ghost → body | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/ghost-body-tee/
 Church → market | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/church-market-tee/
 Bridge → tower | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/bridge-tower-tee/
-Chose → refused | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/chose-refused-tee/
-Child → elder | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/child-elder-tee/
 Brother → rival | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/brother-rival-tee/
 Birth → death | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/birth-death-tee/
-Bed → grave | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/bed-grave-tee/
 Angel → animal | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/angel-animal-tee/
 Always → never | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/always-never-tee/
 Wake → sleep | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/wake-sleep-tee/
 Stranger → friend | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stranger-friend-tee/
 Silence → noise | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/silence-noise-tee/
 Real → fake | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/real-fake-tee/
-Paper → fire | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/paper-fire-tee/
 Meaning → nonsense | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/meaning-nonsense-tee/
-Love → money | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/love-money-tee/
 Library → factory | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/library-factory-tee/
 Letter → silence | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/letter-silence-tee/
 Kiss → slap | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/kiss-slap-tee/
-Kiss → fight | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/kiss-fight-tee/
 Honey → poison | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/honey-poison-tee/
-Flower → weapon | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/flower-weapon-tee/
 Feather → lead | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/feather-lead-tee/
-Coffee → whiskey | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/coffee-whiskey-tee/
 Cloud → stone | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/cloud-stone-tee/
 Bread → stone | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/bread-stone-tee/
 Artist → audience | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/artist-audience-tee/
 Ancient → modern | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/ancient-modern-tee/
 Seed → fruit | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/seed-fruit-tee/
-Lock → heaven | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/lock-heaven-tee/
 Kitchen → battlefield | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/kitchen-battlefield-tee/
 Gift → debt | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/gift-debt-tee/
 Garden → prison | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/garden-prison-tee/

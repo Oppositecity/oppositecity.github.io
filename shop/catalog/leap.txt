@@ -1,9 +1,9 @@
-# Opposite City shop: the leap family, 5 designs. Updated 2026-12-27T06:05:51.395Z.
+# Opposite City shop: the leap family, 5 designs. Updated 2026-12-27T07:11:11.094Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Leap: assuring filter inhabited | leap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/leap-assuring-filter-inhabited-tee/
 Leap: skeleton booked bin | leap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/leap-skeleton-booked-bin-tee/
 Leap: execution creator catalan skid | leap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/leap-execution-creator-catalan-skid-tee/
 Leap: turbines personally enlightenment | leap | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/leap-turbines-personally-enlightenment-tee/
-Leap: assuring filter inhabited | leap | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/leap-assuring-filter-inhabited-tee/
 Leap: gorges pubs grim leadership aguilar | leap | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/leap-gorges-pubs-grim-leadership-aguilar-tee/

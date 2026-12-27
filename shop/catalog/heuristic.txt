@@ -1,0 +1,7 @@
+# Opposite City shop: the heuristic family, 3 designs. Updated 2026-12-27T07:11:11.094Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+heuristic: what else is like this, centered | heuristic | spandex shorts from $46.99 | https://opposite.city/shop/heuristic-what-else-is-like-this-centered-spandex-shorts/
+heuristic: what else is like this, all over | heuristic | spandex shorts from $46.99 | https://opposite.city/shop/heuristic-what-else-is-like-this-all-over-spandex-shorts/
+heuristic: what else is like this | heuristic | spandex shorts from $46.99 | https://opposite.city/shop/heuristic-what-else-is-like-this-spandex-shorts/
