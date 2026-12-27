@@ -1,7 +1,18 @@
-# Opposite City shop: the runners family, 46 designs. Updated 2026-12-27T09:03:19.769Z.
+# Opposite City shop: the runners family, 46 designs. Updated 2026-12-27T10:30:18.770Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Runners: what i wanted was | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-what-i-wanted-was-tee/
+Runners: the song was about | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-song-was-about-tee/
+Runners: the poem begins with | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-poem-begins-with-tee/
+Runners: the opposite of a city is | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-opposite-of-a-city-is-tee/
+Runners: the machine learned to | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-machine-learned-to-tee/
+Runners: the fire in | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-fire-in-tee/
+Runners: i refused to | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-i-refused-to-tee/
+Runners: home is where | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-home-is-where-tee/
+Runners: god is | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-god-is-tee/
+Runners: death is | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-death-is-tee/
+Runners: at the bottom of the sea | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-at-the-bottom-of-the-sea-tee/
 Runners: we are all | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-we-are-all-tee/
 Runners: the typewriter | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-typewriter-tee/
 Runners: the river remembers | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-the-river-remembers-tee/
@@ -37,14 +48,3 @@ Runners: inside the house | runners | tee from $21.99, tote from $42.99, poster 
 Runners: i remember the | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-i-remember-the-tee/
 Runners: i am not a | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-i-am-not-a-tee/
 Runners: every word i chose | runners | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/runners-every-word-i-chose-tee/
-Runners: what i wanted was | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-what-i-wanted-was-tee/
-Runners: the song was about | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-the-song-was-about-tee/
-Runners: the poem begins with | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-the-poem-begins-with-tee/
-Runners: the opposite of a city is | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-the-opposite-of-a-city-is-tee/
-Runners: the machine learned to | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-the-machine-learned-to-tee/
-Runners: the fire in | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-the-fire-in-tee/
-Runners: i refused to | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-i-refused-to-tee/
-Runners: home is where | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-home-is-where-tee/
-Runners: god is | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-god-is-tee/
-Runners: death is | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-death-is-tee/
-Runners: at the bottom of the sea | runners | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/runners-at-the-bottom-of-the-sea-tee/

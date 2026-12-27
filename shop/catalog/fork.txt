@@ -1,7 +1,95 @@
-# Opposite City shop: the fork family, 362 designs. Updated 2026-12-27T09:03:19.769Z.
+# Opposite City shop: the fork family, 362 designs. Updated 2026-12-27T10:30:18.770Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Fork: We used to believe in the → power | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-we-used-to-believe-in-the-power-tee/
+Fork: We regret to inform you that the future of the → project | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-we-regret-to-inform-you-that-the-future-of-the-project-tee/
+Fork: We are all in this → together | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-we-are-all-in-this-together-tee/
+Fork: Under the freeway the two → men | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-under-the-freeway-the-two-men-tee/
+Fork: Time is just a → number | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-time-is-just-a-number-tee/
+Fork: Time is a very → important | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-time-is-a-very-important-tee/
+Fork: The year is almost over and the final → results | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-year-is-almost-over-and-the-final-results-tee/
+Fork: The year is almost over and the → final | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-year-is-almost-over-and-the-final-tee/
+Fork: The worker asked for a → raise | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-worker-asked-for-a-raise-tee/
+Fork: The wind carried the smoke → away | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-wind-carried-the-smoke-away-tee/
+Fork: The war ended in and the → United | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-war-ended-in-and-the-united-tee/
+Fork: The tourist | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-tourist-tee/
+Fork: The tide brings the → tide | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-tide-brings-the-tide-tee/
+Fork: The ticket said The → ticket | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-ticket-said-the-ticket-tee/
+Fork: The sun refused to → rise | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-sun-refused-to-rise-tee/
+Fork: The sun is shining the sky is → clear | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-sun-is-shining-the-sky-is-clear-tee/
+Fork: The silence refused to be → broken | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-silence-refused-to-be-broken-tee/
+Fork: The sea wall is a great → way | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-sea-wall-is-a-great-way-tee/
+Fork: The river has no water and the → water | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-river-has-no-water-and-the-water-tee/
+Fork: The prayer | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-prayer-tee/
+Fork: The power went out and the → lights | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-power-went-out-and-the-lights-tee/
+Fork: The parking lot is a → bit | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-parking-lot-is-a-bit-tee/
+Fork: The opposite of the sea is the → land | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-opposite-of-the-sea-is-the-land-tee/
+Fork: The opposite of a machine is a → person | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-opposite-of-a-machine-is-a-person-tee/
+Fork: The new religion is called The → Church | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-new-religion-is-called-the-church-tee/
+Fork: The museum of the future is a → place | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-museum-of-the-future-is-a-place-tee/
+Fork: The monument | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-monument-tee/
+Fork: The library is a church for the → people | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-library-is-a-church-for-the-people-tee/
+Fork: The letter said the company → had | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-letter-said-the-company-had-tee/
+Fork: The last tree to be → cut | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-last-tree-to-be-cut-tee/
+Fork: The internet is a great → place | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-internet-is-a-great-place-tee/
+Fork: The ghost of the dead man is → still | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-ghost-of-the-dead-man-is-still-tee/
+Fork: The fog | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-fog-tee/
+Fork: The flag | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-flag-tee/
+Fork: The empty room was a mess The → walls | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-empty-room-was-a-mess-the-walls-tee/
+Fork: The electric fence is a great → idea | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-electric-fence-is-a-great-idea-tee/
+Fork: The dream was about to come → true | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-dream-was-about-to-come-true-tee/
+Fork: The dog knows the → difference | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-dog-knows-the-difference-tee/
+Fork: The disco ball remembers the → past | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-disco-ball-remembers-the-past-tee/
+Fork: The disco ball remembers the past and the → future | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-disco-ball-remembers-the-past-and-the-future-tee/
+Fork: The dictionary says that the → word | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-dictionary-says-that-the-word-tee/
+Fork: The desert | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-desert-tee/
+Fork: The broken clock is → right | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-broken-clock-is-right-tee/
+Fork: The black hole ate the → sun | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-black-hole-ate-the-sun-tee/
+Fork: The bees voted for the new president and the → bees | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-bees-voted-for-the-new-president-and-the-bees-tee/
+Fork: The bank called the → incident | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-the-bank-called-the-incident-tee/
+Fork: Sleep is a very → important | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-sleep-is-a-very-important-tee/
+Fork: Please do not wake the sleeping → dragon | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-please-do-not-wake-the-sleeping-dragon-tee/
+Fork: On the wall someone wrote I a → man | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-on-the-wall-someone-wrote-i-a-man-tee/
+Fork: Nothing is → more | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-nothing-is-more-tee/
+Fork: Nobody is coming to → save | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-nobody-is-coming-to-save-tee/
+Fork: New year, same old → story | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-new-year-same-old-story-tee/
+Fork: My landlord wants to know → if | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-my-landlord-wants-to-know-if-tee/
+Fork: My landlord wants to → know | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-my-landlord-wants-to-know-tee/
+Fork: My grandmother | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-my-grandmother-tee/
+Fork: My body is a mess I not → sure | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-my-body-is-a-mess-i-not-sure-tee/
+Fork: Money is a big part of the → game | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-money-is-a-big-part-of-the-game-tee/
+Fork: Money is a big → part | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-money-is-a-big-part-tee/
+Fork: Money is a → big | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-money-is-a-big-tee/
+Fork: Memory is a machine that is → designed | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-memory-is-a-machine-that-is-designed-tee/
+Fork: Joy is a small but very powerful → tool | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-joy-is-a-small-but-very-powerful-tool-tee/
+Fork: Inside the house the family → dog | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-inside-the-house-the-family-dog-tee/
+Fork: Inside the house the → family | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-inside-the-house-the-family-tee/
+Fork: In the year 3000 the → world | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-in-the-year-3000-the-world-tee/
+Fork: In case of emergency, break the glass and → call | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-in-case-of-emergency-break-the-glass-and-call-tee/
+Fork: I voted for the ocean I → voted | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-voted-for-the-ocean-i-voted-tee/
+Fork: I sold my shadow to a friend of → mine | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-sold-my-shadow-to-a-friend-of-mine-tee/
+Fork: I sold my shadow to a → friend | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-sold-my-shadow-to-a-friend-tee/
+Fork: I remember the first time I → saw | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-remember-the-first-time-i-saw-tee/
+Fork: I found a way to make it → work | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-found-a-way-to-make-it-work-tee/
+Fork: I am not a robot, but I can make a → robot | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-am-not-a-robot-but-i-can-make-a-robot-tee/
+Fork: I am not a fan of the way the → game | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-i-am-not-a-fan-of-the-way-the-game-tee/
+Fork: How to disappear in the → dark | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-how-to-disappear-in-the-dark-tee/
+Fork: Home is where the → action | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-home-is-where-the-action-tee/
+Fork: Everything is fine because I'm not a bad → person | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-everything-is-fine-because-i-m-not-a-bad-person-tee/
+Fork: Everyone knows that the best → way | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-everyone-knows-that-the-best-way-tee/
+Fork: Every robot is a machine and machines are made of → atoms | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-every-robot-is-a-machine-and-machines-are-made-of-atoms-tee/
+Fork: Every robot is a → machine | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-every-robot-is-a-machine-tee/
+Fork: Every poem is a story and the → story | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-every-poem-is-a-story-and-the-story-tee/
+Fork: Death is the only → way | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-death-is-the-only-way-tee/
+Fork: Dear neighbor, the sun is shining the sky is → blue | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-dear-neighbor-the-sun-is-shining-the-sky-is-blue-tee/
+Fork: Dear neighbor, the sun is shining the → sky | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-dear-neighbor-the-sun-is-shining-the-sky-tee/
+Fork: Autumn is a machine that is → designed | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-autumn-is-a-machine-that-is-designed-tee/
+Fork: Attention passengers, the end of the line is at the → end | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-attention-passengers-the-end-of-the-line-is-at-the-end-tee/
+Fork: At the end of the world there is a place where the → sun | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-at-the-end-of-the-world-there-is-a-place-where-the-sun-tee/
+Fork: At the airport I was → told | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-at-the-airport-i-was-told-tee/
+Fork: Art is what happens when you take a → piece | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-art-is-what-happens-when-you-take-a-piece-tee/
+Fork: A swan is a kind of → bird | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-swan-is-a-kind-of-bird-tee/
 Fork: Winter is a machine that can be used to create a new → world | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-winter-is-a-machine-that-can-be-used-to-create-a-new-world-tee/
 Fork: Winter is a machine that can be used to → create | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-winter-is-a-machine-that-can-be-used-to-create-tee/
 Fork: Under the freeway the → two | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-under-the-freeway-the-two-tee/
@@ -276,91 +364,3 @@ Fork: A poem is not a → poem | fork | tee from $21.99, tote from $42.99, poste
 Fork: A poem is a small → simple | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-poem-is-a-small-simple-tee/
 Fork: A joke is a kind of joke and a → joke | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-joke-is-a-kind-of-joke-and-a-joke-tee/
 Fork: A city is a kind of a → city | fork | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/fork-a-city-is-a-kind-of-a-city-tee/
-Fork: We used to believe in the → power | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-we-used-to-believe-in-the-power-tee/
-Fork: We regret to inform you that the future of the → project | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-we-regret-to-inform-you-that-the-future-of-the-project-tee/
-Fork: Time is just a → number | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-time-is-just-a-number-tee/
-Fork: The year is almost over and the final → results | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-year-is-almost-over-and-the-final-results-tee/
-Fork: The year is almost over and the → final | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-year-is-almost-over-and-the-final-tee/
-Fork: The sun refused to → rise | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-sun-refused-to-rise-tee/
-Fork: The silence refused to be → broken | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-silence-refused-to-be-broken-tee/
-Fork: The river has no water and the → water | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-river-has-no-water-and-the-water-tee/
-Fork: The opposite of the sea is the → land | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-opposite-of-the-sea-is-the-land-tee/
-Fork: The opposite of a machine is a → person | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-opposite-of-a-machine-is-a-person-tee/
-Fork: The library is a church for the → people | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-library-is-a-church-for-the-people-tee/
-Fork: The disco ball remembers the → past | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-disco-ball-remembers-the-past-tee/
-Fork: The disco ball remembers the past and the → future | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-disco-ball-remembers-the-past-and-the-future-tee/
-Fork: The black hole ate the → sun | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-black-hole-ate-the-sun-tee/
-Fork: The bees voted for the new president and the → bees | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-bees-voted-for-the-new-president-and-the-bees-tee/
-Fork: Please do not wake the sleeping → dragon | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-please-do-not-wake-the-sleeping-dragon-tee/
-Fork: Nobody is coming to → save | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-nobody-is-coming-to-save-tee/
-Fork: New year, same old → story | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-new-year-same-old-story-tee/
-Fork: Memory is a machine that is → designed | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-memory-is-a-machine-that-is-designed-tee/
-Fork: Joy is a small but very powerful → tool | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-joy-is-a-small-but-very-powerful-tool-tee/
-Fork: In case of emergency, break the glass and → call | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-in-case-of-emergency-break-the-glass-and-call-tee/
-Fork: I voted for the ocean I → voted | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-voted-for-the-ocean-i-voted-tee/
-Fork: I sold my shadow to a friend of → mine | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-sold-my-shadow-to-a-friend-of-mine-tee/
-Fork: I sold my shadow to a → friend | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-sold-my-shadow-to-a-friend-tee/
-Fork: I am not a robot, but I can make a → robot | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-am-not-a-robot-but-i-can-make-a-robot-tee/
-Fork: How to disappear in the → dark | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-how-to-disappear-in-the-dark-tee/
-Fork: Everything is fine because I'm not a bad → person | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-everything-is-fine-because-i-m-not-a-bad-person-tee/
-Fork: Every robot is a machine and machines are made of → atoms | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-every-robot-is-a-machine-and-machines-are-made-of-atoms-tee/
-Fork: Every robot is a → machine | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-every-robot-is-a-machine-tee/
-Fork: Every poem is a story and the → story | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-every-poem-is-a-story-and-the-story-tee/
-Fork: Dear neighbor, the sun is shining the sky is → blue | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-dear-neighbor-the-sun-is-shining-the-sky-is-blue-tee/
-Fork: Dear neighbor, the sun is shining the → sky | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-dear-neighbor-the-sun-is-shining-the-sky-tee/
-Fork: Autumn is a machine that is → designed | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-autumn-is-a-machine-that-is-designed-tee/
-Fork: Attention passengers, the end of the line is at the → end | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-attention-passengers-the-end-of-the-line-is-at-the-end-tee/
-Fork: At the end of the world there is a place where the → sun | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-at-the-end-of-the-world-there-is-a-place-where-the-sun-tee/
-Fork: Art is what happens when you take a → piece | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-art-is-what-happens-when-you-take-a-piece-tee/
-Fork: A swan is a kind of → bird | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-a-swan-is-a-kind-of-bird-tee/
-Fork: Under the freeway the two → men | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-under-the-freeway-the-two-men-tee/
-Fork: The worker asked for a → raise | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-worker-asked-for-a-raise-tee/
-Fork: The tourist | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-tourist-tee/
-Fork: The tide brings the → tide | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-tide-brings-the-tide-tee/
-Fork: The ticket said The → ticket | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-ticket-said-the-ticket-tee/
-Fork: The sun is shining the sky is → clear | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-sun-is-shining-the-sky-is-clear-tee/
-Fork: The sea wall is a great → way | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-sea-wall-is-a-great-way-tee/
-Fork: The prayer | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-prayer-tee/
-Fork: The power went out and the → lights | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-power-went-out-and-the-lights-tee/
-Fork: The parking lot is a → bit | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-parking-lot-is-a-bit-tee/
-Fork: The new religion is called The → Church | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-new-religion-is-called-the-church-tee/
-Fork: The monument | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-monument-tee/
-Fork: The last tree to be → cut | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-last-tree-to-be-cut-tee/
-Fork: The internet is a great → place | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-internet-is-a-great-place-tee/
-Fork: The fog | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99 | https://opposite.city/shop/fork-the-fog-tee/
-Fork: The flag | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99 | https://opposite.city/shop/fork-the-flag-tee/
-Fork: The empty room was a mess The → walls | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-empty-room-was-a-mess-the-walls-tee/
-Fork: The electric fence is a great → idea | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-electric-fence-is-a-great-idea-tee/
-Fork: The dog knows the → difference | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-dog-knows-the-difference-tee/
-Fork: The dictionary says that the → word | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-dictionary-says-that-the-word-tee/
-Fork: The desert | fork | tee from $21.99, tee from $21.99, tote from $42.99, tote from $42.99, poster from $15.99, poster from $15.99 | https://opposite.city/shop/fork-the-desert-tee/
-Fork: The broken clock is → right | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-broken-clock-is-right-tee/
-Fork: On the wall someone wrote I a → man | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-on-the-wall-someone-wrote-i-a-man-tee/
-Fork: My landlord wants to know → if | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-my-landlord-wants-to-know-if-tee/
-Fork: My landlord wants to → know | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-my-landlord-wants-to-know-tee/
-Fork: My grandmother | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-my-grandmother-tee/
-Fork: My body is a mess I not → sure | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-my-body-is-a-mess-i-not-sure-tee/
-Fork: In the year 3000 the → world | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-in-the-year-3000-the-world-tee/
-Fork: At the airport I was → told | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-at-the-airport-i-was-told-tee/
-Fork: We are all in this → together | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-we-are-all-in-this-together-tee/
-Fork: Time is a very → important | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-time-is-a-very-important-tee/
-Fork: The wind carried the smoke → away | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-wind-carried-the-smoke-away-tee/
-Fork: The war ended in and the → United | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-war-ended-in-and-the-united-tee/
-Fork: The museum of the future is a → place | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-museum-of-the-future-is-a-place-tee/
-Fork: The letter said the company → had | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-letter-said-the-company-had-tee/
-Fork: The ghost of the dead man is → still | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-ghost-of-the-dead-man-is-still-tee/
-Fork: The dream was about to come → true | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-dream-was-about-to-come-true-tee/
-Fork: The bank called the → incident | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-the-bank-called-the-incident-tee/
-Fork: Sleep is a very → important | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-sleep-is-a-very-important-tee/
-Fork: Nothing is → more | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-nothing-is-more-tee/
-Fork: Money is a big part of the → game | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-money-is-a-big-part-of-the-game-tee/
-Fork: Money is a big → part | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-money-is-a-big-part-tee/
-Fork: Money is a → big | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-money-is-a-big-tee/
-Fork: Inside the house the family → dog | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-inside-the-house-the-family-dog-tee/
-Fork: Inside the house the → family | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-inside-the-house-the-family-tee/
-Fork: I remember the first time I → saw | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-remember-the-first-time-i-saw-tee/
-Fork: I found a way to make it → work | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-found-a-way-to-make-it-work-tee/
-Fork: I am not a fan of the way the → game | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-i-am-not-a-fan-of-the-way-the-game-tee/
-Fork: Home is where the → action | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-home-is-where-the-action-tee/
-Fork: Everyone knows that the best → way | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-everyone-knows-that-the-best-way-tee/
-Fork: Death is the only → way | fork | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fork-death-is-the-only-way-tee/

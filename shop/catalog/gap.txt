@@ -1,11 +1,11 @@
-# Opposite City shop: the gap family, 7 designs. Updated 2026-12-27T09:03:19.769Z.
+# Opposite City shop: the gap family, 7 designs. Updated 2026-12-27T10:30:18.770Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Gap: propel to ceylon | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-propel-to-ceylon-tee/
 Gap: subs to mall | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-subs-to-mall-tee/
 Gap: titanic to yeh | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-titanic-to-yeh-tee/
 Gap: thriller to poles | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-thriller-to-poles-tee/
 Gap: rubber to montenegro | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-rubber-to-montenegro-tee/
 Gap: football to cholera | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-football-to-cholera-tee/
 Gap: vineyards to irritated | gap | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gap-vineyards-to-irritated-tee/
-Gap: propel to ceylon | gap | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/gap-propel-to-ceylon-tee/

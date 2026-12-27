@@ -1,7 +1,22 @@
-# Opposite City shop: the path family, 39 designs. Updated 2026-12-27T09:03:19.769Z.
+# Opposite City shop: the path family, 39 designs. Updated 2026-12-27T10:30:18.770Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Stranger → friend | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/stranger-friend-tee/
+Meaning → nonsense | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/meaning-nonsense-tee/
+Library → factory | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/library-factory-tee/
+Letter → silence | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/letter-silence-tee/
+Kitchen → battlefield | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/kitchen-battlefield-tee/
+Kiss → slap | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/kiss-slap-tee/
+Gift → debt | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/gift-debt-tee/
+Garden → prison | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/garden-prison-tee/
+Feather → lead | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/feather-lead-tee/
+Brother → rival | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/brother-rival-tee/
+Bread → stone | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/bread-stone-tee/
+Birth → death | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/birth-death-tee/
+Artist → audience | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/artist-audience-tee/
+Art → commerce | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/art-commerce-tee/
+Always → never | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/always-never-tee/
 Silence → noise | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/silence-noise-tee/
 Real → fake | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/real-fake-tee/
 Honey → poison | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/honey-poison-tee/
@@ -26,18 +41,3 @@ Poet → banker | path | tee from $21.99, tote from $42.99, poster from $15.99, 
 Ghost → body | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/ghost-body-tee/
 Church → market | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/church-market-tee/
 Bridge → tower | path | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/bridge-tower-tee/
-Brother → rival | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/brother-rival-tee/
-Birth → death | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/birth-death-tee/
-Always → never | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/always-never-tee/
-Stranger → friend | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/stranger-friend-tee/
-Meaning → nonsense | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/meaning-nonsense-tee/
-Library → factory | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/library-factory-tee/
-Letter → silence | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/letter-silence-tee/
-Kiss → slap | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/kiss-slap-tee/
-Feather → lead | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/feather-lead-tee/
-Bread → stone | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/bread-stone-tee/
-Artist → audience | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/artist-audience-tee/
-Kitchen → battlefield | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/kitchen-battlefield-tee/
-Gift → debt | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/gift-debt-tee/
-Garden → prison | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/garden-prison-tee/
-Art → commerce | path | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/art-commerce-tee/
