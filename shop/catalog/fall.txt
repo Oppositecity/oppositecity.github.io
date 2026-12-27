@@ -1,4 +1,4 @@
-# Opposite City shop: the fall family, 10 designs. Updated 2026-12-27T04:46:46.633Z.
+# Opposite City shop: the fall family, 10 designs. Updated 2026-12-27T05:20:51.109Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
