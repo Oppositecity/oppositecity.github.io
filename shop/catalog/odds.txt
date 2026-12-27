@@ -1,4 +1,4 @@
-# Opposite City shop: the odds family, 149 designs. Updated 2026-12-27T10:30:18.770Z.
+# Opposite City shop: the odds family, 149 designs. Updated 2026-12-27T11:39:31.526Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 

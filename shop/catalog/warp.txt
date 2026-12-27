@@ -1,7 +1,8 @@
-# Opposite City shop: the warp family, 16 designs. Updated 2026-12-27T10:30:18.770Z.
+# Opposite City shop: the warp family, 16 designs. Updated 2026-12-27T11:39:31.526Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Warp: My father never | warp | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/warp-my-father-never-tee/
 Warp: Love is a kind of | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-love-is-a-kind-of-tee/
 Warp: I refused to | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-i-refused-to-tee/
 Warp: The opposite of a city is | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-the-opposite-of-a-city-is-tee/
@@ -15,6 +16,5 @@ Warp: Every word i chose | warp | tee from $21.99, tote from $42.99, poster from
 Warp: They sold the | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-they-sold-the-tee/
 Warp: The last thing i said | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-the-last-thing-i-said-tee/
 Warp: The city at night | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-the-city-at-night-tee/
-Warp: My father never | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-my-father-never-tee/
 Warp: At the end of the street | warp | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/warp-at-the-end-of-the-street-tee/
 Warp: At the bottom of the sea | warp | hoodie from $51.99 | https://opposite.city/shop/warp-at-the-bottom-of-the-sea-hoodie/
