@@ -17,6 +17,9 @@ p{margin:0}
 #browse{padding:22px 14px 80px;max-width:1100px;margin:0 auto}
 #top{margin:0 0 14px}
 #lede{margin:0 0 18px;max-width:40em}
+#agent{margin:0 0 22px;max-width:40em}
+#agent p{margin:0 0 8px}
+#prompt{overflow-wrap:anywhere}
 #search{margin:0 0 14px}
 #shelves{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0 0 8px;scrollbar-width:none}
 #shelves::-webkit-scrollbar{display:none}

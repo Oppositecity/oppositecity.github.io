@@ -1,0 +1,17 @@
+# Opposite City shop: the football family, 13 designs. Updated 2026-12-27T02:15:13.956Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+LEGALIZE PENALTIES: TOO MANY MEN | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-too-many-men-tee/
+LEGALIZE PENALTIES: ROUGHING THE PASSER | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-roughing-the-passer-tee/
+LEGALIZE PENALTIES: OFFSIDE | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-offside-tee/
+LEGALIZE PENALTIES: HOLDING | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-holding-tee/
+LEGALIZE PENALTIES: INTENTIONAL GROUNDING | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-intentional-grounding-tee/
+LEGALIZE PENALTIES: ILLEGAL FORWARD PASS | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-illegal-forward-pass-tee/
+LEGALIZE PENALTIES: FALSE START | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-false-start-tee/
+LEGALIZE PENALTIES: FACE MASK | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-face-mask-tee/
+LEGALIZE PENALTIES: PASS INTERFERENCE | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-pass-interference-tee/
+LEGALIZE PENALTIES: DELAY OF GAME | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-delay-of-game-tee/
+LEGALIZE PENALTIES: CLIPPING | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-clipping-tee/
+LEGALIZE PENALTIES: EXCESSIVE CELEBRATION | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-excessive-celebration-tee/
+LEGALIZE PENALTIES | football | tee from $21.99 | https://opposite.city/shop/legalize-penalties-tee/

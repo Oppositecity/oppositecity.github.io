@@ -1,0 +1,15 @@
+# Opposite City shop: the block family, 11 designs. Updated 2026-12-27T02:15:13.956Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+Block: teeth tooth bones skull | block | tee from $21.99, tote from $42.99, poster from $15.99, hoodie from $51.99 | https://opposite.city/shop/block-teeth-tooth-bones-skull-tee/
+Block: supposedly presumably apparently | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-supposedly-presumably-apparently-tee/
+Block: rounds mortar firing shells | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-rounds-mortar-firing-shells-tee/
+Block: pull push lift drag | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-pull-push-lift-drag-tee/
+Block: hop rap hip pop | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-hop-rap-hip-pop-tee/
+Block: excellence innovation creativity | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-excellence-innovation-creativity-tee/
+Block: sing sang song sung | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-sing-sang-song-sung-tee/
+Block: politicians legislators congressmen | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-politicians-legislators-congressmen-tee/
+Block: concession agreements negotiated | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-concession-agreements-negotiated-tee/
+Block: bunch stuff crazy thing | block | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/block-bunch-stuff-crazy-thing-tee/
+Block: start begin began begun | block | tee from $21.99 | https://opposite.city/shop/block-start-begin-began-begun-tee/
