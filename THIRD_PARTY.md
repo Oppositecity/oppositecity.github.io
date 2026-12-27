@@ -10,3 +10,4 @@ Vendored third-party code
 - dipsea/tex/, dipsea/tex-s/, dipsea/rocks.js: textures and rocks from ez-tree, Poly Haven and Babylon.js Assets (CC BY 4.0), modified; credited on the finish screen
 - dipsea/runner-model.js, dipsea/runner-lite.js: runner and running motion derived from a Mixamo character, modified
 - dipsea-next/: the same three.js files, textures and Mixamo runner as dipsea/, cut down
+- ash/font/*.bin: GNU Unifont 15.1.01 glyphs repacked as bitmaps, SIL OFL 1.1 (https://unifoundry.com/unifont/; see ash/font/OFL.txt)

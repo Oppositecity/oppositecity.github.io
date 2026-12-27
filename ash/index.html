@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASH</title>
+<meta name="description" content="Type a word. Its letters run as cells in Conway&#x2019;s Game of Life until nothing changes, and the shapes left over are its reading.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/ash/">
+<meta property="og:title" content="ASH">
+<meta property="og:description" content="Type a word. Its letters run as cells in Conway&#x2019;s Game of Life until nothing changes, and the shapes left over are its reading.">
+<meta property="og:image" content="https://opposite.city/og/ash.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#fff}
+body{font-family:"Courier Prime","Courier New",monospace;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#stage{position:sticky;top:0;background:#000;z-index:2;padding-top:env(safe-area-inset-top)}
+#field{display:block;width:100%;height:50vh;height:50svh;touch-action:pan-y;cursor:ew-resize}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px 10px}
+#gen{flex:1;min-width:11ch;white-space:nowrap}
+#panel{padding:8px 14px 64px}
+h1{font-size:16px;letter-spacing:.4em}
+h2{font-size:16px;margin:34px 0 8px}
+p{max-width:62ch}
+p+p{margin-top:.7em}
+button,input{font:inherit;color:#fff;background:#000;border-radius:0}
+button{border:1px solid #fff;padding:.3em .7em;cursor:pointer}
+button[aria-pressed="true"]{background:#fff;color:#000}
+#text{width:100%;border:1px solid #fff;padding:10px 12px;font-size:20px;margin:10px 0 12px}
+button:focus-visible,input:focus-visible,.w:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{border:0;padding:0;background:none;color:#fff;text-align:left}
+#line{display:flex;flex-wrap:wrap;gap:18px 22px;margin:14px 0 4px}
+#line .w{font-size:22px;line-height:1.2;max-width:100%}
+#line .w b{display:inline-block;font-weight:400;padding:1px 5px;margin-left:-5px;overflow-wrap:anywhere}
+#line .w[aria-pressed="true"]{background:none;color:#fff}
+#line .w[aria-pressed="true"] b{background:#fff;color:#000}
+.s{display:flex;flex-wrap:wrap;gap:7px 11px;align-items:center;font-size:16px;margin-top:7px;min-height:14px}
+.s span{display:inline-flex;align-items:center;gap:5px}
+svg{display:block;fill:#fff;flex:none}
+button[aria-pressed="true"] svg{fill:#000}
+#line .w[aria-pressed="true"] svg{fill:#fff}
+#say{font-size:20px;line-height:1.4;margin-top:22px}
+.words{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.words .w{font-size:20px;padding:2px 0}
+#shapes{display:flex;flex-wrap:wrap;gap:8px}
+#shapes button{display:flex;align-items:center;gap:8px;min-height:40px}
+#letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+#letters .w b{font-size:24px;font-weight:700;line-height:1}
+.more{margin-top:12px}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) 460px}
+ #stage{height:100vh;display:flex;flex-direction:column}
+ #field{flex:1;height:auto;min-height:0}
+ .bar{padding:10px 24px 20px}
+ #panel{padding:26px 28px 80px}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+ <canvas id="field" role="img" aria-label="The word running in Conway's Game of Life"></canvas>
+ <div class="bar"><span id="gen"></span><button id="play">pause</button><button id="speed">speed 1&#215;</button></div>
+</div>
+<main id="panel">
+ <h1>ASH</h1>
+ <input id="text" type="text" aria-label="Your words" placeholder="type" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button id="mode" aria-pressed="false">run the whole line as one</button>
+ <div id="line"></div>
+ <p id="say" aria-live="polite"></p>
+ <div id="kin"></div>
+ <h2>Find words by what they leave</h2>
+ <p>Pick one shape or several.</p>
+ <div id="shapes" style="margin-top:10px"></div>
+ <div id="found"></div>
+ <h2>The letters alone</h2>
+ <div id="letters"></div>
+ <h2>How a word is read</h2>
+ <p>The letters are drawn in GNU Unifont, a public pixel font that covers most of the world&#8217;s writing, at the font&#8217;s own spacing. Every lit pixel is a living cell on an open field.</p>
+ <p>Then Conway&#8217;s rules run. A living cell with two or three living neighbours stays. An empty cell with exactly three comes alive. Every other cell is empty next time.</p>
+ <p>It stops when the field only repeats itself. What is left is called ash, and its shapes already have names. A shape that flies away is counted too. The same word always leaves the same ash.</p>
+ <p>Colour shows which letter a cell descends from. A new cell takes the colour most of its three parents share, and white means all three differed.</p>
+ <p id="count"></p>
+ <p style="margin-top:22px">Unifont is by Roman Czyborra, Paul Hardy and others, used under the <a href="font/OFL.txt" style="color:#fff">SIL Open Font License</a>. Shape names follow LifeWiki.</p>
+</main>
+<script src="life.js"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),A=ASH,G=A.G;
+const HUE=['#000','#ff6b6b','#ffd84a','#4fe08c','#5bb8ff','#d79bff','#ff9f45','#5ff2ea','#ff92d0','#fff'];
+const cv=$('#field'),cx=cv.getContext('2d');
+let SH=[],ID={},SIGS=[],SIG=new Map(),W2=new Map(),RANK=new Map(),FONT={};
+
+/* ---- letters to cells ---- */
+async function needFont(s){const bl=new Set();for(const ch of s){const c=ch.codePointAt(0);if(c<65536)bl.add(c>>10)}
+  await Promise.all([...bl].filter(b=>!(b in FONT)).map(async b=>{
+    try{const r=await fetch('font/'+b.toString(16).padStart(2,'0')+'.bin');FONT[b]=r.ok?new Uint8Array(await r.arrayBuffer()):null}catch(e){}}))}
+function cells(s){const o=[];let x0=0,n=0;
+  if(/[\u0590-\u08ff]/.test(s))s=[...s].reverse().join(''); /* right-to-left scripts, letters unjoined */
+  for(const ch of s){const c=ch.codePointAt(0);if(c===32){x0+=8;continue}
+    const F=c<65536&&FONT[c>>10];if(!F)continue;const p=(c&1023)*33,wd=F[p];if(!wd)continue;
+    if(x0+wd>640)break;
+    for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(F[p+1+y*2+(x>>3)]>>(7-(x&7))&1)o.push([x+x0,y,n%8+1]);
+    x0+=wd;n++}
+  return {c:o,w:x0}}
+
+/* ---- names ---- */
+const NUM=['no','a','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const plural=n=>{const m=n.match(/^(\S+)( with .*| on .*| siamese .*)$/);if(m)return plural(m[1])+m[2];
+  return n.replace(/loaf$/,'loaves').replace(/bakery$/,'bakeries').replace(/(?<!loaves|bakeries)$/,'s')};
+const say=(id,k)=>{const n=(ID[id]||{name:'shape with no name'}).name;return (k===1?(/^[aeiou]/.test(n)?'an':'a'):k<13?NUM[k]:k)+' '+(k===1?n:plural(n))};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const parts=ash=>Object.entries(ash).sort((a,b)=>b[1]-a[1]||(ID[a[0]]?.n??99)-(ID[b[0]]?.n??99));
+const flies=id=>ID[id]?.kind==='flies';
+const q=s=>'\u201c'+s+'\u201d';
+function sentence(w,ash){const P=parts(ash),st=P.filter(p=>!flies(p[0])),fl=P.filter(p=>flies(p[0]));
+  let s=q(w)+' leaves '+(st.length?list(st.map(p=>say(...p))):'nothing')+'.';
+  if(fl.length){const f=list(fl.map(p=>say(...p)));s+=' '+f[0].toUpperCase()+f.slice(1)+(fl.length===1&&fl[0][1]===1?' flies':' fly')+' away.'}
+  return s}
+function pic(id,s=5){const d=ID[id];if(!d)return '';const p=A.pts(d.pic),w=Math.max(...p.map(a=>a[0]))+1,h=Math.max(...p.map(a=>a[1]))+1;
+  return `<svg width="${w*s}" height="${h*s}" viewBox="0 0 ${w*s} ${h*s}" aria-hidden="true">${p.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s-.7}" height="${s-.7}"/>`).join('')}</svg>`}
+const strip=ash=>{const P=parts(ash);return `<span class="s">${P.length?P.map(([id,k])=>`<span title="${ID[id]?.name||''}">${pic(id)}${k>1?k:''}</span>`).join(''):'nothing'}</span>`};
+
+/* ---- readings ---- */
+const cache=new Map();
+const toSig=ash=>Object.entries(ash).map(([id,k])=>[ID[id]?ID[id].n:SH.length,k]).sort((a,b)=>a[0]-b[0]).map(p=>p.join('.')).join(' ');
+const toAsh=v=>Object.fromEntries(v.map(([n,k])=>[SH[n].id,k]));
+function ashOf(w){
+  if(W2.has(w))return toAsh(SIGS[W2.get(w)].v);
+  if(!cache.has(w)){const at=hush();const {c,w:wd}=cells(w);cache.set(w,A.run(c,wd,false).ash);wake(at)}
+  return cache.get(w)}
+
+/* ---- the field ---- */
+let R=null,P=null,cur='',idx=0,playing=true,speed=1,acc=0,held=0,last=0,V=null,words=[],text='',whole=false,W=0,H=0;
+const hush=()=>{const t=P?P.t:0;if(P)P.close();return t},wake=t=>{if(P)P.open(t)};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);if(R)V=fit(target(P.t));draw()}
+function fit(b){const pad=3,w=b[2]-b[0]+1+pad*2,h=b[3]-b[1]+1+pad*2,s=Math.min(W/w,H/h,40);return {x:(b[0]+b[2]+1)/2,y:(b[1]+b[3]+1)/2,s}}
+function target(t){const B=R.boxes;return B[Math.min(B.length-1,Math.ceil((t+20)/16))]||[G/2-8,504,G/2+8,520]}
+function show(w,i){cur=w;idx=i;hush();P=null;const {c,w:wd}=cells(w);
+  R=c.length?A.run(c,wd,true):null;held=0;acc=0;
+  if(R){P=A.player(R);P.open(0);V=fit(R.boxes[0]);cache.set(w,R.ash)}
+  paintLine();paintKin();draw()}
+function draw(){cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(!R||!P){$('#gen').textContent='';return}
+  const s=V.s,ox=W/2-V.x*s,oy=H/2-V.y*s,g=s>5?1:s>3?.6:0,by=[[],[],[],[],[],[],[],[],[],[]];
+  for(const i of P.L)by[P.col[i]].push(i);
+  for(let k=1;k<10;k++){if(!by[k].length)continue;cx.fillStyle=HUE[k];
+    for(const i of by[k])cx.fillRect(ox+(i%G)*s,oy+((i/G)|0)*s,Math.max(1,s-g),Math.max(1,s-g))}
+  $('#gen').textContent=P.t<R.still?(W<500?'gen ':'generation ')+P.t+' of '+R.still:'still after '+R.still}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(R&&P&&!document.hidden){let moved=false;
+    if(playing&&!drag){const done=P.t>=R.still,rate=(done?5:Math.max(14,R.still/11))*(done?1:speed);
+      acc+=dt*(P.t===0&&held<.9?0:rate);if(P.t===0&&held<.9)held+=dt;
+      let n=0;while(acc>=1&&n<60){P.step();acc-=1;n++;moved=true;if(!done&&P.t>=R.still){acc=0;held=1;break}}
+      if(done){held+=dt;if(held>4)next()}}
+    if(R){const b=fit(target(P.t));if(b.s<V.s-1e-4||Math.abs(b.x-V.x)+Math.abs(b.y-V.y)>.02){const k=1-Math.exp(-dt*3.2);V.s+=(b.s-V.s)*k;V.x+=(b.x-V.x)*k;V.y+=(b.y-V.y)*k;moved=true}}
+    if(moved)draw()}
+  requestAnimationFrame(frame)}
+function next(){if(!whole&&idx>=0&&words.length>1){const n=(idx+1)%words.length;show(words[n],n)}
+  else{P.close();P.open(0);V=fit(R.boxes[0]);held=0;acc=0;draw()}}
+
+/* drag across the field to move through time; tap to pause */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(!R)return;drag={x:e.clientX,t:Math.min(P.t,R.still),far:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||!R)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.far=true;
+  if(drag.far){const t=Math.max(0,Math.min(R.still,Math.round(drag.t+d/(W*.8)*Math.max(R.still,8))));if(t!==P.t){P.open(t);V=fit(target(t));held=t?1:0;draw()}}});
+cv.addEventListener('pointerup',()=>{if(drag&&!drag.far)toggle();drag=null});
+cv.addEventListener('pointercancel',()=>drag=null);
+function toggle(){playing=!playing;$('#play').textContent=playing?'pause':'play'}
+$('#play').onclick=toggle;
+const SP=[1,2,4,.25,.5];$('#speed').onclick=()=>{speed=SP[(SP.indexOf(speed)+1)%SP.length];$('#speed').textContent='speed '+({.25:'\u00bc',.5:'\u00bd'}[speed]||speed)+'\u00d7'};
+$('#mode').onclick=()=>{whole=!whole;$('#mode').setAttribute('aria-pressed',whole);begin()};
+
+/* ---- the line and its reading ---- */
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function paintLine(){const L=$('#line');
+  L.innerHTML=whole?'':words.map((w,i)=>`<button class="w" data-i="${i}" aria-pressed="${i===idx}"><b>${esc(w)}</b>${strip(ashOf(w))}</button>`).join('');
+  $('#say').textContent=R?sentence(cur,R.ash):cur?'Unifont has no drawing for '+q(cur)+'.':''}
+$('#line').onclick=e=>{const b=e.target.closest('.w');if(b){const i=+b.dataset.i;show(words[i],i)}};
+function near(ash){const v=new Map(Object.entries(ash).map(([id,k])=>[ID[id]?ID[id].n:-1,k]));let tot=0;for(const k of v.values())tot+=k;
+  let best=1e9,out=[];
+  SIGS.forEach((s,i)=>{let d=0,seen=0;for(const [n,k] of s.v){const h=v.get(n)||0;d+=Math.abs(h-k);seen+=h}d+=tot-seen;
+    if(d>0&&d<best){best=d;out=[i]}else if(d===best)out.push(i)});
+  return {d:best,i:out}}
+const wordBtns=(a,n)=>`<div class="words">${a.slice(0,n).map(w=>`<button class="w" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>${a.length>n?`<button class="more">all ${a.length}</button>`:''}`;
+function paintKin(){const K=$('#kin');if(!R||!SIGS.length){K.innerHTML='';return}
+  const i=SIG.get(toSig(R.ash)),same=(i===undefined?[]:SIGS[i].w).filter(w=>w!==cur);let h='',a=same;
+  if(same.length)h=`<h2>${same.length===1?'One word leaves':'Words that leave'} the same</h2>`;
+  else{const n=near(R.ash);a=n.i.flatMap(j=>SIGS[j].w).filter(w=>w!==cur).sort((x,y)=>RANK.get(x)-RANK.get(y));
+    h=`<h2>No other word leaves the same</h2><p>Closest, ${n.d<13?(n.d===1?'one shape':NUM[n.d]+' shapes'):n.d+' shapes'} apart:</p>`}
+  const p=whole||idx<0?'':`<p>Tap one to put it in place of ${esc(q(cur))}.</p>`;
+  const draw=n=>{K.innerHTML=h+p+wordBtns(a,n);const m=K.querySelector('.more');if(m)m.onclick=()=>draw(1e9)};draw(24)}
+$('#kin').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
+  if(whole||idx<0)return show(w,-1);
+  words[idx]=w;text=words.join(' ');$('#text').value=text;keep();show(w,idx)};
+
+/* ---- shapes to words ---- */
+const pick=new Set();let allShapes=false;
+function paintShapes(){const S=SH.filter(s=>s.words).sort((a,b)=>b.words-a.words),show=allShapes?S:S.slice(0,14);
+  $('#shapes').innerHTML=show.map(s=>`<button data-s="${s.id}" aria-pressed="${pick.has(s.id)}">${pic(s.id)}${s.name}</button>`).join('')+(allShapes?'':`<button data-all>all ${S.length} shapes</button>`)}
+$('#shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('all' in b.dataset){allShapes=true;return paintShapes()}
+  const s=b.dataset.s;pick.has(s)?pick.delete(s):pick.add(s);paintShapes();find()};
+function find(){const F=$('#found');if(!pick.size){F.innerHTML='';return}
+  const want=[...pick].map(s=>ID[s].n),names=list([...pick].map(s=>plural(ID[s].name)));
+  const has=SIGS.filter(s=>want.every(n=>s.v.some(p=>p[0]===n))),only=has.filter(s=>s.v.length===want.length);
+  const tot=s=>s.v.reduce((a,p)=>a+p[1],0),use=(only.length?only:has).sort((a,b)=>tot(a)-tot(b));
+  const a=use.flatMap(s=>s.w);
+  const h=`<p style="margin-top:14px">${!a.length?'No word here leaves '+names+' together.':(only.length?(a.length===1?'One word leaves':a.length+' words leave')+' only '+names:'Nothing leaves only '+names+'. '+(a.length===1?'One word leaves':a.length+' words leave')+' them with other shapes')+', fewest shapes first. Tap one to add it to the line.'}</p>`;
+  const draw=n=>{F.innerHTML=h+wordBtns(a,n);const m=F.querySelector('.more');if(m)m.onclick=()=>draw(1500)};draw(40)}
+$('#found').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;text=(text.trim()+' '+b.dataset.w).trim();$('#text').value=text;keep();begin(words.length)};
+
+/* ---- the text ---- */
+function keep(){history.replaceState(null,'','#'+encodeURIComponent(text))}
+async function begin(at=0){const t=text.normalize('NFC').trim().replace(/\s+/g,' ');await needFont(t+' ');if(t!==text.normalize('NFC').trim().replace(/\s+/g,' '))return;
+  words=t?t.split(' '):[];
+  if(!t){hush();P=R=null;cur='';$('#line').innerHTML='';$('#kin').innerHTML='';$('#say').textContent='';return draw()}
+  if(whole)show(t.slice(0,80),0);else{at=Math.min(at,words.length-1);show(words[at],at)}}
+let tm;$('#text').addEventListener('input',e=>{const old=words;text=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{keep();const w=text.trim().split(/\s+/);let i=0;while(i<w.length-1&&w[i]===old[i])i++;begin(i)},350)});
+$('#text').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+addEventListener('hashchange',()=>{read();begin()});
+function read(){try{text=decodeURIComponent(location.hash.slice(1)).slice(0,400)}catch(e){text=''}if(!text)text='you are what never leaves';$('#text').value=text}
+
+(async()=>{
+  SH=await (await fetch('shapes.json')).json();SH.forEach((s,n)=>{s.n=n;s.words=0;ID[s.id]=s});A.setShapes(SH);
+  read();await needFont('a');new ResizeObserver(size).observe(cv);size();await begin();requestAnimationFrame(t=>{last=t;frame(t)});
+  $('#letters').innerHTML=[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button class="w" data-c="${c}"><b>${c}</b>${strip(ashOf(c))}</button>`).join('');
+  $('#letters').onclick=e=>{const b=e.target.closest('[data-c]');if(b)show(b.dataset.c,-1)};
+  const T=(await (await fetch('words.txt')).text()).trim().split('\n');let n=0;
+  T.forEach((l,i)=>{const [a,b]=l.split('\t'),v=a?a.split(' ').map(x=>x.split('.').map(Number)):[],w=b.split(' ');
+    SIGS.push({v,w:w.map(x=>{const [y,r]=x.split(':');W2.set(y,i);RANK.set(y,+r);return y})});SIG.set(a,i);n+=w.length;for(const [k] of v)SH[k].words+=w.length});
+  $('#count').textContent=n.toLocaleString('en')+' English words have been read so far. They leave '+T.length.toLocaleString('en')+' different sets of shapes.';
+  paintShapes();paintKin();
+})();
+</script>
+</body>
+</html>
