@@ -1,4 +1,4 @@
-# Opposite City shop: the swap family, 128 designs. Updated 2026-12-27T14:33:32.978Z.
+# Opposite City shop: the swap family, 128 designs. Updated 2026-12-27T14:57:01.404Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
