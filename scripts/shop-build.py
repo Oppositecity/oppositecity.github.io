@@ -240,7 +240,8 @@ def catalog(items):
                 f"# {len(out)} designs. Updated {gen}.\n"
                 "# Each line: the words printed on it | its family | objects and lowest prices | its page\n"
                 "# Search the shop in a browser: https://opposite.city/shop/?q=WORDS\n"
-                "# The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json\n\n")
+                "# The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json\n"
+                "# Too long to read whole? One family per file, listed at https://opposite.city/shop/llms.txt\n\n")
     (SHOP / 'catalog.txt').write_text(head_txt + '\n'.join(line(x) for x in out) + '\n')
 
     fams = {}
