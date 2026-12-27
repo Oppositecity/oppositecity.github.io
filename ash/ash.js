@@ -10,14 +10,18 @@ let SH=[],ID={},SIGS=[],SIG=new Map(),W2=new Map(),RANK=new Map(),FONT={};
 async function needFont(s){const bl=new Set();for(const ch of s){const c=ch.codePointAt(0);if(c<65536)bl.add(c>>10)}
   await Promise.all([...bl].filter(b=>!(b in FONT)).map(async b=>{
     try{const r=await fetch('/ash/font/'+b.toString(16).padStart(2,'0')+'.bin');FONT[b]=r.ok?new Uint8Array(await r.arrayBuffer()):null}catch(e){}}))}
-function cells(s){const o=[];let x0=0,n=0;
-  if(/[\u0590-\u08ff]/.test(s))s=[...s].reverse().join(''); /* right-to-left scripts, letters unjoined */
-  for(const ch of s){const c=ch.codePointAt(0);if(c===32){x0+=8;continue}
-    const F=c<65536&&FONT[c>>10];if(!F)continue;const p=(c&1023)*33,wd=F[p];if(!wd)continue;
-    if(x0+wd>640)break;
-    for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(F[p+1+y*2+(x>>3)]>>(7-(x&7))&1)o.push([x+x0,y,n%8+1]);
-    x0+=wd;n++}
-  return {c:o,w:x0}}
+/* a phrase longer than 16 letters breaks between words, one font height (16 cells) per line, the same on every screen */
+function wrap(s){const L=[''];for(const w of s.split(' ')){const l=L[L.length-1];if(l&&[...l].length+1+[...w].length>16)L.push(w);else L[L.length-1]=l?l+' '+w:w}return L}
+function cells(s){const o=[];let n=0,wide=0;
+  wrap(s).forEach((l,row)=>{let x0=0;
+    if(/[\u0590-\u08ff]/.test(l))l=[...l].reverse().join(''); /* right-to-left scripts, letters unjoined */
+    for(const ch of l){const c=ch.codePointAt(0);if(c===32){x0+=8;continue}
+      const F=c<65536&&FONT[c>>10];if(!F)continue;const p=(c&1023)*33,wd=F[p];if(!wd)continue;
+      if(x0+wd>640)break;
+      for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(F[p+1+y*2+(x>>3)]>>(7-(x&7))&1)o.push([x+x0,y+row*16,n%8+1]);
+      x0+=wd;n++}
+    wide=Math.max(wide,x0)});
+  return {c:o,w:wide}}
 
 /* ---- names ---- */
 const NUM=['no','a','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
@@ -64,7 +68,7 @@ function draw(){cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   $('#gen').textContent=P.t<R.still?(W<500?'gen ':'generation ')+P.t+' of '+R.still:'still after '+R.still}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(R&&P&&!document.hidden){let moved=false;
-    if(playing&&!drag){const done=P.t>=R.still,rate=(done?5:Math.max(14,R.still/11))*(done?1:speed);
+    if(playing&&!drag){const done=P.t>=R.still,rate=(done?5:Math.max(14,Math.min(R.still/8,14+P.t*.35))) /* starts slow whatever the length, gathers pace on long runs */*(done?1:speed);
       acc+=dt*(P.t===0&&held<.9?0:rate);if(P.t===0&&held<.9)held+=dt;
       let n=0;while(acc>=1&&n<60){P.step();acc-=1;n++;moved=true;if(!done&&P.t>=R.still){acc=0;held=1;break}}
       if(done){held+=dt;if(held>4)next()}}
