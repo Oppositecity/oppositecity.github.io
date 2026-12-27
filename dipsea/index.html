@@ -91,7 +91,8 @@ h1{font-size:clamp(46px,14vw,84px);line-height:.95;margin:0;font-weight:700}
   let begun = 0; showD(); const load = () => { if (begun) return; begun = 1; set('booting', 1); $('go').textContent = 'Loading 0%'; $('go').disabled = true; import('./game.js').catch(e => D.fail(e.message)); };
   addEventListener('error', e => { if (e.message && begun && !document.body.classList.contains('live')) D.fail(e.message); }); addEventListener('pagehide', () => set('booting', 0));
   $('det').textContent = 'Detail ' + (get('detail') || 'auto'); $('det').onclick = () => { const o = ['auto', 'high', 'low', 'lowest']; set('detail', o[(o.indexOf(get('detail') || 'auto') + 1) % 4]); $('det').textContent = 'Detail ' + get('detail'); if (begun) location.reload(); };
-  $('go').onclick = () => { D.want = true; load(); }; $('cont').onclick = () => { D.saved = D.prev; $('cont').hidden = true; D.want = true; load(); }; if (!coarse) load();
+  $('go').onclick = () => { D.want = true; load(); }; $('cont').onclick = () => { D.saved = D.prev; $('cont').hidden = true; D.want = true; load(); }; let again = null; try { again = sessionStorage.getItem('dipsea-go'); sessionStorage.removeItem('dipsea-go'); } catch { }
+  if (again) { D.from = +again; for (const q of $('from').children) q.classList.toggle('on', +q.dataset.i === D.from); D.want = true; load(); } else if (!coarse) load();
 })();
 </script>
 </body></html>

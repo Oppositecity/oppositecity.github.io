@@ -2,7 +2,7 @@ import * as T from './lib/three.module.js';
 import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
 import { clone } from './lib/utils/SkeletonUtils.js';
 import { FULL, FORKS, branch, forkAt, sec, SECTIONS, TOTAL, FINISH, SCALE, HAZARDS, BRIDGES, par, yAt, heading, place, ground, foot, secAt, onBridge, rng, clamp, smooth, lerp } from './course.js';
-import { U, SUN, lit } from './light.js';
+import { U, SUN, lit, DIRECT } from './light.js';
 import { buildWorld, loader } from './world.js';
 import { makePost } from './post.js';
 import { runnerMaterial } from './runner.js';
@@ -10,9 +10,9 @@ import { makeSound } from './sound.js';
 
 const $ = i => document.getElementById(i), store = { get(k) { try { return localStorage.getItem('dipsea-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('dipsea-' + k, v); } catch { } } };
 let detail = store.get('detail') || 'auto'; const coarse = matchMedia('(pointer:coarse)').matches, high = detail === 'high' || (detail === 'auto' && !coarse), Q = { high, min: detail === 'lowest' };
-const R = new T.WebGLRenderer({ canvas: $("c"), antialias: false, powerPreference: 'high-performance' }); R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.setClearColor(0x9fb0b8, 1);
+const R = new T.WebGLRenderer({ canvas: $("c"), antialias: DIRECT, powerPreference: 'high-performance' }); R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = !DIRECT; R.shadowMap.type = T.PCFShadowMap; R.setClearColor(0x9fb0b8, 1);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(75, 1, .07, 7000), post = makePost(R, Q), snd = makeSound();
-const sun = new T.DirectionalLight(0xffe2b8, 5.6), hemi = new T.HemisphereLight(0xb9d2ee, 0x5a4c36, 1.75); scene.add(sun, sun.target, hemi); sun.castShadow = !Q.min; sun.shadow.mapSize.setScalar(Q.high ? 2048 : 1024); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 130 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
+const sun = new T.DirectionalLight(0xffe2b8, 5.6), hemi = new T.HemisphereLight(0xb9d2ee, 0x5a4c36, 1.75); scene.add(sun, sun.target, hemi); sun.castShadow = !DIRECT; sun.shadow.mapSize.setScalar(Q.high ? 2048 : 1024); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 130 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
 loader.onProgress = (u, a, b) => { if (!ready) $('go').textContent = `Loading ${Math.round(a / b * 90)}%`; };
 const world = buildWorld(scene, Q);
 
@@ -82,7 +82,7 @@ function view(dt) {
   S.jolt = (S.jolt || 0) * Math.exp(-dt * 11); S.jr = (S.jr || 0) * Math.exp(-dt * 8); const br = Math.sin(S.t * (1.6 + (S.hr - 90) * .035)) * smooth(110, 190, S.hr); S.turn = lerp(S.turn || 0, S.tu - S.u, 1 - Math.exp(-dt * 7)); const ex = Math.cos(pt.h) * sway, ez = Math.sin(pt.h) * sway; cam.position.set(pt.x + ex, S.fy + 1.66 + bob + S.y + S.cy - S.jolt * (1.5 + Math.min(1.5, S.off)) + br * .006 - fd * .95, pt.z + ez);
   eul.set(Math.atan(S.look) * .72 - .135 + S.pitch - S.jolt * .75 + br * .005 - Math.abs(Math.cos(a)) * .012 * k - fd * .55, -S.yaw - S.turn * .13 + Math.sin(a) * .008 * k, S.roll - S.turn * .035 + S.jr - Math.sin(a) * .011 * k + fd * .35); cam.quaternion.setFromEuler(eul); cam.fov = (portrait ? 79 : 62) + S.v * .9; cam.updateProjectionMatrix();
   const hu = smooth(172, 196, S.hr) + (1 - S.legs) * .35; post.u.uHurt.value = clamp(hu) * .8; post.u.uPulse.value = clamp(hu) * (.35 + .65 * Math.pow(.5 + .5 * Math.sin(S.t * S.hr / 60 * 6.283), 3)); post.u.uSpeed.value = S.v / 5.5; post.u.uVP.value.set(.5, .5 - S.look * .1); post.u.uFade.value = S.fade;
-  const cn = par('can', clamp(s + 3, 0, TOTAL)); S.exp = lerp(S.exp, lerp(.80, 3.05, smooth(.05, .8, cn)), 1 - Math.exp(-dt * .95)); post.u.uExp.value = S.exp;
+  const cn = par('can', clamp(s + 3, 0, TOTAL)); S.exp = lerp(S.exp, lerp(.80, 3.05, smooth(.05, .8, cn)), 1 - Math.exp(-dt * .95)); post.u.uExp.value = S.exp; U.uHz.value = cn;
   if (me) { me.g.position.set(pt.x - Math.sin(S.yaw) * .10, S.fy + S.y + S.cy * .7 - fd * .95 + .045, pt.z + Math.cos(S.yaw) * .10); me.g.rotation.set(.07, Math.PI - S.yaw, 0, 'YXZ'); gait(me, S.v); const run = me.a.run; run.timeScale = 0; run.time = ((S.phase + .12) % 1) * run.getClip().duration; me.a.walk.timeScale = 0; me.a.walk.time = (S.phase % 1) * me.a.walk.getClip().duration; me.m.update(dt); me.g.visible = fd < .15; }
   fwd.set(Math.sin(S.yaw), 0, -Math.cos(S.yaw)); sun.target.position.copy(cam.position).addScaledVector(fwd, 15).setY(S.fy); const q = .75; sun.target.position.set(Math.round(sun.target.position.x / q) * q, Math.round(sun.target.position.y / q) * q, Math.round(sun.target.position.z / q) * q); sun.position.copy(sun.target.position).addScaledVector(SUN, 62); sun.target.updateMatrixWorld(); U.uTime.value = S.t; attach(dt);
 }
@@ -128,6 +128,18 @@ function frame(dt, draw = 1) {
 let last = 0; function loop(t) { requestAnimationFrame(loop); if (window.__hold) return; const raw = Math.min(t - last, 400); last = t; if (S.fade > 0) S.fade = Math.max(0, S.fade - raw / 900); ema = lerp(ema, raw, .08); tune += raw; if (tune > (ema > 45 ? 700 : 1800) && !paused) { tune = 0; const p = pr; if (ema > 24) pr = Math.max(ema > 45 && detail !== 'high' ? .42 : minP, pr * (ema > 45 ? .7 : .86)); else if (ema < 17.6 && pr < Math.min(devicePixelRatio, Q.high ? 1.75 : Q.min ? .8 : 1.35)) pr = pr * 1.05; if (Math.abs(p - pr) > .02) size(); } frame(Math.min(raw / 1000, .05)); }
 R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); window.__hold = 1; window.dipsea.fail('The phone ran out of graphics memory.'); });
 const nap = () => new Promise(r => setTimeout(r, 30)), stage = t => { $('go').textContent = t; return nap(); };
+// Look at the picture itself: sample a grid of it straight after drawing. White or black all over means this device cannot draw it.
+let glsl = ''; R.debug.onShaderError = (g, p, v, f) => { glsl ||= (g.getShaderInfoLog(f) || g.getShaderInfoLog(v) || g.getProgramInfoLog(p) || 'link').trim().slice(0, 160); };
+function blank() {
+  const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, px = new Uint8Array(4), f = S.fade; S.fade = 0; post.u.uFade.value = 0; post.render(scene, cam); S.fade = f;
+  let lo = 255, hi = 0; for (let i = 1; i < 9; i++) for (let j = 1; j < 9; j++) { g.readPixels(w * i / 9 | 0, h * j / 9 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); const m = Math.min(px[0], px[1], px[2]), M = Math.max(px[0], px[1], px[2]); lo = Math.min(lo, m); hi = Math.max(hi, M); }
+  return lo > 225 ? 'white' : hi < 6 ? 'black' : hi - lo < 5 ? 'one flat colour' : '';
+}
+function check() {
+  const b = blank(); if (!b) return true;
+  if (!DIRECT) { store.set('direct', 1); try { sessionStorage.setItem('dipsea-go', window.dipsea.want ? window.dipsea.from : ''); } catch { } location.reload(); return false; }
+  window.__hold = 1; const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); window.dipsea.fail(`The picture came out ${b} on this device (${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'graphics unknown'}${glsl ? '; ' + glsl : ''}).`); return false;
+}
 async function boot() {
   const texs = new Promise(r => { loader.onLoad = r; setTimeout(r, 25000); }), MODEL = (await import(Q.high ? './runner-model.js' : './runner-lite.js')).default;
   gl = await new Promise((a, b) => new GLTFLoader().parse(Uint8Array.from(atob(MODEL), c => c.charCodeAt(0)).buffer, '', a, b));
@@ -138,7 +150,7 @@ async function boot() {
   for (let i = 0; i < 9; i++) { world.update(S.s, 1); await stage('Loading ' + (93 + Math.min(5, i)) + '%'); }
   view(.016); await Promise.race([R.compileAsync(scene, cam).catch(() => { }), new Promise(r => setTimeout(r, 9000))]); await stage('Loading 99%');
   window.__d = { S, hop, HAZARDS, frame, begin, cam, world, people, cast, pools: world.pools, size, setPR(v) { pr = v; size(); }, R, call };
-  if (!window.__hold) frame(.016); await nap(); document.body.classList.add('live'); $('go').textContent = 'Run'; $('go').disabled = false; if (go) begin(window.dipsea.saved ? window.dipsea.saved.from : window.dipsea.from, window.dipsea.saved); requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
-  setTimeout(() => store.set('booting', 0), 5000);
+  if (!window.__hold) { frame(.016); if (!check()) return; } await nap(); document.body.classList.add('live'); $('go').textContent = 'Run'; $('go').disabled = false; if (go) begin(window.dipsea.saved ? window.dipsea.saved.from : window.dipsea.from, window.dipsea.saved); requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
+  setTimeout(() => { store.set('booting', 0); if (!window.__hold && !document.hidden) check(); }, 5000);
 }
 boot().catch(e => window.dipsea.fail(e.message || String(e)));
