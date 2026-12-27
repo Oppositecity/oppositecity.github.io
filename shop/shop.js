@@ -14,7 +14,9 @@ const objectShelf = k => ({tee: 'shirts', 'racerback tank': 'tanks', 'gym tank':
 const CLOTHING = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 const HIDE_TAGS = ['opposite city', 'merch yard'];
 const STEP = 60; // designs on a page
+const SHELF_PEEK = 16; // design shelves shown before "every shelf" is on
 const SORTS = ['newest first', 'a to z', 'lowest price first'], SHELF_SORTS = ['most designs first', 'a to z'];
+let orgOpen = true;
 let D = [], STORES = {}, shelf = 'all', query = '', list = [], page = 0, sort = 0, shelfSort = 0, allShelves = false, cur = -1, ki = 0, ci = 0, pi = 0;
 
 function familyOf(base, desc, tags) {
@@ -70,8 +72,7 @@ function shelves() {
   let names = [...sets.filter(f => !kinds.includes(f)), ...fams.filter(f => !kinds.includes(f))].sort(shelfSort ? (a, b) => a.localeCompare(b) : (a, b) => c[b] - c[a] || a.localeCompare(b));
   // The open shelf comes first, so it is never out of sight.
   if (!allShelves && shelf !== 'all' && names.includes(shelf)) names = [shelf, ...names.filter(k => k !== shelf)];
-  const items = [['all', D.length], ...kinds.map(k => [k, c[k]]), ...names.map(k => [k, c[k]])];
-  $('shelves').style.flexWrap = allShelves ? 'wrap' : '';
+  const items = [['all', D.length], ...kinds.map(k => [k, c[k]]), ...(allShelves ? names : names.slice(0, SHELF_PEEK)).map(k => [k, c[k]])];
   $('shelf-sort').textContent = 'shelves: ' + SHELF_SORTS[shelfSort];
   $('shelf-all').textContent = `every shelf, ${names.length + kinds.length}`; $('shelf-all').setAttribute('aria-pressed', allShelves);
   $('sort').textContent = 'designs: ' + SORTS[sort];
@@ -101,8 +102,14 @@ function grow() {
 // Controls the shop's pages do not carry in their HTML, so 5,000 product pages need no rewrite.
 function controls() {
   const row = (id, ids) => { const d = document.createElement('div'); d.id = id; d.className = 'row'; d.style.margin = '0 0 10px'; d.append(...ids.map(k => { const b = document.createElement('button'); b.type = 'button'; b.id = k; return b; })); return d; };
-  $('shelves').before(row('shelf-tools', ['shelf-sort', 'shelf-all']));
-  $('count').before(row('sort-tools', ['sort']));
+  // Search, shelves and order fold into one block behind one toggle, so a phone sees no sideways scroll.
+  const org = document.createElement('div'); org.id = 'org';
+  const head = t => { const h = document.createElement('h2'); h.textContent = t; return h; };
+  const tog = document.createElement('button'); tog.type = 'button'; tog.id = 'organize';
+  $('search').before(tog); tog.after(org);
+  org.append(head('Search'), $('search'), head('Shelves'), row('shelf-tools', ['shelf-sort', 'shelf-all']), $('shelves'), head('Order'), row('sort-tools', ['sort']));
+  orgOpen = !matchMedia('(max-width: 699px)').matches;
+  tog.onclick = () => { orgOpen = !orgOpen; organizeLabel(); };
   const p = row('pages', ['page-prev', 'page-next']), at = document.createElement('span');
   at.id = 'page-at'; at.setAttribute('aria-live', 'polite');
   p.style.cssText = 'justify-content:center;align-items:center;margin:26px 0'; p.insertBefore(at, p.lastChild);
@@ -113,11 +120,19 @@ function controls() {
   $('shelf-all').onclick = () => { allShelves = !allShelves; shelves(); };
   $('sort').onclick = () => { sort = (sort + 1) % SORTS.length; render(); };
 }
+function organizeLabel() {
+  const tog = $('organize'); if (!tog) return;
+  const set = [shelf !== 'all' ? 'shelf: ' + shelf : '', query.trim() ? 'search: ' + query.trim() : '', SORTS[sort]].filter(Boolean);
+  tog.textContent = (orgOpen ? 'Hide search and sort' : 'Search and sort') + ' · ' + set.join(' · ');
+  tog.setAttribute('aria-expanded', orgOpen); tog.setAttribute('aria-pressed', orgOpen);
+  $('org').hidden = !orgOpen;
+}
 function render() {
   buildList(); page = 0; grow();
   $('empty').hidden = list.length > 0;
-  $('count').textContent = list.length === D.length ? `${D.length} designs` : `${list.length} of ${D.length} designs`;
-  shelves();
+  const num = n => n.toLocaleString('en-US'), prods = ds => ds.reduce((a, d) => a + d.products.length, 0);
+  $('count').textContent = list.length === D.length ? `${num(D.length)} designs, ${num(prods(D))} products` : `${num(list.length)} of ${num(D.length)} designs, ${num(prods(list.map(i => D[i])))} products`;
+  shelves(); organizeLabel();
 }
 
 function sizeLines(c) {
