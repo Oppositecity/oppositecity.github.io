@@ -46,7 +46,7 @@ function ashOf(w){
   return cache.get(w)}
 
 /* ---- the field ---- */
-let R=null,P=null,cur='',idx=0,playing=true,speed=1,acc=0,held=0,last=0,V=null,words=[],text='',whole=false,W=0,H=0;
+let R=null,P=null,cur='',idx=0,playing=true,speed=.25,acc=0,held=0,last=0,V=null,words=[],text='',whole=false,W=0,H=0;
 const hush=()=>{const t=P?P.t:0;if(P)P.close();return t},wake=t=>{if(P)P.open(t)};
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);if(R)V=fit(target(P.t));draw()}
 function fit(b){const pad=3,w=b[2]-b[0]+1+pad*2,h=b[3]-b[1]+1+pad*2,s=Math.min(W/w,H/h,40);return {x:(b[0]+b[2]+1)/2,y:(b[1]+b[3]+1)/2,s}}
@@ -83,7 +83,7 @@ cv.addEventListener('pointerup',()=>{if(drag&&!drag.far)toggle();drag=null});
 cv.addEventListener('pointercancel',()=>drag=null);
 function toggle(){playing=!playing;$('#play').textContent=playing?'pause':'play'}
 $('#play').onclick=toggle;
-const SP=[1,2,4,.25,.5];$('#speed').onclick=()=>{speed=SP[(SP.indexOf(speed)+1)%SP.length];$('#speed').textContent='speed '+({.25:'\u00bc',.5:'\u00bd'}[speed]||speed)+'\u00d7'};
+const SP=[.25,.5,1,2,4];$('#speed').onclick=()=>{speed=SP[(SP.indexOf(speed)+1)%SP.length];$('#speed').textContent='speed '+({.25:'\u00bc',.5:'\u00bd'}[speed]||speed)+'\u00d7'};
 let auto=false; /* an opening phrase can run as one; typing goes back to word by word */
 function setWhole(v){whole=v;$('#mode').setAttribute('aria-pressed',v)}
 $('#mode').onclick=()=>{auto=false;setWhole(!whole);begin()};
