@@ -1,0 +1,43 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#fff}
+body{font-family:"Courier Prime","Courier New",monospace;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#stage{position:sticky;top:0;background:#000;z-index:2;padding-top:env(safe-area-inset-top)}
+#field{display:block;width:100%;height:50vh;height:50svh;touch-action:pan-y;cursor:ew-resize}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px 10px}
+#gen{flex:1;min-width:11ch;white-space:nowrap}
+#panel{padding:8px 14px 64px}
+h1{font-size:16px;letter-spacing:.4em}
+h2{font-size:16px;margin:34px 0 8px}
+p{max-width:62ch}
+p+p{margin-top:.7em}
+button,input{font:inherit;color:#fff;background:#000;border-radius:0}
+button{border:1px solid #fff;padding:.3em .7em;cursor:pointer}
+button[aria-pressed="true"]{background:#fff;color:#000}
+#text{width:100%;border:1px solid #fff;padding:10px 12px;font-size:20px;margin:10px 0 12px}
+button:focus-visible,input:focus-visible,.w:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{border:0;padding:0;background:none;color:#fff;text-align:left}
+#line{display:flex;flex-wrap:wrap;gap:18px 22px;margin:14px 0 4px}
+#line .w{font-size:22px;line-height:1.2;max-width:100%}
+#line .w b{display:inline-block;font-weight:400;padding:1px 5px;margin-left:-5px;overflow-wrap:anywhere}
+#line .w[aria-pressed="true"]{background:none;color:#fff}
+#line .w[aria-pressed="true"] b{background:#fff;color:#000}
+.s{display:flex;flex-wrap:wrap;gap:7px 11px;align-items:center;font-size:16px;margin-top:7px;min-height:14px}
+.s span{display:inline-flex;align-items:center;gap:5px}
+svg{display:block;fill:#fff;flex:none}
+button[aria-pressed="true"] svg{fill:#000}
+#line .w[aria-pressed="true"] svg{fill:#fff}
+#say{font-size:20px;line-height:1.4;margin-top:22px}
+.words{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.words .w{font-size:20px;padding:2px 0}
+#shapes{display:flex;flex-wrap:wrap;gap:8px}
+#shapes button{display:flex;align-items:center;gap:8px;min-height:40px}
+#letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+#letters .w b{font-size:24px;font-weight:700;line-height:1}
+.more{margin-top:12px}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) 460px}
+ #stage{height:100vh;display:flex;flex-direction:column}
+ #field{flex:1;height:auto;min-height:0}
+ .bar{padding:10px 24px 20px}
+ #panel{padding:26px 28px 80px}
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>norvid&#x2019;s game of simcluster</title>
+<meta name="description" content="After Christmas secret santa 2026. Type a word: its letters run as cells in Conway&#x2019;s Game of Life until nothing changes, and the shapes left over are its reading.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/norvid/">
+<meta property="og:title" content="norvid&#x2019;s game of simcluster">
+<meta property="og:description" content="After Christmas secret santa 2026. Type a word: its letters run as cells in Conway&#x2019;s Game of Life until nothing changes, and the shapes left over are its reading.">
+<meta property="og:image" content="https://opposite.city/og/norvid.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ash/ash.css">
+</head>
+<body data-open="norvid studies" data-whole>
+<div id="stage">
+ <canvas id="field" role="img" aria-label="The word running in Conway's Game of Life"></canvas>
+ <div class="bar"><span id="gen"></span><button id="play">pause</button><button id="speed">speed 1&#215;</button></div>
+</div>
+<main id="panel">
+ <h1 style="font-size:20px;letter-spacing:0">norvid&#x2019;s game of simcluster</h1>
+ <p>after christmas secret santa 2026</p>
+ <input id="text" type="text" aria-label="Your words" placeholder="type" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button id="mode" aria-pressed="false">run the whole line as one</button>
+ <div id="line"></div>
+ <p id="say" aria-live="polite"></p>
+ <div id="kin"></div>
+ <h2>Find words by what they leave</h2>
+ <p>Pick one shape or several.</p>
+ <div id="shapes" style="margin-top:10px"></div>
+ <div id="found"></div>
+ <h2>The letters alone</h2>
+ <div id="letters"></div>
+ <h2>How a word is read</h2>
+ <p>The letters are drawn in GNU Unifont, a public pixel font that covers most of the world&#8217;s writing, at the font&#8217;s own spacing. Every lit pixel is a living cell on an open field.</p>
+ <p>Then Conway&#8217;s rules run. A living cell with two or three living neighbours stays. An empty cell with exactly three comes alive. Every other cell is empty next time.</p>
+ <p>It stops when the field only repeats itself. What is left is called ash, and its shapes already have names. A shape that flies away is counted too. The same word always leaves the same ash.</p>
+ <p>Colour shows which letter a cell descends from. A new cell takes the colour most of its three parents share, and white means all three differed.</p>
+ <p id="count"></p>
+ <p style="margin-top:22px">Unifont is by Roman Czyborra, Paul Hardy and others, used under the <a href="/ash/font/OFL.txt" style="color:#fff">SIL Open Font License</a>. Shape names follow LifeWiki.</p>
+</main>
+<script src="/ash/life.js"></script>
+<script src="/ash/ash.js"></script>
+</body>
+</html>
