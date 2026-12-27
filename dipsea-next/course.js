@@ -1,26 +1,26 @@
 // The course: the real sections of the Dipsea in order. Full is 7.5 miles at real length, with grades worked out
 // from the elevations below. Short squeezes the same sections 5.5 to 1.
-export const MILES = 7.5, FULL = window.dipsea?.full ?? true;
+export const MILES = 7.5, FULL = false;
 const LONG = { start: 620, steps1: 125, street: 60, steps2: 190, windy: 505, down: 1500, creek: 190, dynamite: 1100, hogs: 1400, rain: 1250, cardiac: 330, swoop: 950, ravine: 620, insult: 330, moors: 2000, finish: 900, beach: 170 };
 // hl / hr: how the ground runs away to the left (south) and right (north). can: tree cover. turf: 0 leaf litter, 1 grass.
 // steps: tread length in metres (0 = none). el: real elevation in feet at the start of the section, approximate.
 export const SECTIONS = [
-  { key: 'start', name: 'Throckmorton Avenue', note: 'The start, by the old train depot, 9,915 feet down.', len: 64, sl: .015, w: 3.1, can: .62, turf: .35, hl: .05, hr: .08, asph: 1, red: 1.1, bay: 1, fern: .5, house: 1, el: 85, mi: 0 },
-  { key: 'steps1', name: 'The first stairs', note: 'Three flights, nearly 700 steps in all. Something has moved in under them.', len: 46, sl: .47, w: 1.15, can: .74, turf: .1, hl: .16, hr: .34, steps: .36, red: .8, bay: 1.6, fern: 2, house: 1.2, el: 115, mi: .3 },
+  { key: 'start', name: 'Throckmorton Avenue', note: 'The sea is coming up the street. Go.', len: 64, sl: .015, w: 3.1, can: .62, turf: .35, hl: .05, hr: .08, asph: 1, red: 1.1, bay: 1, fern: .5, house: 1, el: 85, mi: 0 },
+  { key: 'steps1', name: 'The first stairs', note: 'Three flights, nearly 700 steps in all. Get above it.', len: 46, sl: .47, w: 1.15, can: .74, turf: .1, hl: .16, hr: .34, steps: .36, red: .8, bay: 1.6, fern: 2, house: 1.2, el: 115, mi: .3 },
   { key: 'street', name: 'Marion Avenue', note: 'A few strides of flat road between flights.', len: 20, sl: .05, w: 2.6, can: .5, turf: .2, hl: .1, hr: .25, asph: 1, red: .4, bay: 1.4, fern: 1, house: 1.5, el: 296, mi: .5 },
   { key: 'steps2', name: 'The upper stairs', note: 'The last steps are rock, and the steepest.', len: 58, sl: .5, w: 1.1, can: .7, turf: .1, hl: .2, hr: .36, steps: .36, red: .7, bay: 1.7, fern: 2, house: 1, el: 306, mi: .55 },
-  { key: 'windy', name: 'Windy Gap', note: 'The ridge above Mill Valley. First open water.', len: 78, sl: .07, w: 2.7, can: .06, turf: .9, hl: -.14, hr: -.06, asph: 1, bay: .35, fern: .2, grass: .8, shrub: 1.3, house: .4, el: 605, mi: 1 },
-  { key: 'down', name: 'Down to Muir Woods', note: 'The first descent. Let the hill do the work.', len: 168, sl: -.17, w: 1.05, can: .55, turf: .35, hl: -.3, hr: .34, red: .35, fir: .8, bay: 1.7, fern: 1.5, grass: .35, shrub: .7, root: .9, rock: .3, el: 760, mi: 1.2 },
-  { key: 'creek', name: 'Redwood Creek', note: 'A plank footbridge over a brine pool. Do not swim in it.', len: 96, sl: 0, w: 1.15, can: .86, turf: .02, hl: .05, hr: .10, red: 2.5, bay: .5, fern: 2.4, root: .5, bridge: 48, el: 160, mi: 2.1 },
-  { key: 'dynamite', name: 'Dynamite', note: 'Named for what it does to the legs. Feather stars wall to wall.', len: 200, sl: .24, w: .95, can: .8, turf: .03, hl: -.36, hr: .5, red: 1.7, bay: .8, fern: 3.4, root: 1.3, rock: .2, logs: 1, el: 170, mi: 2.2 },
-  { key: 'hogs', name: 'The Hogsback', note: 'Open ridge. Nothing on either side but dark.', len: 205, sl: .12, w: 1.05, can: 0, turf: 1, hl: -.24, hr: -.12, fir: .12, grass: 3, shrub: .9, rock: .3, el: 640, mi: 2.9 },
-  { key: 'rain', name: 'The Rainforest', note: 'Snow falls here all year. It is made of everything that died above.', len: 232, sl: .10, w: .95, can: .9, turf: 0, hl: -.4, hr: .46, red: 1.1, fir: 1.9, bay: 1, fern: 2.7, root: 1.7, rock: .3, logs: 1.4, el: 1000, mi: 3.6 },
-  { key: 'cardiac', name: 'Cardiac Hill', note: 'The high point of the course. Still 8,640 feet to the surface.', len: 150, sl: .13, w: 1.25, can: 0, turf: 1, hl: -.13, hr: -.05, grass: 3, shrub: .25, rock: .2, el: 1220, mi: 4.2 },
-  { key: 'swoop', name: 'The Swoop', note: 'A rutted plunge into thicker dark.', len: 190, sl: -.21, w: .95, can: .16, turf: .85, hl: -.34, hr: .16, fir: .22, bay: .5, grass: 2.3, shrub: 1.6, root: .7, rock: .8, el: 1360, mi: 4.6 },
-  { key: 'ravine', name: 'Steep Ravine', note: 'Stone steps, roots, slick rock. More places are lost here than won.', len: 214, sl: -.30, w: 1, can: .88, turf: 0, hl: -.42, hr: .6, steps: .62, stone: 1, red: 2, bay: 1.1, fern: 2.8, rock: 1.6, root: .7, el: 900, mi: 5.3 },
-  { key: 'insult', name: 'Insult Hill', note: 'You thought the climbing was over.', len: 104, sl: .22, w: 1.05, can: .35, turf: .8, hl: -.16, hr: .22, bay: .9, fir: .3, fern: .7, grass: 2, shrub: 1.3, bridge: 8, el: 480, mi: 6 },
-  { key: 'moors', name: 'The Moors', note: 'Sea pens to the edge of the Pacific, which is everywhere.', len: 230, sl: -.13, w: 1.05, can: 0, turf: 1, hl: -.2, hr: .1, grass: 3.2, shrub: .7, rock: .3, el: 620, mi: 6.3 },
-  { key: 'finish', name: 'Stinson Beach', note: 'The straight. Everything you have left.', len: 130, sl: -.012, w: 2.4, can: .08, turf: .7, hl: .01, hr: .03, asph: 1, bay: .4, grass: 1.4, shrub: .8, house: .5, el: 30, mi: 7.1 },
+  { key: 'windy', name: 'Windy Gap', note: 'High and dry. It will not last.', len: 78, sl: .07, w: 2.7, can: .06, turf: .9, hl: -.14, hr: -.06, asph: 1, bay: .35, fern: .2, grass: .8, shrub: 1.3, house: .4, el: 605, mi: 1 },
+  { key: 'down', name: 'Down to Muir Woods', note: 'The only way on is down, back toward the water.', len: 168, sl: -.17, w: 1.05, can: .55, turf: .35, hl: -.3, hr: .34, red: .35, fir: .8, bay: 1.7, fern: 1.5, grass: .35, shrub: .7, root: .9, rock: .3, el: 760, mi: 1.2 },
+  { key: 'creek', name: 'Redwood Creek', note: 'The water is already in the trees.', len: 96, sl: 0, w: 1.15, can: .86, turf: .02, hl: .05, hr: .10, red: 2.5, bay: .5, fern: 2.4, root: .5, bridge: 48, el: 160, mi: 2.1 },
+  { key: 'dynamite', name: 'Dynamite', note: 'Named for what it does to the legs. The water does not get tired.', len: 200, sl: .24, w: .95, can: .8, turf: .03, hl: -.36, hr: .5, red: 1.7, bay: .8, fern: 3.4, root: 1.3, rock: .2, logs: 1, el: 170, mi: 2.2 },
+  { key: 'hogs', name: 'The Hogsback', note: 'Open ridge, sea on both sides now.', len: 205, sl: .12, w: 1.05, can: 0, turf: 1, hl: -.24, hr: -.12, fir: .12, grass: 3, shrub: .9, rock: .3, el: 640, mi: 2.9 },
+  { key: 'rain', name: 'The Rainforest', note: 'The last trees above water.', len: 232, sl: .10, w: .95, can: .9, turf: 0, hl: -.4, hr: .46, red: 1.1, fir: 1.9, bay: 1, fern: 2.7, root: 1.7, rock: .3, logs: 1.4, el: 1000, mi: 3.6 },
+  { key: 'cardiac', name: 'Cardiac Hill', note: 'The top of the course, and the last of the land.', len: 150, sl: .13, w: 1.25, can: 0, turf: 1, hl: -.13, hr: -.05, grass: 3, shrub: .25, rock: .2, el: 1220, mi: 4.2 },
+  { key: 'swoop', name: 'The Swoop', note: 'It was a trail this morning.', len: 190, sl: -.21, w: .95, can: .16, turf: .85, hl: -.34, hr: .16, fir: .22, bay: .5, grass: 2.3, shrub: 1.6, root: .7, rock: .8, el: 1360, mi: 4.6 },
+  { key: 'ravine', name: 'Steep Ravine', note: 'Stone steps, going down into the dark.', len: 214, sl: -.30, w: 1, can: .88, turf: 0, hl: -.42, hr: .6, steps: .62, stone: 1, red: 2, bay: 1.1, fern: 2.8, rock: 1.6, root: .7, el: 900, mi: 5.3 },
+  { key: 'insult', name: 'Insult Hill', note: 'Your lamp is the only daylight left.', len: 104, sl: .22, w: 1.05, can: .35, turf: .8, hl: -.16, hr: .22, bay: .9, fir: .3, fern: .7, grass: 2, shrub: 1.3, bridge: 8, el: 480, mi: 6 },
+  { key: 'moors', name: 'The Moors', note: 'The commuter sub to Stinson runs along here.', len: 230, sl: -.13, w: 1.05, can: 0, turf: 1, hl: -.2, hr: .1, grass: 3.2, shrub: .7, rock: .3, el: 620, mi: 6.3 },
+  { key: 'finish', name: 'Stinson Beach', note: 'The straight. Everyone who got here is waiting.', len: 130, sl: -.012, w: 2.4, can: .08, turf: .7, hl: .01, hr: .03, asph: 1, bay: .4, grass: 1.4, shrub: .8, house: .5, el: 30, mi: 7.1 },
   { key: 'beach', name: 'Stinson Beach', note: '', len: 170, sl: -.028, w: 9, can: 0, turf: 0, hl: 0, hr: 0, sand: 1, el: 8, mi: 7.5 }
 ];
 const KEYS = ['w', 'can', 'turf', 'hl', 'hr', 'asph', 'sand', 'red', 'fir', 'bay', 'fern', 'grass', 'shrub', 'root', 'rock', 'logs', 'house'];
@@ -85,3 +85,9 @@ export function foot(s, u) {
 // things to hop or steer round
 export const HAZARDS = [];
 { const r = rng(77); for (const c of SECTIONS) { if (c.key === 'beach') continue; let s = c.s0 + 14; while (s < c.s1 - 8) { const dens = c.root * .6 + c.logs * .5 + c.rock * .45; if (!dens) break; s += 5 + r() * 15 / Math.max(.35, dens); if (s > c.s1 - 6 || (c.key === 'cardiac' && s > c.s0 + c.len * .33) || BRIDGES.some(b => Math.abs(s - b.s0 - 4.5) < 9)) continue; const t = r() * (c.root * 1.2 + c.logs * .35 + c.rock * .7); const kind = t < c.root * 1.2 ? 'root' : t < c.root * 1.2 + c.logs * .35 ? 'log' : 'rock'; const side = r() < .5 ? -1 : 1; HAZARDS.push({ s, kind, u: kind === 'log' ? 0 : side * c.w * (.25 + r() * .35), hw: kind === 'log' ? 3 : kind === 'root' ? c.w * .62 : .24, rot: r() * 6.28, k: r() }); } } }
+
+// The flood. low(s): the lowest ground still to come before the last of the land, which is as high as the sea can stand without cutting you off.
+export const DIVE = sec('cardiac').s1 - 7, TOP = yAt(DIVE);
+const LOW = new Float32Array(Math.ceil(DIVE) + 2); { let m = TOP; for (let i = LOW.length - 1; i >= 0; i--) { m = Math.min(m, yAt(Math.min(i, DIVE))); LOW[i] = m; } }
+export const seaAt = p => { const q = clamp(p, 0, DIVE), i = q | 0; return lerp(LOW[i], LOW[Math.min(i + 1, LOW.length - 1)], q - i) - lerp(.25, 1.1, smooth(20, 90, q)) + smooth(DIVE - 40, DIVE, q) * .75; };
+export const LEVEL = seaAt(DIVE), depthFt = s => Math.max(0, 1360 - par('el', s));
