@@ -25,7 +25,7 @@ p{margin:0}
 #org{margin:0 0 6px}
 #org h2{margin:0 0 8px}
 #shelves{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-#shelves button{white-space:nowrap}
+#shelves button,#org .row button{flex:1 1 auto;white-space:nowrap;text-align:left}
 #count{margin:0 0 18px;font-size:14px}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 12px}
 @media(min-width:700px){#grid{grid-template-columns:repeat(5,1fr)}}
