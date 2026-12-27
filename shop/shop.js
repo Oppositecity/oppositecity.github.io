@@ -7,6 +7,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const dollars = c => '$' + Math.floor(c / 100) + '.' + String(c % 100).padStart(2, '0');
 const BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'};
 const ORDER = ['Tee', 'Tote', 'Poster'];
+// Each object gets one shelf, pinned right after "all", so shirts are one tap away.
+const OBJECT_SHELVES = ['shirts', 'hoodies', 'tanks', 'shorts', 'leggings', 'totes', 'posters', 'stickers'];
+const OLD_SHELF = {tees: 'shirts'};
+const objectShelf = k => ({tee: 'shirts', 'racerback tank': 'tanks', 'gym tank': 'tanks', 'spandex shorts': 'shorts', 'booty shorts': 'shorts', leggings: 'leggings'})[k] || (k.endsWith('s') ? k : k + 's');
 const CLOTHING = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 const HIDE_TAGS = ['opposite city', 'merch yard'];
 const STEP = 60; // designs on a page
@@ -58,23 +62,24 @@ const open = s => !!(STORES[s] && STORES[s].open);
 function shelves() {
   const c = {};
   const add = k => c[k] = (c[k] || 0) + 1;
-  D.forEach(d => new Set([...d.tags, d.family, ...d.kinds.map(k => k + 's')]).forEach(add));
+  D.forEach(d => new Set([...d.tags, d.family, ...d.kinds.map(objectShelf)]).forEach(add));
   const sets = [...new Set(D.flatMap(d => d.tags))];
-  const kinds = ORDER.map(k => k.toLowerCase() + 's').filter(k => c[k]);
+  const objs = [...new Set([...OBJECT_SHELVES, ...D.flatMap(d => d.kinds.map(objectShelf))])];
+  const kinds = objs.filter(k => c[k]);
   const fams = [...new Set(D.map(d => d.family))].filter(f => !sets.includes(f)).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
-  let names = [...sets, ...kinds, ...fams.filter(f => !kinds.includes(f))].sort(shelfSort ? (a, b) => a.localeCompare(b) : (a, b) => c[b] - c[a] || a.localeCompare(b));
+  let names = [...sets.filter(f => !kinds.includes(f)), ...fams.filter(f => !kinds.includes(f))].sort(shelfSort ? (a, b) => a.localeCompare(b) : (a, b) => c[b] - c[a] || a.localeCompare(b));
   // The open shelf comes first, so it is never out of sight.
   if (!allShelves && shelf !== 'all' && names.includes(shelf)) names = [shelf, ...names.filter(k => k !== shelf)];
-  const items = [['all', D.length], ...names.map(k => [k, c[k]])];
+  const items = [['all', D.length], ...kinds.map(k => [k, c[k]]), ...names.map(k => [k, c[k]])];
   $('shelves').style.flexWrap = allShelves ? 'wrap' : '';
   $('shelf-sort').textContent = 'shelves: ' + SHELF_SORTS[shelfSort];
-  $('shelf-all').textContent = `every shelf, ${names.length}`; $('shelf-all').setAttribute('aria-pressed', allShelves);
+  $('shelf-all').textContent = `every shelf, ${names.length + kinds.length}`; $('shelf-all').setAttribute('aria-pressed', allShelves);
   $('sort').textContent = 'designs: ' + SORTS[sort];
   $('shelves').innerHTML = items.map(([k, n]) => `<button type="button" data-shelf="${esc(k)}" aria-pressed="${k === shelf}">${esc(k)} ${n}</button>`).join('');
 }
 function inShelf(d) {
   if (shelf === 'all') return true;
-  return d.tags.includes(shelf) || d.family === shelf || d.kinds.some(k => k + 's' === shelf);
+  return d.tags.includes(shelf) || d.family === shelf || d.kinds.some(k => objectShelf(k) === shelf);
 }
 function buildList() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -129,7 +134,9 @@ function priceRange(p) {
 }
 function show(i, kind) {
   cur = i; const d = D[i];
-  ki = kind != null ? kind : 0; ci = 0; pi = 0;
+  // On an object's shelf (shirts, hoodies…), a design opens on that object.
+  const onShelf = D[i].products.findIndex(q => objectShelf(q.kind.toLowerCase()) === shelf);
+  ki = kind != null && kind >= 0 ? kind : Math.max(0, onShelf); ci = 0; pi = 0;
   $('open').hidden = false; document.body.style.overflow = 'hidden';
   draw();
 }
@@ -222,7 +229,7 @@ async function start() {
   }
   $('lede').textContent = ''; $('lede').hidden = true;
   const params = new URLSearchParams(location.search);
-  if (params.get('shelf')) shelf = params.get('shelf');
+  if (params.get('shelf')) shelf = OLD_SHELF[params.get('shelf')] || params.get('shelf');
   if (params.get('q')) { query = params.get('q'); $('search').value = query; }
   render();
   const want = document.body.dataset.open;
