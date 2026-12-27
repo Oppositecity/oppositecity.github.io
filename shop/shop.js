@@ -8,7 +8,7 @@ const dollars = c => '$' + Math.floor(c / 100) + '.' + String(c % 100).padStart(
 const BLUEPRINT = {6: 'Tee', 282: 'Poster', 553: 'Tote'};
 const ORDER = ['Tee', 'Tote', 'Poster'];
 // Each object gets one shelf, pinned right after "all", so shirts are one tap away.
-const OBJECT_SHELVES = ['shirts', 'hoodies', 'tanks', 'shorts', 'leggings', 'totes', 'posters', 'stickers'];
+const OBJECT_SHELVES = ['shirts', 'hoodies', 'tanks', 'shorts', 'leggings', 'totes', 'mugs', 'journals', 'posters', 'stickers'];
 const OLD_SHELF = {tees: 'shirts'};
 const objectShelf = k => ({tee: 'shirts', 'racerback tank': 'tanks', 'gym tank': 'tanks', 'spandex shorts': 'shorts', 'booty shorts': 'shorts', leggings: 'leggings'})[k] || (k.endsWith('s') ? k : k + 's');
 const CLOTHING = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
