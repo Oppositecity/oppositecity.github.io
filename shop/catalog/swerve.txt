@@ -1,4 +1,4 @@
-# Opposite City shop: the swerve family, 5 designs. Updated 2026-12-27T18:37:00.297Z.
+# Opposite City shop: the swerve family, 5 designs. Updated 2026-12-27T19:39:59.694Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
