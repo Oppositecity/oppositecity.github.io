@@ -1,0 +1,117 @@
+/* WORD CITY, next: the city block of sandbox/word-city-infinite/, run on the shared
+   engine in sandbox/word-engine/. This file is only the city: what its words are made of,
+   their colours, the block itself, and how four substances are built out of words.
+     BRICK  bricks of words laid in courses, mortar in the joints
+     GLASS  a thin clear tube with a few thin words, the far ones read backwards through it
+     WATER  words carried along the strokes, some rings faster than others
+     STEEL  long lines of words, end to end, packed tight
+   Every other word is tubes wrapped in words, or, with Level on, rows of words lying flat. */
+(() => {
+'use strict';
+const W0 = window.WW, {R0, halfW, letterX, add, sub, mul, norm, cross, cols, I3, turn, rng, wrap, sst, len} = W0;
+const {min, abs, sqrt, PI} = Math;
+
+/* ---------- vocabulary ---------- */
+const V = {};
+for (const k in WORDS) { const [kind, r] = WORDS[k].split('|'); V[k] = {kind: kind.trim(), text: r.trim(), words: r.trim().toUpperCase().split(/\s+/)}; }
+const HOME = {CITY: 0};                        // steps from each word back to CITY
+{ const back = {}; for (const k in V) for (const w of V[k].words) (back[w] = back[w] || []).push(k);
+  const q = ['CITY']; while (q.length) { const x = q.shift(); for (const y of back[x] || []) if (!(y in HOME)) { HOME[y] = HOME[x] + 1; q.push(y); } } }
+const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+const HUE = {place: ['#2a4a8c', '#1c3264'], built: ['#1b4fc4', '#123485'], living: ['#12794a', '#0b5232'], stuff: ['#7f33bd', '#561f85'],
+  atom: ['#bb2464', '#821543'], particle: ['#0b7285', '#07505e'], idea: ['#000000', '#2b2b2b']};
+for (const k in HUE) HUE[k] = HUE[k].map(hex);
+const BUILDS = {BRICK: 'courses', GLASS: 'glass', WATER: 'water', STEEL: 'steel'};   // a substance and how it is built
+
+/* ---------- the block ---------- */
+const SCENE_S = .0105;
+function block(K) {
+  const Vs = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0];
+  const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], n = v => mul(v, -1);
+  const tri = (p, q, r, nn, c) => { for (const v of [p, q, r]) Vs.push(...v, ...nn, ...c); };
+  const quad = (o, u, v, c) => { const nn = norm(cross(u, v)), a = o, b = add(o, u), e = add(b, v), f = add(o, v); tri(a, b, e, nn, c); tri(a, e, f, nn, c); };
+  const box = (x, y, z, w, h, d, c) => { quad([x, y, z + d], [w, 0, 0], [0, h, 0], c); quad([x + w, y, z], [-w, 0, 0], [0, h, 0], c); quad([x, y, z], [0, 0, d], [0, h, 0], c); quad([x + w, y, z + d], [0, 0, -d], [0, h, 0], c); quad([x, y + h, z + d], [w, 0, 0], [0, 0, -d], c); };
+  const ball = (o, r, c) => { const g = (i, j) => { const a = i * PI / 5, b = j * PI / 5; return [Math.sin(a) * Math.cos(b), Math.cos(a), -Math.sin(a) * Math.sin(b)]; };
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 10; j++) { const q = [g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)]; for (const f of [[0, 1, 2], [0, 2, 3]]) for (const e of f) Vs.push(...add(o, mul(q[e], r)), ...q[e], ...c); } };
+  const tube = (P, r, c) => { for (let i = 1; i < P.length; i++) { const T = norm(sub(P[i], P[i - 1])), A = norm(cross(T, abs(T[1]) > .9 ? X : Y)), B = cross(T, A);
+      for (let j = 0; j < 10; j++) { const f = k => { const a = k * PI / 5; return add(mul(A, Math.cos(a)), mul(B, Math.sin(a))); }, u = f(j), v = f(j + 1), p = P[i - 1], q = P[i];
+        for (const [o, e] of [[p, u], [p, v], [q, v], [p, u], [q, v], [q, u]]) Vs.push(...add(o, mul(e, r)), ...e, ...c); } } for (const p of P) ball(p, r, c); };
+  // one line of words set to exactly fill a width; returns its height
+  const line = (ws, o, u, v, W, of, maxH, lift = .012) => { let units = 0; for (const w of ws) units += 2 * halfW(w); units += (ws.length - 1) * .55; const h = min(W / units, maxH || 9); let x = (W - h * units) / 2; const nn = cross(u, v), ids = [];
+    for (const w of ws) { x += halfW(w) * h; ids.push(K.put(w, add(add(o, mul(u, x)), add(mul(v, h * .5), mul(nn, h * R0 + lift))), cols(u, v, nn), h, of)); x += (halfW(w) + .55) * h; } return [h, ids]; };
+  const some = (pool, m) => { const a = []; while (a.length < m) { const w = pick(pool); if (w !== a[a.length - 1] || pool.length < 2) a.push(w); } return a; };
+  const cb = HUE.built[1], cb2 = [.13, .12, .36], cg = HUE.living[1], cs = [.05, .14, .2], ct = [.03, .05, .1];
+  const name = (w, x, y, z, h) => K.put(w, [x, y + h / 2, z], I3.slice(), h, null);
+
+  // tower
+  { const x = -6.4, z = -6, w = 5, d = 5, H = 13; box(x, 0, z, w, H, d, cb);
+    const faces = [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]];
+    faces.forEach(([o, u, W], f) => { let y = .12, i = 0; const inset = .16; while (y < H - .55) { const ws = i === 0 ? ['DOOR', 'DOOR'] : i === 1 ? ['ELEVATOR', 'WALL'] : i % 3 === 0 ? ['FLOOR', 'WALL', 'FLOOR'] : ['WINDOW', 'WINDOW'];
+      const [h, ids] = line(ws, add(add(o, mul(u, inset)), [0, y, 0]), u, Y, W - 2 * inset, 'TOWER', .6); if (f === 0 && y > 2 && y < 9) K.drift.push(...ids); y += h * 1.16; i++; } });
+    let zz = z + d - .2; while (zz > z + .5) { const [h] = line(some(['ROOF'], 3), [x + .15, H, zz], X, n(Z), w - .3, 'TOWER'); zz -= h * 1.2; }
+    name('TOWER', x + w / 2, H + .06, z + d - .4, 1.15); K.at.TOWER = [[x + w / 2, 7, z + d], 15]; }
+  // shop
+  { const x = 1.7, z = -5.4, w = 5.6, d = 4, H = 2.9; box(x, 0, z, w, H, d, cb2);
+    [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]].forEach(([o, u, W], f) => { let y = .1; for (const ws of [['DOOR', 'SHELF', 'DOOR'], ['WINDOW', 'WINDOW'], ['SHELF', 'DOOR', 'SHELF'], ['WINDOW', 'WINDOW'], ['SIGN', 'SIGN', 'SIGN']]) { const [h, ids] = line(ws, add(add(o, mul(u, .14)), [0, y, 0]), u, Y, W - .28, 'SHOP', .56); if (!f) K.drift.push(...ids); y += h * 1.12; if (y > H - .3) break; } });
+    name('SHOP', x + w / 2, H + .05, z + d - .4, 1.1); K.at.SHOP = [[x + w / 2, 1.6, z + d], 8]; }
+  // car
+  { const x = 2.4, z = 5.4, w = 4.2, y0 = .42; box(x, y0, z, w, .78, 1.8, [.5, .08, .27]); box(x + .95, y0 + .78, z + .15, 2.3, .72, 1.5, [.36, .05, .2]);
+    const side = (o, u, W, ws, hh) => { const [h, ids] = line(ws, o, u, Y, W, 'CAR', hh); if (u === X) K.drift.push(...ids); return h; };
+    for (const [zz, u, x0, x1] of [[z + 1.8, X, x, x + .95], [z, n(X), x + w, x + 3.25]]) { const s = u === X ? 1 : -1;
+      let y = y0 + .05; y += side([x0 + s * .08, y, zz], u, w - .16, ['ENGINE', 'DOOR', 'DOOR', 'SEAT']) * 1.15; side([x0 + s * .08, y, zz], u, w - .16, ['ENGINE', 'DOOR', 'MIRROR']);
+      const zc = u === X ? zz - .15 : zz + .15; side([x1 + s * .06, y0 + .84, zc], u, 2.18, ['WINDOW']); }
+    side([x, y0 + .1, z + .1], Z, 1.6, ['ENGINE']); side([x + w, y0 + .1, z + 1.7], n(Z), 1.6, ['ENGINE']);
+    for (const wx of [x + .8, x + w - .8]) for (const f of [1, 0]) { const zz = f ? z + 1.82 : z - .02; tube([[wx, .42, f ? zz - .3 : zz + .3], [wx, .42, zz]], .42, [.06, .03, .08]);
+      const u = f ? X : n(X); let y = .08; for (const [ws, W] of [[['TIRE'], .5], [['WHEEL'], .72], [['TIRE'], .5]]) { const [h] = line(ws, add([wx, y, zz], add(mul(u, -W / 2), mul(cross(u, Y), .42))), u, Y, W, 'CAR'); y += h * 1.35; } }
+    name('CAR', x + 2.1, y0 + 1.52, z + .9, .85); K.at.CAR = [[x + 2.1, 1, z + 1.8], 6]; }
+  // person
+  { const i0 = K.w.length, v0 = Vs.length, x = .1, z = 1, c = cg, seq = ws => { let i = 0; return () => ws[i++ % ws.length]; }, W = (P, r, h, k, ws) => { tube(P, r, c); wrap(P, r, h, k, seq(ws), (w, p, R, hh) => { const id = K.put(w, p, R, hh, 'PERSON'); if (R[8] > .9 && hh > .07) K.drift.push(id); }); };
+    const y = .08; W([[x, y + 1.55, z], [x, y + .95, z]], .24, .1, 12, ['COAT', 'HEART', 'BUTTON']);
+    W([[x - .12, y + .9, z], [x - .16, y + .06, z]], .1, .07, 8, ['COAT', 'SHOE', 'SKIN']); W([[x + .12, y + .9, z], [x + .16, y + .06, z]], .1, .07, 8, ['COAT', 'SKIN', 'SHOE']);
+    W([[x - .3, y + 1.58, z], [x - .46, y + 1.1, z + .02], [x - .4, y + .78, z + .2]], .075, .055, 8, ['SKIN', 'COAT', 'HAND']); W([[x + .3, y + 1.58, z], [x + .5, y + 1.95, z + .05], [x + .56, y + 2.3, z + .1]], .075, .055, 8, ['SKIN', 'HAND', 'FINGER']);
+    W([[x, y + 1.99, z], [x, y + 2.09, z]], .21, .1, 10, ['A']); for (let i = K.w.length - 1; i >= 0 && K.w[i] === 'A'; i--) { for (const a of [K.w, K.as, K.t, K.R, K.s, K.hw, K.of]) a.pop(); K.drift = K.drift.filter(q => q !== i); }   // the head is a ball; its words go on by hand
+    ['HEAD', 'EYE', 'MIND', 'BRAIN', 'HEAD', 'SKIN'].forEach((w, i) => { for (const [dy, h] of [[.12, .08], [0, .1], [-.12, .08]]) { const a = i * PI / 3, O = [Math.sin(a), 0, Math.cos(a)], w2 = ['HEAD', 'EYE', 'MIND', 'BRAIN', 'SKIN', 'HEAD'][(i * 2 + (dy > 0 ? 0 : dy < 0 ? 2 : 1)) % 6], hh = min(h, .2 / halfW(w2) / 2 * 1.1); const id = K.put(w2, add([x, y + 2.04 + dy, z], mul(O, .235)), cols([Math.cos(a), 0, -Math.sin(a)], Y, O), hh, 'PERSON'); if (!i) K.drift.push(id); } });
+    name('PERSON', x, y + 2.55, z, .34); const g = 1.55; for (let i = i0; i < K.w.length; i++) { const t = K.t[i]; K.t[i] = [x + (t[0] - x) * g, t[1] * g, z + (t[2] - z) * g]; K.s[i] *= g; } for (let i = v0; i < Vs.length; i += 9) { Vs[i] = x + (Vs[i] - x) * g; Vs[i + 1] *= g; Vs[i + 2] = z + (Vs[i + 2] - z) * g; } K.at.PERSON = [[x, 1.9, z], 6]; }
+  // tree
+  { const x = 8.5, z = .9, g = [.04, .3, .19], b = [.17, .1, .3]; const W = (P, r, h, k, ws) => { tube(P, r, b); let i = 0; wrap(P, r, h, k, () => ws[i++ % ws.length], (w, p, R, hh) => K.put(w, p, R, hh, 'TREE')); };
+    W([[x, 3.4, z], [x + .1, 1.6, z], [x, 0, z]], .32, .17, 9, ['BARK', 'TRUNK', 'WOOD']); W([[x, 3.1, z], [x - 1.1, 4.3, z + .3]], .15, .1, 8, ['BRANCH', 'WOOD']); W([[x, 3.1, z], [x + 1, 4.4, z - .2]], .15, .1, 8, ['BRANCH', 'WOOD']);
+    for (const [cx, cy, cz, r] of [[0, 5.4, 0, 1.55], [-1.35, 4.7, .35, 1.1], [1.3, 4.75, -.2, 1.15], [.1, 6.7, -.1, 1]]) { const c = [x + cx, cy, z + cz]; ball(c, r * .93, g);
+      const N = Math.round(r * r * 62); for (let i = 0; i < N; i++) { const yy = 1 - 2 * (i + .5) / N, q = sqrt(1 - yy * yy), a = i * 2.39996, O = [q * Math.sin(a), yy, q * Math.cos(a)]; if (abs(yy) > .93) continue; const u = norm(cross(Y, O)), h = .17 + .09 * rnd(); const id = K.put('LEAF', add(c, mul(O, r + .02)), cols(u, cross(O, u), O), h, 'TREE'); if (O[2] > .9) K.drift.push(id); } }
+    name('TREE', x, 7.95, z, .8); K.at.TREE = [[x, 4.2, z + 1.4], 9]; }
+  // lamp
+  { const x = -4.9, z = 2.2; let i = 0; const P = [[x, 4.6, z], [x, 0, z]]; tube(P, .1, cb); wrap(P, .1, .1, 6, () => ['LAMP', 'WIRE', 'STEEL'][i++ % 3], (w, p, R, h) => K.put(w, p, R, h, 'LAMP')); ball([x, 4.95, z], .42, [.35, .18, .55]);
+    for (let k = 0; k < 8; k++) for (const [dy, h] of [[-.17, .11], [0, .13], [.17, .11]]) { const a = k * PI / 4, O = [Math.sin(a), 0, Math.cos(a)], r = sqrt(.44 * .44 - dy * dy); K.put(dy ? 'BULB' : 'LIGHT', add([x, 4.95 + dy, z], mul(O, r + .02)), cols([Math.cos(a), 0, -Math.sin(a)], Y, O), h * .7, 'LAMP'); }
+    K.at.LAMP = [[x, 4.6, z], 5]; }
+  // ground: pavement, curb, street
+  { const x0 = -11.5, W = 26; quad([x0, 0, 3.6], [W, 0, 0], [0, 0, -13], cs); quad([x0, 0, 15.4], [W, 0, 0], [0, 0, -11.8], ct); let z = 3.45, r = 0;
+    while (z > -9) { const [h] = line(r++ % 3 === 0 ? some(['PAVEMENT'], 6) : some(['PAVEMENT', 'STONE', 'CONCRETE', 'SAND', 'GUM'], 7), [x0 + .1, 0, z], X, n(Z), W - .2, 'PAVEMENT', 0, .004); z -= h * 1.16; }
+    z = 15.3; r = 0; while (z > 3.9) { const [h, ids] = line(z < 4.5 ? some(['CURB'], 9) : some(r++ % 2 ? ['STREET'] : ['STREET', 'TAR', 'STONE', 'PAINT'], 6), [x0 + .1, 0, z], X, n(Z), W - .2, 'STREET', 0, .004); if (r === 6) K.drift.push(ids[2], ids[3]); z -= h * 1.16; }
+    K.at.PAVEMENT = [[-1, 0, 2], 8]; K.at.STREET = [[0, 0, 7], 8]; }
+  // clouds
+  for (const [cx, cy, sc] of [[2.6, 14.5, 1], [-6.5, 18.2, .8], [7.5, 11.2, .7], [3.5, 20, .7]]) [[2, .1], [4, 0], [5, .1], [3, -.2]].forEach(([m, o], i) => { const h = .46 * sc, ws = some(['CLOUD', 'WATER', 'AIR', 'DUST', 'CLOUD'], m), u = ws.reduce((a, w) => a + 2 * halfW(w) + .5, 0) * h; line(ws, [cx - u / 2 + o, cy - i * h * 1.15, -9], X, Y, u, 'CLOUD', h); });
+  K.at.CLOUD = [[2.6, 14, -9], 9];
+  K.solid = Vs; return K;
+}
+const scenePose = (tanH, tanV) => { const d = Math.max(9.3 / tanH, 12.5 / tanV) + 2, a = .13; return {p: [1.6, 7.4 + d * Math.sin(a), d], R: turn([1, 0, 0], -a)}; };
+
+/* ---------- the world, handed to the engine ---------- */
+window.CITY = WordEngine({
+  words: Object.keys(V), fallback: 'CITY', start: '@city', level: false,
+  def: k => { const v = V[k]; if (!v) return null; return {kind: v.kind, text: v.text, parts: v.kind !== 'idea', list: v.words.map(w => ({w, k: V[w] ? w : 'CITY', n: 1}))}; },
+  resolve: w => V[w] ? w : null,
+  hue: (kind, depth) => (HUE[kind] || HUE.idea)[depth & 1],
+  build: k => BUILDS[k] || null,
+  home: k => HOME[k],
+  tell: (w, k, d) => { const l = d.text.split(/\s+/); return d.kind === 'idea' ? w + ': ' + d.text : w + ' is made of ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l[l.length - 1]; },
+  inner: {CITY: {scene: '@city', at: [letterX('CITY', 0) + .07, -.06, 0], s: SCENE_S}},   // the whole city stands in the mouth of its C
+  holder: {city: 'CITY'},
+  things: ['TOWER', 'SHOP', 'CAR', 'PERSON', 'TREE'],
+  scenes: {city: {
+    name: 'CITY', r: 17, floor: .25, bg: HUE.place[1],
+    near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
+    build: K => block(K), pose: scenePose,
+    thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
+    first: K => { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w.length ? w[w.length >> 1] : null; }}},
+  skyGLSL: 'vec3 sky(float h){vec3 s=mix(vec3(.62,.2,.47),vec3(.36,.2,.6),smoothstep(-.02,.22,h));s=mix(s,vec3(.09,.15,.45),smoothstep(.2,.75,h));return mix(vec3(.05,.07,.16),s,smoothstep(-.06,.0,h));}'
+});
+})();
