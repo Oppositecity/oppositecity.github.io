@@ -1,11 +1,11 @@
-# Opposite City shop: the gap family, 7 designs. Updated 2026-12-27T23:30:57.531Z.
+# Opposite City shop: the gap family, 7 designs. Updated 2026-12-28T17:20:43.643Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
-Gap: vineyards to irritated | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-vineyards-to-irritated-tee/
-Gap: subs to mall | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-subs-to-mall-tee/
-Gap: rubber to montenegro | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-rubber-to-montenegro-tee/
-Gap: titanic to yeh | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-titanic-to-yeh-tee/
-Gap: thriller to poles | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-thriller-to-poles-tee/
-Gap: football to cholera | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-football-to-cholera-tee/
-Gap: propel to ceylon | gap | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-propel-to-ceylon-tee/
+Gap: vineyards to irritated | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-vineyards-to-irritated-tee/
+Gap: titanic to yeh | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-titanic-to-yeh-tee/
+Gap: thriller to poles | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-thriller-to-poles-tee/
+Gap: subs to mall | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-subs-to-mall-tee/
+Gap: rubber to montenegro | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-rubber-to-montenegro-tee/
+Gap: propel to ceylon | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-propel-to-ceylon-tee/
+Gap: football to cholera | gap | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gap-football-to-cholera-tee/

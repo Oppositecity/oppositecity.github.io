@@ -1,43 +1,43 @@
-# Opposite City shop: the path family, 39 designs. Updated 2026-12-27T23:30:57.531Z.
+# Opposite City shop: the path family, 39 designs. Updated 2026-12-28T17:20:43.643Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Meaning → nonsense | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/meaning-nonsense-tee/
+Love → money | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/love-money-tee/
+Lock → heaven | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/lock-heaven-tee/
+Library → factory | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/library-factory-tee/
+Letter → silence | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/letter-silence-tee/
+Kitchen → battlefield | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kitchen-battlefield-tee/
+Kiss → slap | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kiss-slap-tee/
+Kiss → fight | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kiss-fight-tee/
+Honey → poison | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/honey-poison-tee/
+Gift → debt | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gift-debt-tee/
+Ghost → body | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/ghost-body-tee/
+Garden → prison | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/garden-prison-tee/
+Flower → weapon | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/flower-weapon-tee/
+Feather → lead | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/feather-lead-tee/
+Coffee → whiskey | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/coffee-whiskey-tee/
+Cloud → stone | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/cloud-stone-tee/
+Church → market | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/church-market-tee/
+Chose → refused | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chose-refused-tee/
+Child → elder | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/child-elder-tee/
+Brother → rival | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/brother-rival-tee/
+Bridge → tower | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bridge-tower-tee/
+Bread → stone | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bread-stone-tee/
+Birth → death | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/birth-death-tee/
+Bed → grave | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bed-grave-tee/
+Artist → audience | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/artist-audience-tee/
+Art → commerce | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/art-commerce-tee/
+Angel → animal | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/angel-animal-tee/
+Ancient → modern | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/ancient-modern-tee/
+Always → never | path | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/always-never-tee/
 Stranger → friend | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/stranger-friend-tee/
 Silence → noise | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/silence-noise-tee/
 Rain → fire | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/rain-fire-tee/
-Kiss → slap | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kiss-slap-tee/
-Ghost → body | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/ghost-body-tee/
-Coffee → whiskey | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/coffee-whiskey-tee/
-Child → elder | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/child-elder-tee/
 Real → fake | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/real-fake-tee/
-Meaning → nonsense | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/meaning-nonsense-tee/
-Love → money | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/love-money-tee/
-Letter → silence | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/letter-silence-tee/
-Honey → poison | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/honey-poison-tee/
-Feather → lead | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/feather-lead-tee/
-Bridge → tower | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bridge-tower-tee/
-Birth → death | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/birth-death-tee/
-Bed → grave | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bed-grave-tee/
-Artist → audience | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/artist-audience-tee/
-Angel → animal | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/angel-animal-tee/
-Kitchen → battlefield | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kitchen-battlefield-tee/
-Garden → prison | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/garden-prison-tee/
-Flower → weapon | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/flower-weapon-tee/
-Cloud → stone | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/cloud-stone-tee/
-Chose → refused | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/chose-refused-tee/
-Brother → rival | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/brother-rival-tee/
-Bread → stone | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bread-stone-tee/
-Art → commerce | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/art-commerce-tee/
 Wake → sleep | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/wake-sleep-tee/
 Snow → ash | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/snow-ash-tee/
 Seed → fruit | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/seed-fruit-tee/
 Poetry → advertising | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/poetry-advertising-tee/
 Poet → banker | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/poet-banker-tee/
 Paper → fire | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/paper-fire-tee/
-Lock → heaven | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/lock-heaven-tee/
-Library → factory | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/library-factory-tee/
-Kiss → fight | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/kiss-fight-tee/
-Gift → debt | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/gift-debt-tee/
-Church → market | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/church-market-tee/
-Ancient → modern | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/ancient-modern-tee/
-Always → never | path | tee from $21.99, tote from $42.99, poster from $15.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/always-never-tee/
