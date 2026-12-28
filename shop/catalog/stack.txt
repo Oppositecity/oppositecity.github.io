@@ -1,4 +1,4 @@
-# Opposite City shop: the stack family, 8 designs. Updated 2026-12-27T20:08:26.627Z.
+# Opposite City shop: the stack family, 8 designs. Updated 2026-12-27T23:30:57.531Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
