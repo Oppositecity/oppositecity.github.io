@@ -346,54 +346,83 @@ function poseOf(g) {                           // where to stand to read somethi
 }
 
 /* ---------- moving ---------- */
-let drift = !still, fly = null, idle = 0, recent = [];
-const goTo = g => { const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
+let drift = !still, fly = null, idle = 0, rest = 0, recent = [];
+const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
 function choose(n) {                           // the next word to fall into
   const K = grow(n);
   if (n.scene) { if (frame < 300) { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w[w.length >> 1]; } const c = K.drift.filter(i => !recent.includes(K.w[i])); return (c.length ? c : K.drift)[Math.random() * (c.length || K.drift.length) | 0]; }
   if (K.scene != null) return K.scene;
   const f = frameOf(n), q = mul(tv(f.R, sub(p, f.t)), 1 / f.s), Cn = mm(tr(f.R), C); let best = -1, bs = -1e9;
   for (let i = 0; i < K.w.length; i++) { const w = K.w[i], R = K.R[i], t = K.t[i]; if (w === n.word || R[8] < .9 || w.length < 2) continue;
-    let s = Math.random() * 1.6 - hypot(t[0] - q[0], t[1] - q[1]) * .9 + dot(col(R, 0), col(Cn, 0)) * .9; if (recent.includes(w)) s -= 1.2; if (D[n.word].kind === 'idea') s += (HOME[n.word] - HOME[w]) * 1.3; if (s > bs) { bs = s; best = i; } }
+    let s = Math.random() * 1.6 - hypot(t[0] - q[0], t[1] - q[1]) * .9 - 7 * (1 - dot(col(R, 0), col(Cn, 0))); if (recent.includes(w)) s -= 1.2; if (D[n.word].kind === 'idea') s += (HOME[n.word] - HOME[w]) * 1.3; if (s > bs) { bs = s; best = i; } }
   return best < 0 ? 0 : best;
 }
 function advance(g) { const K = g.n.kids || grow(g.n), n = child(g.n, g.k); if (n.scene) recent = []; else { recent.push(K.w[g.k]); if (recent.length > 7) recent.shift(); } goTo({n, k: choose(n)}); }
 function move(dt) {
-  if (!fly) { idle += dt; if (drift && !held && idle > (frame < 90 ? 1.2 : 1.6)) { const h = anchor.scene && len(p) < 60 ? null : pick(cv.clientWidth / 2, cv.clientHeight / 2, 26, 20); goTo(h ? {n: h.n, k: h.k} : {n: anchor, k: choose(anchor)}); } return; }
-  idle = 0; const g = poseOf(fly.g); if (!g) { fly = null; return; }
+  if (!fly) { idle += dt; if (!held && !drift && idle > .12) settle(dt); if (drift && !held && idle > (frame < 90 ? 1.2 : 1.6)) { const h = anchor.scene && len(p) < 60 ? null : pick(cv.clientWidth / 2, cv.clientHeight / 2, 26, 20); goTo(h ? {n: h.n, k: h.k} : {n: anchor, k: choose(anchor)}); } return; }
+  idle = 0; if (rest > 0) { rest -= dt; return; } const g = poseOf(fly.g); if (!g) { fly = null; return; }
   fly.w = min(1, fly.w + dt / 1.6); const e = sst(0, 1, fly.w), P = fly.from ? add(mul(fly.from, 1 - e), mul(g.p, e)) : g.p;
-  const v = sub(P, p), l = len(v), fast = fly.user ? 1.5 : .55, step = min(l * (1 - exp(-fast * (fly.from ? 1 : .25 + .75 * e) * dt)), focus * (exp(2.4 * dt) - 1) * (fly.user ? 1.6 : 1) + g.fit * .02 * dt);
+  const v = sub(P, p), l = len(v), fast = fly.user ? 1.5 : .75, step = min(l * (1 - exp(-fast * (fly.from ? 1 : .1 + .9 * e) * dt)), focus * (exp(2.4 * dt) - 1) * (fly.user ? 1.6 : 1) + g.fit * .02 * dt);
   if (l > 0) p = add(p, mul(v, step / l)); C = toward(C, g.R, 1 - exp(-dt * (fly.user ? 2 : 1.3)));
   const left = len(sub(g.p, p)) / g.fit;
-  if (left < (drift && !fly.stay ? .55 : .02) && fly.w >= .6) { if (drift && !fly.stay && fly.g.k != null) advance(fly.g); else { fly = null; idle = -2; } }
+  if (left < (drift && !fly.stay ? .07 : .02) && fly.w >= .6) { if (drift && !fly.stay && fly.g.k != null) { advance(fly.g); fly.from = null; rest = 1.5; } else { fly = null; idle = -2; } }
 }
 const center = () => pick(cv.clientWidth / 2, cv.clientHeight / 2, 0) ;
 function closest(x, y) {                       // nothing under the finger: the word nearest to it on screen
   let best = null, bd = 1e30; const fx = cv.clientWidth / 2, fy = cv.clientHeight / 2, g = F / dpr;
   for (const e of drawn) { const K = e.n.kids; if (!K) continue; for (let i = 0; i < K.w.length; i++) { const v = sub(K.t[i], e.p), R = K.R[i]; if (K.w[i] !== '@' && R[6] * v[0] + R[7] * v[1] + R[8] * v[2] >= 0) continue; const q = tv(e.C, v), z = -q[2]; if (z <= 0 || g * K.s[i] / z < 2 || g * K.s[i] / z > 150) continue; const d = hypot(fx + q[0] / z * g - x, fy - q[1] / z * g - y) + 60 * max(0, Math.log2(z * e.U / max(focus, 1e-12)) - 3); if (d < bd) { bd = d; best = {n: e.n, k: i, to: mul(mv(C, q), e.U)}; } } }
   return best; }
-function zoom(f, x, y) { let h = pick(x, y, 0), c; if (f < 1 && (!h || h.px > 150) && (c = closest(x, y)) && (h = c)) p = add(p, mul(h.to, 1 - f)); else p = add(p, mul(mv(C, ray(x, y)), (h ? h.d : max(focus, 1e-9) * (f < 1 ? .5 : 1.5)) * (1 - f))); if (f < 1 && h) { const fr = frameOf(h.n); if (fr) { const K = h.n.kids; C = toward(C, mm(fr.R, K.R[h.k]), clamp((1 - f) * .5, 0, .2)); } } }
+const THINGS = ['TOWER', 'SHOP', 'CAR', 'PERSON', 'TREE'];
+function wider(g) {                            // the thing that this thing is part of
+  if (g.thing) return {n: g.n, k: null};
+  if (g.n.scene && g.k != null) { const of = grow(g.n).of[g.k]; return THINGS.includes(of) ? {n: g.n, thing: of} : {n: g.n, k: null}; }
+  let n = g.n; if (n.scene) n = above(n); const q = n && above(n); if (n && !n.kids) grow(n); return q ? {n: q, k: n.ci} : null;
+}
+const nameOf = g => g.thing || (g.k == null ? 'CITY' : grow(g.n).w[g.k]);
+let back = null;                               // the view being backed out to, held until it is reached
+function outward(g = trail[0] && trail[0].g) { // the first wider view that is really further back than here
+  for (let i = 0; g && i < 40; i++) { const q = poseOf(g); if (q && dot(sub(q.p, p), col(q.R, 2)) > q.fit * .15) return g; g = wider(g); } return g;
+}
+function zoom(f, x, y) {
+  if (f > 1) {                                 // backing out retraces the way in, and levels the view as it goes
+    const g = back = outward(back || undefined), q = g && poseOf(g); if (!q) return; const v = sub(q.p, p), l = len(v), off = q.fit - dot(v, col(q.R, 2));   // off: how far this is from the surface being left
+    const st = min(l, max(off, focus, q.fit * .004) * (f - 1) * 1.3); if (l > 0) p = add(p, mul(v, st / l)); C = toward(C, q.R, clamp(st / l * 1.4, 0, 1)); return;
+  }
+  back = null;
+  let h = pick(x, y, 0), c; if ((!h || h.px > 150) && (c = closest(x, y)) && (h = c)) p = add(p, mul(h.to, 1 - f)); else p = add(p, mul(mv(C, ray(x, y)), (h ? h.d : max(focus, 1e-9) * .5) * (1 - f)));
+  if (h) { const fr = frameOf(h.n); if (fr) { const N = mv(fr.R, col(h.n.kids.R[h.k], 2)), X = sub(col(C, 0), mul(N, dot(N, col(C, 0)))); if (len(X) > .3) { const x1 = norm(X); C = toward(C, cols(x1, cross(N, x1), N), clamp((1 - f) * .5, 0, .2)); } } }   // face it, without rolling
+}
+function settle(dt) {                          // hands off: come level with the word being read
+  const t = trail[0] && trail[0].g; if (!t || t.k == null || t.thing || !t.n.kids) return; const f = frameOf(t.n); if (!f) return;
+  const h = center(), d = h ? h.d : focus, C1 = toward(C, mm(f.R, t.n.kids.R[t.k]), 1 - exp(-1.8 * dt)), Q = add(p, mul(col(C, 2), -d)); p = add(Q, mul(col(C1, 2), d)); C = C1;
+}
+let home = anchor;
+function goCity() {                            // straight back to the street, with no rush of zooming
+  let c = anchor; while (c && !c.scene) c = c.parent; c = c || home; const land = () => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = scenePose(); p = q.p; C = q.R; skyW = 1; nearest = c; back = null; idle = 0; shown = ''; cv.style.opacity = 1; };
+  hands(); cv.style.opacity = 0; setTimeout(land, 260);
+}
 function orbit(dx, dy) { const h = center(), d = h ? h.d : max(focus, 1e-9) * 3, Q = add(p, mul(col(C, 2), -d)), a = 2.6 / min(cv.clientWidth, cv.clientHeight), yAx = anchor.scene ? [0, 1, 0] : col(C, 1), M = mm(turn(yAx, -dx * a), turn(col(C, 0), -dy * a)), q = add(Q, mv(M, sub(p, Q)));
   if (h) { const f = frameOf(h.n), nn = mv(f.R, col(h.n.kids.R[h.k], 2)); if (dot(norm(sub(q, Q)), nn) < .22 && dot(norm(sub(p, Q)), nn) > dot(norm(sub(q, Q)), nn)) return; } if (anchor.scene && q[1] < .25) return; p = q; C = ortho(mm(M, C)); }
 function pan(dx, dy) { const h = center(), d = (h ? h.d : max(focus, 1e-9) * 3) / F * dpr; p = add(p, add(mul(col(C, 0), -dx * d), mul(col(C, 1), dy * d))); if (anchor.scene && p[1] < .25) p[1] = .25; }
 
 /* ---------- hands ---------- */
 const pts = new Map(); let held = false, moved = 0, downAt = 0;
-const take = () => { fly = null; idle = 0; };
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); if (!pts.size) { moved = 0; downAt = e.timeStamp; } else moved = 99; pts.set(e.pointerId, [e.clientX, e.clientY]); held = true; });
+const hands = () => { if (drift) { drift = false; showDrift(); } rest = 0; }, take = () => { hands(); fly = null; idle = 0; };   // touching it takes the wheel
+cv.addEventListener('pointerdown', e => { back = null; cv.setPointerCapture(e.pointerId); if (!pts.size) { moved = 0; downAt = e.timeStamp; } else moved = 99; pts.set(e.pointerId, [e.clientX, e.clientY]); held = true; });
 cv.addEventListener('pointermove', e => { const a = pts.get(e.pointerId); if (!a) return; const n = [e.clientX, e.clientY], dx = n[0] - a[0], dy = n[1] - a[1];
-  if (pts.size === 1) { moved += hypot(dx, dy); if (moved > 7) { take(); e.shiftKey || e.buttons === 2 ? pan(dx, dy) : orbit(dx, dy); } }
+  if (pts.size === 1) { moved += hypot(dx, dy); if (moved > 7) { take(); e.shiftKey || e.buttons === 2 ? pan(dx, dy) : anchor.scene && focus > .5 ? orbit(dx, dy) : pan(dx, dy); } }
   else if (pts.size === 2) { take(); const o = [...pts].find(q => q[0] !== e.pointerId)[1], d0 = hypot(a[0] - o[0], a[1] - o[1]), d1 = hypot(n[0] - o[0], n[1] - o[1]); if (d0 > 5 && d1 > 5) zoom(clamp(Math.pow(d0 / d1, 1.35), .5, 2), (n[0] + o[0]) / 2, (n[1] + o[1]) / 2); pan(dx / 2, dy / 2); }
   pts.set(e.pointerId, n); });
-const lift = e => { if (!pts.delete(e.pointerId)) return; if (!pts.size) { held = false; idle = 0; if (e.type === 'pointerup' && moved <= 7 && e.timeStamp - downAt < 500) { const h = pick(e.clientX, e.clientY, 11, 6) || pick(e.clientX, e.clientY, 4, 10), c = (!h || h.px > 150) && closest(e.clientX, e.clientY); if (c) { goTo({n: c.n, k: c.k, a: 0}); fly.user = true; fly.from = null; } else if (h) { goTo({n: h.n, k: h.k, a: clamp(h.a, -h.n.kids.hw[h.k], h.n.kids.hw[h.k])}); fly.user = true; fly.from = null; } } } };
+const lift = e => { if (!pts.delete(e.pointerId)) return; if (!pts.size) { held = false; idle = 0; if (e.type === 'pointerup' && moved <= 7 && e.timeStamp - downAt < 500) { const h = pick(e.clientX, e.clientY, 11, 6) || pick(e.clientX, e.clientY, 4, 10), c = (!h || h.px > 150) && closest(e.clientX, e.clientY); if (c || h) hands(); if (c) { goTo({n: c.n, k: c.k, a: 0}); fly.user = true; fly.from = null; } else if (h) { goTo({n: h.n, k: h.k, a: clamp(h.a, -h.n.kids.hw[h.k], h.n.kids.hw[h.k])}); fly.user = true; fly.from = null; } } } };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); take(); zoom(exp(clamp(e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? 4 : 1), -160, 160) * .0022), e.clientX, e.clientY); }, {passive: false});
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault());
-cv.addEventListener('keydown', e => { const k = e.key, s = 40, cx = cv.clientWidth / 2, cy = cv.clientHeight / 2; if (k === '+' || k === '=') { take(); zoom(.8, cx, cy); } else if (k === '-') { take(); zoom(1.25, cx, cy); } else if (k === 'Enter') { const h = pick(cx, cy, 11, 20); if (h) { goTo({n: h.n, k: h.k}); fly.user = true; } } else if (k === ' ') $('drift').click(); else if (k === 'Escape' || k === 'Backspace') $('out').click(); else if (/^Arrow/.test(k)) { take(); pan(k === 'ArrowLeft' ? s : k === 'ArrowRight' ? -s : 0, k === 'ArrowUp' ? s : k === 'ArrowDown' ? -s : 0); } else return; e.preventDefault(); });
+cv.addEventListener('keydown', e => { const k = e.key, s = 40, cx = cv.clientWidth / 2, cy = cv.clientHeight / 2; if (k === '+' || k === '=') { take(); zoom(.8, cx, cy); } else if (k === '-') { take(); zoom(1.25, cx, cy); } else if (k === 'Enter') { const h = pick(cx, cy, 11, 20); if (h) { hands(); goTo({n: h.n, k: h.k}); fly.user = true; } } else if (k === ' ') $('drift').click(); else if (k === 'Escape' || k === 'Backspace') $('out').click(); else if (k === 'Home') goCity(); else if (/^Arrow/.test(k)) { take(); pan(k === 'ArrowLeft' ? s : k === 'ArrowRight' ? -s : 0, k === 'ArrowUp' ? s : k === 'ArrowDown' ? -s : 0); } else return; e.preventDefault(); });
 const showDrift = () => $('drift').setAttribute('aria-pressed', drift); showDrift();
-$('drift').onclick = () => { drift = !drift; if (drift) idle = 9; else fly = null; showDrift(); };
-const visit = g => { if (drift) { drift = false; showDrift(); } goTo(g); fly.user = fly.stay = true; fly.from = null; };
-$('out').onclick = () => { const c = trail[1] || trail[0]; if (trail.length > 1 && c) visit(c.g); else { const q = above(anchor.scene ? anchor : anchor); if (q) { above(q); visit(q.parent ? {n: q.parent, k: q.ci} : {n: q, k: anchor.ci}); } } };
+$('drift').onclick = () => { drift = !drift; rest = 0; if (drift) idle = 9; else fly = null; showDrift(); };
+const visit = g => { hands(); goTo(g); fly.user = fly.stay = true; fly.from = null; };
+$('out').onclick = () => { let g = outward(); if (fly && fly.stay && g && nameOf(g) === nameOf(fly.g)) g = wider(fly.g) || g; if (g) visit(g); };   // tap again before it lands to go another step
+$('city').onclick = goCity;
 
 /* ---------- reading ---------- */
 let trail = [], shown = '';
@@ -403,7 +432,8 @@ function read() {
   trail = []; let word = null; if (h && h.n.kids) { word = h.n.kids.w[h.k]; trail.push({w: word, g: {n: h.n, k: h.k}}); let n = h.n, k = h.k;
     while (trail.length < 6) { if (n.scene) { const of = n.kids && n.kids.of[k]; if (of && of !== n.kids.w[k] && n.kids.at[of]) trail.push({w: of, g: {n, thing: of}}); trail.push({w: 'CITY', g: {n, k: null}}); if (!n.parent) break; break; } trail.push({w: n.word, g: null, n}); if (!n.parent) break; const t = trail[trail.length - 1]; t.g = {n: n.parent, k: n.ci}; k = n.ci; n = n.parent; if (!n.kids) { grow(n); n.seen = frame; } } }
   else trail.push({w: 'CITY', g: {n: anchor, k: anchor.scene ? null : 0}});
-  trail = trail.filter(t => t.g); const top = trail[0] ? trail[0].w : 'CITY', key = trail.map(t => t.w).join('>'); if (key === shown) return; shown = key;
+  trail = trail.filter(t => t.g); if (anchor.scene) home = anchor; const w = back || outward(), to = w ? 'Out to ' + nameOf(w).toLowerCase() : 'Out'; if ($('out').textContent !== to) $('out').textContent = to;
+  const top = trail[0] ? trail[0].w : 'CITY', key = trail.map(t => t.w).join('>'); if (key === shown) return; shown = key;
   const el = $('path'); el.textContent = ''; const box = document.createElement('span'); box.className = 'g'; el.append(box); [...trail].reverse().slice(-5).forEach((t, i) => { if (i) box.append(' > '); const b = document.createElement('button'); b.textContent = t.w.toLowerCase(); b.onclick = () => visit(t.g); box.append(b); });
   const d = D[top], l = d.text.split(/\s+/); $('cap').textContent = d.kind === 'idea' ? top + ': ' + d.text : top + ' is made of ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l[l.length - 1];
 }
@@ -416,5 +446,5 @@ function tick(t) { if (stop) return; const dt = min(.05, (t - last) / 1000 || .0
   requestAnimationFrame(tick); }
 requestAnimationFrame(tick);
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
-window.WC = {step, draw, halt() { stop = true; }, state: () => ({level: levels(), word: anchor.word, focus, drawn: drawn.length, glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, p, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<')})};
+window.WC = {step, draw, halt() { stop = true; }, state: () => ({level: levels(), word: anchor.word, focus, drawn: drawn.length, glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, p, roll: C[0], C, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<')})};
 })();
