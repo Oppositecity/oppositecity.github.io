@@ -1,0 +1,23 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 3,
+  "word": "CLAY",
+  "build": "tube",
+  "focus": 2.0194516741756487,
+  "drawn": 81,
+  "builds": [
+   "tube",
+   "courses"
+  ],
+  "glyphs": 196114,
+  "made": 89,
+  "skyW": 0,
+  "out": "Out to brick",
+  "fly": null,
+  "trail": "CLAY<BRICK<WALL<TOWER<CITY",
+  "cap": "CLAY is made of silicon, aluminum, oxygen and water",
+  "ease": 1
+ }
+}

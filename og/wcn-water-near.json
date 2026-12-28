@@ -1,0 +1,23 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 2,
+  "word": "OXYGEN",
+  "build": "tube",
+  "focus": 3.178516765812447,
+  "drawn": 58,
+  "builds": [
+   "water",
+   "tube"
+  ],
+  "glyphs": 222854,
+  "made": 67,
+  "skyW": 1,
+  "out": "Out to water",
+  "fly": null,
+  "trail": "OXYGEN<WATER<CLOUD<CITY",
+  "cap": "OXYGEN is made of proton, neutron and electron",
+  "ease": 1
+ }
+}

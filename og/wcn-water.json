@@ -1,0 +1,23 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 1,
+  "word": "WATER",
+  "build": "water",
+  "focus": 2.576432675969744,
+  "drawn": 10,
+  "builds": [
+   "water",
+   "tube"
+  ],
+  "glyphs": 30409,
+  "made": 13,
+  "skyW": 1,
+  "out": "Out to city",
+  "fly": null,
+  "trail": "WATER<CLOUD<CITY",
+  "cap": "WATER is made of hydrogen and oxygen",
+  "ease": 1.3
+ }
+}

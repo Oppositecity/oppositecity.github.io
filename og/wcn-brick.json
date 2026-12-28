@@ -1,0 +1,23 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 2,
+  "word": "BRICK",
+  "build": "courses",
+  "focus": 2.6450874685045394,
+  "drawn": 81,
+  "builds": [
+   "tube",
+   "courses"
+  ],
+  "glyphs": 210867,
+  "made": 106,
+  "skyW": 1,
+  "out": "Out to wall",
+  "fly": null,
+  "trail": "BRICK<WALL<TOWER<CITY",
+  "cap": "BRICK is made of clay and sand",
+  "ease": 1
+ }
+}
