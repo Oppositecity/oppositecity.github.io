@@ -56,6 +56,7 @@ const DEF = [{wait: 2500}, {tap: [0.5, 0.52]}, {wait: 3000}];
         if (st.eval) await pg.evaluate(st.eval);
         if (st.scroll) await pg.mouse.wheel(0, st.scroll);
       }
+      if (slug.startsWith('wc')) fs.writeFileSync(path.join(R, 'og', slug + '.json'), JSON.stringify({errs, miss: await pg.evaluate(() => window.__miss || ''), state: await pg.evaluate(() => window.CITY ? window.CITY.state() : null).catch(e => String(e))}, null, 1));
       const out = path.join(R, 'og', slug + '.png');
       await pg.screenshot({path: out, clip: r.clip ? {x: r.clip[0], y: r.clip[1], width: w, height: h} : undefined});
       made.push(out);
@@ -73,7 +74,7 @@ import sys, os
 from PIL import Image
 for f in sys.argv[1:]:
     im = Image.open(f).convert('RGB')
-    if im.size != (1200, 630): im = im.resize((1200, 630), Image.LANCZOS)
+    if im.size != (1200, 630) and not os.path.basename(f).startswith('wc'): im = im.resize((1200, 630), Image.LANCZOS)
     q = im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     q.save(f, optimize=True)
     if os.path.getsize(f) > 700_000: im.save(f, optimize=True)
