@@ -1,7 +1,8 @@
-# Opposite City shop: the simcluster family, 84 designs. Updated 2026-12-28T23:05:13.828Z.
+# Opposite City shop: the simcluster family, 84 designs. Updated 2026-12-29T00:10:55.473Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+simcluster: all 96, on white | simcluster | tee from $20.26, poster from $15.99, journal from $23.99 | https://opposite.city/shop/simcluster-all-96-on-white-tee/
 simcluster: the list | simcluster | tee from $20.26, tote from $42.99, mug from $16.99 | https://opposite.city/shop/simcluster-the-list-tee/
 simcluster: swaps | simcluster | tee from $20.26, tote from $42.99, mug from $16.99, racerback tank from $26.99, gym tank from $40.99 | https://opposite.city/shop/simcluster-swaps-tee/
 simcluster: substitution | simcluster | tee from $20.26, tote from $42.99, mug from $16.99, racerback tank from $26.99, gym tank from $40.99 | https://opposite.city/shop/simcluster-substitution-tee/
@@ -85,4 +86,3 @@ simcluster: crust slime, on white | simcluster | tee from $20.26 | https://oppos
 simcluster: cruel mists, on white | simcluster | tee from $20.26 | https://opposite.city/shop/simcluster-cruel-mists-on-white-tee/
 simcluster: crime lusts, on white | simcluster | tee from $20.26 | https://opposite.city/shop/simcluster-crime-lusts-on-white-tee/
 simcluster: citrus elms, on white | simcluster | tee from $20.26 | https://opposite.city/shop/simcluster-citrus-elms-on-white-tee/
-simcluster: all 96, on white | simcluster | tee from $20.26, poster from $15.99 | https://opposite.city/shop/simcluster-all-96-on-white-tee/
