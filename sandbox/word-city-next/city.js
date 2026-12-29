@@ -160,15 +160,22 @@ const STREET = {   // the block at dusk, where you start
   thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
   first: K => { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w.length ? w[w.length >> 1] : null; }};
 
+/* ---------- every other word: dictionary.js, every word in WordNet, read after the city opens ---------- */
+const BIG = new Map(), WORDLIST = Object.keys(V);
+const ref = t => { const [w, k = w] = t.split(':'); return {w, k: V[k] || BIG.has(k) ? k : 'CITY', n: 1}; }, alsoOf = k => { const l = BIG.get(k); if (!l) return null; const f = l.split('|'); return (f[1] === 'd' ? f[2] : f[3] || '').split(' ').filter(Boolean).map(ref); };   // a word is also made of its definition
+const big = k => { if (V[k]) return null; const l = BIG.get(k); if (l == null) return null; const [kind, mode, parts] = l.split('|'), ws = parts ? parts.split(' ') : [k];
+  return {kind, mode, text: ws.map(t => t.split(':')[0]).join(' ').toLowerCase(), size: null, parts: mode === 'm', list: ws.map(ref), also: mode === 'm' ? alsoOf(k) : null}; };
+const known = w => !!(V[w] || BIG.has(w));
+
 /* ---------- the world, handed to the engine ---------- */
 window.CITY = WordEngine({
-  words: Object.keys(V), fallback: 'CITY', start: '@city', level: false,
-  def: k => { const v = V[k]; if (!v) return null; return {kind: v.kind, text: v.text, size: v.size, parts: v.kind !== 'idea', list: v.parts.map(p => ({w: p.w, k: V[p.k] ? p.k : 'CITY', n: p.n}))}; },
-  resolve: w => V[w] ? w : null,
+  words: WORDLIST, fallback: 'CITY', start: '@city', level: false,
+  def: k => { const v = V[k]; if (!v) return big(k); return {kind: v.kind, text: v.text, size: v.size, parts: v.kind !== 'idea', list: v.parts.map(p => ({w: p.w, k: known(p.k) ? p.k : 'CITY', n: p.n})), also: v.kind === 'idea' ? null : alsoOf(k)}; },
+  resolve: w => known(w) ? w : null,
   hue: (kind, depth) => (HUE[kind] || HUE.idea)[depth & 1],
   build: k => BUILDS[k] || null,
   home: k => HOME[k],
-  tell: (w, k, d) => { if (d.kind === 'idea') return w + ': ' + d.text; const self = d.list.every(p => p.k === k), name = k !== w ? w + ' is ' + (NAMES[k] || 'a ' + k.toLowerCase()) : w, counts = d.sum > d.list.length;
+  tell: (w, k, d) => { if (d.kind === 'idea' || d.mode === 'd') return w + ': ' + d.text; const self = d.list.every(p => p.k === k), name = k !== w ? w + ' is ' + (NAMES[k] || 'a ' + k.toLowerCase()) : w, counts = d.sum > d.list.length;
     const l = d.list.map(p => { const nm = p.k !== p.w && NAMES[p.k] ? NAMES[p.k].replace(/^an? /, '') : p.w.toLowerCase(); return counts && p.n > 1 ? p.n + ' ' + nm + (/s$/.test(nm) ? '' : 's') : nm; }), made = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0];
     let s = self ? name + (k !== w ? '' : ' is made of nothing smaller') + '.' : name + (k !== w ? ', made of ' : ' is made of ') + made + '.'; if (d.size) s += ' About ' + across(d.size) + ' across.'; else if (d.size === 0) s += ' No size anyone has found.'; return s; },
   onFrame: h => window.VOICE && window.VOICE.frame(h),
@@ -183,4 +190,8 @@ window.CITY = WordEngine({
   skyGLSL: 'vec3 sky(float h){vec3 s=mix(vec3(.62,.2,.47),vec3(.36,.2,.6),smoothstep(-.02,.22,h));s=mix(s,vec3(.09,.15,.45),smoothstep(.2,.75,h));vec3 n=mix(vec3(.05,.06,.16),vec3(.01,.012,.05),smoothstep(-.02,.6,h));s=mix(s,n,uNight);return mix(vec3(.05,.07,.16)*(1.-.7*uNight),s,smoothstep(-.06,.0,h));}'
 });
 
+{ const s = document.createElement('script'); s.src = 'dictionary.js'; s.async = true;   // every other word arrives after the city is already moving
+  s.onload = () => { const A = window.ALLWORDS || ''; let i = 0; while (i < A.length) { let j = A.indexOf('\n', i); if (j < 0) j = A.length; const b = A.indexOf('|', i); if (b > i && b < j) { const w = A.slice(i, b); BIG.set(w, A.slice(b + 1, j)); if (!V[w] && A.charCodeAt(A.indexOf('|', b + 1) + 1) === 109) WORDLIST.push(w); } i = j + 1; }
+    window.ALLWORDS = null; window.CITY.refresh(); };
+  document.head.appendChild(s); }
 })();
