@@ -331,10 +331,17 @@ function draw() {
 
 /* ---------- pointing at words ---------- */
 const ray = (x, y) => norm([(x / cv.clientWidth * 2 - 1) * tanH, (1 - y / cv.clientHeight * 2) * tanV, -1]), mid = () => [cv.clientWidth / 2, cv.clientHeight / 2];
+function onStroke(w, a, b, r) { for (let i = 0; i < w.length; i++) { const dx = a - letterX(w, i); if (abs(dx) > .5) continue; for (const st of strokesOf(w, i)) for (let j = 1; j < st.length; j++) if (segDist([dx, b, 0], st[j - 1], st[j]) < r) return true; } return false; }
+function onLetter(h) { // the nearest point of the word's own letters to where the finger meets its plane, as a step from the eye
+  const K = grow(h.n), w = K.w[h.k], s = K.s[h.k], R = K.R[h.k], t = K.t[h.k]; let best = null, bd = 1e30;
+  for (let i = 0; i < w.length; i++) { const ox = letterX(w, i); for (const st of strokesOf(w, i)) for (let j = 1; j < st.length; j++) { const A = st[j - 1], B = st[j], D = sub(B, A), q = [h.a - ox, h.b, 0], tt = clamp(dot(sub(q, A), D) / max(dot(D, D), 1e-12), 0, 1), c = add(A, mul(D, tt)), dd = hypot(c[0] - q[0], c[1] - q[1]); if (dd < bd) { bd = dd; best = [c[0] + ox, c[1]]; } } }
+  if (!best) return null; const N = col(R, 2), dp = max(dot(sub(h.e.p, t), N) / s, R0 * 2), P = add(t, mul(add(add(mul(col(R, 0), best[0]), mul(col(R, 1), best[1])), mul(N, dp)), s)), v = sub(P, h.e.p); return mul(mv(C, tv(h.e.C, v)), h.e.U);   // kept in front of the letter, never inside its stroke
+}
 function pick(x, y, minPx, pad = 0, maxPx = 1e30) {
   const r = ray(x, y); let best = null;
   for (const e of drawn) { const K = e.n.kids, d = mv(e.C, r); if (!K) continue; for (let i = 0; i < K.w.length; i++) { if (K.w[i][0] === '@' || !K.s[i]) continue; const R = K.R[i], dn = R[6] * d[0] + R[7] * d[1] + R[8] * d[2]; if (dn > -.02) continue; const t = K.t[i], v = [t[0] - e.p[0], t[1] - e.p[1], t[2] - e.p[2]], u = (R[6] * v[0] + R[7] * v[1] + R[8] * v[2]) / dn; if (u <= 0 || best && u * e.U >= best.d) continue;
-      const s = K.s[i], px = F * s / u / dpr; if (px < minPx || px > maxPx) continue; const h = [d[0] * u - v[0], d[1] * u - v[1], d[2] * u - v[2]], a = (R[0] * h[0] + R[1] * h[1] + R[2] * h[2]) / s, b = (R[3] * h[0] + R[4] * h[1] + R[5] * h[2]) / s, g = pad / px; if (abs(a) > K.hw[i] + .2 + g || abs(b) > .6 + g) continue; best = {n: e.n, k: i, d: u * e.U, px, a}; } }
+      const s = K.s[i], px = F * s / u / dpr; if (px < minPx || px > maxPx) continue; const h = [d[0] * u - v[0], d[1] * u - v[1], d[2] * u - v[2]], a = (R[0] * h[0] + R[1] * h[1] + R[2] * h[2]) / s, b = (R[3] * h[0] + R[4] * h[1] + R[5] * h[2]) / s, g = pad / px; if (abs(a) > K.hw[i] + .2 + g || abs(b) > .6 + g) continue; best = {n: e.n, k: i, d: u * e.U, px, a, b, e, dp: -u * dn / s}; } }
+  if (best) best.gap = !onStroke(grow(best.n).w[best.k], best.a, best.b, R0 * 1.4);   // between the letters of the word, not on one
   return best;
 }
 function frameOf(n) { // a node's frame, measured from the anchor
@@ -425,9 +432,9 @@ function zoom(f, x, y) {
   back = null;
   if (level) { const t = aim(x, y); if (t) { p = add(p, mul(sub(t, p), 1 - f)); const fr = frameOf(anchor); if (fr) C = toward(C, fr.R, .2); return; } }   // level words: in without turning
   let h = pick(x, y, 0) || closest(x, y, anchor.depth, 1e9);   // nothing under the finger: the nearest word on screen, here or further in, never back out
-  if (h && h.px > 150) { const g = deeper(h, x, y); if (g) h = g; else if (h.px > 1500 && !h.to) { const q = pick(x, y, 0, 0, 1500); if (q) h = q; } }   // a word that fills the view: head for the nearest of its own words; right up against one with nothing of its own in view, look past it
+  if (h && (h.px > 150 || h.gap)) { const g = deeper(h, x, y); if (g) h = g; else if ((h.gap || h.dp < R0 * 1.5) && h.e) { const v = onLetter(h); if (v) h = Object.assign({}, h, {to: v, slide: true}); } }   // surfaces are the way in: a word that fills the view leads to the nearest word written on it, and a finger between its letters is steered onto a letter, never past it to what is behind
   aimAt = h && h.px > 60 ? {n: h.n, k: h.k} : null;
-  if (h) { const v = h.to || mul(mv(C, ray(x, y)), h.d), l = len(v), st = min(l * (1 - f), max(0, l - l * h.px / 320), anchor.scene ? 1e30 : 4 * (1 - f)); if (l > 0) p = add(p, mul(v, st / l)); }   // never closer than a word can be read whole (320 pixels tall) until the words inside it are there, and inside a word never a lurch through a gap to something far behind
+  if (h) { const v = h.to || mul(mv(C, ray(x, y)), h.d), l = len(v), st = min(l * (1 - f), h.slide ? 1e30 : max(0, l - l * h.px / 320), anchor.scene ? 1e30 : 4 * (1 - f)); if (l > 0) p = add(p, mul(v, st / l)); }   // never closer than a word can be read whole (320 pixels tall) until the words inside it are there, and inside a word never a lurch through a gap to something far behind
   else p = add(p, mul(mv(C, ray(x, y)), max(focus, 1e-9) * .5 * (1 - f)));
   if (h) { const fr = frameOf(h.n); if (fr) { const N = mv(fr.R, col(h.n.kids.R[h.k], 2)), X = sub(col(C, 0), mul(N, dot(N, col(C, 0)))); if (len(X) > .3) { const x1 = norm(X); C = toward(C, cols(x1, cross(N, x1), N), clamp((1 - f) * .5, 0, .2)); } } }   // face it, without rolling
 }
