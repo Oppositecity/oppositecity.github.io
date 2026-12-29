@@ -1,4 +1,4 @@
-# Opposite City shop: the leap family, 5 designs. Updated 2026-12-29T06:19:06.978Z.
+# Opposite City shop: the leap family, 5 designs. Updated 2026-12-29T07:02:10.264Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
