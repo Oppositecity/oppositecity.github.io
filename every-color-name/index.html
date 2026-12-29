@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Built from /every-color/: same solid, colour models, map and sliders, with words where its dots were. Names load from /every-color/names.csv. -->
+<!-- Built from /every-color/: same solid, colour models, map and sliders, with words where its dots were.
+     Controls have no boxes here, on purpose (owner, 2026-12-28): their ink turns black or white with the ground, the one that is on is underlined, and words keep out from under them. No black edges on words. Names load from /every-color/names.csv. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -54,6 +55,15 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:38px;backg
 input::-moz-range-thumb{width:14px;height:30px;background:#fff;border:4px solid #000;border-radius:0}
 [hidden]{display:none!important}
 @media(min-width:760px){#panel{grid-template-columns:1fr 1fr;column-gap:32px}}
+</style>
+<style id="controls-bare">
+#trail button,#nums,#hint,button.b,button.b[aria-pressed=true],.row>span{background:none;border:0;color:inherit}
+#trail button{margin:0;padding:0 4px}#nums{padding:5px 4px}#trail button,#nums,#hint,.row{font-weight:700}
+button.b[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+input,input[type=range]{border:0;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat!important;color:inherit}
+input::-webkit-slider-thumb{width:12px;height:30px;background:currentColor;border:0}
+input::-moz-range-thumb{width:12px;height:30px;background:currentColor;border:0}
+:focus-visible{outline-color:currentColor}
 </style>
 </head>
 <body>
@@ -227,19 +237,19 @@ function atlas(){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,AW,AH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,out);
   for(const [q,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,q,v);
 }
-const QUADS=16000,FL=11,VB=new Float32Array(QUADS*4*FL);
+const QUADS=16000,FL=13,VB=new Float32Array(QUADS*4*FL);
 function setupWords(){
   wp=gl.createProgram();
-  for(const [t,s] of [[gl.VERTEX_SHADER,`attribute vec2 q,u;attribute vec4 c;attribute vec3 k;uniform vec2 R;varying vec2 v;varying vec4 q4;varying vec3 e;
-    void main(){v=u;q4=c;e=k;gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0.,1.);}`],
-   [gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;varying vec2 v;varying vec4 q4;varying vec3 e;
+  for(const [t,s] of [[gl.VERTEX_SHADER,`attribute vec2 q,u;attribute vec4 c;attribute vec2 k;attribute vec3 g;uniform vec2 R;varying vec2 v;varying vec4 q4;varying vec2 e;varying vec3 h;
+    void main(){v=u;q4=c;e=k;h=g;gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0.,1.);}`],
+   [gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;varying vec2 v;varying vec4 q4;varying vec2 e;varying vec3 h;
     void main(){float d=texture2D(T,v).r,a=smoothstep(.5-e.x,.5+e.x,d),o=max(a,smoothstep(.5-e.y-e.x,.5-e.y+e.x,d));
-      gl_FragColor=vec4(mix(vec3(e.z),q4.rgb,a/max(o,1e-4))*o*q4.a,o*q4.a);}`]]){
+      gl_FragColor=vec4(mix(h,q4.rgb,a/max(o,1e-4))*o*q4.a,o*q4.a);}`]]){
     const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(wp,o)}
   gl.linkProgram(wp);wb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferData(gl.ARRAY_BUFFER,VB.byteLength,gl.DYNAMIC_DRAW);
   const ix=new Uint16Array(QUADS*6);for(let i=0;i<QUADS;i++)ix.set([0,1,2,2,1,3].map(j=>i*4+j),i*6);
   wi=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wi);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
-  WL=[['q',2],['u',2],['c',4],['k',3]].map(([n,s])=>[gl.getAttribLocation(wp,n),s]);WU=gl.getUniformLocation(wp,'R');tex=null;
+  WL=[['q',2],['u',2],['c',4],['k',2],['g',3]].map(([n,s])=>[gl.getAttribLocation(wp,n),s]);WU=gl.getUniformLocation(wp,'R');tex=null;
 }
 
 /* choose what fits: largest first, none over another */
@@ -283,7 +293,7 @@ function choose(dt){
   cand.sort((a,b)=>b.k-a.k);
   gw=Math.ceil(W/G);gh=Math.ceil(H/G);if(occ.length!==gw*gh)occ=new Uint8Array(gw*gh);occ.fill(0);
   const block=(x0,y0,x1,y1)=>{x0=clamp(x0/G|0,0,gw);x1=clamp(Math.ceil(x1/G),0,gw);for(let y=clamp(y0/G|0,0,gh);y<Math.min(gh,y1/G);y++)occ.fill(1,y*gw+x0,y*gw+x1)};
-  block(0,0,keep[0],keep[1]);block(W-160,0,W,160);
+  block(0,0,keep[0],keep[1]);block(W-160,0,W,160);for(const z of zones)block(...z);
   placed=[];const step=still?1:dt*4;let m=0;
   for(const e of cand){let ok=m<340;
     if(ok){const g=Math.max(2,e.px*.16),x0=clamp((e.x-e.w/2-g)/G|0,0,gw-1),x1=clamp((e.x+e.w/2+g)/G|0,0,gw-1),y0=clamp((e.y-e.px*.42-g)/G|0,0,gh-1),y1=clamp((e.y+e.px*.42+g)/G|0,0,gh-1);
@@ -294,15 +304,31 @@ function choose(dt){
     e.a=a;e.live=ok;placed.push(e)}
   if(shown.size>placed.length){const live=new Set(placed.map(e=>e.id));for(const k of shown.keys())if(!live.has(k))shown.delete(k)}
 }
+/* the ground colour behind a point of the screen, the same sum the GPU does */
+let ground0=[0,0,0];
+function groundAt(x,y){const W=innerWidth,H=innerHeight;
+  if(!inside){const u=(x/W-.5)*size+.5+off[0],v=(.5-y/H)*size+.5+off[1];return rgbOf([space?tri(u):wrap(u),tri(v),depth[space]])}
+  const X=(x-W/2)/foc,Y=(H/2-y)/foc,d=vf.map((v,i)=>v+vr[i]*X+vu[i]*Y),l=VIEW*size/Math.hypot(...d),far=rgbOf(toP(w.map((v,i)=>v+d[i]*l))),k=Math.exp(-2.6*thick);
+  return ground0.map((v,i)=>v+(far[i]-v)*k)}
+let zones=[],tick=0;
+function inks(){                                               /* controls take black or white from the ground behind them */
+  if(tick++%8)return;zones=[];
+  const open=!$('panel').hidden&&!document.body.classList.contains('flying');
+  for(const e of document.querySelectorAll('#trail button,#nums,#hint,.row>*')){const q=e.getBoundingClientRect();if(!q.width)continue;
+    e.style.color=lum(groundAt(q.x+q.width/2,q.y+q.height/2))>.18?'#000':'#fff';
+    if(e.id==='hint'||open&&e.parentNode.classList.contains('row'))zones.push([q.left-4,q.top,q.right+4,q.bottom])}
+}
 const colorOf=c=>c<0?[(-1-c)>>16,(-1-c)>>8&255,(-1-c)&255]:[RGB[c],RGB[c+1],RGB[c+2]];
 function drawWords(D,alpha){
   if(!tex||alpha<=0)return;let o=0,nq=0;
   for(let i=placed.length-1;i>=0;i--){const e=placed[i],s=e.px/EM,cw=CW*s*D,ch=CH*s*D,c=colorOf(e.c).map(v=>v/255),
-      soft=Math.min(.28,.35/(s*D)/PAD),out=Math.min(.47-soft,Math.max(1.3/s,EM*.045)/(2*PAD)),ink=lum(c)>.18?0:1,a=e.a*alpha;
+      soft=Math.min(.28,.35/(s*D)/PAD),out=Math.min(.47-soft,Math.max(1.3/s,EM*.045)/(2*PAD)),a=e.a*alpha,A=lab(c),B=lab(groundAt(clamp(e.x,0,innerWidth),clamp(e.y,0,innerHeight))),
+      far=Math.abs(A[0]-B[0])+.35*Math.hypot(A[1]-B[1],A[2]-B[2]),need=clamp((.34-far)/.12),   /* an edge only where the word would sink into the ground */
+      ed=lum(c)>.18?c.map(v=>v*.5):c.map(v=>v+(1-v)*.8);
     let x=(e.x-e.w/2+e.px*.3)*D-cw/2;const y=(e.y+e.px*.27)*D-74*s*D;
     for(const g0 of e.s){const g=glyph.get(g0);if(g&&nq<QUADS){
       for(let k=0;k<4;k++){const r=k&1,b=k>>1;VB[o++]=x+r*cw;VB[o++]=y+b*ch;VB[o++]=g[0]+r*CW/AW;VB[o++]=g[1]+b*CH/AH;
-        VB[o++]=c[0];VB[o++]=c[1];VB[o++]=c[2];VB[o++]=a;VB[o++]=soft;VB[o++]=out;VB[o++]=ink}nq++}
+        VB[o++]=c[0];VB[o++]=c[1];VB[o++]=c[2];VB[o++]=a;VB[o++]=soft;VB[o++]=out*need;VB[o++]=ed[0];VB[o++]=ed[1];VB[o++]=ed[2]}nq++}
       x+=e.px*.6*D}}
   gl.useProgram(wp);gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wi);gl.bindTexture(gl.TEXTURE_2D,tex);
   let f=0;for(const [l,s] of WL){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,FL*4,f*4);f+=s}
@@ -316,7 +342,7 @@ let trip=null,goal=null,touched=false;
 const hit=(x,y,pad)=>{let b=null,bd=1e9;for(const e of placed){if(!e.live)continue;const d=Math.hypot(Math.max(0,Math.abs(x-e.x)-e.w/2),Math.max(0,Math.abs(y-e.y)-e.px/2));if(d<bd){bd=d;b=e}}return bd<=pad?b:null};
 function travel(to,s,name){touched=true;speed=0;goal=name?{s:name,to,size:s}:null;
   trip={a:inside?w.slice():off.slice(),b:to,s0:size,s1:s,t:0};if(still){trip.t=1;step(0)}}
-function step(dt){const g=trip;g.t=Math.min(1,g.t+dt/1.4);const e=g.t*g.t*(3-2*g.t);size=g.s0*(g.s1/g.s0)**e;
+function step(dt){const g=trip;g.t=Math.min(1,g.t+dt/2.8);const e=g.t*g.t*(3-2*g.t);size=g.s0*(g.s1/g.s0)**e;
   const m=Math.abs(g.s1/g.s0-1)<.15?e:(size-g.s0)/(g.s1-g.s0),q=g.a.map((v,i)=>v+(g.b[i]-v)*m);
   if(inside)w=q;else{off[0]=q[0];off[1]=q[1]}if(g.t===1)trip=null}
 function into(at,h,s){
@@ -349,7 +375,7 @@ function trail(here){
   if(goal&&g<0&&goal.s[0]==='#'){const v=parseInt(goal.s.slice(1),16);out.push({s:goal.s,c:[v>>16,v>>8&255,v&255]})}
   else if(size<gapW(names.length)*1.6&&full()&&g<0){const c=here.map(v=>Math.round(clamp(v)*255));out.push({s:'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),c})}
   const key=out.map(e=>e.s).join('/');if(key!==trailKey){trailKey=key;const el=$('trail'),had=el.contains(document.activeElement);
-    el.replaceChildren(...out.map((e,i)=>{const b=document.createElement('button');b.textContent=e.s;b.style.background=css(e.c.map(v=>v/255));b.style.color=lum(e.c.map(v=>v/255))>.18?'#000':'#fff';
+    el.replaceChildren(...out.map((e,i)=>{const b=document.createElement('button');b.textContent=e.s;tick=0;
       b.onclick=()=>i===0?home():e.i!=null&&W3[e.i*3]===W3[e.i*3]&&toPlace([W3[e.i*3],W3[e.i*3+1],W3[e.i*3+2]],tall(e.i),e.s);return b}));if(had)cv.focus()}
   $('nums').textContent=numbers();const r=$('path').getBoundingClientRect();keep=r.width?[r.right+6,r.bottom+6]:[0,0];
 }
@@ -371,7 +397,7 @@ cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f){cv
 cv.addEventListener('pointerup',e=>{if(fingers.size===1&&!holding&&moved<10){const g=hit(e.clientX,e.clientY,20);if(g){seen[+inside]=true;into(g.at,g.h,g.s)}}});
 for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{fingers.delete(e.pointerId);pinch=0;if(fingers.size)moved=99});
 cv.addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(n-wheelAt>250||!aim)take(e.clientX,e.clientY);wheelAt=n;
-  scale(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?6:1),-160,160)*.0022),e.clientX,e.clientY)},{passive:false});
+  scale(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?6:1),-160,160)*.0014),e.clientX,e.clientY)},{passive:false});
 for(const t of ['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
 cv.addEventListener('keydown',e=>{const k=e.key;
   if(k==='+'||k==='='||k==='-'){take(innerWidth/2,innerHeight/2);scale(k==='-'?1.12:1/1.12,innerWidth/2,innerHeight/2)}
@@ -518,9 +544,9 @@ function frame(now){
   if(inside){
     const back=keys.has('ArrowDown'), turnOnly=keys.size&&!fingers.size&&!ax()[1];
     if(f){const m=Math.min(W,H)/2,nx=clamp((f[0]-W/2)/m,-1,1),ny=clamp((f[1]-H/2)/m,-1,1);
-      yaw+=nx*1.5*dt;pitch=clamp(pitch-ny*1.2*dt,-1.35,1.35)}
-    else if(!still&&!touched)yaw+=.05*dt;
-    const want=f&&!turnOnly?(back?-.5:.5):touched||still?0:.05;    /* drifts by itself until the first touch */speed+=(want-speed)*Math.min(1,dt*4);
+      yaw+=nx*.6*dt;pitch=clamp(pitch-ny*.5*dt,-1.35,1.35)}
+    else if(!still&&!touched)yaw+=.02*dt;
+    const want=f&&!turnOnly?(back?-.2:.2):touched||still?0:.02;    /* drifts by itself until the first touch */speed+=(want-speed)*Math.min(1,dt*2);
     const d=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];
     if(!trip)w=w.map((v,i)=>v+d[i]*speed*size*dt);
     /* the solid mirrors itself forever; step back a whole period so numbers stay small */
@@ -531,7 +557,7 @@ function frame(now){
   }else{
     if(f){
       const x=f[0]/W,y=1-f[1]/H,edge=v=>v>.9?(v-.9)*10:v<.1?(v-.1)*10:0;   /* at the rim the space keeps moving */
-      off[0]+=clamp(edge(x),-1,1)*.3*dt*size;off[1]+=clamp(edge(y),-1,1)*.3*dt*size;
+      off[0]+=clamp(edge(x),-1,1)*.14*dt*size;off[1]+=clamp(edge(y),-1,1)*.14*dt*size;
       const u=(x-.5)*size+.5+off[0],v=(y-.5)*size+.5+off[1];p=[space?tri(u):wrap(u),tri(v),depth[space]];floodAt=f.slice()}
     else if(!flood)p=[space?tri(.5+off[0]):wrap(.5+off[0]),tri(.5+off[1]),depth[space]];
     w=toW(p);
@@ -542,7 +568,7 @@ function frame(now){
     spin+=gap*Math.min(1,dt*6);
   }
   mor=still?+inside:clamp(mor+(inside?dt:-dt)/.8);
-  const here=rgbOf(p);view();choose(dt);trail(here);
+  const here=rgbOf(p);ground0=here;view();trail(here);inks();choose(dt);
   document.documentElement.style.background=document.body.style.background=css(here);
   if(gl){
     const D=Math.min(devicePixelRatio||1,2.5),cw=Math.round(W*D),ch=Math.round(H*D);
