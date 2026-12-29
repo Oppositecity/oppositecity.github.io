@@ -1,0 +1,30 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "tour": -1,
+  "level": 2,
+  "word": "PARTITION",
+  "scene": "",
+  "night": 0,
+  "build": "tube",
+  "focus": 4.939146140700216,
+  "drawn": 81,
+  "builds": [
+   "courses",
+   "tube",
+   "steel",
+   "glass",
+   "concrete",
+   "sand"
+  ],
+  "glyphs": 772657,
+  "made": 88,
+  "skyW": 1,
+  "out": "Out to wall",
+  "fly": null,
+  "trail": "PARTITION<WALL<TOWER<CITY",
+  "cap": "PARTITION: a vertical structure that divides or separates as a wall divides one room from another",
+  "ease": 1
+ }
+}
