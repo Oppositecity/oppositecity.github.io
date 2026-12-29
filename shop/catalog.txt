@@ -1,5 +1,5 @@
 # Opposite City shop: every design, one per line
-# 5654 designs. Updated 2026-12-29T09:18:22.031Z.
+# 5654 designs. Updated 2026-12-29T10:05:05.619Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Search the shop in a browser: https://opposite.city/shop/?q=WORDS
 # The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json
