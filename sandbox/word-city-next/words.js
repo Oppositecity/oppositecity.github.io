@@ -41,7 +41,7 @@ GLAZE:'stuff | silicon oxygen sodium', BRASS:'stuff | copper zinc', RUBBER:'stuf
 PLASTIC:'stuff | carbon hydrogen', OIL:'stuff | carbon hydrogen', TAR:'stuff | carbon hydrogen',
 PAINT:'stuff | titanium oxygen oil', WOOD:'stuff | cell fiber water', FIBER:'stuff | carbon oxygen hydrogen',
 CLOTH:'stuff | thread', THREAD:'stuff | fiber', LEATHER:'stuff | skin', FOAM:'stuff | plastic air',
-WATER:'stuff | hydrogen*2 oxygen | 2.8e-10', AIR:'stuff | nitrogen*78 oxygen*21 water', GUM:'stuff | rubber sugar',
+WATER:'stuff | hydrogen*2 oxygen | 2.8e-10', AIR:'stuff | nitrogen*78 oxygen*21 water', GUM:'stuff | rubber sugar | 0.02',
 SUGAR:'stuff | carbon*12 hydrogen*22 oxygen*11 | 1e-9', SALT:'stuff | sodium chlorine | 5.6e-10', DUST:'stuff | stone skin fiber',
 CLOUD:'stuff | water air dust', PROTEIN:'stuff | carbon nitrogen oxygen', LIGHT:'stuff | photon',
 
