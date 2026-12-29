@@ -191,7 +191,7 @@ float hsh(float x){return fract(sin(x*12.9898)*43758.5453);}
 float fine(vec3 p,vec3 n,float key){ // print at every scale on a surface: rows of what it is made of, and inside each word's patch, what that word is made of
   vec3 an=abs(n);vec2 u=an.y>max(an.x,an.z)?p.xz*vec2(1.,-1.):an.x>an.z?vec2(p.z*sign(-n.x),p.y):vec2(p.x*sign(n.z),p.y);
   float px=max(length(fwidth(u)),1e-12),ink=0.,rowH=uRow,k0=key;
-  for(int k=0;k<4;k++){float pr=rowH/px;if(pr<2.6)break;float vis=smoothstep(2.6,6.,pr)*(1.-smoothstep(70.,160.,pr));
+  for(int k=0;k<4;k++){float pr=rowH/px;if(pr<1.9)break;float vis=smoothstep(1.9,4.5,pr)*(1.-smoothstep(70.,160.,pr));
     float row=floor(u.y/rowH),fy=fract(u.y/rowH),L=max(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.,1.),cw=rowH*.656,cx=u.x/cw+floor(hsh(row+k0*7.31)*L),ci=floor(cx),fx=fract(cx);
     vec2 t=texelFetch(uStr,ivec2(int(mod(ci,L)),int(k0)),0).rg*255.+.5;float code=floor(t.x);
     if(vis>0.&&code<26.){vec2 l=vec2((fx-.5)*.82,(fy-.5)*1.25);vec2 cuv=(vec2(mod(code,8.),floor(code/8.))+vec2(l.x,-l.y)/1.25+.5)/vec2(8.,4.);
