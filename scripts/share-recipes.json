@@ -546,6 +546,20 @@
      "wait": 12000
     }
    ]
+  },
+  "every-color": {
+   "path": "/every-color/",
+   "steps": [
+    {
+     "wait": 2500
+    },
+    {
+     "eval": "document.getElementById('hint').style.visibility='hidden';document.querySelector('[data-in=\"1\"]').click()"
+    },
+    {
+     "wait": 4000
+    }
+   ]
   }
  }
 }
