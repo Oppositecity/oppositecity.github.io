@@ -568,7 +568,7 @@
      "until": "window.EVERY&&EVERY.state.names>30000"
     },
     {
-     "eval": "document.getElementById('hint').hidden=true"
+     "eval": "document.getElementById('flat').hidden=document.getElementById('path').hidden=true"
     },
     {
      "wait": 2500
