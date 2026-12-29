@@ -195,7 +195,7 @@ float fine(vec3 p,vec3 n,float key,float unit){ // print at every scale on a sur
   for(int k=0;k<12;k++){float pr=rowH/px;if(pr<1.9)break;
     for(int j=0;j<3;j++){float L=max(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.,1.),row=floor(u.y/rowH),cx=u.x/(rowH*.656)+floor(hsh(row+k0*7.31)*L);
       float g=floor(texelFetch(uStr,ivec2(int(mod(floor(cx),L)),int(k0)),0).g*255.+.5),Sg=szOf(g,S/6.);if(rowH*unit<Sg*.7&&g!=k0){k0=g;S=Sg;}else break;}
-    if(pr<170.){float vis=smoothstep(1.9,4.5,pr)*(1.-smoothstep(70.,170.,pr));
+    if(pr<64.){float vis=smoothstep(1.9,4.5,pr)*(1.-smoothstep(30.,64.,pr));
       float L=max(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.,1.),row=floor(u.y/rowH),fy=fract(u.y/rowH),cx=u.x/(rowH*.656)+floor(hsh(row+k0*7.31)*L),fx=fract(cx);
       float code=floor(texelFetch(uStr,ivec2(int(mod(floor(cx),L)),int(k0)),0).r*255.+.5);
       if(code<26.){vec2 l=vec2((fx-.5)*.82,(fy-.5)*1.25);vec2 cuv=(vec2(mod(code,8.),floor(code/8.))+vec2(l.x,-l.y)/1.25+.5)/vec2(8.,4.);
