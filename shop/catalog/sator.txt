@@ -1,4 +1,4 @@
-# Opposite City shop: the sator family, 212 designs. Updated 2026-12-29T07:02:10.264Z.
+# Opposite City shop: the sator family, 212 designs. Updated 2026-12-29T09:18:22.031Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 

@@ -1,7 +1,309 @@
-# Opposite City shop: the tale types family, 856 designs. Updated 2026-12-29T07:02:10.264Z.
+# Opposite City shop: the tale types family, 1158 designs. Updated 2026-12-29T09:18:22.031Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+ATU 2335 Tales Filled with Contradictions | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2335-tales-filled-with-contradictions-tee/
+ATU 2300 Endless Tales | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2300-endless-tales-tee/
+ATU 2250 Unfinished Tales | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2250-unfinished-tales-tee/
+ATU 2202 Teller Is Killed in his own Tale | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2202-teller-is-killed-in-his-own-tale-tee/
+ATU 2044 Pulling Up the Turnip | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2044-pulling-up-the-turnip-tee/
+ATU 2040 The Climax of Horrors | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2040-the-climax-of-horrors-tee/
+ATU 2039 The Horseshoe Nail | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2039-the-horseshoe-nail-tee/
+ATU 2035 The House that Jack Built | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2035-the-house-that-jack-built-tee/
+ATU 2034 The Mouse Regains its Tail | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2034-the-mouse-regains-its-tail-tee/
+ATU 2032 The Healing of the Injured Animal | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2032-the-healing-of-the-injured-animal-tee/
+ATU 2031C The Mightiest Being as Husband for the Daughter | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2031c-the-mightiest-being-as-husband-for-the-daughter-tee/
+ATU 2031 Stronger and Strongest | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2031-stronger-and-strongest-tee/
+ATU 2030 The Old Woman and her Pig | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2030-the-old-woman-and-her-pig-tee/
+ATU 2028 The Devouring Animal that Was Cut Open | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2028-the-devouring-animal-that-was-cut-open-tee/
+ATU 2025 The Fleeing Pancake | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2025-the-fleeing-pancake-tee/
+ATU 2023 Little Ant Marries | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2023-little-ant-marries-tee/
+ATU 2022 The Death of the Little Hen | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2022-the-death-of-the-little-hen-tee/
+ATU 2021B The Rooster Strikes Out the Hen's Eye with a Nut | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2021b-the-rooster-strikes-out-the-hen-s-eye-with-a-nut-tee/
+ATU 2021 The Rooster and the Hen | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2021-the-rooster-and-the-hen-tee/
+ATU 2016 Wee Wee Woman | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2016-wee-wee-woman-tee/
+ATU 2015 The Goat who Would Not Go Home | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2015-the-goat-who-would-not-go-home-tee/
+ATU 2014 Chains Involving Contradictions or Extremes | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2014-chains-involving-contradictions-or-extremes-tee/
+ATU 2013 'There Was Once a Woman; the Woman Had a Son' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2013-there-was-once-a-woman-the-woman-had-a-son-tee/
+ATU 2012 The Days of the Week | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2012-the-days-of-the-week-tee/
+ATU 2010 Ehod mi yodea (One; Who Knows) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-2010-ehod-mi-yodea-one-who-knows-tee/
+ATU 1965 The Disabled Comrades | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1965-the-disabled-comrades-tee/
+ATU 1962A The Great Wrestlers | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1962a-the-great-wrestlers-tee/
+ATU 1960M The Great Insect | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960m-the-great-insect-tee/
+ATU 1960J The Great Bird | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960j-the-great-bird-tee/
+ATU 1960H The Great Ship | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960h-the-great-ship-tee/
+ATU 1960G The Great Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960g-the-great-tree-tee/
+ATU 1960F The Great Kettle | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960f-the-great-kettle-tee/
+ATU 1960D The Great Vegetable | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960d-the-great-vegetable-tee/
+ATU 1960B The Great Fish | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960b-the-great-fish-tee/
+ATU 1960A The Great Ox | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1960a-the-great-ox-tee/
+ATU 1951 'Is the Wood Split' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1951-is-the-wood-split-tee/
+ATU 1950 The Three Lazy Ones | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1950-the-three-lazy-ones-tee/
+ATU 1940 The Extraordinary Names | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1940-the-extraordinary-names-tee/
+ATU 1935 Topsy Turvy Land | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1935-topsy-turvy-land-tee/
+ATU 1927 The Cold May Night | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1927-the-cold-may-night-tee/
+ATU 1920F* Skillful Hounds | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1920f-skillful-hounds-tee/
+ATU 1920D The Liar Reduces the Size of his Lie | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1920d-the-liar-reduces-the-size-of-his-lie-tee/
+ATU 1920B 'I Have No Time to Lie' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1920b-i-have-no-time-to-lie-tee/
+ATU 1920A 'The Sea Burns' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1920a-the-sea-burns-tee/
+ATU 1920 Contest in Lying | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1920-contest-in-lying-tee/
+ATU 1916 The Breathing Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1916-the-breathing-tree-tee/
+ATU 1911A Horse's New Backbone | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1911a-horse-s-new-backbone-tee/
+ATU 1910 The Bear (Wolf) Harnessed | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1910-the-bear-wolf-harnessed-tee/
+ATU 1900 How a Man Came Out of a Tree Stump (Marsh) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1900-how-a-man-came-out-of-a-tree-stump-marsh-tee/
+ATU 1896 The Man Nails the Tail of the Wolf to the Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1896-the-man-nails-the-tail-of-the-wolf-to-the-tree-tee/
+ATU 1895 A Man Wading in Water Catches Many Fish in his Boots | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1895-a-man-wading-in-water-catches-many-fish-in-his-boots-tee/
+ATU 1894 A Man Shoots a Ramrod Full of Ducks | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1894-a-man-shoots-a-ramrod-full-of-ducks-tee/
+ATU 1891 Catching a Rabbit | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1891-catching-a-rabbit-tee/
+ATU 1890F Shot causes a Series of Lucky or Unlucky Accidents | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1890f-shot-causes-a-series-of-lucky-or-unlucky-accidents-tee/
+ATU 1890 The Lucky Shot | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1890-the-lucky-shot-tee/
+ATU 1889N The Long Hunt | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889n-the-long-hunt-tee/
+ATU 1889M Snakebite Causes Object to Swell | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889m-snakebite-causes-object-to-swell-tee/
+ATU 1889L The Split Dog | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889l-the-split-dog-tee/
+ATU 1889K The Flail from Heaven | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889k-the-flail-from-heaven-tee/
+ATU 1889G Man Swallowed by Fish | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889g-man-swallowed-by-fish-tee/
+ATU 1889F Frozen Words (Music) Thaw | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889f-frozen-words-music-thaw-tee/
+ATU 1889E Descent from Sky on Rope of Sand (Chaff) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889e-descent-from-sky-on-rope-of-sand-chaff-tee/
+ATU 1889D Tree Grows Out of Horse and Gives Rider Shade | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889d-tree-grows-out-of-horse-and-gives-rider-shade-tee/
+ATU 1889C Fruit Tree Grows from Head of Deer | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889c-fruit-tree-grows-from-head-of-deer-tee/
+ATU 1889B Hunter Turns Animal Inside Out | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889b-hunter-turns-animal-inside-out-tee/
+ATU 1889A Shooting Off the Leader's Tail | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889a-shooting-off-the-leader-s-tail-tee/
+ATU 1889 M'nchhausen Tales | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1889-m-nchhausen-tales-tee/
+ATU 1882 The Man who Fell Out of a Balloon | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1882-the-man-who-fell-out-of-a-balloon-tee/
+ATU 1881* Parrots Fly Away with Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1881-parrots-fly-away-with-tree-tee/
+ATU 1881 The Man Carried through the Air by Geese | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1881-the-man-carried-through-the-air-by-geese-tee/
+ATU 1880 Riding on the Cannonball | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1880-riding-on-the-cannonball-tee/
+ATU 1875 The Boy on the Bear's (Wolf's) Tail | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1875-the-boy-on-the-bear-s-wolf-s-tail-tee/
+ATU 1735 God Gives a Hundred for One | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1735-god-gives-a-hundred-for-one-tee/
+ATU 1705 Talking Horse and Dog | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1705-talking-horse-and-dog-tee/
+ATU 1700 'I Cannot Understand You' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1700-i-cannot-understand-you-tee/
+ATU 1699 Misunderstanding Because of Ignorance of a Foreign Language | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1699-misunderstanding-because-of-ignorance-of-a-foreign-language-tee/
+ATU 1698K The Buyer and the Deaf Seller | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1698k-the-buyer-and-the-deaf-seller-tee/
+ATU 1698J The Misunderstood Greeting | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1698j-the-misunderstood-greeting-tee/
+ATU 1698C Two Persons Believe Each Other Deaf | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1698c-two-persons-believe-each-other-deaf-tee/
+ATU 1698 Deaf Persons and their Foolish Answers | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1698-deaf-persons-and-their-foolish-answers-tee/
+ATU 1697 'We Three; For Money' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1697-we-three-for-money-tee/
+ATU 1696 "What Should I Have Said?" | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1696-what-should-i-have-said-tee/
+ATU 1693 The Literal Fool | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1693-the-literal-fool-tee/
+ATU 1692 The Stupid Thief | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1692-the-stupid-thief-tee/
+ATU 1689A Two Presents for the King | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1689a-two-presents-for-the-king-tee/
+ATU 1689 'Thank God they Weren't Peaches | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1689-thank-god-they-weren-t-peaches-tee/
+ATU 1687 The Forgotten Word | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1687-the-forgotten-word-tee/
+ATU 1685 The Foolish Bridegroom | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1685-the-foolish-bridegroom-tee/
+ATU 1682 The Horse Learns Not to Eat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1682-the-horse-learns-not-to-eat-tee/
+ATU 1681B Fool as Custodian of Home and Animals | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1681b-fool-as-custodian-of-home-and-animals-tee/
+ATU 1678 The Boy who Had Never Seen a Woman | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1678-the-boy-who-had-never-seen-a-woman-tee/
+ATU 1676B Frightened to Death | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1676b-frightened-to-death-tee/
+ATU 1676 The Pretended Ghost | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1676-the-pretended-ghost-tee/
+ATU 1675 The Ox (Ass) as Mayor | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1675-the-ox-ass-as-mayor-tee/
+ATU 1663 Dividing Five Eggs Equally between Two Men and One Woman | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1663-dividing-five-eggs-equally-between-two-men-and-one-woman-tee/
+ATU 1661 The Triple Tax | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1661-the-triple-tax-tee/
+ATU 1655 The Profitable Exchange | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1655-the-profitable-exchange-tee/
+ATU 1653A Frederick and Catherine | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1653a-frederick-and-catherine-tee/
+ATU 1653 The Robbers under the Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1653-the-robbers-under-the-tree-tee/
+ATU 1652 The Wolves in the Stable | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1652-the-wolves-in-the-stable-tee/
+ATU 1651A Fortune in Salt | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1651a-fortune-in-salt-tee/
+ATU 1651 Whittington's Cat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1651-whittington-s-cat-tee/
+ATU 1650 The Three Lucky Brothers | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1650-the-three-lucky-brothers-tee/
+ATU 1645A Dream of Treasure Bought | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1645a-dream-of-treasure-bought-tee/
+ATU 1645 The Treasure at Home | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1645-the-treasure-at-home-tee/
+ATU 1643 Money inside the Statue | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1643-money-inside-the-statue-tee/
+ATU 1642 The Good Bargain | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1642-the-good-bargain-tee/
+ATU 1641C Gibberish Thought to Be Latin | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1641c-gibberish-thought-to-be-latin-tee/
+ATU 1641 Doctor Know-All | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1641-doctor-know-all-tee/
+ATU 1640 The Brave Tailor | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1640-the-brave-tailor-tee/
+ATU 1635 Eulenspiegel's Tricks | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1635-eulenspiegel-s-tricks-tee/
+ATU 1628* So They Speak Latin | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1628-so-they-speak-latin-tee/
+ATU 1626 Dream Bread | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1626-dream-bread-tee/
+ATU 1620 The Emperor's New Clothes | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1620-the-emperor-s-new-clothes-tee/
+ATU 1617 Unjust Banker Deceived into Delivering Deposits | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1617-unjust-banker-deceived-into-delivering-deposits-tee/
+ATU 1613 Playing Cards Are my Calendar and Prayer book | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1613-playing-cards-are-my-calendar-and-prayer-book-tee/
+ATU 1612 The Contest in Swimming | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1612-the-contest-in-swimming-tee/
+ATU 1611 Contest in Climbing the Mast | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1611-contest-in-climbing-the-mast-tee/
+ATU 1610 Sharing the Reward | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1610-sharing-the-reward-tee/
+ATU 1592B The Pot Has a Child and Dies | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1592b-the-pot-has-a-child-and-dies-tee/
+ATU 1592 The Iron-eating Mice | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1592-the-iron-eating-mice-tee/
+ATU 1591 The Three Joint Depositors | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1591-the-three-joint-depositors-tee/
+ATU 1590 The Tresspasser's Defense | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1590-the-tresspasser-s-defense-tee/
+ATU 1589 The Lawyer's Dog Steals Meat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1589-the-lawyer-s-dog-steals-meat-tee/
+ATU 1588** Cheater Caught by Seizing on his own Words | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1588-cheater-caught-by-seizing-on-his-own-words-tee/
+ATU 1586 The Man in Court for Killing a Fly | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1586-the-man-in-court-for-killing-a-fly-tee/
+ATU 1585 The Lawyer's Mad Client | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1585-the-lawyer-s-mad-client-tee/
+ATU 1579 Carrying Wolf, Goat, and Cabbage across Stream | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1579-carrying-wolf-goat-and-cabbage-across-stream-tee/
+ATU 1577* Blind Robber Paid Back | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1577-blind-robber-paid-back-tee/
+ATU 1575* The Clever Shepherd | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1575-the-clever-shepherd-tee/
+ATU 1574 The Tailor's Dream | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1574-the-tailor-s-dream-tee/
+ATU 1567G Good Food Changes Song | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1567g-good-food-changes-song-tee/
+ATU 1567F The Hungry Shepherd | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1567f-the-hungry-shepherd-tee/
+ATU 1567 Stingy Household | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1567-stingy-household-tee/
+ATU 1566A* Maids Must Rise Even Earlier | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1566a-maids-must-rise-even-earlier-tee/
+ATU 1565 Agreement Not to Scratch | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1565-agreement-not-to-scratch-tee/
+ATU 1563 'Both' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1563-both-tee/
+ATU 1562A 'The Barn is Burning!' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1562a-the-barn-is-burning-tee/
+ATU 1562 'Think Thrice before you Speak' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1562-think-thrice-before-you-speak-tee/
+ATU 1561 Three Meals in a Row | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1561-three-meals-in-a-row-tee/
+ATU 1558 Welcome to the Clothes | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1558-welcome-to-the-clothes-tee/
+ATU 1557 Box on the Ear Returned | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1557-box-on-the-ear-returned-tee/
+ATU 1556 The Double Pension (Burial Money) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1556-the-double-pension-burial-money-tee/
+ATU 1555B The Wine and Water Business | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1555b-the-wine-and-water-business-tee/
+ATU 1555A Paying for Bread with Beer | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1555a-paying-for-bread-with-beer-tee/
+ATU 1551 The Wager that Sheep Are Hogs | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1551-the-wager-that-sheep-are-hogs-tee/
+ATU 1548 The Soup Stone | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1548-the-soup-stone-tee/
+ATU 1547* The Trickster with Painted Penis | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1547-the-trickster-with-painted-penis-tee/
+ATU 1545B The Boy who Knew Nothing of Women | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1545b-the-boy-who-knew-nothing-of-women-tee/
+ATU 1545 The Boy with Many Names | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1545-the-boy-with-many-names-tee/
+ATU 1544 The Man who Got a Night's Lodging | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1544-the-man-who-got-a-night-s-lodging-tee/
+ATU 1543* The Man without a Member | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1543-the-man-without-a-member-tee/
+ATU 1542** The Maiden's Honor | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1542-the-maiden-s-honor-tee/
+ATU 1542 The Clever Boy | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1542-the-clever-boy-tee/
+ATU 1541 For the Long Winter | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1541-for-the-long-winter-tee/
+ATU 1540 The Student from Paradise (Paris) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1540-the-student-from-paradise-paris-tee/
+ATU 1539 Cleverness and Gullibility | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1539-cleverness-and-gullibility-tee/
+ATU 1538 The Revenge of the Cheated Man | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1538-the-revenge-of-the-cheated-man-tee/
+ATU 1537 The Corpse Killed Five Times | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1537-the-corpse-killed-five-times-tee/
+ATU 1536B The Three Hunchback Brothers Drowned | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1536b-the-three-hunchback-brothers-drowned-tee/
+ATU 1536A The Woman in the Chest | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1536a-the-woman-in-the-chest-tee/
+ATU 1536 Disposing of the Corpse | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1536-disposing-of-the-corpse-tee/
+ATU 1535 The Rich and the Poor Farmer | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1535-the-rich-and-the-poor-farmer-tee/
+ATU 1534A* Barber Substituted for Smith at Execution | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1534a-barber-substituted-for-smith-at-execution-tee/
+ATU 1534 Series of Clever Unjust Decisions | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1534-series-of-clever-unjust-decisions-tee/
+ATU 1530 Holding up the Rock | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1530-holding-up-the-rock-tee/
+ATU 1529 Thief as Donkey | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1529-thief-as-donkey-tee/
+ATU 1528 Holding Down the Hat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1528-holding-down-the-hat-tee/
+ATU 1527A The Robber Disarmed | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1527a-the-robber-disarmed-tee/
+ATU 1526A Supper Won by a Trick | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1526a-supper-won-by-a-trick-tee/
+ATU 1525R The Robber Brothers | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525r-the-robber-brothers-tee/
+ATU 1525M The Sheep in the Cradle | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525m-the-sheep-in-the-cradle-tee/
+ATU 1525L* Theft Committed while Tale Is Told | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525l-theft-committed-while-tale-is-told-tee/
+ATU 1525G The Thief in Disguise | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525g-the-thief-in-disguise-tee/
+ATU 1525E Thieves Steal from One Another | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525e-thieves-steal-from-one-another-tee/
+ATU 1525D Theft by Distracting Attention | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525d-theft-by-distracting-attention-tee/
+ATU 1525A Tasks for a Thief | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525a-tasks-for-a-thief-tee/
+ATU 1525 The Master Thief | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1525-the-master-thief-tee/
+ATU 1516* Marriage as Purgatory | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1516-marriage-as-purgatory-tee/
+ATU 1510 The Matron of Ephesus | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1510-the-matron-of-ephesus-tee/
+ATU 1479* The Old Maid on the Roof | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1479-the-old-maid-on-the-roof-tee/
+ATU 1476B Old Maid Married to a Devil | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1476b-old-maid-married-to-a-devil-tee/
+ATU 1476A Prayer to Christ Child's Mother | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1476a-prayer-to-christ-child-s-mother-tee/
+ATU 1476 The Prayer for a Husband | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1476-the-prayer-for-a-husband-tee/
+ATU 1462 The Unwilling Suitor Advised from the Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1462-the-unwilling-suitor-advised-from-the-tree-tee/
+ATU 1459** Keeping up Appearances | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1459-keeping-up-appearances-tee/
+ATU 1459 How One Went out to Woo | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1459-how-one-went-out-to-woo-tee/
+ATU 1456 The Blind Fiancée | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1456-the-blind-fianc-e-tee/
+ATU 1453 Key in Flax Reveals Laziness | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1453-key-in-flax-reveals-laziness-tee/
+ATU 1452 Thrifty Cutting of Cheese | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1452-thrifty-cutting-of-cheese-tee/
+ATU 1451 The Thrifty Girl | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1451-the-thrifty-girl-tee/
+ATU 1450 Clever Elsie | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1450-clever-elsie-tee/
+ATU 1440 The Substituted Animal | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1440-the-substituted-animal-tee/
+ATU 1430A Foolish Plans for the Unborn Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1430a-foolish-plans-for-the-unborn-child-tee/
+ATU 1430 The Man and his Wife Build Air Castles | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1430-the-man-and-his-wife-build-air-castles-tee/
+ATU 1425 Putting the Devil into Hell | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1425-putting-the-devil-into-hell-tee/
+ATU 1424 Friar Adds Missing Nose | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1424-friar-adds-missing-nose-tee/
+ATU 1423 The Enchanted Pear Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1423-the-enchanted-pear-tree-tee/
+ATU 1422 Parrot Reports Wife's Adultery | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1422-parrot-reports-wife-s-adultery-tee/
+ATU 1420C Borrowing from the Husband and Returning to the Wife | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1420c-borrowing-from-the-husband-and-returning-to-the-wife-tee/
+ATU 1420A The Broken (Removed) Article | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1420a-the-broken-removed-article-tee/
+ATU 1419H Woman Warns Lover of Husband by Singing Song | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1419h-woman-warns-lover-of-husband-by-singing-song-tee/
+ATU 1419D The Lovers as Pursuer and Fugitive | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1419d-the-lovers-as-pursuer-and-fugitive-tee/
+ATU 1419C The One-Eyed Husband | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1419c-the-one-eyed-husband-tee/
+ATU 1419B The Animal in the Chest | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1419b-the-animal-in-the-chest-tee/
+ATU 1419 The Returning Husband Hoodwinked | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1419-the-returning-husband-hoodwinked-tee/
+ATU 1418 The Equivocal Oath | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1418-the-equivocal-oath-tee/
+ATU 1417 The Cut-off Nose (Hair) | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1417-the-cut-off-nose-hair-tee/
+ATU 1416 The Mouse in the Silver Jug | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1416-the-mouse-in-the-silver-jug-tee/
+ATU 1415 Lucky Hans | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1415-lucky-hans-tee/
+ATU 1410 Four Men's Mistress | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1410-four-men-s-mistress-tee/
+ATU 1408C The String of Chickens | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1408c-the-string-of-chickens-tee/
+ATU 1408B Fault-finding Husband Nonplussed | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1408b-fault-finding-husband-nonplussed-tee/
+ATU 1408 The Man who Does his Wife's Work | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1408-the-man-who-does-his-wife-s-work-tee/
+ATU 1407A 'Everything!' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1407a-everything-tee/
+ATU 1407 The Miser | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1407-the-miser-tee/
+ATU 1406 The Three Clever Wives Wager | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1406-the-three-clever-wives-wager-tee/
+ATU 1405 The Lazy Spinning Woman | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1405-the-lazy-spinning-woman-tee/
+ATU 1387 The Woman Goes to get Beer | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1387-the-woman-goes-to-get-beer-tee/
+ATU 1386 Meat as Food for Cabbage | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1386-meat-as-food-for-cabbage-tee/
+ATU 1385 The Foolish Wife's Security | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1385-the-foolish-wife-s-security-tee/
+ATU 1384 The Husband Hunts Three Persons as Stupid as his Wife | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1384-the-husband-hunts-three-persons-as-stupid-as-his-wife-tee/
+ATU 1383 The Woman Does Not Know Herself | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1383-the-woman-does-not-know-herself-tee/
+ATU 1381D The Wife Multiplies the Secret | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1381d-the-wife-multiplies-the-secret-tee/
+ATU 1381C The Buried Sheep's Head | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1381c-the-buried-sheep-s-head-tee/
+ATU 1381B The Sausage Rain | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1381b-the-sausage-rain-tee/
+ATU 1381 The Talkative Wife and the Discovered Treasure | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1381-the-talkative-wife-and-the-discovered-treasure-tee/
+ATU 1379 Wife Deceives Husband with Substituted Bedmate | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1379-wife-deceives-husband-with-substituted-bedmate-tee/
+ATU 1378 The Marked Coat in the Wife's Room | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1378-the-marked-coat-in-the-wife-s-room-tee/
+ATU 1377 The Husband Locked out | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1377-the-husband-locked-out-tee/
+ATU 1375 Who can Rule His Wife? | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1375-who-can-rule-his-wife-tee/
+ATU 1374* Woman who Doesn't Know how to Bake Bread | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1374-woman-who-doesn-t-know-how-to-bake-bread-tee/
+ATU 1373 The Weighed Cat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1373-the-weighed-cat-tee/
+ATU 1372* The Wife's Disease | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1372-the-wife-s-disease-tee/
+ATU 1372 The Box on the Ears | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1372-the-box-on-the-ears-tee/
+ATU 1370 The Lazy Wife Is Reformed | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1370-the-lazy-wife-is-reformed-tee/
+ATU 1365C The Wife Insults the Husband as Lousy-head | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1365c-the-wife-insults-the-husband-as-lousy-head-tee/
+ATU 1365B Cutting with the Knife or the Scissors | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1365b-cutting-with-the-knife-or-the-scissors-tee/
+ATU 1365A Wife Falls into a Stream | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1365a-wife-falls-into-a-stream-tee/
+ATU 1363 Tale of the Cradle | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1363-tale-of-the-cradle-tee/
+ATU 1362 The Snow-Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1362-the-snow-child-tee/
+ATU 1361 The Flood | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1361-the-flood-tee/
+ATU 1360C Old Hildebrand | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1360c-old-hildebrand-tee/
+ATU 1359C Husband Prepares to Castrate the Crucifix | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1359c-husband-prepares-to-castrate-the-crucifix-tee/
+ATU 1358C Trickster Discovers Adultery | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1358c-trickster-discovers-adultery-tee/
+ATU 1358A Hidden Lover Buys Freedom from Discoverer | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1358a-hidden-lover-buys-freedom-from-discoverer-tee/
+ATU 1355C The Lord Above Will Provide | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1355c-the-lord-above-will-provide-tee/
+ATU 1355B 'I Can See the Whole World!' | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1355b-i-can-see-the-whole-world-tee/
+ATU 1355A The Lord Above; the Lord Below | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1355a-the-lord-above-the-lord-below-tee/
+ATU 1354 Death for the Old Couple | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1354-death-for-the-old-couple-tee/
+ATU 1353 The Old Woman as Trouble Maker | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1353-the-old-woman-as-trouble-maker-tee/
+ATU 1352A The Tale-Telling Parrot | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1352a-the-tale-telling-parrot-tee/
+ATU 1351 The Silence Wager | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1351-the-silence-wager-tee/
+ATU 1350 The Soon-Consoled Widow | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1350-the-soon-consoled-widow-tee/
+ATU 1348 The Imaginative Boy | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1348-the-imaginative-boy-tee/
+ATU 1347 Living Crucifix Chosen | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1347-living-crucifix-chosen-tee/
+ATU 1339D Farmers are Unacquainted with Mustard | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1339d-farmers-are-unacquainted-with-mustard-tee/
+ATU 1339 Strange Foods | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1339-strange-foods-tee/
+ATU 1337C The Long Night | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1337c-the-long-night-tee/
+ATU 1336A Not Recognizing Own Reflection | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1336a-not-recognizing-own-reflection-tee/
+ATU 1335A Catching the Moon | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1335a-catching-the-moon-tee/
+ATU 1335 The Swallowed Moon | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1335-the-swallowed-moon-tee/
+ATU 1335* Setting Sun (Rising Moon) Mistaken for Fire | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1335-setting-sun-rising-moon-mistaken-for-fire-tee/
+ATU 1334 The Local Moon | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1334-the-local-moon-tee/
+ATU 1333 The Shepherd who Cried 'Wolf!' too often | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1333-the-shepherd-who-cried-wolf-too-often-tee/
+ATU 1327 Emptying the Flour Sack | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1327-emptying-the-flour-sack-tee/
+ATU 1326 Moving the Church | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1326-moving-the-church-tee/
+ATU 1325A The Fireplace Gives Too Much Heat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1325a-the-fireplace-gives-too-much-heat-tee/
+ATU 1321C Fools are Frightened at the Humming of Bees | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1321c-fools-are-frightened-at-the-humming-of-bees-tee/
+ATU 1321 Fools Frightened | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1321-fools-frightened-tee/
+ATU 1319J* Fool Eats Beetle Thinking It is a Blueberry with Wings | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1319j-fool-eats-beetle-thinking-it-is-a-blueberry-with-wings-tee/
+ATU 1319A* The Watch Mistaken for the Devil's Eye | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1319a-the-watch-mistaken-for-the-devil-s-eye-tee/
+ATU 1319 Pumpkin Sold as an Donkey's Egg | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1319-pumpkin-sold-as-an-donkey-s-egg-tee/
+ATU 1318 Mistaking a Person (Animal, Object) for a Supernatural Being | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1318-mistaking-a-person-animal-object-for-a-supernatural-being-tee/
+ATU 1317 The Blind Men and the Elephant | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1317-the-blind-men-and-the-elephant-tee/
+ATU 1316 Mistaking One Animal for Another | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1316-mistaking-one-animal-for-another-tee/
+ATU 1314 Mistaking Harmless Objects for Dangerous Ones | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1314-mistaking-harmless-objects-for-dangerous-ones-tee/
+ATU 1313A The Man Takes Seriously the Prediction of Death | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1313a-the-man-takes-seriously-the-prediction-of-death-tee/
+ATU 1313 The Man who Wanted to Commit Suicide | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1313-the-man-who-wanted-to-commit-suicide-tee/
+ATU 1310 Drowning the Crayfish as Punishment | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1310-drowning-the-crayfish-as-punishment-tee/
+ATU 1305 The Miser and his Gold | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1305-the-miser-and-his-gold-tee/
+ATU 1297* Jumping into the River after their Comrade | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1297-jumping-into-the-river-after-their-comrade-tee/
+ATU 1296 Fool's Errand | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1296-fool-s-errand-tee/
+ATU 1294 Getting the Calf's Head out of the Pot | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1294-getting-the-calf-s-head-out-of-the-pot-tee/
+ATU 1291B Filling Cracks with Butter | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1291b-filling-cracks-with-butter-tee/
+ATU 1291A Three-legged Pot Sent to Walk Home | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1291a-three-legged-pot-sent-to-walk-home-tee/
+ATU 1291 One Cheese Sent to Bring Back Another | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1291-one-cheese-sent-to-bring-back-another-tee/
+ATU 1290 Swimming in the Flax-field | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1290-swimming-in-the-flax-field-tee/
+ATU 1288 Numskulls Cannot Find their Own Legs | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1288-numskulls-cannot-find-their-own-legs-tee/
+ATU 1287 Numskulls Unable to Count their own Number | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1287-numskulls-unable-to-count-their-own-number-tee/
+ATU 1286 Jumping into the Breeches | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1286-jumping-into-the-breeches-tee/
+ATU 1284 Person Does Not Know Himself | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1284-person-does-not-know-himself-tee/
+ATU 1281A Getting Rid of the Man-eating Calf | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1281a-getting-rid-of-the-man-eating-calf-tee/
+ATU 1281 Getting Rid of the Unknown Animal | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1281-getting-rid-of-the-unknown-animal-tee/
+ATU 1278 Marking the Place on the Boat | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1278-marking-the-place-on-the-boat-tee/
+ATU 1276 Rowing without Going Forward | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1276-rowing-without-going-forward-tee/
+ATU 1271C* Cloak Given to Stone | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1271c-cloak-given-to-stone-tee/
+ATU 1270 The Drying of the Candle | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1270-the-drying-of-the-candle-tee/
+ATU 1263 Porridge Eaten in Different Rooms | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1263-porridge-eaten-in-different-rooms-tee/
+ATU 1260 Porridge in the Ice Hole | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1260-porridge-in-the-ice-hole-tee/
+ATU 1255 A Hole to Throw the Earth In | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1255-a-hole-to-throw-the-earth-in-tee/
+ATU 1250A Hampers Piled up to Measure Tower | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1250a-hampers-piled-up-to-measure-tower-tee/
 ATU 1250 The Human Chain | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1250-the-human-chain-tee/
 ATU 1248 Tree-trunks Laid Crosswise on a Sledge | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1248-tree-trunks-laid-crosswise-on-a-sledge-tee/
 ATU 1245 Sunlight carried in a bag into the windowless house | tale types | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/atu-1245-sunlight-carried-in-a-bag-into-the-windowless-house-tee/
