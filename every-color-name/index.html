@@ -195,24 +195,24 @@ function posOf([r,g,b]){                                       /* a colour's pla
   const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,v=d<1e-6?0:d/(1-Math.abs(2*l-1));
   const h=d<1e-6?0:(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)/6;return toW([h,l,Math.min(1,v)]);
 }
-let laidFor='';
+let laidFor='',laidSpace=-1,alive=[];const rank=new Int32Array(MAXN);
 function lay(){                                                /* put the names where this colour model has them */
-  const key=space+'/'+(space===2?K:0)+'/'+names.length;if(key===laidFor)return;laidFor=key;hexKey='';
+  const key=space+'/'+(space===2?K:0)+'/'+names.length;if(key===laidFor)return;laidFor=key;hexKey='';alive=[];
   for(let i=0,j=0;i<names.length;i++,j+=3){
     if(i>=laid){const v=parseInt(HEX[i],16);RGB[j]=v>>16;RGB[j+1]=v>>8&255;RGB[j+2]=v&255;named.add(v)}
-    const q=posOf([RGB[j]/255,RGB[j+1]/255,RGB[j+2]/255]);if(q)W3.set(q,j);else W3[j]=NaN}
-  laid=names.length;shown.clear();
+    const q=posOf([RGB[j]/255,RGB[j+1]/255,RGB[j+2]/255]);if(q){W3.set(q,j);rank[i]=alive.length;alive.push(i)}else W3[j]=NaN}
+  laid=names.length;if(laidSpace!==space){laidSpace=space;shown.clear()}
 }
 let laid=0, hexes=[], hexKey='';
 const full=()=>density>=names.length;
 function nearHex(){                                            /* the unnamed colours round about */
-  if(size>.13||!full()){hexes=[];hexKey='';return}
-  const c=rgbOf(p).map(v=>Math.round(clamp(v)*255)),steps=size>.07?[8]:size>.035?[8,4]:[4,2,1],k=c.map(v=>v>>1)+'/'+steps+laidFor;if(k===hexKey)return;hexKey=k;hexes=[];
+  const z=size/spread();if(z>.13||!full()){hexes=[];hexKey='';return}
+  const c=rgbOf(p).map(v=>Math.round(clamp(v)*255)),steps=z>.07?[8]:z>.035?[8,4]:[4,2,1],k=c.map(v=>v>>1)+'/'+steps+laidFor;if(k===hexKey)return;hexKey=k;hexes=[];
   const got=new Set();
   for(const s of steps){const o=c.map(v=>Math.round(v/s)*s);
     for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)for(let l=-4;l<=4;l++){const q=[o[0]+i*s,o[1]+j*s,o[2]+l*s];if(q.some(v=>v<0||v>255))continue;
       const n=q[0]<<16|q[1]<<8|q[2];if(got.has(n)||named.has(n))continue;got.add(n);
-      const w3=posOf(q.map(v=>v/255));if(w3)hexes.push({n,w3,h:s*2/255*1.15*.1,s:'#'+n.toString(16).padStart(6,'0')})}}
+      const w3=posOf(q.map(v=>v/255));if(w3)hexes.push({n,w3,h:s*2/255*1.15*.1*spread(),s:'#'+n.toString(16).padStart(6,'0')})}}
 }
 
 /* letters as a distance field: sharp at any size */
@@ -276,7 +276,7 @@ function images(id,s,c,q0,q1,q2,h){                            /* the solid mirr
 }
 function putFlat(id,s,c,w3,h){                                 /* one word lying on the sheet */
   const q=toP(w3),W=innerWidth,H=innerHeight;if(!space&&q[2]<.02&&depth[0]>.1)return;
-  if(Math.abs(q[2]-depth[space])>Math.max(.012,Math.min(.16,h*3)))return;
+  if(Math.abs(q[2]-depth[space])>Math.max(.012,Math.min(.16,h*3),full()?0:.45*gapW(density)))return;
   const px=Math.min(W,H)*.62*h/size;if(px<10||px>H*.4)return;const wd=px*.6*s.length;if(wd>W*1.3)return;
   const cx=.5+off[0],cy=.5+off[1],a0=Math.floor(cx-size/2)-1,b0=Math.floor(cy-size/2)-1;
   for(let i=a0;i<=cx+size/2+1;i++)for(let j=b0;j<=cy+size/2+1;j++){
@@ -285,9 +285,9 @@ function putFlat(id,s,c,w3,h){                                 /* one word lying
 }
 function choose(dt){
   cand=[];lay();if(wasIn!==inside){wasIn=inside;shown.clear()}
-  const n=Math.min(density,names.length,Math.ceil((inside?1500:4000)/size**3)),W=innerWidth,H=innerHeight;
-  for(let i=0,j=0;i<n;i++,j+=3){if(W3[j]!==W3[j])continue;const c=j;
-    if(inside)images(i,names[i],c,W3[j],W3[j+1],W3[j+2],tall(i));else putFlat(i,names[i],c,[W3[j],W3[j+1],W3[j+2]],tall(i))}
+  const n=Math.min(density,alive.length,Math.ceil((inside?1500:4000)/size**3)),W=innerWidth,H=innerHeight;
+  for(let m=0;m<n;m++){const i=alive[m],j=i*3,c=j;
+    if(inside)images(i,names[i],c,W3[j],W3[j+1],W3[j+2],tall(m));else putFlat(i,names[i],c,[W3[j],W3[j+1],W3[j+2]],tall(m))}
   nearHex();for(const e of hexes){if(inside)images(MAXN+e.n,e.s,-1-e.n,...e.w3,e.h);else putFlat(MAXN+e.n,e.s,-1-e.n,e.w3,e.h)}
   for(const e of cand){const A=e.c<0?lab(colorOf(e.c).map(v=>v/255)):[LABS[e.c],LABS[e.c+1],LABS[e.c+2]],B=lab(groundAt(clamp(e.x,0,innerWidth),clamp(e.y,0,innerHeight)));
     e.k=(.3+Math.min(1,4*Math.hypot(A[0]-B[0],.6*(A[1]-B[1]),.6*(A[2]-B[2]))))*e.px*   /* room goes first to words that show */(shown.has(e.id)?1.5:1)*(goal&&goal.s===e.s?50:1)}
@@ -316,7 +316,7 @@ function inks(){                                               /* controls take 
   if(tick++%8)return;zones=[];
   const open=!$('panel').hidden&&!document.body.classList.contains('flying');
   for(const e of document.querySelectorAll('#trail button,#nums,#hint,.row>*')){const q=e.getBoundingClientRect();if(!q.width)continue;
-    e.style.color=lum(groundAt(q.x+q.width/2,q.y+q.height/2))>.18?'#000':'#fff';
+    const l=lum(groundAt(q.x+q.width/2,q.y+q.height/2)),b=e.dataset.ink==='b';e.dataset.ink=l>(b?.15:.21)?'b':'w';e.style.color=e.dataset.ink==='b'?'#000':'#fff';
     if(e.id==='hint'||open&&e.parentNode.classList.contains('row'))zones.push([q.left-4,q.top,q.right+4,q.bottom])}
 }
 const colorOf=c=>c<0?[(-1-c)>>16,(-1-c)>>8&255,(-1-c)&255]:[RGB[c],RGB[c+1],RGB[c+2]];
@@ -345,15 +345,17 @@ function step(dt){const g=trip;g.t=Math.min(1,g.t+dt/2.8);const e=g.t*g.t*(3-2*g
   const m=Math.abs(g.s1/g.s0-1)<.15?e:(size-g.s0)/(g.s1-g.s0),q=g.a.map((v,i)=>v+(g.b[i]-v)*m);
   if(inside)w=q;else{off[0]=q[0];off[1]=q[1]}if(g.t===1)trip=null}
 function into(at,h,s){
-  if(inside){const d=clamp(foc*h*Math.max(4,s.length)*.6/(.55*innerWidth),NEAR,1),z=Math.min(d,Math.max(NEAR,size*.8));travel(at.map((v,i)=>v-vf[i]*z),z,s)}
-  else travel([at[0]-.5,at[1]-.5],Math.max(NEAR,Math.min(size*.8,Math.min(innerWidth,innerHeight)*.62*h*Math.max(4,s.length)*.6/(.55*innerWidth))),s)}
+  if(inside){const d=clamp(foc*h*Math.max(4,s.length)*.6/(.55*innerWidth),least(),1),z=Math.min(d,Math.max(least(),size*.8));travel(at.map((v,i)=>v-vf[i]*z),z,s)}
+  else travel([at[0]-.5,at[1]-.5],Math.max(least(),Math.min(size*.8,Math.min(innerWidth,innerHeight)*.62*h*Math.max(4,s.length)*.6/(.55*innerWidth))),s)}
 function toPlace(w3,h,s){                                      /* to the nearest copy of a place in the solid */
   if(!inside){const q=toP(w3);depth[space]=q[2];ui();const n=(v,c,mir)=>{let b=v,bd=9;for(let i=Math.floor(c)-2;i<=c+2;i++){const x=mir&&i&1?i+1-v:i+v;if(Math.abs(x-c)<bd){bd=Math.abs(x-c);b=x}}return b};
     return into([n(q[0],.5+off[0],space>0),n(q[1],.5+off[1],true)],h,s)}
   const n=(v,c)=>{let b=v,bd=99;for(let k=Math.floor((c+1)/2)-1;k<=Math.floor((c+1)/2)+1;k++){const x=2*k+(k&1?-v:v);if(Math.abs(x-c)<bd){bd=Math.abs(x-c);b=x}}return b};
   into(space?w3.map((v,i)=>n(v,w[i])):[w3[0],n(w3[1],w[1]),w3[2]],h,s)}
+const spread=()=>space===2?1/Math.max(.02,1-K):1;              /* black ink leaves fewer colours in the same room */
+const least=()=>full()?Math.min(1,NEAR*spread()):clamp(gapW(density)*.9,NEAR,1);
 function scale(k,x,y){                                         /* smaller or larger, toward what is under the finger */
-  trip=null;touched=true;seen[+inside]=true;const s=clamp(size*k,NEAR,1);k=s/size;size=s;if(k===1)return;
+  trip=null;touched=true;seen[+inside]=true;const s=clamp(size*k,least(),1);k=s/size;size=s;if(k===1)return;
   if(inside){const e=aim;w=w.map((v,i)=>e[i]+(v-e[i])*k)}
   else{const a=(x/innerWidth-.5),b=(.5-y/innerHeight),o=size/k;off[0]+=a*(o-size);off[1]+=b*(o-size)}
   uiZoom()}
@@ -375,10 +377,11 @@ function trail(here){
   else if(size<gapW(names.length)*1.6&&full()&&g<0){const c=here.map(v=>Math.round(clamp(v)*255));out.push({s:'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),c})}
   const key=out.map(e=>e.s).join('/');if(key!==trailKey){trailKey=key;const el=$('trail'),had=el.contains(document.activeElement);
     el.replaceChildren(...out.map((e,i)=>{const b=document.createElement('button');b.textContent=e.s;tick=0;
-      b.onclick=()=>i===0?home():e.i!=null&&W3[e.i*3]===W3[e.i*3]&&toPlace([W3[e.i*3],W3[e.i*3+1],W3[e.i*3+2]],tall(e.i),e.s);return b}));if(had)cv.focus()}
+      b.onclick=()=>i===0?home():e.i!=null&&W3[e.i*3]===W3[e.i*3]&&toPlace([W3[e.i*3],W3[e.i*3+1],W3[e.i*3+2]],tall(rank[e.i]),e.s);return b}));if(had)cv.focus()}
   $('nums').textContent=numbers();const r=$('path').getBoundingClientRect();keep=r.width?[r.right+6,r.bottom+6]:[0,0];
 }
-function home(){if(inside){const c=space?[0,0,0]:[0,0,0];travel(c.map((v,i)=>v-vf[i]*.75),1)}else travel([0,0],1)}
+function home(){                                                /* the way out of any muddle: every setting back where it began */
+  density=1e9;K=0;depth[space]=[1,.5,.3][space];ui();if(inside){const c=space?[0,0,0]:[0,0,0];travel(c.map((v,i)=>v-vf[i]*.75),1)}else travel([0,0],1)}
 const uiZoom=()=>{$('zz').value=Math.round(1000*Math.log(1/size)/Math.log(1/NEAR));$('vzz').textContent=(size>.1?(1/size).toFixed(1):Math.round(1/size))+'×'};
 if(gl){setup();setupWords();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{setup();setupWords();atlas()})}
 
@@ -387,6 +390,7 @@ const fingers=new Map(), keys=new Set();
 let keyAt=null, tiltAt=null, pinch=0;
 let downAt=0,moved=0,holding=false,wheelAt=0;                  /* a tap goes into a word; a hold flies, or on the sheet fills the screen */
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(e.isPrimary)fingers.clear();                               /* a lift the phone never reported must not turn this touch into a pinch */
   if(!fingers.size){downAt=performance.now();moved=0;holding=false}
   fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;touched=true;
   if(fingers.size===2){moved=99;const [a,b]=[...fingers.values()];take((a[0]+b[0])/2,(a[1]+b[1])/2)}});
@@ -428,7 +432,7 @@ $('tilt').onclick=async()=>{
 const root=document.documentElement, goFull=()=>{try{root.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}};
 if(document.fullscreenEnabled){$('full').hidden=false;cv.addEventListener('pointerup',goFull,{once:true});
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():goFull();
-  document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-pressed',!!document.fullscreenElement))}
+  document.addEventListener('fullscreenchange',()=>{fingers.clear();holding=false;$('full').setAttribute('aria-pressed',!!document.fullscreenElement)})}
 
 /* ---------- controls ---------- */
 function setDepth(v){depth[space]=clamp(v);if(!inside){p[2]=depth[space]}ui()}
@@ -441,7 +445,7 @@ function uiNames(){
   const S=120,a=[];for(let i=0;i<S;i++){const h='#'+HEX[nearest(rgbOf([i/S,.5,1],0))];a.push(`${h} ${i/S*100}% ${(i+1)/S*100}%`)}
   $('n').style.background='linear-gradient(90deg,'+a.join()+')';
 }
-$('n').oninput=e=>{density=+e.target.value>=1000?1e9:toN(+e.target.value);shown.clear();uiNames()};
+$('n').oninput=e=>{density=+e.target.value>=1000?1e9:toN(+e.target.value);uiNames();if(size<least()){take(innerWidth/2,innerHeight/2);scale(least()/size,innerWidth/2,innerHeight/2)}};
 fetch('/every-color/names.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   for(const l of t.split('\n').slice(1))if(l)addName(l.slice(7).trim(),l.slice(0,6));uiNames();return face()}).then(()=>gl&&atlas()).catch(e=>console.error(e));
 const face=()=>document.fonts?document.fonts.load('700 80px "Courier Prime"','Aa#0éñ'+names.slice(0,4000).join('').slice(0,9000)).catch(()=>{}):Promise.resolve();
@@ -464,7 +468,7 @@ document.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const n=!!+b.da
   /* same colour on both sides of the change: enter where you last touched, leave with your colour mid-window */
   if(n){w=toW(p);pitch=0}else{flood=0;depth[space]=p[2];off[0]=p[0]-.5;off[1]=p[1]-.5;floodAt=[innerWidth/2,innerHeight/2]}ui()});
 $('z').oninput=e=>setDepth(e.target.value/100);
-$('k').oninput=e=>{K=e.target.value/100;ui()};
+$('k').oninput=e=>{K=e.target.value/100;ui();if(size<least()){take(innerWidth/2,innerHeight/2);scale(least()/size,innerWidth/2,innerHeight/2)}};
 let grab=null;
 const togglePanel=()=>{$('panel').hidden=!$('panel').hidden;document.body.classList.toggle('open',!$('panel').hidden);uiZoom()};
 map.addEventListener('pointerdown',e=>{e.preventDefault();map.setPointerCapture(e.pointerId);grab=[e.clientX,0]});
@@ -538,8 +542,8 @@ const HINT=['Tap a word to go into it. Hold anywhere and the screen becomes that
 let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  const W=innerWidth,H=innerHeight,f=finger(dt);if(trip){step(dt);uiZoom()}
-  document.body.classList.toggle('flying',!!f);
+  const W=innerWidth,H=innerHeight;let f=finger(dt);if(trip){step(dt);uiZoom()}
+  document.body.classList.toggle('flying',!!f&&(fingers.size>0||keys.size>0));   /* not for tilt: its own button must stay in reach */
   if(inside){
     const back=keys.has('ArrowDown'), turnOnly=keys.size&&!fingers.size&&!ax()[1];
     if(f){const m=Math.min(W,H)/2,nx=clamp((f[0]-W/2)/m,-1,1),ny=clamp((f[1]-H/2)/m,-1,1);
@@ -554,6 +558,7 @@ function frame(now){
     thick+=((f?.5:.22)-thick)*Math.min(1,dt*3);
     p=toP(w);
   }else{
+    if(f&&!fingers.size&&!keys.size){off[0]+=(f[0]/W-.5)*.5*dt*size;off[1]-=(f[1]/H-.5)*.5*dt*size;f=null}
     if(f){
       const x=f[0]/W,y=1-f[1]/H,edge=v=>v>.9?(v-.9)*10:v<.1?(v-.1)*10:0;   /* at the rim the space keeps moving */
       off[0]+=clamp(edge(x),-1,1)*.14*dt*size;off[1]+=clamp(edge(y),-1,1)*.14*dt*size;
