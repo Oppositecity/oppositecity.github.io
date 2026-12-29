@@ -27,7 +27,10 @@
    grains of words, no tube), air (a few words drifting where the letter would be).
    inner is keyed by a word's entry (key), so a substance can hold a scene wherever it
    appears. holder may name a word and its entry: ['UP', 'UPQUARK']. A scene may set
-   night: 1. world.onFrame(info) is called every frame with where you are. */
+   night: 1. world.onFrame(info) is called every frame with where you are.
+   tour: [['THING:WORD', 'WORD', ...], ...]  drift's opening: each leg starts at a word on a
+   thing of the scene and steps in word by word, rests there, then goes back to the scene for
+   the next leg. Touching the page ends the tour; after it, drift wanders as usual. */
 (() => {
 'use strict';
 const W0 = window.WW, {R0, L, halfW, letterX, clamp, sst, dot, sub, add, mul, len, norm, cross, mv, tv, col, cols, mm, tr, I3, turn, ortho, toward, rng, mixSeed, measure, at, wrap, segDist} = W0;
@@ -72,16 +75,16 @@ function spansAt(near, y, r) { const o = []; let a = null; const step = .006; fo
 const BUILD = {
   tube(node, K, next) { // words wrapped round each stroke, in rings
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, s.length > 2 ? .037 : .04, 10, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl); } },
+      for (const s of st) wrap(s, R0, s.length > 2 ? .029 : .031, 13, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .55}); } },
   steel(node, K, next) { // long lines of words, end to end, packed tight round the stroke
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, .023, 17, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .14}); } },
+      for (const s of st) wrap(s, R0, .019, 21, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .14}); } },
   glass(node, K, next) { // a thin clear tube, a few thin words round it, the far ones read backwards through it
     const r = R0 * .42; node.thinR = r;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, r);
       for (const s of st) wrap(s, r, .026, 6, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: 1.7}); } },
   level(node, K, next) { // from WORD PICTURE: each letter filled with level lines of words
-    const h0 = .0365, N = 22, r = R0 * .97, f = next();
+    const h0 = .029, N = 28, r = R0 * .97, f = next();
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
       for (let k = 0; k < N; k++) { const y = .5 - (k + .5) / N;
         for (const [x0, x1] of spansAt(near, y, r)) { const w = x1 - x0; if (w < .035) continue; let u = x0, g = 0;
@@ -89,7 +92,7 @@ const BUILD = {
             const c = u + l1 * h / 2; let z = R0; for (let e = -2; e < 3; e++) for (const o of [-.45, 0, .45]) z = min(z, near(c + l1 * h * .24 * e, y + o * h));
             K.put(p.w, [ox + c, y, sqrt(max(0, R0 * R0 - z * z)) + .0045], I3.slice(), h, null, p.k); u += l1 * h + h * .55; if (u > x1) break; } } } } },
   courses(node, K, next, rnd) { // bricks laid in courses, each brick a word; mortar in the joints
-    const N = 20, ch = 1 / N, bl = ch * 2.25, j = ch * .17, V = [], f = next(), hb = world.hue(def(node.key).kind, node.depth), hm = world.hue('stuff', node.depth + 1), back = [-1, 0, 0, 0, 1, 0, 0, 0, -1];
+    const N = 26, ch = 1 / N, bl = ch * 2.25, j = ch * .17, V = [], f = next(), hb = world.hue(def(node.key).kind, node.depth), hm = world.hue('stuff', node.depth + 1), back = [-1, 0, 0, 0, 1, 0, 0, 0, -1];
     const box = (x0, y0, x1, y1, z, c) => { const P = [[x0, y0, -z], [x1, y0, -z], [x1, y1, -z], [x0, y1, -z], [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], F = [[4, 5, 6, 7, [0, 0, 1]], [1, 0, 3, 2, [0, 0, -1]], [0, 4, 7, 3, [-1, 0, 0]], [5, 1, 2, 6, [1, 0, 0]], [7, 6, 2, 3, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]];
       for (const [a, b, e, g, nn] of F) for (const q of [a, b, e, a, e, g]) V.push(...P[q], ...nn, ...c); };
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
@@ -103,26 +106,26 @@ const BUILD = {
     K.solid = V; },
   wood(node, K, next) { // long words running with the grain, a little wavy, packed in a few wide bands
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, .03, 9, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .3}); } },
+      for (const s of st) wrap(s, R0, .024, 11, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .3}); } },
   concrete(node, K, next, rnd) { // words set at every angle on the surface, big and small, like stones in grit
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 130);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 210);
         for (let q = 0; q < n; q++) { const u = rnd() * Len, a = at(s0, S, max(0, u - .01)), b = at(s0, S, min(Len, u + .01)), T = norm(sub(b, a)), Z = abs(T[2]) > .9 ? [0, 1, 0] : [0, 0, 1], N2 = norm(cross(T, Z)), Zp = cross(N2, T), th = rnd() * 2 * PI, O = add(mul(Zp, cos(th)), mul(N2, sin(th)));
           if (O[2] < -.35 && rnd() < .7) continue; const p = f(), h = .012 + .03 * rnd() * rnd(), pos = add(at(s0, S, u), mul(O, R0 + h * R0 * 1.8 + .001)); if (bl(add(pos, mul(T, h)))) continue;
           const ang = rnd() * 2 * PI, X0 = norm(sub(T, mul(O, dot(T, O)))), Y0 = cross(O, X0), X = add(mul(X0, cos(ang)), mul(Y0, sin(ang))); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
   sand(node, K, next, rnd) { // loose grains: words at random turns, heaped inside the letter, nothing holding them
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 260);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 400);
         for (let q = 0; q < n; q++) { const u = rnd() * Len, c = at(s0, S, u), d = norm([rnd() - .5, rnd() - .5, rnd() - .5]), rr = R0 * Math.cbrt(rnd()) * 1.05, pos = add(c, mul(d, rr)); if (pos[1] < -.5) pos[1] = -.5 + rnd() * .02;
           const p = f(), X = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O0 = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O = norm(sub(O0, mul(X, dot(O0, X)))), h = .008 + .012 * rnd(); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
   air(node, K, next, rnd) { // a few words drifting about where the letter would be
     const items = K.flow = [];
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 26);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 38);
         for (let q = 0; q < n; q++) { const c = at(s0, S, rnd() * Len), d = norm([rnd() - .5, rnd() - .5, (rnd() - .5) * .6]), pos = add(c, mul(d, R0 * (.4 + 1.6 * rnd()))), p = f(), a = rnd() * 2 * PI, X = [cos(a * .2), sin(a * .2), 0];
           const id = K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross([0, 0, 1], X), [0, 0, 1]), .022 + .02 * rnd(), null, p.k); items.push({id, air: 1, t0: K.t[id].slice(), ph: rnd() * 9, amp: R0 * (.3 + .5 * rnd()), sp: still ? 0 : .3 + .4 * rnd()}); } } } },
   water(node, K, next, rnd) { // words carried along each stroke, faster in some rings than others
-    const items = K.flow = [], h = .036, ring = 8;
+    const items = K.flow = [], h = .029, ring = 10;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
       for (const s0 of st) { const P = s0.map(v => [v[0] + ox, v[1], v[2]]), S = measure(P), Len = S[S.length - 1], T0 = norm(sub(P[P.length - 1], P[0])), Z = abs(T0[2]) > .9 ? [0, 1, 0] : [0, 0, 1], T1 = norm(sub(at(P, S, Len * .6), at(P, S, Len * .4)));
         for (let k = 0; k < ring; k++) { const th = k * 2 * PI / ring, ct = cos(th), stt = sin(th), dir = abs(T1[0]) > .3 ? (T1[0] * (ct > -.3 ? 1 : -1) > 0 ? 1 : -1) : (T1[1] < 0 ? 1 : -1), speed = still ? 0 : .028 + .03 * rnd(), row = [];
@@ -310,9 +313,20 @@ function aim(x, y) { // level words, from WORD PICTURE: the word under a finger,
 
 /* ---------- moving ---------- */
 let drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, home = null;
+let tour = world.tour && world.tour.length ? world.tour.map(l => l.slice()) : null, leg = 0, legAt = 0, legDone = false, legEnd = null, held_ = null;   // held_: the word a leg rests on, named in the caption   // the opening tour
 const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
+function tourPick(n, K) { // the tour's next word inside n, if it is there
+  if (!tour || !drift || legDone || leg >= tour.length) return null; const L = tour[leg]; if (legAt >= L.length) return null;
+  let [of, w] = L[legAt].includes(':') ? L[legAt].split(':') : [null, L[legAt]]; if (!n.scene) of = null;
+  const f = n.scene ? null : frameOf(n), q = n.scene ? p : f && mul(tv(f.R, sub(p, f.t)), 1 / f.s), fwd = n.scene ? mul(col(C, 2), -1) : null; let best = -1, bs = -1e9;
+  const N = n.scene ? K.w.length : K.main; for (let i = 0; i < N; i++) { if (!K.s[i] || (K.w[i] !== w && K.as[i] !== w) || (of && K.of[i] !== of)) continue;
+    let sc; if (n.scene) { const d = sub(K.t[i], q); sc = dot(norm(d), fwd) * 4 - len(d) * .15 + (K.drift.includes(i) ? 1 : 0); } else { if (K.R[i][8] < .35) continue; const t = K.t[i]; sc = -hypot(t[0] - q[0], t[1] - q[1]) + K.s[i] * 3 + K.R[i][8] * 2; }
+    if (sc > bs) { bs = sc; best = i; } }
+  if (best < 0) { if (!n.scene && legAt > 0) legDone = true; return null; } legAt++; if (legAt >= L.length) legDone = true; return best;
+}
 function choose(n) { // the next word to fall into
   const K = grow(n);
+  { const t = tourPick(n, K); if (t != null) return t; }
   if (n.scene) { const S = SC[n.type]; if (frame < 300 && S.first) { const f = S.first(K); if (f != null) return f; } const c = K.drift.filter(i => !recent.includes(K.w[i])), a = c.length ? c : K.drift; return a[Math.random() * a.length | 0]; }
   if (K.inner != null) return K.inner;
   const f = frameOf(n), q = mul(tv(f.R, sub(p, f.t)), 1 / f.s), Cn = mm(tr(f.R), C); let best = -1, bs = -1e9; const d = def(n.key);
@@ -322,15 +336,17 @@ function choose(n) { // the next word to fall into
     if (s > bs) { bs = s; best = i; } }
   return best < 0 ? 0 : best;
 }
-function advance(g) { const n = child(g.n, g.k); grow(n); if (n.scene) recent = []; else { recent.push(n.word); if (recent.length > 7) recent.shift(); } goTo({n, k: choose(n)}); }
+function advance(g) { const n = child(g.n, g.k); grow(n);
+  if (tour && legDone && leg < tour.length) { legEnd = n; held_ = g; fly = null; rest = 0; idle = -3.2; return; }   // the end of a leg: rest on it
+  if (n.scene) recent = []; else { recent.push(n.word); if (recent.length > 7) recent.shift(); } goTo({n, k: choose(n)}); }
 function move(dt) {
-  if (!fly) { idle += dt; if (!held && !drift && idle > .12) settle(dt); if (drift && !held && idle > (frame < 90 ? 1.2 : 1.6)) { const h = anchor.scene && len(p) < 60 ? null : pick(...mid(), 26, 20); goTo(h ? {n: h.n, k: h.k} : {n: anchor, k: choose(anchor)}); } return; }
+  if (!fly) { idle += dt; if (!held && !drift && idle > .12) settle(dt); if (drift && !held && tour && legDone && idle > 0) { nextLeg(); return; } if (drift && !held && idle > (frame < 90 ? 1.2 : 1.6)) { const h = anchor.scene && len(p) < 60 ? null : pick(...mid(), 26, 20); goTo(h ? {n: h.n, k: h.k} : {n: anchor, k: choose(anchor)}); } return; }
   idle = 0; if (rest > 0) { rest -= dt; return; } const g = poseOf(fly.g); if (!g) { fly = null; return; }
   fly.w = min(1, fly.w + dt / 1.6); const e = sst(0, 1, fly.w), P = fly.from ? add(mul(fly.from, 1 - e), mul(g.p, e)) : g.p;
   const v = sub(P, p), l = len(v), fast = fly.user ? 1.5 : .75, step = min(l * (1 - exp(-fast * (fly.from ? 1 : .1 + .9 * e) * dt)), focus * (exp(2.4 * dt) - 1) * (fly.user ? 1.6 : 1) + g.fit * .02 * dt);
   if (l > 0) p = add(p, mul(v, step / l)); C = toward(C, g.R, 1 - exp(-dt * (fly.user ? 2 : 1.3)));
   const left = len(sub(g.p, p)) / g.fit;
-  if (left < (drift && !fly.stay ? .07 : .02) && fly.w >= .6) { if (drift && !fly.stay && fly.g.k != null) { advance(fly.g); fly.from = null; rest = 1.5; } else { fly = null; idle = -2; } }
+  if (left < (drift && !fly.stay ? .07 : .02) && fly.w >= .6) { if (drift && !fly.stay && fly.g.k != null) { advance(fly.g); if (fly) { fly.from = null; rest = 1.5; } } else { fly = null; idle = -2; } }
 }
 const center = () => pick(...mid(), 0);
 function wider(g) { // the thing that this thing is part of
@@ -358,6 +374,9 @@ function settle(dt) { // hands off: come level with the word being read
   const h = center(), d = h ? h.d : focus, C1 = toward(C, mm(f.R, t.n.kids.R[t.k]), 1 - exp(-1.8 * dt)), Q = add(p, mul(col(C, 2), -d)); p = add(Q, mul(col(C1, 2), d)); C = C1;
 }
 function sceneOf() { let c = anchor; while (c && !c.scene) c = c.parent; return c; }
+function nextLeg() { held_ = null; leg++; legAt = 0; legDone = false; idle = 0; if (leg >= tour.length) { tour = null; if (legEnd) goTo({n: legEnd, k: choose(legEnd)}); return; } const c = sceneOf() || home; if (c === anchor && !fly) return; jump(c); }
+function jump(c) { // back to a scene's own view, through a short fade, keeping the wheel as it is
+  idle = -1; cv.style.opacity = 0; setTimeout(() => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = SC[c.type].pose(tanH, tanV); p = q.p; C = q.R; skyW = 1; nightW = SC[c.type].night ? 1 : 0; nearest = c; back = null; idle = .6; shown = ''; cv.style.opacity = 1; }, 260); }
 function goHome() { // straight back to the start, with no rush of zooming
   const c = sceneOf() || home, land = () => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = SC[c.type].pose(tanH, tanV); p = q.p; C = q.R; skyW = 1; nightW = SC[c.type].night ? 1 : 0; nearest = c; back = null; idle = 0; shown = ''; cv.style.opacity = 1; };
   hands(); cv.style.opacity = 0; setTimeout(land, 260);
@@ -374,7 +393,7 @@ function pan(dx, dy) { const h = center(), d = (h ? h.d : max(focus, 1e-9) * 3) 
 
 /* ---------- hands ---------- */
 const pts = new Map(); let moved = 0, downAt = 0;
-const showDrift = () => $('drift').setAttribute('aria-pressed', drift), hands = () => { if (drift) { drift = false; showDrift(); } rest = 0; }, take = () => { hands(); fly = null; idle = 0; };   // touching it takes the wheel
+const showDrift = () => $('drift').setAttribute('aria-pressed', drift), hands = () => { if (drift) { drift = false; showDrift(); } rest = 0; tour = null; held_ = null; }, take = () => { hands(); fly = null; idle = 0; };   // touching it takes the wheel
 cv.addEventListener('pointerdown', e => { back = null; cv.setPointerCapture(e.pointerId); if (!pts.size) { moved = 0; downAt = e.timeStamp; } else moved = 99; pts.set(e.pointerId, [e.clientX, e.clientY]); held = true; });
 cv.addEventListener('pointermove', e => { const a = pts.get(e.pointerId); if (!a) return; const n = [e.clientX, e.clientY], dx = n[0] - a[0], dy = n[1] - a[1];
   if (pts.size === 1) { moved += hypot(dx, dy); if (moved > 7) { take(); e.shiftKey || e.buttons === 2 ? pan(dx, dy) : anchor.scene && focus > .5 ? orbit(dx, dy) : pan(dx, dy); } }
@@ -396,7 +415,7 @@ const showLevel = () => $('level').setAttribute('aria-pressed', level); showLeve
 let trail = [], shown = '';
 function read() {
   let h = fly && fly.g.k != null && fly.g.n.kids && fly.g.n.kids.w[fly.g.k][0] !== '@' ? fly.g : null; if (h && !fly.user) { const K = h.n; h = K.parent && !K.scene ? {n: K.parent, k: K.ci} : anchor.scene && focus > 1.5 ? null : h; if (h && h.n.kids && h.n.kids.w[h.k][0] === '@') h = null; }
-  if (!fly) h = pick(...mid(), 60);
+  if (!fly) h = held_ || pick(...mid(), 60);
   trail = []; if (h && h.n.kids) { const word = h.n.kids.w[h.k]; trail.push({w: word, key: h.n.kids.as[h.k] || resolve(word), g: {n: h.n, k: h.k}}); let n = h.n;
     while (trail.length < 6) { if (n.scene) { const of = n.kids && n.kids.of[trail[trail.length - 1].g.k]; if (of && of !== trail[trail.length - 1].w && n.kids.at[of]) trail.push({w: of, g: {n, thing: of}}); trail.push({w: sceneName(n), g: {n, k: null}}); break; } trail.push({w: n.word, key: n.key, g: null}); if (!n.parent) break; const t = trail[trail.length - 1]; t.g = {n: n.parent, k: n.ci}; n = n.parent; if (!n.kids) { grow(n); n.seen = frame; } } }
   else { const c = sceneOf(); trail.push({w: c ? sceneName(c) : anchor.word, g: c ? {n: c, k: null} : {n: anchor, k: 0}}); }
@@ -419,7 +438,7 @@ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(()
 const api = {step, draw, visit, goHome, zoom(f, x, y) { take(); zoom(f, x, y); }, tap: tapAt, halt() { stop = true; }, resume() { if (stop) { stop = false; requestAnimationFrame(tick); } },
   setLevel(v) { if (level !== v) $('level').click(); },
   find(word) { for (const e of drawn) { const K = e.n.kids; if (!K) continue; const i = K.w.indexOf(word); if (i >= 0 && K.s[i]) return {n: e.n, k: i}; } return null; },
-  state: () => ({level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
+  state: () => ({tour: tour ? leg : -1, level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
 return api;
 };
 })();

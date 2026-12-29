@@ -11,7 +11,7 @@
    or the zoom would have a floor. scripts at the foot of this file check it:
    run  node words.js  */
 const WORDS = {
-CITY:'place | street tower shop tree person car word',
+CITY:'place | street tower house shop tree person car sky word',
 
 TOWER:'built | floor window wall elevator roof door | 40',
 FLOOR:'built | beam tile concrete pipe wire | 4',
@@ -30,7 +30,8 @@ MAGNET:'built | iron', CAR:'built | door wheel engine seat mirror window | 4.5',
 WHEEL:'built | tire bolt steel | 0.65', TIRE:'built | rubber air | 0.65', ENGINE:'built | piston oil bolt',
 PISTON:'built | steel oil', SEAT:'built | foam spring cloth', MIRROR:'built | glass silver',
 LAMP:'built | bulb wire steel | 5', BULB:'built | glass wire light | 0.12',
-SHOP:'built | door window sign shelf | 12', SIGN:'built | word paint light', SHELF:'built | wood nail',
+SHOP:'built | door window sign shelf | 12', HOUSE:'built | door window wall roof floor | 9', OFFICE:'built | floor window desk light | 20', DESK:'built | wood steel | 1.5',
+SKY:'place | air light cloud bird sun star', SUN:'place | hydrogen*92 helium*8 light | 1.39e9', BIRD:'living | feather bone eye heart | 0.25', FEATHER:'living | protein | 0.1', BONE:'living | calcium protein | 0.3', WIND:'stuff | air', SIGN:'built | word paint light', SHELF:'built | wood nail',
 STREET:'built | stone tar paint curb', CURB:'built | concrete', PAVEMENT:'built | concrete stone sand gum',
 COAT:'built | cloth button thread', SHOE:'built | rubber leather thread',
 
@@ -41,7 +42,7 @@ GLAZE:'stuff | silicon oxygen sodium', BRASS:'stuff | copper zinc', RUBBER:'stuf
 PLASTIC:'stuff | carbon hydrogen', OIL:'stuff | carbon hydrogen', TAR:'stuff | carbon hydrogen',
 PAINT:'stuff | titanium oxygen oil', WOOD:'stuff | cell fiber water', FIBER:'stuff | carbon oxygen hydrogen',
 CLOTH:'stuff | thread', THREAD:'stuff | fiber', LEATHER:'stuff | skin', FOAM:'stuff | plastic air',
-WATER:'stuff | hydrogen*2 oxygen | 2.8e-10', AIR:'stuff | nitrogen*78 oxygen*21 water', GUM:'stuff | rubber sugar',
+WATER:'stuff | hydrogen*2 oxygen | 2.8e-10', AIR:'stuff | nitrogen*78 oxygen*21 water', GUM:'stuff | rubber sugar | 0.02',
 SUGAR:'stuff | carbon*12 hydrogen*22 oxygen*11 | 1e-9', SALT:'stuff | sodium chlorine | 5.6e-10', DUST:'stuff | stone skin fiber',
 CLOUD:'stuff | water air dust', PROTEIN:'stuff | carbon nitrogen oxygen', LIGHT:'stuff | photon',
 
