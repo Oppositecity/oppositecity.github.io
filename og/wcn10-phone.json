@@ -1,0 +1,26 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "lg": -16.907899205614736,
+  "tour": -1,
+  "level": 9,
+  "word": "EYE",
+  "scene": "",
+  "night": 0,
+  "build": "tile",
+  "focus": 2.871039758000371,
+  "drawn": 30,
+  "builds": [
+   "tile"
+  ],
+  "glyphs": 136882,
+  "made": 144,
+  "skyW": 0,
+  "out": "Out to eye",
+  "fly": null,
+  "trail": "EYE<INSTANTS<INTERVAL<BETWEEN<MEDIATES<GLUON",
+  "cap": "EYE is made of lens, nerve and water. About 2.4 centimeters across.",
+  "ease": 1
+ }
+}

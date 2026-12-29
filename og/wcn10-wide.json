@@ -1,0 +1,28 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "lg": -3.4641769049380393,
+  "tour": -1,
+  "level": -3,
+  "word": "EARTH",
+  "scene": "",
+  "night": 0,
+  "build": "tile",
+  "focus": 0.3603769471182337,
+  "drawn": 50,
+  "builds": [
+   "tile",
+   "air",
+   "sand"
+  ],
+  "glyphs": 230025,
+  "made": 140,
+  "skyW": 0,
+  "out": "Out to earth",
+  "fly": null,
+  "trail": "EARTH<EARTH<GALAXY",
+  "cap": "EARTH is made of ocean, land, country and air. About 12,700 kilometers across.",
+  "ease": 1
+ }
+}
