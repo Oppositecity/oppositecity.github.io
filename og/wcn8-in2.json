@@ -1,0 +1,29 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "tour": -1,
+  "level": 1,
+  "word": "FLOOR",
+  "scene": "",
+  "night": 0,
+  "build": "tube",
+  "focus": 5.482331032042376,
+  "drawn": 56,
+  "builds": [
+   "tube",
+   "courses",
+   "glass",
+   "steel",
+   "concrete"
+  ],
+  "glyphs": 408205,
+  "made": 133,
+  "skyW": 1,
+  "out": "Out to city",
+  "fly": null,
+  "trail": "FLOOR<CITY",
+  "cap": "FLOOR is made of beam, tile, concrete, pipe and wire. About 4 meters across.",
+  "ease": 1
+ }
+}
