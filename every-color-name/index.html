@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Every color name</title>
+<meta name="description" content="A space made of color names, each in its own color, each standing where its color is. Go into any word and there are more words inside.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/every-color-name/">
+<meta property="og:title" content="Every color name">
+<meta property="og:description" content="A space made of color names, each in its own color, each standing where its color is. Go into any word and there are more words inside.">
+<meta property="og:image" content="https://opposite.city/og/every-color-name.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#000;color:#fff;position:fixed;inset:0;
+ font:17px/1.2 "Courier Prime","Courier New",monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#space{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#trail{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;max-width:62vw}
+#trail button{font:inherit;font-weight:700;border:1px solid #fff;border-radius:0;padding:0 10px;min-height:40px;text-align:left;cursor:pointer;margin-top:-1px}
+#hint{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+#hint span{background:#000;padding:4px 8px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Every color name</h1>
+<canvas id="space" tabindex="0" role="application" aria-label="A space of color names. Arrow keys turn, plus and minus go in and out, Enter goes to the word in the middle, Escape goes back out."></canvas>
+<nav id="trail" aria-label="Where you are, from the outside in"></nav>
+<div id="hint"><span>Tap a word to go into it.</span></div>
+<script>
+{
+/* Every name stands at its colour's own place in OKLab, a space where distance is how different two colours look.
+   The list is ordered so that its first n names always spread evenly over all colours. A name's size is the gap
+   between names at its place in the list, so there is always a finer set of names inside the last.
+   Under the names are the colours nobody named, by number, down to one step of a 24-bit screen. */
+const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4, LIN=Float64Array.from({length:256},(_,i)=>lin(i/255));
+function lab(R,G,B){const r=LIN[R],g=LIN[G],b=LIN[B],
+  l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [1.9779984951*l-2.428592205*m+.4505937099*s, .2104542553*l+.793617785*m-.0040720468*s, .0259040371*l+.7827717662*m-.808675766*s]} /* x: green to red, y: dark to light, z: blue to yellow */
+const lumOf=(r,g,b)=>.2126*LIN[r]+.7152*LIN[g]+.0722*LIN[b];
+const MAX=40000, P=new Float32Array(MAX*3), C=new Uint8Array(MAX*3), H=new Float32Array(MAX), names=[];
+const gap=i=>.38/Math.cbrt(Math.max(11,i+1)), TALL=.17;      /* gap between names, and letter height as a share of it */
+function load(t){for(const l of t.split('\n').slice(1)){if(!l||names.length>=MAX)continue;const i=names.length,v=parseInt(l.slice(0,6),16);
+  const c=[v>>16,v>>8&255,v&255];C.set(c,i*3);P.set(lab(...c),i*3);H[i]=gap(i)*TALL;names.push(l.slice(7).trim())}}
+
+/* ---------- letters: a distance field, so they stay sharp at any size ---------- */
+const cv=$('space'), gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const EM=80, CW=68, CH=104, PAD=10, COLS=30; let glyph=new Map(), AW=1, AH=1, tex=null, pr, U={};
+function edt(f,w,h){const n=Math.max(w,h),d=new Float64Array(n),v=new Int16Array(n),z=new Float64Array(n+1),a=new Float64Array(n);
+  const one=(o,st,m)=>{for(let i=0;i<m;i++)a[i]=f[o+i*st];let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;
+    for(let q=1;q<m;q++){let s;do{const r=v[k];s=(a[q]-a[r]+q*q-r*r)/(q-r)/2}while(s<=z[k]&&--k>-1);k++;v[k]=q;z[k]=s;z[k+1]=1e20}
+    k=0;for(let q=0;q<m;q++){while(z[k+1]<q)k++;const r=v[k];d[q]=a[r]+(q-r)*(q-r)}for(let i=0;i<m;i++)f[o+i*st]=d[i]};
+  for(let x=0;x<w;x++)one(x,w,h);for(let y=0;y<h;y++)one(y*w,1,w)}
+function atlas(){
+  const set=new Set('#0123456789abcdef');for(const n of names)for(const c of n)set.add(c);set.delete(' ');
+  const L=[...set];glyph=new Map();AW=COLS*CW;AH=Math.ceil(L.length/COLS)*CH;
+  const k=document.createElement('canvas');k.width=CW;k.height=CH;const x=k.getContext('2d',{willReadFrequently:true});
+  x.font=`700 ${EM}px "Courier Prime","Courier New",monospace`;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';
+  const out=new Uint8Array(AW*AH),a=new Float64Array(CW*CH),b=new Float64Array(CW*CH);
+  L.forEach((c,i)=>{const gx=i%COLS,gy=i/COLS|0;glyph.set(c,[gx*CW/AW,gy*CH/AH]);
+    x.clearRect(0,0,CW,CH);x.fillText(c,CW/2,74);const d=x.getImageData(0,0,CW,CH).data;
+    for(let p=0;p<CW*CH;p++){const t=d[p*4+3]/255;a[p]=t===1?0:t===0?1e20:Math.max(0,.5-t)**2;b[p]=t===0?0:t===1?1e20:Math.max(0,t-.5)**2}
+    edt(a,CW,CH);edt(b,CW,CH);
+    for(let p=0;p<CW*CH;p++)out[(gy*CH+(p/CW|0))*AW+gx*CW+p%CW]=clamp(.5-(Math.sqrt(a[p])-Math.sqrt(b[p]))/(2*PAD))*255});
+  tex=tex||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,AW,AH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,out);
+  for(const [q,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,q,v);
+}
+const QUADS=16000, F=10, V=new Float32Array(QUADS*4*F);
+function setup(){
+  pr=gl.createProgram();
+  for(const [t,s] of [[gl.VERTEX_SHADER,`attribute vec2 p,u;attribute vec4 c;attribute vec2 k;uniform vec2 R;varying vec2 v;varying vec4 q;varying vec2 w;
+    void main(){v=u;q=c;w=k;gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0.,1.);}`],
+   [gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;varying vec2 v;varying vec4 q;varying vec2 w;
+    void main(){float d=texture2D(T,v).r;float a=smoothstep(.5-w.x,.5+w.x,d);
+      float o=w.y>0.?smoothstep(.5-w.y-w.x,.5-w.y+w.x,d):0.;                 /* a dark word gets a white edge, so its true colour can stay */
+      float e=max(a,o);gl_FragColor=vec4(mix(vec3(1.),q.rgb,a/max(e,1e-4))*e*q.a,e*q.a);}`]]){
+    const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);
+  let o=0;for(const [n,s] of [['p',2],['u',2],['c',4],['k',2]]){const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,F*4,o*4);o+=s}
+  const ix=new Uint16Array(QUADS*6);for(let i=0;i<QUADS;i++)ix.set([0,1,2,2,1,3].map(j=>i*4+j),i*6);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,1);U.R=gl.getUniformLocation(pr,'R');tex=null;
+}
+
+/* ---------- where you are: looking at `at` from `R` away ---------- */
+const MID=[.02,.55,.0], NEAR=.012; let FAR=1;
+let at=MID.slice(), R=0, here=null, yaw=.5, pitch=.12, trip=null, touched=false, W=1, Hh=1, D=1, foc=1, ax;
+function axes(){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  ax={f:[sy*cp,-sp,-cy*cp],r:[cy,0,sy],u:[sy*sp,cp,-cy*sp]}}
+const arrive=(h,len)=>clamp(foc*h*Math.max(4,len)*.6/(.5*W),NEAR,FAR);
+const into=w=>{go(w.p,Math.max(NEAR,Math.min(arrive(w.h,w.s.length),R*.8)));here={s:w.s,p:w.p,h:w.h,c:w.c}};
+function go(to,r){here=null;touched=true;hint();trip={a:at.slice(),b:to.slice(),r0:R,r1:r,t:0};if(still){at=to.slice();R=r;trip=null}}
+/* go in toward a place, or back out: on the way out the middle of the space drifts back to the middle of the screen */
+function zoom(k,to){trip=null;touched=true;const r=clamp(R*k,NEAR,FAR);k=r/R;
+  if(k<1&&to)at=at.map((v,i)=>to[i]+(v-to[i])*k);
+  if(k>1)at=at.map((v,i)=>v+(MID[i]-v)*(1-1/k)*clamp(r/.5));
+  R=r;hint()}
+let seen=false;const hint=()=>{if(!seen){seen=true;$('hint').hidden=true}};
+
+/* ---------- colours without names, by number ---------- */
+let hexes=[], hexKey='';
+function inverse([a,L,b]){const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return [4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]
+    .map(v=>Math.round(clamp(v<=.0031308?v*12.92:1.055*Math.max(v,0)**(1/2.4)-.055)*255))}
+function nearHex(){
+  if(R>.14){hexes=[];hexKey='';return}
+  const c=inverse(at), steps=R>.07?[8]:R>.035?[8,4]:[4,2,1], k=c.map(v=>v>>1)+'/'+steps;if(k===hexKey)return;hexKey=k;hexes=[];
+  const got=new Set();
+  for(const s of steps){const o=c.map(v=>Math.round(v/s)*s);
+    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)for(let l=-4;l<=4;l++){
+      const q=[o[0]+i*s,o[1]+j*s,o[2]+l*s];if(q.some(v=>v<0||v>255))continue;
+      const n=q[0]<<16|q[1]<<8|q[2];if(got.has(n)||named.has(n))continue;got.add(n);
+      const p=lab(...q),e=lab(...q.map(v=>v>127?v-s:v+s));
+      hexes.push({id:MAX+n,p,c:q,h:Math.hypot(p[0]-e[0],p[1]-e[1],p[2]-e[2])*.1,s:'#'+n.toString(16).padStart(6,'0')})}}
+}
+let named=new Set();
+
+/* ---------- choose the words that fit, largest first, none over another ---------- */
+const shown=new Map(); let placed=[], cand=[], nq=0;
+const G=6; let gw=0, gh=0, occ=new Uint8Array(0);
+function project(x,y,z,h,len){
+  x-=at[0];y-=at[1];z-=at[2];if(x*x+y*y+z*z>R*R*2.1)return null;          /* only this neighbourhood */
+  const {f,r,u}=ax,d=x*f[0]+y*f[1]+z*f[2]+R;if(d<R*.12)return null;
+  const px=foc*h/d;if(px<9)return null;
+  const w=px*.6*len,X=W/2+foc*(x*r[0]+z*r[2])/d,Y=Hh/2-foc*(x*u[0]+y*u[1]+z*u[2])/d;
+  if(X+w/2<0||X-w/2>W||Y+px<0||Y-px>Hh)return null;
+  return [X,Y,px,w];
+}
+function words(dt){
+  cand.length=0;
+  for(let i=0,j=0;i<names.length;i++,j+=3){
+    const q=project(P[j],P[j+1],P[j+2],H[i],names[i].length);if(q)cand.push({id:i,q,c:[C[j],C[j+1],C[j+2]],s:names[i],p:[P[j],P[j+1],P[j+2]],h:H[i]})}
+  nearHex();for(const e of hexes){const q=project(...e.p,e.h,7);if(q)cand.push({id:e.id,q,c:e.c,s:e.s,p:e.p,h:e.h})}
+  for(const e of cand)e.k=here&&e.s===here.s?1e6:e.q[2]*(shown.has(e.id)?1.35:1);
+  cand.sort((a,b)=>b.k-a.k);
+  gw=Math.ceil(W/G);gh=Math.ceil(Hh/G);if(occ.length!==gw*gh)occ=new Uint8Array(gw*gh);occ.fill(0);
+  const t=trailBox;for(let y=0;y<Math.min(gh,Math.ceil(t[1]/G));y++)occ.fill(1,y*gw,y*gw+Math.min(gw,Math.ceil(t[0]/G)));
+  placed=[];const step=still?1:dt*5;let n=0;
+  for(const e of cand){
+    const [X,Y,px,w]=e.q;let ok=n<420&&w<W*.96&&X-w/2>2&&X+w/2<W-2&&Y-px*.5>2&&Y+px*.5<Hh-2;   /* whole words only */
+    if(ok){const g=Math.max(2,px*.12),x0=Math.max(0,(X-w/2-g)/G|0),x1=Math.min(gw-1,(X+w/2+g)/G|0),y0=Math.max(0,(Y-px*.42-g)/G|0),y1=Math.min(gh-1,(Y+px*.42+g)/G|0);
+      for(let y=y0;ok&&y<=y1;y++)for(let x=x0;x<=x1;x++)if(occ[y*gw+x]){ok=false;break}
+      if(ok){n++;for(let y=y0;y<=y1;y++)occ.fill(1,y*gw+x0,y*gw+x1+1)}}
+    const was=shown.get(e.id)||0;if(!ok&&!was)continue;
+    const a=clamp(was+(ok?step:-step*1.6));if(a>0)shown.set(e.id,a);else{shown.delete(e.id);continue}
+    e.a=a;e.live=ok;e.stamp=1;placed.push(e)}
+  if(shown.size>placed.length){const live=new Set(placed.map(e=>e.id));for(const k of shown.keys())if(!live.has(k))shown.delete(k)}
+}
+function draw(){
+  nq=0;let o=0;
+  for(let i=placed.length-1;i>=0;i--){const e=placed[i],[X,Y,px,w]=e.q,s=px/EM,cw=CW*s*D,ch=CH*s*D;
+    const soft=Math.min(.3,.5*.7/(s*D)/PAD), edge=1-clamp((lumOf(...e.c)-.07)/.08), out=edge>0?Math.min(.47-soft,edge*Math.max(1.1/s,EM*.022)/(2*PAD)):0;
+    let x=(X-w/2+px*.3)*D-cw/2;const y=(Y+px*.27)*D-74*s*D;
+    for(const c of e.s){const g=glyph.get(c);if(g&&nq<QUADS){
+      for(let k=0;k<4;k++){const a=k&1,b=k>>1;V[o++]=x+a*cw;V[o++]=y+b*ch;V[o++]=g[0]+a*CW/AW;V[o++]=g[1]+b*CH/AH;
+        V[o++]=e.c[0]/255;V[o++]=e.c[1]/255;V[o++]=e.c[2]/255;V[o++]=e.a;V[o++]=soft;V[o++]=out}nq++}
+      x+=px*.6*D}}
+  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.R,cv.width,cv.height);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,V.subarray(0,o));gl.drawElements(gl.TRIANGLES,nq*6,gl.UNSIGNED_SHORT,0);
+}
+
+/* ---------- the way back: every name that holds this place, from the outside in ---------- */
+/* the plain word a colour belongs to, by hue and lightness: the nearest of eleven points would call a dark green brown */
+function plain([a,L,b]){const C=Math.hypot(a,b),h=(Math.atan2(b,a)*180/Math.PI+360)%360;
+  return names.findIndex(n=>n.toLowerCase()===(L<.12||L<.2&&C<.05?'black':C<.03?(L>.94?'white':L<.25?'black':'gray'):h<15||h>=345?(L>.62?'pink':'red'):h<42?(L>.72?'pink':L<.42||C<.08?'brown':'red'):
+    h<78?(L<.62||C<.06?'brown':'orange'):h<115?(L>.68?'yellow':h<95?'brown':'green'):h<192?'green':h<287?'blue':h<320?'purple':L>.65?'pink':'purple'))}
+let trailKey='', trailBox=[0,0];
+function trail(){
+  const out=[{s:'Color',c:[0,0,0],home:true}];if(here&&!trip&&Math.hypot(...here.p.map((v,i)=>v-at[i]))>R*.2)here=null;
+  for(const n of [11,70,450,3000,names.length]){
+    if(R>gap(n)*1.15||n>names.length)break;
+    let b=9,k=0;for(let i=0,j=0;i<n;i++,j+=3){const d=(P[j]-at[0])**2+(P[j+1]-at[1])**2+(P[j+2]-at[2])**2;if(d<b){b=d;k=i}}
+    if(n===11)k=plain(at);
+    if(!out.some(e=>e.i===k))out.push({i:k,s:names[k],c:[C[k*3],C[k*3+1],C[k*3+2]],p:[P[k*3],P[k*3+1],P[k*3+2]],h:H[k]})}
+  if(here&&!out.some(e=>e.s===here.s))out.push({s:here.s,c:here.c,p:here.p,h:here.h});
+  if(R<gap(names.length)*2.2&&!(here&&here.s[0]==='#')){const c=inverse(at);out.push({s:'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),c,p:at.slice(),h:0})}
+  const key=out.map(e=>e.s).join('/');if(key===trailKey)return;trailKey=key;
+  const el=$('trail'),foc0=el.contains(document.activeElement);
+  el.replaceChildren(...out.map((e,i)=>{const b=document.createElement('button');b.textContent=e.s;b.style.background=`rgb(${e.c})`;b.style.color=lumOf(...e.c)>.18?'#000':'#fff';
+    if(i===out.length-1)b.setAttribute('aria-current','location');
+    b.onclick=()=>e.home?go(MID,FAR):e.h&&go(e.p,arrive(e.h,e.s.length));return b}));
+  if(foc0)cv.focus();
+  const q=el.getBoundingClientRect();trailBox=[q.right+6,q.bottom+6];
+}
+
+/* ---------- hands ---------- */
+const fingers=new Map();let moved=0,pinch=null,spinV=0,held=0;
+const hit=(x,y,pad=10)=>{let b=null,bd=1e9;for(const e of placed){if(!e.live)continue;const [X,Y,px,w]=e.q,dx=Math.max(0,Math.abs(x-X)-w/2),dy=Math.max(0,Math.abs(y-Y)-px/2),d=Math.hypot(dx,dy);if(d<bd){bd=d;b=e}}return bd<=pad?b:null};
+const toward=(x,y)=>{const e=hit(x,y,90);if(e)return e.p;const X=(x-W/2)/foc*R,Y=(Hh/2-y)/foc*R;return at.map((v,i)=>v+ax.r[i]*X+ax.u[i]*Y)};
+let aim=null;                                        /* the word a pinch is heading for stays the same through the pinch */
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(!fingers.size)moved=0;fingers.set(e.pointerId,[e.clientX,e.clientY]);spinV=0;
+  if(fingers.size===2){const [a,b]=[...fingers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);aim=toward((a[0]+b[0])/2,(a[1]+b[1])/2);moved=99}});
+cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f){cv.style.cursor=hit(e.clientX,e.clientY)?'pointer':'grab';return}
+  const dx=e.clientX-f[0],dy=e.clientY-f[1];f[0]=e.clientX;f[1]=e.clientY;moved+=Math.hypot(dx,dy);
+  if(fingers.size===2){const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/Math.max(20,d),aim);pinch=d;return}
+  if(moved>8){touched=true;yaw-=dx*.006;pitch=clamp(pitch+dy*.006,-1.4,1.4)}});
+cv.addEventListener('pointerup',e=>{if(fingers.size===1&&moved<=8){const w=hit(e.clientX,e.clientY,22);if(w)into(w)}});
+for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{fingers.delete(e.pointerId);pinch=null});
+let wheelAt=0;
+cv.addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(n-wheelAt>250||!aim)aim=toward(e.clientX,e.clientY);wheelAt=n;
+  zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?6:1),-160,160)*.0022),aim)},{passive:false});
+for(const t of ['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
+const keys=new Set();
+cv.addEventListener('keydown',e=>{const k=e.key;
+  if(k.startsWith('Arrow')||'+=-_'.includes(k)){e.preventDefault();keys.add(k);touched=true}
+  else if(k==='Enter'){const m=placed.filter(w=>w.live&&w.h<R*.2).sort((a,b)=>Math.hypot(a.q[0]-W/2,a.q[1]-Hh/2)-Math.hypot(b.q[0]-W/2,b.q[1]-Hh/2)).find(w=>Math.hypot(...w.p.map((v,i)=>v-at[i]))>1e-5);if(m)into(m)}
+  else if(k==='Escape'||k==='Backspace'){e.preventDefault();const b=$('trail').children;b[Math.max(0,b.length-2)].click()}});
+addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();fingers.clear()});
+
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  W=innerWidth;Hh=innerHeight;D=Math.min(devicePixelRatio||1,2.5);foc=Math.min(Math.max(W,Hh*.62),Hh*1.25);{const f=clamp(1.2*foc/Hh,.7,1.24);if(!R||R===FAR)R=f;FAR=f}
+  const cw=Math.round(W*D),ch=Math.round(Hh*D);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  if(!touched&&!still)yaw+=dt*.07;                     /* turns by itself until the first touch */
+  if(keys.size){const h=(a,b)=>(keys.has(a)?1:0)-(keys.has(b)?1:0);yaw+=h('ArrowRight','ArrowLeft')*dt*1.2;pitch=clamp(pitch+h('ArrowUp','ArrowDown')*dt,-1.4,1.4);
+    const z=(keys.has('+')||keys.has('=')?1:0)-(keys.has('-')||keys.has('_')?1:0);if(z)zoom(Math.exp(-z*dt*1.3),at)}
+  if(trip){const g=trip;g.t=Math.min(1,g.t+dt/1.3);const e=g.t*g.t*(3-2*g.t);R=g.r0*(g.r1/g.r0)**e;
+    const m=Math.abs(g.r1/g.r0-1)<.15?e:(R-g.r0)/(g.r1-g.r0);at=g.a.map((v,i)=>v+(g.b[i]-v)*m);if(g.t===1)trip=null}
+  axes();trail();words(dt);draw();requestAnimationFrame(frame);
+}
+const read=u=>fetch(u).then(r=>r.ok?r.text():Promise.reject(new Error(u+' '+r.status)));
+const face=()=>document.fonts?document.fonts.load('700 80px "Courier Prime"',names.join('').slice(0,20000)+'éñ').catch(()=>{}):0;
+const note=()=>{for(let i=named.size?FIRST:0;i<names.length;i++)named.add(C[i*3]<<16|C[i*3+1]<<8|C[i*3+2])};let FIRST=0;
+if(!gl)$('hint').firstChild.textContent='This piece needs WebGL, which this browser has turned off.';
+else{
+  setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{setup();atlas()});
+  read('first.csv').then(async t=>{load(t);await face();note();FIRST=names.length;atlas();axes();requestAnimationFrame(frame);
+    load(await read('/every-color/names.csv'));await face();note();atlas()}).catch(e=>{console.error(e);if(!names.length)$('hint').firstChild.textContent='The names did not load. Reload to try again.'});
+}
+/* for checking by hand */ self.EVERY={get state(){return {at,R,words:placed.filter(e=>e.live).length,names:names.length,trail:trailKey,list:placed.filter(e=>e.live).map(e=>[e.s,...e.q.map(Math.round)])}}};
+}
+</script>
+</body>
+</html>
