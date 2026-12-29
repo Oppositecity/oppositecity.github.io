@@ -35,7 +35,7 @@ const NUM = (x, u) => (x >= 100 ? Math.round(x).toLocaleString('en-US') : x >= 1
 const across = m => m >= 1e9 ? NUM(m / 1e9, 'million kilometers') : m >= 1000 ? NUM(m / 1000, 'kilometers') : m >= 1 ? NUM(m, 'meters') : m >= .01 ? NUM(m * 100, 'centimeters') : m >= .001 ? NUM(m * 1000, 'millimeters') : m >= 1e-6 ? NUM(m * 1e6, 'micrometers') : m >= 3e-11 ? NUM(m * 1e9, 'nanometers') : NUM(m * 1e15, 'femtometers');
 
 /* ---------- the block ---------- */
-const SCENE_S = .0053;
+const SCENE_S = .0024;
 function block(K, night) {
   const Vs = [], marks = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0], lit = rng(31), glow = [1, .84, .42], pane = [.05, .13, .3];
   let cur = 'CITY'; const mark = w => { if (w !== cur) { marks.push([Vs.length / 9, w]); cur = w; } };   // which entry the surfaces drawn next are written in, at every scale
@@ -126,17 +126,20 @@ function block(K, night) {
     z = 15.3; r = 0; while (z > 3.9) { const [h, ids] = line(z < 4.5 ? some(['CURB'], 20) : some(r++ % 2 ? ['STREET'] : ['STREET', 'TAR', 'STONE', 'PAINT'], 13), [x0 + .1, 0, z], X, n(Z), W - .2, 'STREET', 0, .004); if (r === 6) K.drift.push(ids[5], ids[6]); z -= h * 1.16; }
     K.at.PAVEMENT = [[-1, 0, 2], 8]; K.at.STREET = [[0, 0, 7], 8]; }
   // the rest of the city: towers and houses all round the block, every face of them in words
-  { const br = rng(1906), tw = (x, z, w, d, H, house) => { const c = house ? [.2, .1, .34].map(v => v * (.85 + .3 * br())) : [.1, .2, .5].map(v => v * (.8 + .4 * br())); mark(house ? 'BRICK' : 'CONCRETE'); box(x, 0, z, w, H, d, c);
+  { const br = rng(1906), tw = (x, z, w, d, H, house, rh = .62) => { const c = house ? [.2, .1, .34].map(v => v * (.85 + .3 * br())) : [.1, .2, .5].map(v => v * (.8 + .4 * br())); mark(house ? 'BRICK' : 'CONCRETE'); box(x, 0, z, w, H, d, c);
       const faces = [[[x, 0, z + d], X, w]]; if (x + w < 1.6) faces.push([[x + w, 0, z + d], n(Z), d]); if (x > 1.6) faces.push([[x, 0, z], Z, d]);
-      faces.forEach(([o, u, W]) => { let y = .1, i = 0; const m = Math.max(2, Math.round(W / 1.35)); while (y < H - .4) {
+      faces.forEach(([o, u, W]) => { let y = .1, i = 0; const m = Math.max(2, Math.round(W / (1.35 * rh / .62))); while (y < H - .4) {
         const ws = house ? (i === 0 ? ['DOOR', 'WINDOW'] : some(['WINDOW', 'WALL', 'WINDOW', 'ROOF'], Math.max(2, m - 1))) : i === 0 ? some(['DOOR', 'WALL', 'DOOR'], m) : i % 4 === 0 ? some(['FLOOR', 'WALL', 'OFFICE', 'BEAM'], m) : some(['WINDOW', 'WINDOW', 'OFFICE', 'WINDOW'], m);
-        const [h, ids] = line(ws, add(add(o, mul(u, .12)), [0, y, 0]), u, Y, W - .24, house ? 'HOUSE' : 'SKYLINE', .62); panes(ids, o, u); y += h * 1.14; i++; } });
+        const [h, ids] = line(ws, add(add(o, mul(u, .12)), [0, y, 0]), u, Y, W - .24, house ? 'HOUSE' : 'SKYLINE', rh); panes(ids, o, u); y += h * 1.14; i++; } });
       let zz = z + d - .15; while (zz > z + .3) { const [h] = line(some(house ? ['ROOF', 'TILE', 'ROOF'] : ['ROOF', 'ANTENNA', 'ROOF', 'PIPE'], Math.max(2, Math.round(w / 1.4))), [x + .12, H, zz], X, n(Z), w - .24, house ? 'HOUSE' : 'SKYLINE', .7); zz -= h * 1.2; } };
     for (const [z0, z1, h0, h1, xa, xb] of [[-12.5, -16, 9, 18, -27, 27], [-19, -24, 13, 23, -24, 25]]) for (let x = xa; x < xb;) { const w = 3 + 2.2 * br(); tw(x, z0 - 4 - (z0 - z1) * br(), w, 4, h0 + (h1 - h0) * br(), false); x += w + .6 + br() * 1.2; }
     for (const [xa, xb] of [[-27, -8.2], [10.6, 27]]) for (let zz = 2.3; zz > -10;) { const d = 2.6 + 1.6 * br(), house = br() < .55; for (let x = xa; x < xb - 2;) { const w = Math.min(2.6 + 2 * br(), xb - x); if (w > 1.8) tw(x, zz - d, w, d, house ? 2.6 + 1.6 * br() : 5 + 7 * br(), house); x += w + .5 + br(); } zz -= d + .9 + br(); }
+    for (const [r0, h0, h1, rh] of [[40, 9, 20, 1.5], [53, 11, 25, 2], [65, 13, 30, 2.6]]) for (let a = -1.5; a < 1.5;) { const rr = r0 + 4 * br(), x = 1.5 + rr * Math.sin(a), z = -6 - rr * Math.cos(a), w = 5 + 4 * br();   // and farther out, rings of towers to the horizon
+      tw(x - w / 2, z - w / 2, w, w, h0 + (h1 - h0) * br(), false, rh); a += (w + 2 + 3 * br()) / rr; }
+    mark('PAVEMENT'); quad([-90, -.02, 3.6], [180, 0, 0], [0, 0, -95], cs);   // ground all the way out
     K.at.HOUSE = [[-12, 2, 2.5], 7]; }
   // the sky: a dome of words over the whole city, written in what the sky is made of
-  { const c = [1.5, 0, -6], Rs = 34, h = .85, pool = night ? ['STAR', 'SKY', 'STAR', 'LIGHT', 'AIR', 'STAR', 'SUN'] : ['SKY', 'AIR', 'LIGHT', 'CLOUD', 'BIRD', 'WIND', 'SUN', 'AIR', 'LIGHT', 'BIRD', 'SKY'], sk = rng(77);
+  { const c = [1.5, 0, -6], Rs = 78, h = 1.9, pool = night ? ['STAR', 'SKY', 'STAR', 'LIGHT', 'AIR', 'STAR', 'SUN'] : ['SKY', 'AIR', 'LIGHT', 'CLOUD', 'BIRD', 'WIND', 'SUN', 'AIR', 'LIGHT', 'BIRD', 'SKY'], sk = rng(77);
     for (let e = .035; e < 1.08; e += h * 1.3 / Rs) { const ce = Math.cos(e), se = Math.sin(e), A = 1.78; let a = -A + sk() * .05;
       while (a < A) { const w = pool[sk() * pool.length | 0], step = (2 * halfW(w) * h) / (Rs * ce), am = a + step / 2, O = [ce * Math.sin(am), se, -ce * Math.cos(am)], u = norm([Math.cos(am), 0, Math.sin(am)]), nn = mul(O, -1), v = cross(nn, u);
         K.put(w, add(c, mul(O, Rs)), cols(u, v, nn), h, 'SKY'); a += step + .55 * h / (Rs * ce); } }
@@ -151,8 +154,8 @@ function block(K, night) {
 const scenePose = (tanH, tanV) => { const d = Math.max(9.3 / tanH, 12.5 / tanV) + 2, a = .13; return {p: [1.6, 7.4 + d * Math.sin(a), d], R: turn([1, 0, 0], -a)}; };
 
 const STREET = {   // the block at dusk, where you start
-  name: 'CITY', r: 34, row: .26, floor: .25, bg: HUE.place[1],
-  near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
+  name: 'CITY', r: 78, row: .26, floor: .25, bg: HUE.place[1],
+  near: q => len(q) < 150, far: q => len(q) > 230, sky: q => 1 - sst(105, 165, len(q)),
   build: K => block(K), pose: scenePose,
   thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
   first: K => { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w.length ? w[w.length >> 1] : null; }};
