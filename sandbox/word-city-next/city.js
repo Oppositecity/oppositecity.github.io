@@ -134,7 +134,7 @@ function block(K, night) {
       let zz = z + d - .15; while (zz > z + .3) { const [h] = line(some(house ? ['ROOF', 'TILE', 'ROOF'] : ['ROOF', 'ANTENNA', 'ROOF', 'PIPE'], Math.max(2, Math.round(w / 1.4))), [x + .12, H, zz], X, n(Z), w - .24, house ? 'HOUSE' : 'SKYLINE', .7); zz -= h * 1.2; } };
     for (const [z0, z1, h0, h1, xa, xb] of [[-12.5, -16, 9, 18, -27, 27], [-19, -24, 13, 23, -24, 25]]) for (let x = xa; x < xb;) { const w = 3 + 2.2 * br(); tw(x, z0 - 4 - (z0 - z1) * br(), w, 4, h0 + (h1 - h0) * br(), false); x += w + .6 + br() * 1.2; }
     for (const [xa, xb] of [[-27, -8.2], [10.6, 27]]) for (let zz = 2.3; zz > -10;) { const d = 2.6 + 1.6 * br(), house = br() < .55; for (let x = xa; x < xb - 2;) { const w = Math.min(2.6 + 2 * br(), xb - x); if (w > 1.8) tw(x, zz - d, w, d, house ? 2.6 + 1.6 * br() : 5 + 7 * br(), house); x += w + .5 + br(); } zz -= d + .9 + br(); }
-    for (const [r0, h0, h1, rh] of [[40, 16, 34, 1.7], [53, 22, 46, 2.4], [65, 28, 58, 3.1]]) for (let a = -1.75; a < 1.75;) { const rr = r0 + 4 * br(), x = 1.5 + rr * Math.sin(a), z = -6 - rr * Math.cos(a), w = 5 + 4 * br();   // and farther out, rings of towers to the horizon
+    for (const [r0, h0, h1, rh] of [[40, 9, 20, 1.5], [53, 11, 25, 2], [65, 13, 30, 2.6]]) for (let a = -1.5; a < 1.5;) { const rr = r0 + 4 * br(), x = 1.5 + rr * Math.sin(a), z = -6 - rr * Math.cos(a), w = 5 + 4 * br();   // and farther out, rings of towers to the horizon
       tw(x - w / 2, z - w / 2, w, w, h0 + (h1 - h0) * br(), false, rh); a += (w + 2 + 3 * br()) / rr; }
     mark('PAVEMENT'); quad([-90, -.02, 3.6], [180, 0, 0], [0, 0, -95], cs);   // ground all the way out
     K.at.HOUSE = [[-12, 2, 2.5], 7]; }
