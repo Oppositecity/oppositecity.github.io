@@ -73,6 +73,8 @@ function wrap(P, r, h, K, next, emit, blocked, o) {
       tries++;
       const w = next(k); let h = h0, l = 2 * halfW(w) * h;
       const room = Len + r * .5 - u; if (l > room) { h *= room / l; l = room; if (h < h0 * .4) break; }   // the last word in a row shrinks to fit
+      const bend = (s, e) => { const d = Math.min(.01, (e - s) / 4), t1 = norm(sub(at(P, S, s + d), at(P, S, s))), t2 = norm(sub(at(P, S, e), at(P, S, e - d))); return dot(t1, t2); };
+      for (let q = 0; q < 3 && h > h0 * .45; q++) { const e0 = dir > 0 ? u : Len - u - l; if (bend(max(0, e0), min(Len, e0 + l)) > .8) break; h *= .72; l = 2 * halfW(w) * h; }   // round a tight bend a word gets smaller, so none of its letters sink into the tube
       const s0 = dir > 0 ? u : Len - u - l, a = at(P, S, max(0, s0)), b = at(P, S, min(Len, s0 + l)), m = at(P, S, clamp(s0 + l / 2, 0, Len));
       const T = norm(sub(b, a)), N2 = norm(cross(T, Z)), Zp = cross(N2, T), O = add(mul(Zp, ct), mul(N2, st));
       const c = mul(add(a, b), .5), sag = max(0, dot(sub(m, c), O)), pos = add(c, mul(O, r + sag + lift));

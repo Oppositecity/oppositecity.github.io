@@ -189,18 +189,18 @@ vec3 far(vec3 c,vec3 v){float f=max(uFog.z,smoothstep(uFog.x,uFog.y,log(length(v
 const FINE = `uniform sampler2D uA,uStr;uniform float uRow,uUnit;
 float hsh(float x){return fract(sin(x*12.9898)*43758.5453);}
 float szOf(float key,float dflt){float b=texelFetch(uStr,ivec2(62,int(key)),0).r*255.;return b<.5?dflt:pow(10.,b/8.-20.);}
-float fine(vec3 p,vec3 n,float key,float unit){ // print at every scale on a surface: rows of what it is made of; it goes down a level only once the rows are smaller than the parts really are
+float fine(vec3 p,vec3 n,float key,float unit){ // print at every scale on a surface: rows of what it is made of. Each word keeps its own patch, and the finer print inside it is that word's parts, whole words only; it goes down a level only once the rows are smaller than the parts really are
   vec3 an=abs(n);vec2 u=an.y>max(an.x,an.z)?p.xz*vec2(1.,-1.):an.x>an.z?vec2(p.z*sign(-n.x),p.y):vec2(p.x*sign(n.z),p.y);
-  float px=max(length(fwidth(u)),1e-12),ink=0.,rowH=uRow,k0=key,S=szOf(key,unit*8.);
-  for(int k=0;k<12;k++){float pr=rowH/px;if(pr<1.9)break;
-    for(int j=0;j<3;j++){float L=max(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.,1.),row=floor(u.y/rowH),cx=u.x/(rowH*.656)+floor(hsh(row+k0*7.31)*L);
-      float g=floor(texelFetch(uStr,ivec2(int(mod(floor(cx),L)),int(k0)),0).g*255.+.5),Sg=szOf(g,S/6.);if(rowH*unit<Sg*.7&&g!=k0){k0=g;S=Sg;}else break;}
-    if(pr<64.){float vis=smoothstep(1.9,4.5,pr)*(1.-smoothstep(30.,64.,pr));
-      float L=max(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.,1.),row=floor(u.y/rowH),fy=fract(u.y/rowH),cx=u.x/(rowH*.656)+floor(hsh(row+k0*7.31)*L),fx=fract(cx);
-      float code=floor(texelFetch(uStr,ivec2(int(mod(floor(cx),L)),int(k0)),0).r*255.+.5);
-      if(code<26.){vec2 l=vec2((fx-.5)*.82,(fy-.5)*1.25);vec2 cuv=(vec2(mod(code,8.),floor(code/8.))+vec2(l.x,-l.y)/1.25+.5)/vec2(8.,4.);
-        float lu=px*1.25/rowH,d=(textureLod(uA,cuv,max(0.,log2(80.*px/rowH))).r-.5)*.4+.012;ink=max(ink,clamp(d/(lu*.8)+.5,0.,1.)*vis);}}
-    rowH/=4.;}
+  float px=max(length(fwidth(u)),1e-12),ink=0.,rowH=uRow,k0=key,S=szOf(key,unit*8.),x0=0.,x1=0.,y0=0.;bool open=true;
+  for(int k=0;k<12;k++){float pr=rowH/px;if(pr<2.4)break;
+    float cw=rowH*.656,row=floor((u.y-y0)/rowH),fy=fract((u.y-y0)/rowH),L=max(floor(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.+.5),1.);
+    float sh=floor(hsh(row+k0*7.31)*L);sh-=floor(texelFetch(uStr,ivec2(int(sh),int(k0)),0).a*255.+.5);
+    float xi=(u.x-x0)/cw,i=floor(xi),fx=fract(xi);vec4 t=floor(texelFetch(uStr,ivec2(int(mod(i+sh,L)),int(k0)),0)*255.+.5);
+    bool fits=t.r<26.&&(open||(i>=0.&&i+t.b<=floor((x1-x0)/cw+.001)));
+    if(pr<64.&&fits){float vis=smoothstep(2.4,5.,pr)*(1.-smoothstep(30.,64.,pr));vec2 l=vec2((fx-.5)*.82,(fy-.5)*1.25);vec2 cuv=(vec2(mod(t.r,8.),floor(t.r/8.))+vec2(l.x,-l.y)/1.25+.5)/vec2(8.,4.);
+      float lu=px*1.25/rowH,d=(textureLod(uA,cuv,max(0.,log2(80.*px/rowH))).r-.5)*.4+.012;ink=max(ink,clamp(d/(lu*.8)+.5,0.,1.)*vis);}
+    if(fits){float Sg=szOf(t.g,S/6.);if(rowH*.25*unit<Sg*.7&&t.g!=k0){k0=t.g;S=Sg;float a=x0+(i-t.a)*cw;x0=a;x1=a+(t.a+t.b)*cw;y0+=row*rowH;open=false;}}
+    rowH*=.25;}
   return ink;}`;
 const VIEW = `uniform mat3 uV;uniform vec3 uT;uniform vec4 uP;out vec3 v;vec4 put(vec3 p){v=uV*p+uT;return vec4(v.x*uP.x,v.y*uP.y,v.z*uP.z+uP.w,-v.z);}`;
 const pSky = prog(`layout(location=0) in vec2 a;out vec2 q;void main(){q=a*1.6;gl_Position=vec4(a*1.6,.9999,1.);}`, `in vec2 q;out vec4 o;uniform vec4 uP;${SKY}void main(){o=vec4(back(vec3(q/uP.xy,-1.)),1.);}`);
@@ -225,11 +225,11 @@ const skyVao = gl.createVertexArray(); gl.bindVertexArray(skyVao); gl.enableVert
 const unitOf = k => { const d = def(k); return d.size > 0 ? d.size : d.kind === 'stuff' ? 1e-6 : 1; };
 const KEYS = world.words.slice(0, 255), KI = new Map(KEYS.map((k, i) => [k, i])), keyIx = k => KI.get(k) ?? KI.get(world.fallback) ?? 0;
 const sizeCode = (k, d) => { const z = d.size > 0 ? d.size : d.kind === 'stuff' ? 1e-6 : 0; return z ? Math.max(1, Math.min(255, Math.round((Math.log10(z) + 20) * 8))) : 0; };   // real size, as a byte: 0 is not known
-{ const Wd = 64, px = new Uint8Array(Wd * KEYS.length * 2);
-  KEYS.forEach((k, r) => { const d = def(k); let o = 0; const put = (c, g) => { if (o < 62) { px[(r * Wd + o) * 2] = c; px[(r * Wd + o) * 2 + 1] = g; o++; } };
-    for (const p of d.list) { const w = p.w.toUpperCase().replace(/[^A-Z]/g, ''), g = keyIx(p.k); if (!w || o + w.length + 1 > 62) continue; for (const ch of w) put(ch.charCodeAt(0) - 65, g); put(26, g); }
-    if (!o) { for (const ch of k.replace(/[^A-Z]/g, '').slice(0, 20)) put(ch.charCodeAt(0) - 65, r); put(26, r); } px[(r * Wd + 63) * 2] = o; px[(r * Wd + 62) * 2] = sizeCode(k, d); });
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, Wd, KEYS.length, 0, gl.RG, gl.UNSIGNED_BYTE, px);
+{ const Wd = 64, px = new Uint8Array(Wd * KEYS.length * 4);
+  KEYS.forEach((k, r) => { const d = def(k); let o = 0; const put = (c, g, rem = 0, off = 0) => { if (o < 62) { const q = (r * Wd + o) * 4; px[q] = c; px[q + 1] = g; px[q + 2] = rem; px[q + 3] = off; o++; } };   // letter, entry, letters left in its word, letters before it
+    for (const p of d.list) { const w = p.w.toUpperCase().replace(/[^A-Z]/g, ''), g = keyIx(p.k); if (!w || o + w.length + 1 > 62) continue; [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, g, w.length - j, j)); put(26, g); }
+    if (!o) { const w = k.replace(/[^A-Z]/g, '').slice(0, 20); [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, r, w.length - j, j)); put(26, r); } px[(r * Wd + 63) * 4] = o; px[(r * Wd + 62) * 4] = sizeCode(k, d); });
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wd, KEYS.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
   for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.activeTexture(gl.TEXTURE0);
   for (const g of [pSolid, pTube, pGlyph]) { gl.useProgram(g.p); gl.uniform1i(gl.getUniformLocation(g.p, 'uStr'), 1); gl.uniform1i(gl.getUniformLocation(g.p, 'uA'), 0); } }
 const mesh = k => L.map(strokes => { // each letter as solid tubes, k times the usual thickness

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every color at once</title>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="The whole screen is a color space. Touch anywhere and it fills with exactly that color and tells you its name. Go past the edge and it keeps going, or go inside and fly through.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPPOSITE CITY">
+<meta property="og:url" content="https://opposite.city/every-color/">
+<meta property="og:title" content="Every color at once">
+<meta property="og:description" content="The whole screen is a color space. Touch anywhere and it fills with exactly that color and tells you its name. Go past the edge and it keeps going, or go inside and fly through.">
+<meta property="og:image" content="https://opposite.city/og/every-color.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Every color">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#000;color:#fff;position:fixed;inset:0;
+ font:16px/1.3 "Courier Prime","Courier New",monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#word{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));right:160px;pointer-events:none}
+#name{font-weight:700;font-size:clamp(32px,10vw,72px);line-height:1;overflow-wrap:break-word}
+#kind{font-size:22px;font-weight:700;margin-top:6px}
+#nums{font-size:17px;margin-top:6px}
+#hint{background:#000;color:#fff;padding:8px 10px;font-size:17px;display:inline-block}
+#map{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));width:136px;height:136px;background:none;border:0;padding:0;touch-action:none;cursor:grab}
+#panel{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:grid;gap:8px;
+ padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#panel[hidden]{display:none}
+.flying #panel{opacity:0}.flying #panel *{pointer-events:none}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>*{pointer-events:auto}.row>span{width:84px;min-height:44px;flex:none;background:#000;padding:0 6px;display:flex;flex-direction:column;justify-content:center}
+.row>span b{display:block}
+button.b{flex:1 1 auto;max-width:200px;height:44px;padding:0 4px;font:inherit;color:#fff;background:#000;border:1px solid #fff;border-radius:0;cursor:pointer}
+button.b[aria-pressed=true]{background:#fff;color:#000}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input{flex:1;-webkit-appearance:none;appearance:none;height:40px;margin:0;border:1px solid #fff;border-radius:0;cursor:pointer;touch-action:none}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:38px;background:#fff;border:4px solid #000}
+input::-moz-range-thumb{width:14px;height:30px;background:#fff;border:4px solid #000;border-radius:0}
+[hidden]{display:none!important}
+@media(min-width:760px){#panel{grid-template-columns:1fr 1fr;column-gap:32px}}
+</style>
+</head>
+<body>
+<h1>Every color at once</h1>
+<canvas id="field" tabindex="0" role="application" aria-label="Color space. Touch, or hold the arrow keys, to fill the screen with one color."></canvas>
+<div id="word"><div id="name"></div><div id="kind"></div><div id="nums"></div><div id="hint"></div></div>
+<canvas id="map" role="button" tabindex="0" aria-label="Map of where you are. Tap to show or hide the buttons, drag to spin."></canvas>
+<div id="panel" hidden>
+  <div class="row"><span>Made of</span>
+    <button class="b" data-space="0">Rainbow</button><button class="b" data-space="1">Light</button><button class="b" data-space="2">Ink</button></div>
+  <div class="row"><span>You are</span>
+    <button class="b" data-in="0">Outside</button><button class="b" data-in="1">Inside</button><button class="b" id="full" aria-pressed="false" hidden>Full</button><button class="b" id="tilt" aria-pressed="false" hidden>Tilt</button></div>
+  <div class="row"><span><label for="n">Names</label><b id="vn"></b></span><input id="n" type="range" min="0" max="1000" aria-label="How many color names"></div>
+  <div class="row" id="rowZ"><span><label for="z" id="lz"></label><b id="vz"></b></span><input id="z" type="range" min="0" max="100"></div>
+  <div class="row" id="rowK"><span><label for="k">Black</label><b id="vk"></b></span><input id="k" type="range" min="0" max="100" value="0"></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), TAU=Math.PI*2;
+const cv=$('field'), map=$('map'), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- state ----------
+   space 0 rainbow (hue, lightness, vividness), 1 light (R,G,B), 2 ink (C,M,Y + K)
+   p: coordinates in that space, 0..1.  w: the same place in the 3D solid, -1..1 */
+let space=0, inside=false, K=0, p=[.55,.55,1], w=[0,0,0];
+const depth=[1,.5,.3], off=[0,0];   /* off: how far the window has travelled through the space */
+let mor=0;                             /* 0 flat, 1 inside, between: melting */
+const tri=x=>1-Math.abs(((x%2)+2)%2-1), wrap=x=>((x%1)+1)%1;
+let yaw=.6, pitch=-.1, speed=0, spin=0,twist=0, flood=0, floodAt=[0,0], thick=.22, seen=[false,false];
+
+/* ---------- colour ---------- */
+function rgbOf(q,s=space,k=K){
+  if(s===1) return q.slice();
+  if(s===2) return q.map(v=>(1-v)*(1-k));
+  const [h,l,v]=q, a=v*Math.min(l,1-l), f=n=>{const t=(n+h*12)%12;return l-a*Math.max(-1,Math.min(t-3,9-t,1))};
+  return [f(0),f(8),f(4)];
+}
+const css=c=>`rgb(${c.map(v=>Math.round(clamp(v)*255)).join(',')})`;
+const toW=q=>space?q.map(v=>v*2-1):[Math.cos(q[0]*TAU)*q[2],q[1]*2-1,-Math.sin(q[0]*TAU)*q[2]];
+const toP=v=>space?v.map(x=>tri((x+1)/2)):[wrap(Math.atan2(-v[2],v[0])/TAU),tri((v[1]+1)/2),tri(Math.hypot(v[0],v[2]))];
+const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+function lab(c){const [r,g,b]=c.map(lin),
+  l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);
+  return [.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]}
+const lum=c=>{const [r,g,b]=c.map(lin);return .2126*r+.7152*g+.0722*b};
+/* Names, from the open color-name-list by David Aerne (MIT licence) and the lists it gathers.
+   Ordered so that the first n always spread evenly over the whole space: 11 plain words, then familiar ones, then everything.
+   The first ones are here; the rest arrive from names.csv. */
+const fold=q=>{const f=familyOf(q);return f==='blue-green'?(Math.atan2(q[2],q[1])/TAU*360+360)%360<192?'green':'blue':f};
+const FAM=[], names=[], LABS=new Float32Array(3*40000), HEX=[];
+let density=0;            /* density: how many names are in use */
+function addName(n,h){const q=lab([0,2,4].map(j=>parseInt(h.substr(j,2),16)/255));LABS.set(q,names.length*3);names.push(n);HEX.push(h);
+  FAM.push(names.length<=11?n.toLowerCase():fold(q))}
+`Red ff0000,Black 000000,Yellow ffff00,Blue 0064ff,Green 00b428,Brown 6e3c14,Pink ffa0c8,Purple 82008c,Gray 828282,White ffffff,Orange ff8c00,Navy 000a5a,Magenta ff00ff,Sky Blue 78c8ff,Bright Green 00ff00,Chocolate 321405,Indigo 4600c8,Violet 8c28ff,Hot Pink ff3ca0,Aqua 00ffff,Rust b45014,Forest 145a1e,Sage a0b496,Gold ffc800,Plum 500a46,Olive 78780f,Deep Blue 0000ff,Peach ffc8a0,Teal 008282,Sea Green 00c88c,Charcoal 3c3c3c,Lavender c8b4ff,Midnight 0a0a28,Mint a0ffc8,Lime b4ff00,Brick a02814,Mauve 96648c,Rose e10055,Silver c3c3c3,Salmon ff8c78,Blush ffdce6,Tomato ff5a3c,Slate 5a738c,Tan d2aa78,Ice c8ffff,Grass 5aa028,Lemon fff56e,Cream fff5d2,Moss 6e8250,Lavender Blue 8b88f8,Cobalt 1e488f,Medium Orchid ba55d3,True Sky Blue 24a6c2,Slime Green 99cc04,Purply Pink f075e6,Duke Blue 00009c,Dark Green 033500,Vibrant Velvet bb0088,Studio 714ab2,Kenyan Sand bb8800,Mauve Magic bf91b2,Red Purple 820747,Pigment Indigo 4b0082,Lucky Clover 008400,Jam 600f0b,Contessa c6726b,Nebula a104c3,Blue Cola 0088dc,Petrol 005f6a,Pastel Lime b9d786,Diesel 130000,Roman Coffee 795d4c,Daintree 012731,Secret 764374,Sea Foam 00fa92,Hot Purple cb00f5,Biscay 1b3162,Congo Green 00a483,Blue Diamond 0b67be,Phlox Pink ce5e9a,Medium Turquoise 48d1cc,Muddy Yellow bfac05,Vibrant Green 0add08,Venus Violet 7a6dc0,Anakiwa 9de5ff,Liliac c48efd,Polo Blue 8da8cc,Cactus Flower af416b,Medium Purple 9e43a2,Purplish Blue 601ef9,Jacaranda 2e0329,Pink Carnation ed7a9e,Petunia 4d3466,True Blue 010fcc,Moss Green 8a9a5b,Blue Blue 2242c7,Ship Cove 788bba,Dark Spring Green 177245,Hot Magenta f504c9,Candy d21502,Midnight Moss 041004,Dark Red 840000,Bamboo da6304,Cold Spring 88bb66,Almost Aqua 98ddc5,Lavender Indigo 9457eb,Process Cyan 00b9f2,Flare fcaf52,Graphite 584d5b,Berry Mix 555a90,Aqua Marine 2ee8bb,Moon Raker d6cef6,Wisteria a87dc2,Cherry Pie 2a0359,Red Violet 9e0168,Greeny Brown 696006,Sea Nymph 78a39c,Brownish 9c6d57,Madras 3f3002,Heliotrope d94ff5,Cool Clay ba947b,Wild Violet 63209b,Old Mauve 673147,Sulu c1f07c,Waiouru 4c4e31,Surf Crest cfe5d2,Mandy e25465,Warm Blue 4b57db,Topaz 13bbaf,Evergreen 05472a,Pastel Green 77dd77,Aubergine Mauve 3b2741,Wax Yellow eae8a0,Brilliant Azure 3399ff,Barbie Pink da1884,Caramel af6f09,Cosmic Cobalt 2e2d88,Mulberry 4c0120,Raspberry Lemonade e1aaaf,Smoke Pine 446b61,Dark Slate Blue 214761,Sweet Cherry 9f4f4d,Rose Red be013c,Peacock Blue 016795,Cranberry 9e003a,English Meadow 028a52,Purpleish Pink df4ec8,Pea Soup Green 94a617,Purple Heart 652dc1,Easter Purple c071fe,Barney Purple a00498,Pine Tree 171f04,Deep Koamaru 1b127b,Pizazz e57f3d,Bunting 151f4c,Bird Flower d4cd16,Steel Blue 4682b4,Neon Blue 04d9ff,Aztec Brick 9e8352,Cornflower Blue 5170d7,Mocha 945200,Biloba Flower b2a1ea,Lotus 863c3c,Dusty Teal 4c9085,Royal Azure 0038a8,Mineral Yellow d19a3b,Bright Violet ad0afd,Purple Pizzazz fe4eda,Las Palmas c6e610,Cornflower 6a79f7,Carnation ff8ad8,Pitch 020001,Pastel Pink ffbacd,New York Sunset ff0059,Victoria 534491,French Lilac Blue adbae3,Sea Grape 3300aa,Amethyst 9b5fc0,Brick Red cb4154,Jaguar 080110,Easter Green 8cfd7e,Peach Fizz ffa883,Algae 54ac68,Warm Pink fb5581,Yuma cec291,Kiwi Green 8ee53f,Pink Sugar eeaaff,Vivid Violet 803790,Light Royal Blue 3a2efe,Clear Plum 64005e,Sap Green 5c8b15,Asparagus 929000,Medallion e3b104,Sugar Plum 914e75,Royal Lilac 84549b,Velvet Horizon d39ed2,Wood Bark 302621,Neptune 7cb7bb,Berry Bright a08497,Gingerbread 5d2c04,Lime Mist ddffaa,Scarlet Gum 431560,Byzantium 702963,Syracuse Orange d44500,Fresh Pink e19091,Purpley Pink c83cb9,French Violet 8806ce,Cyprus 003e40,Shady Neon Blue 5555ff,Cantalope ffd479,Purple Cabbage 3d34a5,Desert Locust a9a450,Clear Blue 247afd,Evening Lagoon 5868ae,Tiffany Blue 7bf2da,Dust Storm e5ccc9,Cold Pink bca5ad,Hot Flamingo b35966,French Mauve d473d4,Sun Yellow ffdf22,Brilliant 0094a7,Spicy Pink 816e71,Mulberry Bush ad6ea0,Japanese Laurel 0a6906,Portage 8b9fee,Bubble Gum Pink ff69af,Brown Chocolate 5f1933,Purple Pirate bb00aa,Light Indigo 6d5acf,Valentino 350e42,Cerise Pink ec3b83,Brilliant Carmine ad548f,Bluish Purple 703be7,Muted Pink d1768f,Silver Tree 66b58f,Dark Blue Green 005249,Sepia Black 2b0202,Verdun Green 495400,Celtic 163222,Willow Grove 65745d,Light Sage bcecac,Blue Bay 619ad6,Obsidian 020403,Spanish Violet 4c2882,Cool Lava e97c6b,Classic Berry 7c5261,Cocoa Bean 481c1c,Scooter 2ebfd4,Tealish Green 0cdc73,Cedar Chest c95a49,Eton Blue 96c8a2,Fall Leaves c17a3c,Caribbean Dream 007180,Bubblegum ff85ff,Spray 7ecddd,Hollywood Cerise f400a1,Violet Pink fb5ffc,Light Lavendar efc0fe,Bright Lady 9f3645,Deep Pink cb0162,French Sky Blue 77b5fe,Dark Lime 84b701,Endeavour 0056a7,Punga 4d3d14,Pink Salmon ff91a4,Tolopea 1b0245,Sand e2ca76,Light Green 90ee90,Candy Grape Fizz 7755ee,Mirage 161928,Wild Willow b9c46a,Old Prune 8272a4,East Bay 414c7d,Coin 9897a9,Spring Bouquet 69cd7f,Green Pea 266242,Metallic Copper 71291d,Lime Green 32cd32,Hawkes Blue d4e2fc,Purple Pink d725de,Alizarin Crimson e32636,Camelot 893456,Chartreuse 7fff00,Watermelon fd4659,Tangaroa 03163c,Muddy Brown 886806,Avocado Whip cdd6b1,Smitten c84186,Iron 5e5e5e,Slimy Green 299617,Magenta Red 913977,Snowy Mint d6ffdb,Cashmere e6bea5,Shingle Fawn 6b4e31,Jacarta 3a2a6a,Pale Mauve fed0fc,Bright Turquoise 08e8de,Lime Lizard abd35d,Port Royale 532d36,Biscay Green 55c6a9,Chalet Green 516e3d,Jelly Bean 297b9a,Eminence 6c3082,Oxley 6d9a78,Mahogany 4a0100,Carolina Parakeet d8df80,Chetwode Blue 8581d9,Tiger fc6b02,Pumpkin Pie e99e56,Purple Yam a846d7,Ice Ice Baby 00ffdd,Night Rider 1f120f,Ice Cold b1f4e7,Well Read b43332,Curious Blue 2596d1,Blue Bayoux 496679,Spindle b6d1ea,Selago f0eefd,Coral Orange e4694c,Eucalyptus 329760,Purplish Brown 6b4247,Malibu 66b7e1,Space Opera 5511dd,Blue Tulip 5c4671,Thistle d8bfd8,Fuchsia Nebula 7722aa,Patriarch 800070,Catalina Blue 062a78,Pale Purple b790d4,Mallard Green 478865,Greenish Cyan 2afeb7,Vibrant Purple ad03de,Pale Oyster 988d77,Cumin 924321,Reef Gold 9f821c,Sour Candy 66b348,Purple Rose af9fca,Negroni ffe2c5,Mauve Taupe 915f6d,Middle Purple d982b5,Blue Nile 779fb9,Lemon Grass 9b9e8f,Malachite Green 004e00,Steel Gray 262335,Pompadour 660045,Acid Green b0bf1a,Zinzolin 6c0277,Chelsea Cucumber 83aa5d,Deep Sea Blue 015482,Dark Olive 373e02,Black Cherry 2c1620,Mineral Green 3f5d53,Soft Blue 6488ea,Lavender Pink dd85d7,Bordeaux 7b002c,Lavender Blossom b57edc,Deep Fir 002900,Persian Jewel 6a7dbc,Green Leaf 436a0d,Magic Night 3a3b5b,Burning Tomato eb5030,Sky Magenta cf71af,Mojo c04737,Robin's Egg 6dedfd,Currant Violet 553e51,Bright Blue Violet 8a2be2,Pink Purple ef1de7,Verdigris 5d5e37,Parchment fefcaf,Pickle 597d35,Plump Purple 5946b2,Cinnamon Satin cd607e,Blue Cruise 6591a8,Cinnamon Spice 935f43,Frog Green 58bc08,Coral ff7f50,Emperor Jewel 715a8d,Bright Navy Blue 1974d2,Vegas Gold c5b358,Ash Rose b5817d,Amber Coast Tide 3aa098,Cornflower Lilac ffb0ac,Cadet Blue a9b2c3,Vivid Green 2fef10,Rust Brown 8b3103,Almond Rose cc8888,Beryl 71dcb8,Hospital Green 9be5aa,Magic Ink 0247fe,Violet-red f0599c,Xanthic eeed09,Palatinate Blue 273be2,Fresh Green 69d84f,Persian Indigo 32127a,Crow 130906,Evening Magic 363e7d,Queen Blue 436b95,Liberty Green 16a74e,Night Fog 2d1962,Amazon 3b7a57,Veronica Purple 7e3075,Tonys Pink e79f8c,Deluge 7563a8,Dark Navy Blue 00022e,Foam Green 90fda9,Rodeo Dust c9b29b,Coral Paradise e76682,Blue Turquoise 50abae,Dark Plum 3f012c,Warm Purple 952e8f,Caper Green 847640,Burning Sand d99376,Darkish Green 287c37,Old Brick 901e1e,Adobe bd6c48,Strong Pink ff0789,Paprika 7c2d37,Lizard Brown 795419,Space Gray 110022,Medium Slate Blue 7b68ee,Haiti 1b1035,Bamboo Forest b1a979,Green Bush 7f8866,Chambray 475877,Turkish Rose b57281,Calypso Orchid d978f0,Flat Green 699d4c,Dark Orchid 9932cc,Ultra Red fc6c85,Vivid Cerulean 00aaee,Ocher bf9b0c,Meadow Flower 987184,Mystic Iris 8596d2,Light Bright Green 53fe5c,Greyish Blue 5e819d,Marigold eaa221,Elephant 123447,Vivid Fuchsia b13aad,Aqua Waters 00937d,Cosmic Pink e6a8d7,Phlox df00ff,Green Banana a8b453,Twilight Blue 0a437a,Shamrock Green 02c14d,Meadow Thistle c5acd0,Mountain Meadow 1ab385,Cardinal Pink 8c055e,Shadow Green 9ac2b8,Lilac Bush 9874d3,Royal Hunter Blue 4411ee,Honey Locust ffc367,Deep Seaweed 37412a,Brownish Gray 86775f,Lucky Shamrock 487a7b,Chocolate Brown 411900,Stormy Night 372354,Butterfly Bush 624e9a,Vin Rouge 983d61,Bramble Bush 503629,Swans Down dcf0ea,Night Blue 040348,Periwinkle Sky 8cb7d7,Wasabi 788a25,Hunter Green 0b4008,Raw Umber a75e09,Astronaut Blue 013e62,Amethyst Gray 9085c4,Twine c2955d,Apricot Brown cc7e5b,Honeydew d4fb79,Double Bubble e998b1,Lavender Rose fba0e3,Grey Green 86a17d,Armadillo 484a46,Light Blue 95d0fc,Burst Of Gold deb368,Light Periwinkle c1c6fc,Purple Rain 7442c8,Cosmic 76395d,Fall Canyon c69896,Beige e6daa6,Dimgray 696969,Aztec 0d1c19,Dark Maroon 3c0008,Green Ash 95d6a1,Golden Bell e28913,Morning Glory 9edee0,Mauve Shadows af8f9c,Mud Brown 60460f,Honey Flower 4f1c70,Blurple 5539cc,Dark Royal Blue 02066f,Blossom Powder c3b3b9,Coral Pink ff6163,Tacao edb381,Pastel Blue a2bffe,Dull Yellow eedc5b,Blush Pink fe828c,Poppy Pompadour 6b3fa0,Copper-metal Red ad6342,Mustard Yellow d2bd0a,Medium Red Violet bb3385,Coral Tree a86b6b,Cool Green 33b864,Orangey Yellow fdb915,Ultramarine Blue 4166f5,Island Palm 6c7e71,Maroon 941751,Space Dust 002299,Vivid Spring 87c95f,Cherry cf0234,Fandango Pink de5285,Deep Ultramarine 404f95,Tomato Red ec2d01,Blue Charcoal 010d1a,Pastel Orange ff964f,Citron d5c757,Tea Green d0f0c0,Aqua Green 12e193,Tapestry b05e81,Arctic Ocean 66c3d0,Basil Mauve 6c5472,Heavy Ochre 9b753d,Purplish Red b0054b,Yellowish Green b0dd16,Raisin 290916,Light Ash Brown c2a487,Lavender Vista e3d7e5,Sienna a0522d,Purple Sapphire 754b8f,Yellow Metal 716338,Blue Jeans 5dadec,Windows Blue 3778bf,Chinese Ink 3f312b,Liberty 545aa7,Green Envy 77aa00,Dark Sand a88f59,Dried Magenta ff40ff,Meteor d07d12,Lime Jelly e3ff00,Shakespeare 4eabd1,Browny Green 6f6c0a,Acapulco 7cb0a1,Clay 7f400b,Porcelain Rose ea6b6a,Olive Brown 645403,Early Harvest b9be82,Camo 7f8f4e,Pixie Green bbcda5,Baby Purple ca9bf7,Chocolate Bonbon 7e4f35,Raspberry Jam ca3767,Flint 7e7d9c,Pistachio b2d3c2,Electric Lemonade 5cdcf1,Purplish 94568c,Inchworm b2ec5d,Pine 234f1e,Monte Carlo 7ac5b4,Green Yellow b5ce08,Brass Scorpion 773b2e,Cherry Berry 9f4d65,Chinese Purple 720b98,Eggplant 531b93,Scarlet be0119,Faded Rose bf6464,Classic Bouquet a38bbf,Bright Sky Blue 02ccfe,Pewter 6a6880,Light Navy Blue 2e5a88,Bright Lilac c95efb,Dull Pink d5869d,Forest Fern 63b76c,Dark Horizon 666699,Charlotte baeef9,Dark Slate Gray 2f4f4f,Fresh Granny Smith 7ff217,Barney ac1db8,Ripe Plum 410056,Tin 919191,Electric Cyan 0ff0fc,Seaweed 18d17b,Pearly Pink ee99cc,Rich Purple 720058,Botticelli b70272,Royal Purple 4b006e,Lead 212121,Deep Sea 01826b,Pure Blue 0203e2,Teal Blue 01889f,Arctic 648589,Mellow Melon ee2266,Ferra 704f50,Fern Green 548d44,Japanese Violet 5b3256,Kabul 5e483e,Juniper 6d9292,Citation Needed 301934,Cerulean Blue 056eee,Goblin 34533d,Fuscous Gray 54534d,Basil Pesto 529d6e,Burnt Crimson 582124,Classic Avocado 6e7042,June 9bc4d4,Fresh Olive a69e73,Lichen 8fb67b,Tidal f0f590,Ziggurat bfdbe2,Rusty Orange cd5909,Burgundy 610023,Cod Gray 2d3032,Hazel 8e7618,Banana Leaf 9d8f3a,Pumpkin Orange fb7d07,Very Dark Brown 1d0200,Dark Sky Blue 448ee4,Pale Sky 6e7783,Navy Seal 253a91,Christalle 33036b,De York 7ac488,Lion decc9c,Apple 6ecb3c,Midnight Purple 280137,Lucky Point 1a1a68,Blue Gem 2c0e8c,Buccaneer 622f30,Ultramarine 2000b1,Deep Lilac 966ebd,Cognac d48c46,Deep Amethyst 5b3082,Slate Green 658d6d,Razzle Dazzle Rose ff33cc,Orange Pink ff6f52,Key Lime aeff6e,Dark Pansy 653d7c,Comet 5c5d75,Ebb e9e3e3,Green Apple 5edc1f,Kingfisher 3a5760,Azalea f7c8da,Deep Forest Green 182d09,Dark Taupe 7f684e,Sweet Pink fd9fa2,Blue Violet 6456b7,Martinique 363050,Vivid Purple 9900fa,Eggplant Purple 430541,Turquoise Chalk 6fe7db,Valencia d84437,Ripe Cherry c3556f,Nice Blue 107ab0,Cold And Dark 154250,Deep Cobalt 424769,Boston Blue 3b91b4,Wattle dcd747,Deco d2da97,Killarney 3a6a47,Cyprus Spring acb7b0,Cola 3f2500,Flamingo Queen cc33ff,Lighter Purple a55af4,Hot Gossip e07c89,Pinkish Purple d648d7,Reddish Gray 997570,Frostbite e936a7,Blue Rose 292d74,Msu Green 18453b,Malachite 0bda51,Currant Jam 884a50,Forget-me-not 0087bd,Clear Green 12732b,China Pink de6fa1,Big Stone 162a40,Blue Yonder 5072a7,Dark Rose b5485d,Ronchi ecc54e,Bleached Denim 6d76a1,Fresh Lavender 8e90b4,Reddy Brown 6e1005,Flame Pea da5b38,Governor Bay 2f3cb3,Gossip 9fd385,Sapphire Siren 662288,Iceberg 71a6d2,Tea 65ab7c,Spanish Green 819885,Hazelnut bda55d,Bay b3e2d3,Dark Aqua 05696b,Berry Light 673b66,Mint Leaf 00cfb0,Azul 1d5dec,La La Lavender a3498a,Light Aquamarine 7bfdc7,Steel Pink cc33cc,Meteorite 3c1f76,Irish Coffee 5f3d26,Chrome White e8f1d4,Eunry cfa39d,French Lilac ecc7ee,Russet a13905,Pecan 4a2512,Dusty Lavender ac86a8,London Rain 0055bb,Sea Wave 83d6d4,Orchid 7a81ff,Browny Orange ca6b02,Blackberry 4d0135,Phthalo Blue 000f89,Polished Pine 5da493,Foggy Gray cbcab6,Flush Mahogany ca3435,Tuscany bd5e2e,Light Eggplant 894585,Camo Green 526525,Royal Heath ab3472,Blue Bouquet 0033ee,New Brick 934c3d,Orange Pecan f49975,Lapis 2732c2,Winter Twilight 80a9b8,Onyx 030106,Purple Plum 9c51b6,Paradise Pink e63e62,Apple Blossom af4d43,Kiwi 9cef43,Pink Lavender d8b2d1,Pinkish Brown b17261,Grape Purple 5d1451,Light Tan fbeeac,Jagger 350e57,Aqua Blue 02d8e9,Tree Poppy fc9c1d,Light Pastel Green b2fba5,Oil 050100,Dark Green Blue 1f6357,Candy Pink ff63e9,Falcon 7f626d,Copper Turquoise 38887f,Tuna 353542,Dusky Purple 895b7b,Medium Violet-red c71585,June Bud bdda57,Jordy Blue 8ab9f1,Fountain Blue 56b4be,Plum Paradise aa1166,Sand Dollar ece8b9,Cool Gray 95a3a6,Pine Green 01796f,Midnight Aubergine 853c69,Purplish Pink ce5dae,Aegean Sky e48b59,Royal Blue 4169e1,Watercourse 056f57,Black Plum 36202e,Magenta Haze 9f4576,Neon Red ff073a,Purply 983fb2,Berry Blue 32607a,Purple Gray 866f85,June Day ffe182,Tiber 063537,Loulou 4c3347,Bright Olive 9cbb04,Majorelle Blue 6050dc,Darkish Red a90308,Lilac Rose bd4275,Dark Lilac 9c6da5,Magic Mint aaf0d1,Amber Dawn f6bc77,Como 517c66,Hot Coral f35b53,Pumpkin e17701,Roman Silver 838996,Turquoise Blue 06b1c4,Blue Bell 9999cc,French Beige a67b5b,Carnation Rose ce94c2,Rusty Red af2f0d,Portica f9e663,Salmon Beauty fbc6b6,Cream Puff ffbb99,Matrix b05d54,River Bed 434c59,Neon Purple bc13fe,Rich Lavender a76bcf,Roman de6360,Java 1fc2c2,Sky 76d6ff,Caribbean Cruise 3f9da9,Drab 828344,Reddish Brown 7f2b0a,Pharlap a3807b,Moody Blue 7f76d3,Indigo Light 5d76cb,Aluminum a9a9a9,Pale Aqua b8ffeb,Dark Lavender 856798,Almond Blossom f2acb8,Early Spring 96bc4a,Green Tea b5b68f,Antique Ruby 841b2d,Weird Green 3ae57f,Ocean Blue 03719c,Bossanova 4e2a5a,Fuchsia Blue 7a58c1,Matterhorn 4e3b41,Magenta Purple 762a54,Pinky fc86aa,Raspberry Pink e25098,Light Gray Green b7e1a1,Antique Pearl ebd7cb,Green Spring b8c1b1,Very Light Brown d3b683,Cool 96b3b3,Honey Glow e8b447,Green Smoke a4af6e,French Raspberry c72c48,Coral Gold cf714a,Chocolate Swirl 68574b,Bean Sprout f3f9e9,Algae Green 21c36f,Seafoam Blue 78d1b6,Bright Magenta ff08e8,Soft Purple a66fb5,Burnt Coffee 271b10,Bluey Purple 6241c7,Pacific Blue 009dc4,Jelly Berry ee1177,Almond Green 595e4c,Sail b8e0f9,Resolution Blue 002387,Thunderbird c02b18,Rebecca Purple 663399,Orangey Red fa4224,Madder Magenta 80496e,Paua 260368,Perrywinkle 8f8ce7,Baby Sprout a78b81,Jungle Mist b4cfd3,Ruber ce4676,Blueberry Tart 3f4050,Fresh Apple 97a346,Purpleish Blue 6140ef,Pink Ink ff1476,Amber Sienna c0863f,Prune Plum 211640,Raspberry Romantic 972b51,Cinnamon Whip dab2a4,Tango Red b10e2a,Blue Charm 82c2db,Festival Green 6ea43c,Saratoga 555b10,Peachy Pink ff9a8a,Acid Candy a8c74d,Honeydew Sand eece8d,Persimmon ec5800,Canary fdff63,Greeny Blue 42b395,Olive Yellow c2b709,Bright Pink fe01b1,Tan Green a9be70,Bordeaux Hint efbcde,Dark Hot Pink d90166,Spearmint 1ef876,Leaf Green 5ca904,Asparagus Cream 96af54,Swamp 698339,Shamrock 01b44c,Purple Blue 5d21d0,Pine Glade c7cd90,Bright Indigo 6f00fe,Fresh Gum ffaadd,Green Waterloo 101405,Pink Beauty dca7c2,Ultra Pink ff6fff,Di Serria db995e,Shadow Of Night 2a4f61,Forest Green 228b22,Dark Raspberry 872657,English Lavender b48395,Rose Violet c44d97,Indigo Blue 3a18b1,Almost Black 070d0d,Muddy Green 657432,Calypso 31728d,French Rose f64a8a,Gingerbread Brick 956a43,Deep Slate Olive 172713,Stage Gold 9e6928,Water Green 81b89a,Metallic Gold d3af37,Minsk 3f307f,Prussian Blue 003153,Deep Sapphire 082567,Lavender Tea d783ff,Faded Green 7bb274,Evening Primrose c2d61d,Nutmeg 81422c,Banana Palm 95a263,Chinook a8e3bd,Fuchsia Purple d33479,Lunar Green 3c493a,Blue Green 0f9b8e,Midnight Velvet 2a2243,Purple Ink 9a2ca0,Indigo Purple 660099,Finch 626649,Red Gray 99686a,Grain Brown e4d5b7,Avocado Dark Green 3e4826,Lightgray d3d3d3,Neon Cloud ffd4a9,Heath 541012,Dodger Blue 3e82fc,Pablo 776f61,Ocean 005493,Jacksons Purple 20208d,Sandstone d67129,Blue Royale 29217a,Aqua Sparkle d3e4e6,Ginger Rose be8774,Dusky Orchid a07a89,Bright Orange ff5b00,Mantis 74c365,Bright Aqua 0bf9ea,Black Rock 0d0332,Navy Green 35530a,Japanese Carmine 9d2933,Boysenberry 620436,Deep Teal 00555a,Black Pearl 041322,Jon 3b1f1f,Smalt 003399,Electric Leaf 89dd01,Deep Lavender 8d5eb7,Golden Patina e4aa76,Antique Brass c88a65,Light Aqua 8cffdb,Absolute Zero 0048ba,Velvet Magic bb1155,Denim 3b638c,Taffy fa86c5,Darkish Purple 751973,Pink Clay ffd5d1,Bright Teal 01f9c6,Cranberry Red 7e5350,Envy 8ba690,Log Cabin 242a1d,Azure Blue 4d91c6,Chinese Orange f37042,Beige And Sage bbc199,Orange Yellow ffad01,Kimberly 736c9f,Smalt Blue 51808f,Light Burgundy a8415b,Carmine 9d0216,Periwinkle Blue 8f99fb,Pinkish d46a7e,Grape Fizz 64435f,Ming 36747d,Carolina Green 008b6d,Deep Denim 6688ff,Ultra Mint a3efb8,Byzantine bd33a4,Dark Peach de7e5d,Basil 32612d,Imperial Purple 5b3167,Myrtle Flower 9eb3de,Kelly Green 02ab2e,Cinder 0e0e18,Yellowy Green bff128,Blue Island 22aaaa,Royal Lavender 7851a9,Very Pale Green cffdbc,Lavender Gray bdbbd7,Maple Red bf514e,Beauty Queen be5c87,Sea Pink ed989e,Clear Chill 1e90ff,Gotham Green 00573f,Yellow Green c5e17a,Granny Smith Apple 9de093,Amaranth e52b50,Casal 2f6168,Pickled Purple 8e7aa1,Forest Tapestry a4ba8a,Bright Lavender bf94e4,Go Green 00ab66,Antique Chest a7856d,Pinky Pickle b96d8e,Cerise Red de3163,Twilight 4e518b,Teal Green 25a36f,Mabel d9f7ff,Tawny Port 692545,Faded Purple 916e99,Seashell Cove 104c77,Rosy Brown bc8f8f,Burnished Gold aa9855,Blue Atoll 00b3e1,Catawba 703642,Soft Red 412533,Blue Calico a5cde1,Port Gore 251f4f,Deep River Green 2d4243,Carob Brown 885c4e,Rosewood a04242,Flax Flower Blue 4499dd,Rosy Lavender d7c7d0,Bilbao 3e8027,Blueberry 0433ff,Raw Chocolate 662200,Olive Green 677a04,Copper Creek a35d31,Cinnamon Sand b78153,Cerulean 0492c2,Tree Frog Green 7ca14e,Sweet Lilac e8b5ce,Robin's Egg Blue 00cccc,Fiord 405169,Tuscan Red 7c4848,Amazon Moss 7e8c7a,Veronica a020f0,Spruce Tree Flower b35e97,Apple Cream b8d7a6,Axolotl 4e6649,Cyclamen f56fa1,St Tropaz 2d569b,Paris Green 50c878,Potters Clay 8c5738,Ruby ca0147,Kenyan Copper 7c1c05,Orient 015e85,Pear cbf85f,Dark Brown 341c02,Fall Green ecfcbd,Lapis Lazuli 26619c,Robin Egg Blue 8af1fe,Finn 692d54,Fern Shadow d6e1b4,Latte dfc17b,Aztec Sky 4db5d7,Antique Heather cdbacb,Heather Rose a76372,Mid Green 50a747,Thatch b69d98,Leafy Green 51b73b,Berry Jam 655883,Bronze Leaf aa8031,Perfume d0bef8,Finlandia 556d56,Smoky Emerald 4c726b,Maroon Light bf3160,Sherwood Green 02402c,Bleached Olive 55bb88,Judge Gray 544333,Dusty Gray a8989b,Glossy Black 110011,Lavender Magenta ee82ee,Deep Wisteria 444172,Gulf Blue 051657,Bronze Green 8d8752,Dull Lavender a899e6,Periwinkle Blossom 8b9ab9,Blue Purple 5a06ef,Heather 9b7cb8,Blue Mirage 5c6d7c,Kilamanjaro 240c02,Light Green Blue 56fca2,County Green 1b4b35,Lime Tree d8d06b,Mariner 286acd,Curious d9e49e,Norway a8bd9f,Grassy Green 419c03,Metal 131210,Silk Ribbon c86e8b,Flamingo Dream ee888b,Carrot ed7117,Opal a9c6c2,Blackberry Jam 87657e,Chinook Salmon c8987e,Blue Tea 849da2,Jade Stone Green 74bb83,Powder Blue b1d1fc,Amaranth Purple ab274f,Fresh Sprout c7c176,Slategray 708090,Dark Indigo 1f0954,Blossom dcb4bc,Prussian Plum 6f4b5c,Scampi 675fa6,Rusty Nail 86560a,Tradewind 5fb3ac,Light Yellow ffffe0,Desert Coral d16459,Sweet Mint Pesto bbee99,Burnham 002e20,Apricot ffb16d,Pinky Purple c94cbe,Congo Pink f88379,Blackberry Pie 64242e,Wheat f5deb3,New Car 214fc6,Caribbean Sky 819ecb,Donkey Brown a69279,Burnt Grape 75625e,Sea Mist c5dbca,Asparagus Fern b9cb5a,Deep Rose c74767,Cardin Green 01361c,Egg Shell fffcc4,Bay Of Many 273a81,Sandy Brown f4a460,Lochmara 007ec7,Aegean Sea 508fa2,Dark Cream fff39a,Royal Wisteria 463699,Grey Teal 5e9b8a,Radical Green 326a2b,California Coral e3aa94,Calico e0c095,Canyon Mist a7a4c0,Conifer acdd4d,Marine Blue 01386a,French Blue 436bad,Spring Rain accbb1,Russian Violet 32174d,Light Khaki e6f2a2,Stormy Blue 507b9c,Soya Bean 6a6051,Mimosa Yellow dfc633,Vista Blue 8fd6b4,Lucky af9f1c,Rose Glory e585a5,Green Brown 544e03,Vibrant Violet 9400d4,Rope 8e4d1e,Cloud Burst 202e54,Desert Sand edc9af,Mulberry Purple 4a3c62,Santas Gray 9fa0b1,True Lavender 7e89c8,Wood-black Red 584043,Raw Sienna 9a6200,Cyber Lavender e6e6fa,Shark 25272c,Old Rose c87f89,Summer Glow eeaa44,Toledo 3a0020,Copper b87333,Beryl Red a16381,Lilac b660cd,Cameo Blue 7097a2,Brick Orange c14a09,Cyber Grape 58427c,Cello 1e385b,Cameo d9b99b,Congo Brown 593737,Spruce 0a5f38,Aliceblue f0f8ff,Clay Creek 897e59,Dark Yellow Green 728f02,Paris M 312760,Liberty Blue 0e1531,Lightish Purple a552e6,Brown Magenta 7b2039,Artichoke Heart e4d588,Teal Dark Blue 0f4d5c,Blue Fire 00aadd,Light Mint b6ffbb,Lavender Blaze b68fc3,Crimson dc143c,Viridian Green 009698,Black Iris 2b3042,Muddy Waters b78e5c,Pitch Violet 4a148c,Coral Reef c7bca2,Purpley 8756e4,Goldenrod daa520,California e98c3a,Light Moss Green a6c875,Manz eeef78,Honey ec9706,Hippie Blue 589aaf,Ripe Lemon f4d81c,Tusk eef3c3,Ironstone 86483c,Muted Purple 805b87,Bland afa88b,Americano 87756e,Clear Mauve 766cb0,New Meadow 48c09b,Lavender Dream b4aecc,Pea Soup 929901,Rich Gold a85307,Kumera 886221,Pale Salmon ffb19a,Flamingo fda4b8,Hint Of Cherry dc6080,Viridian 1e9167,Red Ribbon ed0a3f,Mauve Orchid ab728d,Oxford Blue 002147,Muted Clay cf8a78,Canyon Dusk ddc3b7,Redwood 5d1e0f,Japanese Fern b5b94c,Jungle Green 29ab87,Water Leaf a1e9de,Iron Orange e7661e,Arylide Yellow e9d66b,Bubblegum Heart ffbadf,Lilac Luster ae98aa,Bright Forest 728a51,William 3a686c,Dark Mauve 874c62,Brown Sugar af6e4d,Cranberry Blue 7494b1,Turquoise 40e0d0,Kelley Green 009337,Old Flame f2b7b5,Roti c6a84b,Deep Bamboo Yellow d99f50,Pale Lilac e4cbff,Tamarind 341515,Nile Stone 61c9c1,Celery c1fd95,Ice Mist b6dbbf,Blue Tapestry 475c62,Madison 2d3c54,Granola d6b75a,Cyan Sky 00b5b8,Purple Dove 917f84,Navy Blue 001146,Blue Tango 3fa4d2,Brownish Purple 76424e,Sunny Green c5cd40,Light Sea Green 98f6b0,Persian Plum 701c1c,Kermit Green 5cb200,Sunset Orange fe4c40,Egg Nog fae29a,Gem Turquoise 53c2c3,Dark Violet 34013f,Pizza c99415,Camouflage 3c3910,Antique Moss 7a973b,Lightish Green 61e160,Cerulean Frost 6d9bc3,Black Emerald 12221d,Middle Green 4d8c57,Maple Leaf d17b41,Blue Raspberry 0cbfe9,Harvest Gold da9100,Blue Ballet 576b6b,Fog 655965,Fluorescent Lime bdc233,Dark Shamrock 33cc99,Neon Pink fe019a,Morning Glory Pink ca99b7,Eden Prairie 95863c,Cafe Royale 6f440c,Half Baked 85c4cc,Buff ffc680,Fiery Rose ff5470,Bismark 497183,Xanadu 738678,Earls Green c9b93b,Jonquil eeff9a,Au Chico 97605d,Arctic Glow c9d1e9,Melon febaad,Green Blue 01c08d,Sea Bed 29848d,Azure 069af3,Sand Pebble b09d7f,Cold Turkey cebaba,Grape 9437ff,Antique Gold b59e5f,Dull Brown 876e4b,Light Grass Green 9af764,Violet Carmine 531745,Mid Blue 276ab3,Water Blue 0e87cc,Drab Dark Brown 4a412a,Eerie Black 1b1b1b,Light Olive Green a4be5c,Dull Red bb3f3f,Dried Lilac bbbbff,Anzac c68e3f,Saddle Brown 583401,Dark Fuchsia 9d0759,Cobalt Blue 030aa7,Paris Pink da6d91,Apricot Spring f1b393,Dark Turquoise 045c5a,Treehouse 3b2820,Pinkish Gray c8aca9,Mallard 233418,Birch 3f3726,Watermelon Sugar e42b73,Pacifika 778120,Purpley Gray 947e94,Black Jasmine Rice 74563d,Steel 797979,Burgundy Orchid 811d45,Brown Gray 8d8468,Zanah daecd6,Faded Orange f0944d,English Red ab4b52,Deep Cherrywood 6b473d,Greenish Gray 96ae8d,Magenta Pink cc338b,Pale Rose fdc1c5,Rock Star Pink c58bba,Fire Chalk d2806c,Windsor 3c0878,Thunder 33292f,Turmeric ae9041,Nomad bab1a2,London Hue bea6c3,Vivid Mulberry b80ce3,Green Grass 39854a,Cactus Sand 9c9369,Sunset Papaya fc7d64,Hibiscus b6316c,San Juan 304b6a,Rebel 3c1206,Flora 73fa79,Bermuda 7dd8c6,Sweet Brown a83731,Black Evergreen 45524f,El Salva 8f3e33,Aegean 1e456e,Old Eggplant 614051,Summer Green 96bbab,Gravel 4a444b,Shadow Azalea Pink e96a97,Clover 008f00,Moss Candy 8aa775,Bud a8ae9c,Scarpa Flow 585562,Pale Magenta d767ad,Limed Spruce 394851,Lady Flower d0a4ae,Ripe Pear e1e36e,Fruit Salad 4f9d5d,Cucumber Queen 3c773c,Ecru c2b280,Navy Dark Blue 004c6a,Burnt Earth 9d4531,Radical Red ff355e,Caribbean Coral c07761,Burnt Straw c8b76e,Darkish Pink da467d,Lime Yellow d0fe1d,Blue Mist 5bacc3,Kobi e79fc4,Sugar Coral f56c73,Ocean Green 3d9973,Dark Midnight Blue 003377,Pastel Red db5856,Cab Sav 4d0a18,Pirate Gold ba7f03,Green Gray 77926f,Viking 64ccdb,Cloudy Blue acc2d9,Cerise da3287,Vivid Lime Green a6d608,Field Drab 6c541e,Mindaro e3f988,Salem 097f4b,Burnt Umber a0450e,Havelock Blue 5590d9,Myrtle 21421e,Sheen Green 8fd400,Faded Pink de9dac,Pixie Powder 391285,Violet Storm 5c619d,Apricot Mix b47756,Purple Sand c2b2f0,Dingley 5d7747,Medium Aquamarine 66ddaa,Gull Gray 9dacb7,Coral Haze e28980,Thistle Mauve 834d7c,Copperfield da8a67,Metallic Seaweed 0a7e8c,Bright Camouflage 1cac78,Baked Bahama 9c4856,Marine 042e60,Green Spruce 589f7e,English Daisy ffca46,Wintergreen Dream 56887d,Bridal Rose d1949c,Cape Palliser 75482f,Baked Sienna 9b775e,My Pink d69188,Ebony 080401,Mantle 8b9c90,Deep Aqua 08787f,Pewter Gray a7a19e,Spicy Mustard 74640d,Violet Blue 510ac9,Ballet Slipper f69abf,Nutmeg Wood Finish 683600,Avocado Pear 555337,Turtle Green 75b84f,Regent Gray 86949f,Antique Green 2c6e62,Blue Marguerite 7666c6,Lighter Green 75fd63,Equator e1bc64,Tan Brown ab7e4c,Faded Blue 658cbb,Italian Mocha 93685a,Grape Taffy f4daf1,Pansy Purple 78184a,Elm Green 577657,Spanish Gray 989898,Yellowish Brown 9b7a01,Russet Leather 965849,Light Plum 9d5783,Lilac Violet 754a80,Grape Illusion b4a6d5,Wistful a4a6d3,Fuchsia Blush e47cb8,Turkish Boy 0e9ca5,Rose Fusion f96653,Velvet Leaf 96c193,Red Chalk ed7777,Fun Green 016d39,Azure Radiance 007f1f,Woodland 4d5328,Black Russian 0a001c,Purple Magic 653475,Makara 897d6d,Rubine Red d10056,Tropical Light 9cd572,Artichoke 8f9779,Almond Toast bf9e77,Cinnamon Sunset b64c2d,Corn e4cd05,Camel Red e5743b,Deep Orange dc4d01,Persian Green 00a693,Dell 396413,Bracken 4a2a04,Racing Green 014600,Siren 7a013a,Dark Sage 598556,Mango ffa62b,Berry Charm 4f4763,Dark Blue Gray 1f3b4d,Blue Sage 57747a,Desert ccad60,Coffee 4b371c,Mint Coffee ccffee,Cold Green 008b3c,Spectra 2f5a57,Pastel Strawberry ef4f4c,Fir 3d7965,Brown Rust af593e,Neon Sunset ff629f,Jagged Ice c2e8e5,Pink Red f5054f,Dusty Orange f0833a,Light Teal 90e4c1,Tussock c5994b,Coral Cove dda69f,Soft Pink fdb0c0,Golden Fizz f5fb3d,Frosted Mint dbfff8,Downy 6fd0c5,Dark Pastel Green 56ae57,Strawberry Moon cf5570,Red Berry 8e0000,Adobe Straw c3a998,Mexican Pink e4007c,Lightish Red fe2f4a,Mud Green 606602,Venetian Red c80815,Fresh Blue 8bd6e2,Cowboy 4d282d,Meadow 81b489,Cantaloupe fca172,Apple Butter 8e5151,San Felix 0b6207,Big Surf 96d0d1,Mud 735c12,Granny Apple d5f6e3,Greenish Tan bccb7a,Warm Gray 978a84,Silk Lilac 9188b5,Sunshine Mellow f5c20b,Mint Green 98ff98,Star Mist b3c6ce,Myrtle Green 317873,Marine Ink 6384b8,Violet Indigo 482d67,Breaker Bay 5da19f,Lola dfcfdb,Deep Sky Blue 00bfff,Flame Red 86282e,Shamrock Field 358d52,Green Teal 0cb577,Limeade 6f9d02,Wild Orchid d979a2,Brown Velvet 704e40,Frond 7b7f56,Maximum Red d92121,Mint Tulip c4f4eb,Crimson Shadows 9a2b43,Riptide 8be6d8,Neon Violet 674876,Pale Turquoise a5fbd5,Blumine 18587a,Sapphire Blue 0067a5,Amethyst Smoke a397b4,Dusty Rose c0737a,Mallard Lake 91b9c2,Classic Olive 685e3f,Citrus Spice e2cd52,Red Damask da6a41,Blue Mercury 67a6ac,Dark Blackberry 533958,Pistachio Green a9d39e,Cocoa Brown 301f1e,Greenish Beige c9d179,Firebrick b22222,Indigo Night 324680,Acadia 1b1404,Vermilion ff4d00,Electric Violet 8b00ff,Pesto 7c7631,Bronze Olive 584c25,Light Birch Green 9db567,Pig Pink e78ea5,Olivetone 747028,Iris Orchid a767a2,Chamois Yellow 986e19,Golden Beige cea277,Winter Hazel d5d195,Tide bfb8b0,Deep Azure 3e5580,Bean Green 685c27,Terracota cb6843,Squash f2ab15,Cucumber Green 466353,Wisteria Purple 875f9a,Cherry Mahogany 6a332d,Pale Flower 698aab,Little Boy Blue 6ca0dc,Heavy Heart 771122,Carmine Rose e35b8f,Roman Bronze 514100,Spanish Viridian 007f5c,Casablanca f8b853,Purplish Gray 7a687f,Porsche eaae69,Burple 6832e3,Dull Green 74a662,Alpine Green 005f50,Popstar be4f62,Amber Glow f29a39,Parakeet 78ae48,Russett 755a57,Canyon Rose b47571,Viola cb8fa9,Rich Red Violet 7c3651,Downriver 092256,Peanut 795c34,Cosmic Berry 8b4f90,Algae Red 983d53,Tuscan Olive 5d583e,Taupe 483c32,Brownish Pink c27e79,Coffee Bean 2a140e,Grape Smoke b69abc,Green Granite 7c9793,Gainsboro dcdcdc,Colonial White ffedbc,Bud Green 7bb661,Brass b5a642,Dream Green 35836a,Eagle b6baa4,Ghost c7c9d5,Cabbage Rose c59f91,Palm Frond aead5b,Crepe f2b8c6,Bluey Gray 89a0b0,Gothic Grape 473951,Derby ffeed8,Gorse fff14f,Soft Satin eec5ce,Cold Purple aba0d9,Sepia 985e2b,Rouge ab1239,Pearly Purple b768a2,Columbia Blue 9bddff,Twilight Purple 65648b,Peru cd853f,Tango Pink e4717a,Purply Blue 661aee,Kelp Forest 448811,Arapawa 110c6c,Bell Blue 618b97,Luxor Gold a7882c,Pale Pink ffcfdc,Bonbon Red 8c4268,Middle Red Purple 210837,Conifer Green 747767,Chestnut 742802,Deep Periwinkle 7c83bc,Brownish Red 9e3623,Grass Pink Orchid ca84fc,Deep Desert Shadow 534c3e,Dark Envy a4a582,Dusky Blue 475f94,Carob 36260f,Aquamarine Blue 71d9e2,Light Gray Blue 9dbcd4,Willow Leaf a1a46d,Coral Serenade f9a48e,Citrus Butter e4de8e,Lilac Lace c6a1cf,Bland Celery 74915f,Grease 090806,Dark Salmon e9967a,Tower Gray a9bdbf,Ash 554c4d,Rose Dust 9e5e6f,Mystic Turquoise 00877b,Pont Moss 5f9228,Peacock 012d36,Palm Green 09230f,Crimson Blaze ad3d1e,Shuttle Gray 5f6672,Chestnut Rose cd5c5c,Rhythm 777696,Medium Carmine af4035,Obsidian Orchid 3f1d50,Cinderella fde1dc,Berry 241570,Penny 522915,Bronze Satin cc5533,Bordeaux Leaf 5c3944,Heavy Metal 2b3228,Cadmium Red e30022,Fresh Up dfebb1,Almond Cream f4c29f,Purple Drab 754260,Emerald 01a049,Sun Baked Earth a36658,Bamboo Grass Green 82994c,Mustard Green a8b504,Water Fountain 77b6d5,Adobe Dusk c5703f,Fusion b0ae26,Sunset Serenade 594265,Blast-off Bronze a57164,Sinbad 9fd7d3,Moccasin ffe4b5,Golden Olive ab9c40,Fuchsia ed0dd9,Brown Sand f7945f,Bondi Blue 0095b6,Bell Tower dad0bb,Blueberry Festival 4d8cb9,Tumbleweed dea681,Metallic Sunburst 9c7c38,Amulet 7d9d72,Dark Khaki 9b8f55,Golden Dream f1cc2b,Duck Green 53665c,Earth Brown Violet 705364,Tana d9dcc1,Brilliant Rose f653a6,Rangoon Green 1c1e13,Rosy be89a8,Mexican Red a72525,Cool Juniper 9acaba,Kokoda 6e6d57,Mystic Maroon ad4379,Copper Rust 944747,Emerald Rain 80c872,Blue Coral 1d5a6e,New York Pink d7837f,Manilla fffa86,Zeus 292319,Magenta Violet 6c5389,Light Turquoise 7ef4cc,Red Robin 80341f,Winter Surf 7fb9ae,Pink Macaroon eaacc6,Powder Pink ffb2d0,Green Chalk bcdf8a,Brown Orange b96902,Grandis ffd38c,Gray Asparagus 465945,Rhino 2e3f62,Akaroa d4c4a8,Khaki f0e68c,Moss Vale 38614c,Antique Viola 928ba6,Camouflage Green 4b6113,Steel Blue Eyes 7d94c6,Crater Brown 462425,Holly 011d13,Midnight Sun 4e5a6d,Shadow Mountain 585858,Polished Garnet 953640,Blackberry Tart 563342,Dark Teal 014d4e,Fluorescent Red ff5555,Medium Pink f36196,Hint Of Green e6ffe9,Allports 1f6a7d,Calypso Coral ec4a61,Rosy Pink f6688e,Soft Lavender f6e5f6,Burning Orange ff7034,Outrageous Green 8ab733,Medium Green 39ad48,Plum Purple 4e0550,Sycamore 908d39,Dark Topaz 817c87,Prairie Sun eea372,Pineapple Blossom b4655c,Sand Brown cba560,Madang b7f0be,Picton Blue 45b1e8,Apricot Peach fbceb1,Blackberry Black 2e2848,Electric Blue 0652ff,Sapphire 2138ab,Gigas 523c94,Evening Fizz 4d4970,Tungsten 424242,Wood 3f301d,Cold Blue 88dddd,Go Ben 786e4c,Dark Tan af884a,Hokey Pokey bb8e34,Tortilla 9a7b4f,Ocean Night 637195,Bright Rose c51959,Tory Blue 374e88,Chalky eed794,Copper Pink 946877,Spring Juniper 4a754a,Icky Green 8fae22,Deep Fire bf5c42,Lawn Green 4da409,French Vanilla efe1a7,Violet Frog 926eae,Arctic Green 45bcb3,Aureolin fdee00,Parmesan fde992,Mandalay b57b2e,Nobel b7b1b1,Cocoa Milk 7d675d,Vanilla Ice f3d9df,Dusky Rose ba6873,Chatelle bdb3c7,Pelorous 3eabbf,Strawberry ff2f92,Cocoa 875f42,Dark 1b2431,Garnet 733635,Imperial Red ed2939,Sunray e3ab57,Disco 871550,Cherry Red f7022a,Van Cleef 49170c,Fuel Yellow d19033,Cherry Bark 908279,Glow Worm bed565,Cardinal c41e3a,Grey Olive a19a7f,Aero 7cb9e8,Australian Mint eff8aa,Pickled Bluewood 314459,Charade 292937,Gunmetal Green 777648,Spindrift 73fcd6,Sirocco 718080,Coral Candy f5d0c9,Remy feebf3,Pale Orange ffa756,Pale Sky Blue bdf6fe,Pink Flare e1c0c8,Blue Zodiac 13264d,Spicy Mix 885342,Zorba a29589,Canyon Blue 607b8e,Poppy Red dd3845,Baked Clay a35445,Pale Phthalo Blue ccd5ff,Mint Cold Green 6cbba0,Early Dawn 797287,Aegean Green 4c8c72,Regent St Blue aad6e6,Artichoke Mauve c19aa5,Faded Lilac 92a2bb,Sandy f1da7a,Woody Brown 483131,Pale Gold fdde6c,Satin Green c7dfb8,Dark Coral cf524e,Auburn 9a3001,Purple Brown 673a3f,Royal 0c1793,Linen f2ead3,Rebel Red cd4035,Marine Green 40a48e,Grey Pink c3909b,Blanched f6dcd0,Blizzard Blue a3e3ed,Green Goblin 11bb33,Seashell fff5ee,Almost Charcoal 6b7070,Light White Box cedcd6,Leather ac7434,Opal Flame e95c4b,Yellowy Brown ae8b0c,Light Bluish Green 76fda8,Orangish Brown b25f03,Terra Orange cc7661,Tuscan Sun fcd12a,Syrup 472001,Energy Orange ff9532,Blue Chiffon 70a6b8,Deep Turquoise 017374,Rose Pink f7879a,Desert Cactus afca9d,Pizazz Peach f5c795,Milk Chocolate 7f4e1e,Red Tuna Fruit b41b40,Baby Blue Eyes a1caf1,Candy Drop c25d6a,Deep Brown 410200,Dark Sea Green 11875d,Lily c8aabf,Kaitoke Green 245336,Chocolate Fountain 9e5b40,Ochre bf9005,Greeny Yellow c6f808,Ballet Rose d3adb1,Persian Orange d99058,Chateau Rose dba3ce,Blue Dianne 204852,Cement a5a391,Caramel Brown b18775,Orangish Red f43605,Spice 7a3903,Espresso 612718,Barberry ded717,Science Blue 0066cc,Cinnabar e34234,Deep Space Royal 223382,Cascade 8ba9a5,Falcon Gray 898887,Oat dec98a,Turbo fae600,Pinkish Tan d99b82,Monarch 8b0723,Dark Grass Green 388004,Royal Neptune 1c3b42,Fire Engine Red ce2029,Lemon Green adf802,Powder Red 95396a,Van Dyke Brown 664228,Light Blue Gray b7c9e2,Froly f57584,Carnation Festival 915870,Avocado 888d65,Limed Ash 747d63,Middle Red e58e73,Light Orchid e29cd2,Greenish Gray Bark 66675a,Rose Linen e8aea2,Sinopia cb410b,Rock Blue 9eb1cd,Blue Earth 375673,Clay Ochre ae895d,Crail b95140,Light Violet d6b4fc,Sugar Sweet ecc4dc,Cashmere Rose cb8097,Rose Garnet 960145,Day Glow Orange eb5c34,Nepal 8eabc1,Canary Grass d0cca9,Bone e7dfcc,May Mist a19fc8,Citrus a1c50a,Dull Turquoise 557d73,Mercury ebebeb,Peach Puff ffdab9,Chateau Green 40a860,Soft Green 6fc276,Glacier 80b3c4,Venus 928590,Pale Brown b1916e,Fern 4f8f00,Beryl Green dee5c0,Regal Orchid a282a9,Salmon Pink fe7b7c,Tiara c3d1d1,Brink Pink fb607f,Mushroom ba9e88,Mineral Red b35457,Iris 6258c4,Orange Chiffon f9ae7d,Hawaiian Tan 9d5616,Aegean Mist 9cbbe2,Blue Indigo 535a7c,Gold Crest df9938,Yellow Ochre cb9d06,Coffee Rose a9898d,Heather Berry e75480,Pine Grove 273f39,Paradiso 317d82,Blue Gray 758da3,Brownish Orange cb7723,Banana Chalk d6d963,Eastern Blue 1e9ab0,Palm Leaf 19330e,Peach Ash efc4bb,Black Rose 67032d,Mustard e8b828,Drab Green 749551,Raven Night 3b3f66,Dust b2996e,Rose Fog e7bcb4,Amulet Gem 01748e,Light Tomato d0756f,Light Mustard f7d560,Dark Lemon Lime 8bbe1b,Dusty Red b9484e,Jewel 136843,Blush Sky dee1ed,Juniper Berry Blue 3f626e,Dark Side 004444,Lavender Water d2c9df,Dull Blue 49759c,Fresh Watermelon df9689,French Gray bdbdc6,Paco 411f10,Dark Byzantium 5d3954,Dark Gray 363737,Coral Dusk ffb48a,Black Olive 242e16,Moss Rose 8f6d6b,Very Blue 33365b,Dusk 4e5481,Pale Cerulean 9bc4e2,Pale Cyan b7fffa,Pale Berry e39e9c,Terracotta e2725b,Rose Of Sharon ac512d,Coriander Seed bdaa6f,Blue Energy 6dc1ac,Burnished Apricot c48d82,Leaf 71aa34,Bright Sea Green 05ffa6,Desert Tan a38c6c,Cayenne 941100,Cane Sugar e3b982,Lavender Sky dbd7f2,Wild Chestnut bc5d58,Orangeish fd8d49,Zambezi 685558,Prelude d0c0e5,Rust Orange c45508,Puerto Rico 3fc1aa,Gunmetal 536267,Clay Ash bdc8b3,Cruise b5ecdf,Crusta fd7b33,Blue Shamrock bacbc4,Malibu Beige c9c0b1,Dusk Blue 26538d,Off Yellow f1f33f,Seagull 80ccea,Warm Apricot ffb865,Fuchsia Red b73879,Fresh Lemonade ece678,Clear Yellow f1f1e6,Baby Cake 87bea3,Apricot Cream f1bd89,Pale Olive Green b1d27b,Key Lime Pie bfc921,Very Dark Green 062e03,Flat Blue 3c73a8,Dune Crest eace6a,Golden Oak a96a28,Hopbush d06da1,Mustard Brown ac7e04,Bright Light Blue 26f7fd,Orinoco f3fbd4,Melon Mist e88092,Putty beae8a,Lake Stream 3e6b83,Forget-me-not Blue 358094,Bracken Fern 31453b,Mineral White dce5d9,Moon Drop ddd5c9,Tarawera 073a50,Hot Sand ccaa00,Swamp Green 748500,Waikawa Gray 5a6e9c,Piper c96323,Bole 79443b,Dark Burgundy 770f05,Leafy 679b6a,Umber 635147,Brilliant Silver a9b0b4,Gossamer 069b81,Cadillac b04c6a,Tangerine Tango ff9e4b,Greyish Teal 719f91,Cherry Plum a10047,Periwinkle ccccff,Mercury Mist 89c8c3,Green Me b2b55f,Swirl d3cdc5,Midnight Violet 6a75ad,Deep Blush e47698,Lavender Violet 767ba5,Oxblood 800020,Light Wisteria c9a0dc,Almond Cookie eec87c,Greenish Blue 0b8b87,Daffodil fdee87,True V 8e72c7,Stratos Blue 3799c8,Bubble Turquoise 43817a,Arctic Rain c7daed,Brown Yellow b29705,Saddle 4c3024,Desert Clay 9e6e43,Baby Grass 8abd7b,Soot 150e06,Conifer Blossom ffdd49,Mandarin f37a48,Burst Of Lime acd243,Sweet Lemon f7bf43,Bay Leaf 7da98d,Pale Leaf c0d3b9,Earth a2653e,Rusty 96512a,Spring Leaves 578363,Pomp And Power 87608e,Maize f5d5a0,Vegas Green 316738,Carolina Blue 8ab8fe,Ivory fffff0,Off Green e6f8f3,Rustic Adobe d39a72,Tulip Tree e3ac3d,Gold Drop f18200,Sea 3c9992,Light Light Green c8ffb0,Off Blue 5684ae`
+  .split(',').forEach(s=>{const i=s.lastIndexOf(' ');addName(s.slice(0,i),s.slice(i+1))});
+density=names.length;
+function nearest(c){const q=lab(c),[x,y,z]=q;let b=9,k=0;
+  const own=density<400?fold(q):'';            /* with few names, stay in the right family: aqua is not a white */
+  for(let i=0,j=0;i<density;i++,j+=3){if(own&&FAM[i]!==own)continue;
+  const u=x-LABS[j],v=y-LABS[j+1],w=z-LABS[j+2],d=u*u+v*v+w*w;if(d<b){b=d;k=i}}return k}
+const nameOf=c=>names[nearest(c)];
+/* the plain word underneath, so an unfamiliar name still teaches which color it belongs to */
+const family=c=>familyOf(lab(c));
+function familyOf([L,a,b]){
+  const C=Math.hypot(a,b),h=(Math.atan2(b,a)/TAU*360+360)%360;
+  if(L<.12||L<.2&&C<.05)return 'black';if(C<.03)return L>.94?'white':L<.25?'black':'gray';
+  if(h<15||h>=345)return L>.62?'pink':'red';
+  if(h<42)return L>.72?'pink':L<.42||C<.08?'brown':'red';
+  if(h<78)return L<.62||C<.06?'brown':'orange';
+  if(h<115)return L>.68?'yellow':h<95?'brown':'green';
+  return h<172?'green':h<215?'blue-green':h<287?'blue':h<320?'purple':L>.65?'pink':'purple';
+}
+const pc=v=>Math.round(v*100);
+function numbers(){
+  if(space===1) return 'Red '+pc(p[0])+' Green '+pc(p[1])+' Blue '+pc(p[2]);
+  if(space===2) return 'C '+pc(p[0])+' M '+pc(p[1])+' Y '+pc(p[2])+' K '+pc(K);
+  return 'Hue '+Math.round(p[0]*360)%360+'° Light '+pc(p[1])+' Vivid '+pc(p[2]);
+}
+
+/* ---------- the field, drawn on the GPU ---------- */
+const gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:false});
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;
+uniform vec2 R,at,off;uniform float S,I,Z,K,fl,thick,yaw,pitch;uniform vec3 w,here;
+vec3 hsl(vec3 q){vec3 t=mod(vec3(0.,8.,4.)+q.x*12.,12.);float a=q.z*min(q.y,1.-q.y);
+  return q.y-a*max(vec3(-1.),min(min(t-3.,9.-t),vec3(1.)));}
+vec3 col(vec3 q){return S<.5?hsl(q):S<1.5?q:(1.-q)*(1.-K);}
+vec3 tri(vec3 x){return 1.-abs(mod(x,2.)-1.);}
+vec3 solid(vec3 v){vec3 t=tri(v*.5+.5);return S<.5?hsl(vec3(fract(atan(-v.z,v.x)/6.2831853+1.),t.y,tri(vec3(length(v.xz))).x)):col(t);}
+void main(){
+  vec2 uv=gl_FragCoord.xy/R+off;vec3 c=here,flatc=here;
+  if(I<1.){
+    vec3 t=tri(vec3(uv,Z));if(S<.5)t.x=fract(uv.x);
+    c=col(t);
+    float d=distance(gl_FragCoord.xy,at),r=fl*length(R)*1.02;
+    if(fl>0.&&d<r)c=here;
+    flatc=c;
+  }
+  if(I>0.){
+    vec2 s=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)*1.05;
+    float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+    vec3 f=vec3(sy*cp,sp,-cy*cp),r=vec3(cy,0.,sy),u=cross(r,f),d=normalize(f+s.x*r+s.y*u);
+    const float end=2.6;
+    float t=0.;bool hit=false;const float g=.25;
+    for(int i=0;i<72;i++){
+      vec3 q=w+d*t;if(t>end)break;
+      vec3 o=mod(q,g)-g*.5,cc=q-o;
+      float rad=.042*smoothstep(.04,.24,distance(cc,w));
+      float h=length(o)-rad;
+      if(h<.0015){hit=true;c=mix(solid(cc)*mix(.78,1.,clamp(dot(normalize(o),-d),0.,1.)),solid(w+d*end),smoothstep(1.3,2.5,t));break;}
+      t+=max(h,.002);
+    }
+    if(!hit){t=end;c=solid(w+d*end);}
+    c=mix(flatc,mix(here,c,exp(-t*thick)),I);
+  }
+  gl_FragColor=vec4(c,1.);
+}`;
+let U={};
+function setup(){
+  const pr=gl.createProgram();
+  for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+  gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
+  U={};for(const n of ['R','at','off','S','I','Z','K','fl','thick','yaw','pitch','w','here'])U[n]=gl.getUniformLocation(pr,n);
+}
+if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',setup)}
+
+/* ---------- fingers, keys, tilt: all become one "finger" ---------- */
+const fingers=new Map(), keys=new Set();
+let keyAt=null, tiltAt=null, pinch=0;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;seen[+inside]=true});
+cv.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(!inside&&fingers.size===2){const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(pinch)setDepth(depth[space]+(d-pinch)/300);pinch=d}});
+for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{fingers.delete(e.pointerId);pinch=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(inside)speed=clamp(speed-e.deltaY*.002,-1,1);else setDepth(depth[space]-e.deltaY*.001)},{passive:false});
+for(const t of ['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
+cv.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();keys.add(e.key);seen[+inside]=true}});
+addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();fingers.clear()});
+const ax=()=>[(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0),(keys.has('ArrowDown')?1:0)-(keys.has('ArrowUp')?1:0)];
+function finger(dt){
+  const W=innerWidth,H=innerHeight;
+  if(fingers.size)return fingers.values().next().value;
+  if(keys.size){const [x,y]=ax();
+    if(inside)return [W/2+x*W*.3,H/2];
+    keyAt=keyAt||(floodAt[0]||floodAt[1]?floodAt.slice():[W/2,H/2]);
+    return keyAt=[clamp(keyAt[0]+x*dt*W*.4,0,W),clamp(keyAt[1]+y*dt*H*.4,0,H)]}
+  keyAt=null;return tiltAt&&[W/2+tiltAt[0]*W/2,H/2+tiltAt[1]*H/2];
+}
+/* Tilting works where the page may read the phone's motion: hosted on its own address, not in a frame */
+let base=null,tiltOn=false;
+function onTilt(e){if(e.beta==null)return;base=base||[e.gamma,e.beta];tiltAt=[clamp((e.gamma-base[0])/35,-1,1),clamp((e.beta-base[1])/35,-1,1)]}
+if(self===top&&'DeviceOrientationEvent' in self&&matchMedia('(pointer:coarse)').matches)$('tilt').hidden=false;
+$('tilt').onclick=async()=>{
+  if(!tiltOn&&DeviceOrientationEvent.requestPermission){try{if(await DeviceOrientationEvent.requestPermission()!=='granted')return}catch{return}}
+  tiltOn=!tiltOn;base=tiltAt=null;(tiltOn?addEventListener:removeEventListener)('deviceorientation',onTilt);$('tilt').setAttribute('aria-pressed',tiltOn)};
+
+/* Real full screen where the browser allows it: goes there on the first touch, Full in the buttons toggles it */
+const root=document.documentElement, goFull=()=>{try{root.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}};
+if(document.fullscreenEnabled){$('full').hidden=false;cv.addEventListener('pointerup',goFull,{once:true});
+  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():goFull();
+  document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-pressed',!!document.fullscreenElement))}
+
+/* ---------- controls ---------- */
+function setDepth(v){depth[space]=clamp(v);if(!inside){p[2]=depth[space]}ui()}
+/* names slider: each step multiplies, from 11 to all. Its track is the rainbow as the names in use can tell it apart */
+const toN=v=>Math.round(11*(names.length/11)**(v/1000)), toV=n=>Math.round(1000*Math.log(n/11)/Math.log(names.length/11));
+let drawn='';
+function uiNames(){
+  $('vn').textContent=density.toLocaleString('en-US');
+  const key=density+'/'+names.length;if(key===drawn)return;drawn=key;$('n').value=toV(density);
+  const S=120,a=[];for(let i=0;i<S;i++){const h='#'+HEX[nearest(rgbOf([i/S,.5,1],0))];a.push(`${h} ${i/S*100}% ${(i+1)/S*100}%`)}
+  $('n').style.background='linear-gradient(90deg,'+a.join()+')';
+}
+$('n').oninput=e=>{density=toN(+e.target.value);uiNames()};
+fetch('names.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  for(const l of t.split('\n').slice(1))if(l)addName(l.slice(7),l.slice(0,6));uiNames()}).catch(()=>{});
+function ui(){
+  document.querySelectorAll('[data-space]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.space===space));
+  document.querySelectorAll('[data-in]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.in===inside));
+  $('rowZ').hidden=inside;$('rowK').hidden=space!==2;
+  $('lz').textContent=['Vivid','Blue','Yellow'][space];$('vz').textContent=pc(depth[space]);$('z').value=pc(depth[space]);
+  $('vk').textContent=pc(K);$('k').value=pc(K);
+  const ramp=f=>'linear-gradient(90deg,'+[0,.25,.5,.75,1].map(t=>css(f(t))).join()+')';
+  $('z').style.background=ramp(t=>rgbOf([p[0],space?p[1]:.5,t]));
+  $('k').style.background=ramp(t=>rgbOf(p,2,t));
+  uiNames();
+}
+document.querySelectorAll('[data-space]').forEach(b=>b.onclick=()=>{space=+b.dataset.space;off[0]=off[1]=0;depth[space]=[1,.5,.3][space]; /* also the way home: every color back in the window */
+  if(inside)p=toP(w);else{p[2]=depth[space];w=toW(p)}ui()});
+document.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const n=!!+b.dataset.in;if(n===inside)return;inside=n;speed=0;
+  /* same colour on both sides of the change: enter where you last touched, leave with your colour mid-window */
+  if(n){w=toW(p);pitch=0}else{flood=0;depth[space]=p[2];off[0]=p[0]-.5;off[1]=p[1]-.5;floodAt=[innerWidth/2,innerHeight/2]}ui()});
+$('z').oninput=e=>setDepth(e.target.value/100);
+$('k').oninput=e=>{K=e.target.value/100;ui()};
+let grab=null;
+const togglePanel=()=>{$('panel').hidden=!$('panel').hidden};
+map.addEventListener('pointerdown',e=>{e.preventDefault();map.setPointerCapture(e.pointerId);grab=[e.clientX,0]});
+map.addEventListener('pointermove',e=>{if(!grab)return;const d=e.clientX-grab[0];grab[0]=e.clientX;grab[1]+=Math.abs(d);if(!inside)twist-=d*.02});
+map.addEventListener('pointerup',()=>{if(grab&&grab[1]<6)togglePanel();grab=null});
+map.addEventListener('pointercancel',()=>grab=null);
+map.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePanel()}});
+
+/* ---------- map ----------
+   One unbroken solid of colour, cut open where you are: the cut face (or skin) is the sheet the window shows.
+   The part cut away stays as a faint ghost. */
+const mx=map.getContext('2d'), mcv=document.createElement('canvas'), mg=mcv.getContext('webgl',{alpha:true,antialias:false}), SC=43, N=136, EL=.42;
+const MFS=FS.slice(0,FS.indexOf('void main(){')).replace('uniform vec2 R,at,off;','uniform vec2 R;uniform vec3 you;uniform float a,vivid;')+`
+const float ce=${Math.cos(EL).toFixed(5)},se=${Math.sin(EL).toFixed(5)};
+vec2 slab(float o,float d,float lo,float hi){if(abs(d)<1e-5)return (o<lo||o>hi)?vec2(9.,-9.):vec2(-99.,99.);
+  float x=(lo-o)/d,y=(hi-o)/d;return vec2(min(x,y),max(x,y));}
+vec2 both(vec2 p,vec2 q){return vec2(max(p.x,q.x),min(p.y,q.y));}
+vec2 body(vec3 o,vec3 d,float rad){
+  vec2 t=slab(o.y,d.y,-1.,1.);
+  if(S>.5)return both(t,both(slab(o.x,d.x,-1.,1.),slab(o.z,d.z,-1.,1.)));
+  float A=dot(d.xz,d.xz),B=dot(o.xz,d.xz),C=dot(o.xz,o.xz)-rad*rad,q=B*B-A*C;
+  if(q<0.)return vec2(9.,-9.);q=sqrt(q);return both(t,vec2((-B-q)/A,(-B+q)/A));}
+void main(){
+  float c=cos(a),s=sin(a);vec3 r=vec3(c,0.,s),h=vec3(s,0.,-c),D=h*ce-vec3(0.,se,0.),u=vec3(0.,ce,0.)+h*se;
+  vec4 sum=vec4(0.);
+  for(int i=0;i<4;i++){
+    vec2 j=vec2(mod(float(i),2.),floor(float(i)*.5))*.5-.25;
+    vec2 q=(gl_FragCoord.xy+j-.5*R)/R.x*${(N/SC).toFixed(5)};
+    vec3 o=r*q.x+u*q.y-D*4.;
+    vec2 all=body(o,D,1.);if(all.x>all.y)continue;
+    vec2 cut=all;
+    if(I>.5)cut=both(all,slab(dot(o,h),dot(D,h),dot(you,h),9.));
+    else if(S<.5)cut=body(o,D,max(vivid,.02));
+    else cut=both(all,slab(o.z,D.z,-9.,you.z+.004));
+    bool in_=cut.x<=cut.y;
+    vec3 v=o+D*(in_?cut.x:all.x);
+    if(S<.5)v.xz*=min(1.,.9999/max(length(v.xz),1e-4));
+    v=clamp(v,-.9999,.9999);
+    sum+=vec4(solid(v),1.)*(in_?1.:.28);
+  }
+  gl_FragColor=sum*.25;
+}`;
+let M=null;
+function setupMap(){
+  const pr=mg.createProgram();
+  for(const [t,q] of [[mg.VERTEX_SHADER,VS.replace('vec2 a;','vec2 a_;').replace('vec4(a,','vec4(a_,')],[mg.FRAGMENT_SHADER,MFS]]){const o=mg.createShader(t);mg.shaderSource(o,q);mg.compileShader(o);
+    if(!mg.getShaderParameter(o,mg.COMPILE_STATUS))console.error(mg.getShaderInfoLog(o));mg.attachShader(pr,o)}
+  mg.linkProgram(pr);mg.useProgram(pr);mg.bindBuffer(mg.ARRAY_BUFFER,mg.createBuffer());
+  mg.bufferData(mg.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),mg.STATIC_DRAW);
+  const l=mg.getAttribLocation(pr,'a_');mg.enableVertexAttribArray(l);mg.vertexAttribPointer(l,2,mg.FLOAT,false,0,0);
+  M={};for(const n of ['R','S','I','K','you','a','vivid'])M[n]=mg.getUniformLocation(pr,n);
+}
+if(mg){setupMap();mcv.addEventListener('webglcontextlost',e=>e.preventDefault());mcv.addEventListener('webglcontextrestored',setupMap)}
+function drawMap(here){
+  const D=Math.min(devicePixelRatio||1,3),px=Math.round(N*D);if(map.width!==px)map.width=map.height=mcv.width=mcv.height=px;
+  const a=inside?yaw:spin,c=Math.cos(a),s=Math.sin(a),you=toW(toP(w));
+  mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,px,px);
+  if(mg){mg.viewport(0,0,px,px);mg.uniform2f(M.R,px,px);mg.uniform1f(M.S,space);mg.uniform1f(M.I,+inside);mg.uniform1f(M.K,K);
+    mg.uniform3fv(M.you,you);mg.uniform1f(M.a,a);mg.uniform1f(M.vivid,depth[0]);
+    mg.clearColor(0,0,0,0);mg.clear(mg.COLOR_BUFFER_BIT);mg.drawArrays(mg.TRIANGLES,0,3);mx.drawImage(mcv,0,0)}
+  mx.setTransform(D,0,0,D,0,0);
+  const pr=v=>{const x=v[0]*c+v[2]*s,d=v[0]*s-v[2]*c;return [N/2+x*SC,N/2-(v[1]*Math.cos(EL)+d*Math.sin(EL))*SC]}, at=pr(you);
+  if(inside){const f=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],q=pr(toW(toP(w.map((v,i)=>v+f[i]*.12)))),t=at.map((v,i)=>v+(q[i]-v)*5);
+    for(const [k,l] of [['#000',5],['#fff',2]]){mx.beginPath();mx.moveTo(at[0],at[1]);mx.lineTo(t[0],t[1]);mx.strokeStyle=k;mx.lineWidth=l;mx.stroke()}}
+  mx.beginPath();mx.arc(at[0],at[1],7,0,TAU);mx.fillStyle=css(here);mx.fill();
+  mx.lineWidth=5;mx.strokeStyle='#000';mx.stroke();mx.lineWidth=2.5;mx.strokeStyle='#fff';mx.stroke();
+}
+
+/* ---------- each frame ---------- */
+const HINT=['Touch anywhere. The whole screen becomes that color. Go past the edge and it keeps going. Tap the map for buttons.','Hold to fly toward your finger. Two fingers back up.'];
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const W=innerWidth,H=innerHeight,f=finger(dt);
+  document.body.classList.toggle('flying',!!f);
+  if(inside){
+    const back=fingers.size>1||keys.has('ArrowDown'), turnOnly=keys.size&&!fingers.size&&!ax()[1];
+    if(f){const m=Math.min(W,H)/2,nx=clamp((f[0]-W/2)/m,-1,1),ny=clamp((f[1]-H/2)/m,-1,1);
+      yaw+=nx*1.5*dt;pitch=clamp(pitch-ny*1.2*dt,-1.35,1.35)}
+    else if(!still)yaw+=.05*dt;
+    const want=f&&!turnOnly?(back?-.34:.34):0;speed+=(want-speed)*Math.min(1,dt*4);
+    const d=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];
+    w=w.map((v,i)=>v+d[i]*speed*dt);
+    /* the solid mirrors itself forever; step back a whole period so numbers stay small */
+    w=w.map((v,i)=>(space||i===1)?(v>4?v-4:v<-4?v+4:v):v);
+    if(!space){const r=Math.hypot(w[0],w[2]);if(r>6){w[0]*=(r-4)/r;w[2]*=(r-4)/r}}
+    thick+=((f?.5:.22)-thick)*Math.min(1,dt*3);
+    p=toP(w);
+  }else{
+    if(f){
+      const x=f[0]/W,y=1-f[1]/H,edge=v=>v>.9?(v-.9)*10:v<.1?(v-.1)*10:0;   /* at the rim the space keeps moving */
+      off[0]+=clamp(edge(x),-1,1)*.3*dt;off[1]+=clamp(edge(y),-1,1)*.3*dt;
+      p=[space?tri(x+off[0]):wrap(x+off[0]),tri(y+off[1]),depth[space]];floodAt=f.slice()}
+    w=toW(p);
+    flood=still?+!!f:clamp(flood+(f?dt/.22:-dt/.3));
+    /* the map keeps the place you touched turned toward you, swaying a little so its depth shows; a drag springs back */
+    if(!grab)twist*=1-Math.min(1,dt*.8);
+    const aim=(space?0:-p[0]*TAU-Math.PI/2)+(still?.35:Math.sin(now/1800)*.45), gap=((aim-spin+Math.PI)%TAU+TAU)%TAU-Math.PI;
+    spin+=gap*Math.min(1,dt*6);
+  }
+  mor=still?+inside:clamp(mor+(inside?dt:-dt)/.8);
+  const here=rgbOf(p);
+  document.documentElement.style.background=document.body.style.background=css(here);
+  if(gl){
+    const D=Math.min(devicePixelRatio||1,mor?1.25:2),cw=Math.round(W*D),ch=Math.round(H*D);
+    if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+    gl.viewport(0,0,cw,ch);gl.uniform2f(U.R,cw,ch);gl.uniform2f(U.at,floodAt[0]*D,ch-floodAt[1]*D);
+    gl.uniform1f(U.S,space);gl.uniform1f(U.I,mor*mor*(3-2*mor));gl.uniform2fv(U.off,off);gl.uniform1f(U.Z,depth[space]);gl.uniform1f(U.K,K);
+    gl.uniform1f(U.fl,flood*flood*(3-2*flood));gl.uniform1f(U.thick,thick);gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);
+    gl.uniform3fv(U.w,w);gl.uniform3fv(U.here,here);gl.drawArrays(gl.TRIANGLES,0,3);
+  }else cv.style.background=css(here);
+  const show=!!f, ink=lum(here)>.18?'#000':'#fff';
+  $('word').style.color=ink;
+  const t=show?nameOf(here):'';if($('name').textContent!==t){
+    $('name').textContent=t;
+    /* shrink only when the longest word would not fit beside the map */
+    const long=Math.max(1,...t.split(/[ -]/).map(x=>x.length));$('name').style.fontSize=Math.min(72,Math.max(32,W*.1),Math.max(17,(W-180)/(long*.61)),t.length>28?26:72)+'px'}
+  const fam=show?family(here):'';$('kind').textContent=fam&&!/\b(red|orange|yellow|green|blue|purple|pink|brown|gray|black|white)\b/i.test(t)?'a kind of '+fam:'';
+  $('nums').textContent=show?numbers():'';
+  $('hint').hidden=show||seen[+inside];if($('hint').textContent!==HINT[+inside])$('hint').textContent=HINT[+inside];
+  drawMap(here);
+  requestAnimationFrame(frame);
+}
+p=[.5,.5,depth[0]];w=toW(p);ui();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
