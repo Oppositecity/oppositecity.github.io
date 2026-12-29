@@ -190,7 +190,7 @@ if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.
 const fingers=new Map(), keys=new Set();
 let keyAt=null, tiltAt=null, pinch=0;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
-  fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;seen[+inside]=true});
+  if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;seen[+inside]=true});
 cv.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(!inside&&fingers.size===2){const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
     if(pinch)setDepth(depth[space]+(d-pinch)/300);pinch=d}});
@@ -221,7 +221,7 @@ $('tilt').onclick=async()=>{
 const root=document.documentElement, goFull=()=>{try{root.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}};
 if(document.fullscreenEnabled){$('full').hidden=false;cv.addEventListener('pointerup',goFull,{once:true});
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():goFull();
-  document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-pressed',!!document.fullscreenElement))}
+  document.addEventListener('fullscreenchange',()=>{fingers.clear();$('full').setAttribute('aria-pressed',!!document.fullscreenElement)})}
 
 /* ---------- controls ---------- */
 function setDepth(v){depth[space]=clamp(v);if(!inside){p[2]=depth[space]}ui()}
@@ -331,7 +331,7 @@ function groundAt(x,y,here){const W=innerWidth,H=innerHeight;
     d=[sy*cp+cy*X-sy*sp*Y,sp+cp*Y,-cy*cp+sy*X+cy*sp*Y],l=2.6/Math.hypot(...d),far=rgbOf(toP(w.map((v,i)=>v+d[i]*l))),k=Math.exp(-2.6*thick);
   return here.map((v,i)=>v+(far[i]-v)*k)}
 function inks(here){if(tick++%8)return;
-  for(const e of document.querySelectorAll('#hint,.row>*')){const q=e.getBoundingClientRect();if(q.width)e.style.color=lum(groundAt(q.x+q.width/2,q.y+q.height/2,here))>.18?'#000':'#fff'}}
+  for(const e of document.querySelectorAll('#hint,.row>*')){const q=e.getBoundingClientRect();if(q.width){const l=lum(groundAt(q.x+q.width/2,q.y+q.height/2,here)),b=e.dataset.ink==='b';e.dataset.ink=l>(b?.15:.21)?'b':'w';e.style.color=e.dataset.ink==='b'?'#000':'#fff'}}}
 
 /* ---------- each frame ---------- */
 const HINT=['Touch anywhere. The whole screen becomes that color. Go past the edge and it keeps going. Tap the map for buttons.','Hold to fly toward your finger. Two fingers back up.'];
@@ -339,7 +339,7 @@ let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const W=innerWidth,H=innerHeight,f=finger(dt);
-  document.body.classList.toggle('flying',!!f);
+  document.body.classList.toggle('flying',!!f&&(fingers.size>0||keys.size>0));   /* not for tilt: its own button must stay in reach */
   if(inside){
     const back=fingers.size>1||keys.has('ArrowDown'), turnOnly=keys.size&&!fingers.size&&!ax()[1];
     if(f){const m=Math.min(W,H)/2,nx=clamp((f[0]-W/2)/m,-1,1),ny=clamp((f[1]-H/2)/m,-1,1);
