@@ -50,9 +50,9 @@ function def(k) { if (D[k]) return D[k]; const f = world.def(k), d = f || world.
 const resolve = w => world.resolve(w) || world.fallback;
 const hueOf = n => world.hue(def(n.key).kind, n.depth);
 let level = !!world.level;
-const buildOf = n => (world.build && world.build(n.key)) || (level ? 'level' : 'tube');
+const buildOf = n => (world.build && world.build(n.key)) || (level ? 'level' : 'tile');
 const STYLE = {   // how a build is drawn: tube radius, clear tubes, words seen from behind, thinner letters, shine, flow
-  tube: {}, level: {}, steel: {shine: 1}, water: {flow: 1}, courses: {noTube: 1}, wood: {grain: 1}, concrete: {grit: 1},
+  tube: {}, level: {}, tile: {}, steel: {shine: 1}, water: {flow: 1}, courses: {noTube: 1}, wood: {grain: 1}, concrete: {grit: 1},
   glass: {rad: 1, alpha: .26, back: 1, thin: .022, hide: 1}, sand: {noTube: 1, back: 1, hide: 1}, air: {noTube: 1, back: 1, hide: 1}};
 
 /* ---------- nodes ---------- */
@@ -64,8 +64,11 @@ const made = new Set(); let frame = 0, time = 0;
 
 /* a word's parts, drawn one at a time: a definition reads in order, a thing's parts come at random
    (about one in five is the word itself, so it never runs out) */
+const STOP = new Set('A AN THE OF OR AND TO IN ON AT BY FOR AS IS ARE WAS WERE BE BEEN BEING THAT WHICH WHO WHOM WHOSE WHAT WHEN WHERE FROM ITS IT THIS THESE THOSE WITH INTO ONTO UPON THAN THEN SO SUCH NOT NO ANY SOME ONE HAS HAVE HAD DOES DO DID CAN MAY USED USUALLY OFTEN ESPECIALLY ALSO OTHER ETC VERY MORE MOST'.split(' '));   // little words stay in the print, but nothing is made of them
 function parts(node, d, rnd) {
-  return () => { let n = 0, m = 0, last = ''; const f = () => { let p; if (!d.parts) p = d.list[n++ % d.list.length]; else if (node.word.length > 1 && rnd() < .2) p = {w: node.word, k: node.key}; else if (d.also && d.also.length && rnd() < .25) p = d.also[m++ % d.also.length]; else { let g = 0; do p = drawOne(d, rnd()); while (p.w === last && ++g < 3); } last = p.w; f.cur = p; return p; }; f.undo = () => { if (!d.parts) n--; }; return f; };
+  const self = d.parts && d.list.every(p => p.k === node.key), al = (d.also || []).filter(p => !STOP.has(p.w) && p.w !== node.word), dl = d.parts ? null : d.list.filter(p => !STOP.has(p.w) && p.w !== node.word); let seq = dl && dl.length ? dl : d.list;
+  let lone = false; if (!d.parts && !(dl && dl.length) || self && !al.length) for (let a = node.parent; a && !a.scene; a = a.parent) { const pd = def(a.key), l = (pd.parts ? [...(pd.also || []), ...pd.list] : pd.list).filter(p => !STOP.has(p.w) && p.w !== node.word && p.k !== node.key); if (l.length) { seq = l; lone = true; break; } }   // a word with no meaning of its own (THE, SOMETHING, UP) is made of the sentence it stands in
+  return () => { let n = 0, m = 0, last = '', src = 0; const f = () => { let p; src = 0; if (lone && !(d.parts && rnd() < .12) || !d.parts) { p = seq[n++ % seq.length]; src = 1; } else if (node.word.length > 1 && rnd() < (self ? .12 : .07)) p = {w: node.word, k: node.key}; else if (al.length && (self || rnd() < .25)) { p = al[m++ % al.length]; src = 2; } else { let g = 0; do p = drawOne(d, rnd()); while (p.w === last && ++g < 3); } last = p.w; f.cur = p; return p; }; f.undo = () => { if (src === 1) n--; else if (src === 2) m--; }; return f; };
 }
 const drawOne = (d, r) => { const x = r * d.sum; for (const p of d.list) if (x < p.c) return p; return d.list[d.list.length - 1]; };
 const strokesOf = (word, i) => L[word.charCodeAt(i) - 65];
@@ -84,14 +87,21 @@ const BUILD = {
     const r = R0 * .42; node.thinR = r;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, r);
       for (const s of st) wrap(s, r, .026, 6, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: 1.7}); } },
-  level(node, K, next) { // from WORD PICTURE: each letter filled with level lines of words
-    const h0 = .029, N = 28, r = R0 * .97, f = next();
+  level(node, K, next, rnd, N = 28, h0 = .029) { // from WORD PICTURE: each letter filled with level lines of words
+    const r = R0 * .97, f = next();
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
       for (let k = 0; k < N; k++) { const y = .5 - (k + .5) / N;
         for (const [x0, x1] of spansAt(near, y, r)) { const w = x1 - x0; if (w < .035) continue; let u = x0, g = 0;
           while (g++ < 30) { const p = f(), l1 = 2 * halfW(p.w); let h = h0; if (u === x0 && l1 * h > w) h = w / l1; else if (u + l1 * h > x1 + .004) { f.undo(); break; }
             const c = u + l1 * h / 2; let z = R0; for (let e = -2; e < 3; e++) for (const o of [-.45, 0, .45]) z = min(z, near(c + l1 * h * .24 * e, y + o * h));
             K.put(p.w, [ox + c, y, sqrt(max(0, R0 * R0 - z * z)) + .0045], I3.slice(), h, null, p.k); u += l1 * h + h * .55; if (u > x1) break; } } } } },
+  tile(node, K, next, rnd) { // neat and cluttered at once: each letter's face tiled with level rows of words, and loose words strewn round its sides and over it
+    BUILD.level(node, K, next, rnd, 20, .036);
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 60);
+        for (let q = 0; q < n; q++) { const u = rnd() * Len, a = at(s0, S, max(0, u - .01)), b = at(s0, S, min(Len, u + .01)), T = norm(sub(b, a)), Z = abs(T[2]) > .9 ? [0, 1, 0] : [0, 0, 1], N2 = norm(cross(T, Z)), Zp = cross(N2, T), th = rnd() * 2 * PI, O = add(mul(Zp, cos(th)), mul(N2, sin(th)));
+          if (O[2] > .5 && rnd() < .75) continue; const p = f(), h = .016 + .034 * rnd() * rnd(), pos = add(at(s0, S, u), mul(O, R0 + h * R0 * 1.8 + .002)); if (bl(add(pos, mul(T, h)))) continue;
+          const ang = (rnd() - .5) * (rnd() < .5 ? .5 : 2 * PI), X0 = norm(sub(T, mul(O, dot(T, O)))), Y0 = cross(O, X0), X = add(mul(X0, cos(ang)), mul(Y0, sin(ang))); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
   courses(node, K, next, rnd) { // bricks laid in courses, each brick a word; mortar in the joints
     const N = 26, ch = 1 / N, bl = ch * 2.25, j = ch * .17, V = [], f = next(), hb = world.hue(def(node.key).kind, node.depth), hm = world.hue('stuff', node.depth + 1), back = [-1, 0, 0, 0, 1, 0, 0, 0, -1];
     const box = (x0, y0, x1, y1, z, c) => { const P = [[x0, y0, -z], [x1, y0, -z], [x1, y1, -z], [x0, y1, -z], [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], F = [[4, 5, 6, 7, [0, 0, 1]], [1, 0, 3, 2, [0, 0, -1]], [0, 4, 7, 3, [-1, 0, 0]], [5, 1, 2, 6, [1, 0, 0]], [7, 6, 2, 3, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]];
@@ -272,7 +282,7 @@ function look(dt) {
   drawn = []; let births = 3, near = 1e30; const cd = dpr * ease, e0 = 50 * cd, e1 = 170 * cd;
   let top = anchor, tp = p, tC = C, U = 1, up3 = 0; if (!anchor.scene || len(p) > 34) { const a = above(anchor); if (a) above(a); }
   while (up3 < 3 && top.parent) { const c = top; if (c.scene && skyW > .995) break; tp = outof(c, tp); tC = mm(c.R, tC); U /= c.s; top = c.parent; up3++; if (!top.kids) grow(top); }
-  const sH = 1 / hypot(1, tanH), sV = 1 / hypot(1, tanV), chain = new Set(); for (let n = anchor; n; n = n.parent) chain.add(n);
+  const sH = 1 / hypot(1, tanH), sV = 1 / hypot(1, tanV), chain = new Set(), aimPath = new Set(); for (let n = anchor; n; n = n.parent) chain.add(n); if (aimAt) for (let n = aimAt.n; n; n = n.parent) aimPath.add(n);   // the word being zoomed into is always drawn, and so is the way to it
   const fade = c => { if (!chain.has(c)) c.t = max(0, c.t - 3 * dt); };
   const walk = (n, q, M, U, outer) => {
     const K = grow(n); n.seen = frame; if (K.flow) flow(n, dt); drawn.push({n, p: q, C: M, U, outer}); const list = [];
@@ -281,16 +291,16 @@ function look(dt) {
       const t = K.t[i], s = K.s[i]; if (!s) continue; const hw = K.hw[i], sc = K.w[i][0] === '@', rad = sc ? s * SC[typeOf(K.w[i])].r : s * (hw + .55), x = t[0] - q[0], y = t[1] - q[1], z = t[2] - q[2];
       const z1 = -(x * bx + y * by + z * bz), c = n.nodes.get(i); if (z1 < -rad) { if (c) fade(c); continue; }
       const cdv = sqrt(x * x + y * y + z * z), inView = (abs(x * rx + y * ry + z * rz) - z1 * tanH) * sH < rad && (abs(x * ux + y * uy + z * uz) - z1 * tanV) * sV < rad;
-      if (!inView && !(c && chain.has(c))) { if (c) fade(c); continue; }
+      if (!inView && !(c && chain.has(c)) && !(aimAt && aimAt.n === n && aimAt.k === i)) { if (c) fade(c); continue; }
       if (F * s / max(cdv - rad, 1e-12) < (sc ? .3 * cd : e0) && cdv - rad > 0) { if (cdv - rad < near / U) { near = (cdv - rad) * U; nearest = n; } if (c) fade(c); continue; }
       const R = K.R[i], lq = [-(R[0] * x + R[1] * y + R[2] * z) / s, -(R[3] * x + R[4] * y + R[5] * z) / s, -(R[6] * x + R[7] * y + R[8] * z) / s];
       const d = sc ? max(len(lq) - SC[typeOf(K.w[i])].r * .82, .5) : max(boxD(lq, hw), 1e-3); if (!sc && max(d, .02) * s * U < near) { near = max(d, .02) * s * U; nearest = n; }
       list.push([i, F / d, lq, sc]);
     }
-    list.sort((a, b) => b[1] - a[1]);
+    const isAim = i => aimAt && aimAt.n === n && aimAt.k === i, pri = i => { const c = n.nodes.get(i); return c && (chain.has(c) || aimPath.has(c)) || isAim(i) ? 1 : 0; }; list.sort((a, b) => pri(b[0]) - pri(a[0]) || b[1] - a[1]);   // the way in, and the word being zoomed into, before anything else
     for (const [i, px, lq, sc] of list) { const goal = sc ? 1 : sst(e0, e1, px); let c = n.nodes.get(i);
-      if (goal <= 0) { if (c) { fade(c); if (c.style.hide) hideWord(n, i, false); } continue; } if (drawn.length > 80 / ease) break;
-      if (!c || !c.kids) { if (births <= 0 && !(c && chain.has(c))) continue; births--; c = child(n, i); grow(c); }
+      if (goal <= 0) { if (c) { fade(c); if (c.style.hide) hideWord(n, i, false); } continue; } const must = isAim(i) || c && aimPath.has(c); if (drawn.length > 80 / ease && !must) { if (pri(i)) continue; break; }
+      if (!c || !c.kids) { if (births <= 0 && !(c && chain.has(c)) && !must) continue; births--; c = child(n, i); grow(c); }
       c.t += clamp(goal - c.t, -3 * dt, 3 * dt); if (chain.has(c) && c !== anchor && goal > .9) c.t = max(c.t, goal); if (c.style.hide) hideWord(n, i, c.t > .35);
       if (c.t > .002) walk(c, lq, mm(tr(c.R), M), U * c.s, outer && !c.scene); }
     if (n.hidden && n.hidden.size) for (const i of n.hidden) { const c = n.nodes.get(i); if (!c || !c.kids || c.t <= .35) hideWord(n, i, false); }
@@ -321,10 +331,10 @@ function draw() {
 
 /* ---------- pointing at words ---------- */
 const ray = (x, y) => norm([(x / cv.clientWidth * 2 - 1) * tanH, (1 - y / cv.clientHeight * 2) * tanV, -1]), mid = () => [cv.clientWidth / 2, cv.clientHeight / 2];
-function pick(x, y, minPx, pad = 0) {
+function pick(x, y, minPx, pad = 0, maxPx = 1e30) {
   const r = ray(x, y); let best = null;
   for (const e of drawn) { const K = e.n.kids, d = mv(e.C, r); if (!K) continue; for (let i = 0; i < K.w.length; i++) { if (K.w[i][0] === '@' || !K.s[i]) continue; const R = K.R[i], dn = R[6] * d[0] + R[7] * d[1] + R[8] * d[2]; if (dn > -.02) continue; const t = K.t[i], v = [t[0] - e.p[0], t[1] - e.p[1], t[2] - e.p[2]], u = (R[6] * v[0] + R[7] * v[1] + R[8] * v[2]) / dn; if (u <= 0 || best && u * e.U >= best.d) continue;
-      const s = K.s[i], px = F * s / u / dpr; if (px < minPx) continue; const h = [d[0] * u - v[0], d[1] * u - v[1], d[2] * u - v[2]], a = (R[0] * h[0] + R[1] * h[1] + R[2] * h[2]) / s, b = (R[3] * h[0] + R[4] * h[1] + R[5] * h[2]) / s, g = pad / px; if (abs(a) > K.hw[i] + .2 + g || abs(b) > .6 + g) continue; best = {n: e.n, k: i, d: u * e.U, px, a}; } }
+      const s = K.s[i], px = F * s / u / dpr; if (px < minPx || px > maxPx) continue; const h = [d[0] * u - v[0], d[1] * u - v[1], d[2] * u - v[2]], a = (R[0] * h[0] + R[1] * h[1] + R[2] * h[2]) / s, b = (R[3] * h[0] + R[4] * h[1] + R[5] * h[2]) / s, g = pad / px; if (abs(a) > K.hw[i] + .2 + g || abs(b) > .6 + g) continue; best = {n: e.n, k: i, d: u * e.U, px, a}; } }
   return best;
 }
 function frameOf(n) { // a node's frame, measured from the anchor
@@ -339,10 +349,18 @@ function poseOf(g) { // where to stand to read something
   const K = grow(g.n), w = K.w[g.k]; if (w[0] === '@') { const v = SC[typeOf(w)].pose(tanH, tanV), M = K.R[g.k]; inS(add(K.t[g.k], mul(mv(M, v.p), K.s[g.k])), mm(M, v.R)); return {p: q, R, fit: 20 * s * K.s[g.k]}; }
   const full = max(K.hw[g.k] * 1.12 / tanH, 1 / tanV), d = (g.a == null ? full : min(full, F / dpr / 270)) * (K.s[g.k] || 1e-9); inS(add(add(K.t[g.k], mul(col(K.R[g.k], 0), (g.a || 0) * K.s[g.k])), mul(col(K.R[g.k], 2), d)), K.R[g.k]); return {p: q, R, fit: d * s};
 }
-function closest(x, y) { // nothing under the finger: the word nearest to it on screen
+function closest(x, y, minDepth = -1e9, maxPx = 150) { // nothing under the finger: the word nearest to it on screen
   let best = null, bd = 1e30; const [fx, fy] = mid(), g = F / dpr;
-  for (const e of drawn) { const K = e.n.kids; if (!K) continue; for (let i = 0; i < K.w.length; i++) { if (!K.s[i]) continue; const v = sub(K.t[i], e.p), R = K.R[i]; if (K.w[i][0] !== '@' && R[6] * v[0] + R[7] * v[1] + R[8] * v[2] >= 0) continue; const q = tv(e.C, v), z = -q[2]; if (z <= 0 || g * K.s[i] / z < 2 || g * K.s[i] / z > 150) continue; const d = hypot(fx + q[0] / z * g - x, fy - q[1] / z * g - y) + 60 * max(0, Math.log2(z * e.U / max(focus, 1e-12)) - 3); if (d < bd) { bd = d; best = {n: e.n, k: i, to: mul(mv(C, q), e.U)}; } } }
+  for (const e of drawn) { const K = e.n.kids; if (!K || e.n.depth < minDepth) continue; for (let i = 0; i < K.w.length; i++) { if (!K.s[i]) continue; const v = sub(K.t[i], e.p), R = K.R[i]; if (K.w[i][0] !== '@' && R[6] * v[0] + R[7] * v[1] + R[8] * v[2] >= 0) continue; const q = tv(e.C, v), z = -q[2]; if (z <= 0 || g * K.s[i] / z < 2 || g * K.s[i] / z > maxPx) continue; const d = hypot(fx + q[0] / z * g - x, fy - q[1] / z * g - y) + 60 * max(0, Math.log2(z * e.U / max(focus, 1e-12)) - 3); if (d < bd) { bd = d; best = {n: e.n, k: i, px: g * K.s[i] / z, to: mul(mv(C, q), e.U)}; } } }
   return best;
+}
+function deeper(h, x, y) { // the word under a finger fills the view: the word inside it nearest the finger, and inside that, down to one that still looks small
+  let out = null; const g = F / dpr;
+  for (let lv = 0; lv < 6 && h && h.px > 150; lv++) { const c = h.n.nodes.get(h.k), e = c && c.kids && drawn.find(q => q.n === c); if (!e) break; const K = c.kids; let best = null, bd = 1e30;
+    for (let i = 0; i < K.w.length; i++) { if (!K.s[i] || K.w[i][0] === '@') continue; const v = sub(K.t[i], e.p), R = K.R[i]; if (R[6] * v[0] + R[7] * v[1] + R[8] * v[2] >= 0) continue; const q = tv(e.C, v), z = -q[2]; if (z <= 0) continue; const px = g * K.s[i] / z; if (px < 1.5) continue;
+      const d = hypot(cv.clientWidth / 2 + q[0] / z * g - x, cv.clientHeight / 2 - q[1] / z * g - y); if (d < bd) { bd = d; best = {n: c, k: i, px, to: mul(mv(C, q), e.U)}; } }
+    if (!best) break; out = h = best; }
+  return out;
 }
 function aim(x, y) { // level words, from WORD PICTURE: the word under a finger, then the word inside it, down to the smallest that can be seen
   const e = drawn.find(q => q.n === anchor); if (!e || anchor.scene) return null; let n = anchor, out = null; const d = mv(e.C, ray(x, y)); if (d[2] >= -1e-6 || e.p[2] <= 0) return null; let q = add(e.p, mul(d, -e.p[2] / d[2])), z = e.p[2];
@@ -352,7 +370,7 @@ function aim(x, y) { // level words, from WORD PICTURE: the word under a finger,
 }
 
 /* ---------- moving ---------- */
-let drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, home = null;
+let aimAt = null, drift = !still, fly = null, idle = 0, rest = 0, recent = [], seenW = new Map(), wander = 0, dive = false, held = false, back = null, home = null;
 let tour = world.tour && world.tour.length ? world.tour.map(l => l.slice()) : null, leg = 0, legAt = 0, legDone = false, legEnd = null, held_ = null;   // held_: the word a leg rests on, named in the caption   // the opening tour
 const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
 function tourPick(n, K) { // the tour's next word inside n, if it is there
@@ -368,17 +386,17 @@ function choose(n) { // the next word to fall into
   const K = grow(n);
   { const t = tourPick(n, K); if (t != null) return t; }
   if (n.scene) { const S = SC[n.type]; if (frame < 300 && S.first) { const f = S.first(K); if (f != null) return f; } const c = K.drift.filter(i => !recent.includes(K.w[i])), a = c.length ? c : K.drift; return a[Math.random() * a.length | 0]; }
-  if (K.inner != null) return K.inner;
+  if (K.inner != null && (dive || wander > 14 || Math.random() < .2)) { dive = false; return K.inner; }   // the city inside the smallest things: now and then, not every time
   const f = frameOf(n), q = mul(tv(f.R, sub(p, f.t)), 1 / f.s), Cn = mm(tr(f.R), C); let best = -1, bs = -1e9; const d = def(n.key);
   for (let i = 0; i < K.main; i++) { const w = K.w[i], R = K.R[i], t = K.t[i]; if (!K.s[i] || w === n.word || R[8] < .9 || w.length < 2) continue;
-    let s = Math.random() * 1.6 - hypot(t[0] - q[0], t[1] - q[1]) * .9 - 7 * (1 - dot(col(R, 0), col(Cn, 0))); if (recent.includes(w)) s -= 1.2;
-    if (!d.parts) s += ((world.home(n.key) ?? 9) - (world.home(K.as[i] || resolve(w)) ?? 9)) * 1.3; else if (world.build && world.build(K.as[i] || resolve(w))) s += 1.1;   // drift seeks out the substances with builds of their own
+    let s = Math.random() * 1.6 - hypot(t[0] - q[0], t[1] - q[1]) * .9 - 7 * (1 - dot(col(R, 0), col(Cn, 0))); if (recent.includes(w)) s -= 1.2; s -= .7 * min(4, seenW.get(w) || 0);   // somewhere new, as long as there is somewhere new
+    if (!d.parts) s += ((world.home(n.key) ?? 9) - (world.home(K.as[i] || resolve(w)) ?? 9)) * (wander > 14 ? 1.3 : .2); else if (world.build && world.build(K.as[i] || resolve(w))) s += 1.1;   // drift seeks out the substances with builds of their own
     if (s > bs) { bs = s; best = i; } }
   return best < 0 ? 0 : best;
 }
 function advance(g) { const n = child(g.n, g.k); grow(n);
   if (tour && legDone && leg < tour.length) { legEnd = n; held_ = g; fly = null; rest = 0; idle = -3.2; return; }   // the end of a leg: rest on it
-  if (n.scene) recent = []; else { recent.push(n.word); if (recent.length > 7) recent.shift(); } goTo({n, k: choose(n)}); }
+  if (n.scene) { recent = []; wander = 0; } else { recent.push(n.word); if (recent.length > 7) recent.shift(); seenW.set(n.word, (seenW.get(n.word) || 0) + 1); wander++; } goTo({n, k: choose(n)}); }
 function move(dt) {
   if (!fly) { idle += dt; if (!held && !drift && idle > .12) settle(dt); if (drift && !held && tour && legDone && idle > 0) { nextLeg(); return; } if (drift && !held && idle > (frame < 90 ? 1.2 : 1.6)) { const h = anchor.scene && len(p) < 60 ? null : pick(...mid(), 26, 20); goTo(h ? {n: h.n, k: h.k} : {n: anchor, k: choose(anchor)}); } return; }
   idle = 0; if (rest > 0) { rest -= dt; return; } const g = poseOf(fly.g); if (!g) { fly = null; return; }
@@ -406,7 +424,11 @@ function zoom(f, x, y) {
   }
   back = null;
   if (level) { const t = aim(x, y); if (t) { p = add(p, mul(sub(t, p), 1 - f)); const fr = frameOf(anchor); if (fr) C = toward(C, fr.R, .2); return; } }   // level words: in without turning
-  let h = pick(x, y, 0), c; if ((!h || h.px > 150) && (c = closest(x, y)) && (h = c)) p = add(p, mul(h.to, 1 - f)); else p = add(p, mul(mv(C, ray(x, y)), (h ? h.d : max(focus, 1e-9) * .5) * (1 - f)));
+  let h = pick(x, y, 0) || closest(x, y, anchor.depth, 1e9);   // nothing under the finger: the nearest word on screen, here or further in, never back out
+  if (h && h.px > 150) { const g = deeper(h, x, y); if (g) h = g; else if (h.px > 1500 && !h.to) { const q = pick(x, y, 0, 0, 1500); if (q) h = q; } }   // a word that fills the view: head for the nearest of its own words; right up against one with nothing of its own in view, look past it
+  aimAt = h && h.px > 60 ? {n: h.n, k: h.k} : null;
+  if (h) { const v = h.to || mul(mv(C, ray(x, y)), h.d), l = len(v), st = min(l * (1 - f), max(0, l - l * h.px / 320), anchor.scene ? 1e30 : 4 * (1 - f)); if (l > 0) p = add(p, mul(v, st / l)); }   // never closer than a word can be read whole (320 pixels tall) until the words inside it are there, and inside a word never a lurch through a gap to something far behind
+  else p = add(p, mul(mv(C, ray(x, y)), max(focus, 1e-9) * .5 * (1 - f)));
   if (h) { const fr = frameOf(h.n); if (fr) { const N = mv(fr.R, col(h.n.kids.R[h.k], 2)), X = sub(col(C, 0), mul(N, dot(N, col(C, 0)))); if (len(X) > .3) { const x1 = norm(X); C = toward(C, cols(x1, cross(N, x1), N), clamp((1 - f) * .5, 0, .2)); } } }   // face it, without rolling
 }
 function settle(dt) { // hands off: come level with the word being read
@@ -414,7 +436,7 @@ function settle(dt) { // hands off: come level with the word being read
   const h = center(), d = h ? h.d : focus, C1 = toward(C, mm(f.R, t.n.kids.R[t.k]), 1 - exp(-1.8 * dt)), Q = add(p, mul(col(C, 2), -d)); p = add(Q, mul(col(C1, 2), d)); C = C1;
 }
 function sceneOf() { let c = anchor; while (c && !c.scene) c = c.parent; return c; }
-function nextLeg() { held_ = null; leg++; legAt = 0; legDone = false; idle = 0; if (leg >= tour.length) { tour = null; if (legEnd) goTo({n: legEnd, k: choose(legEnd)}); return; } const c = sceneOf() || home; if (c === anchor && !fly) return; jump(c); }
+function nextLeg() { held_ = null; leg++; legAt = 0; legDone = false; idle = 0; if (leg >= tour.length) { tour = null; if (legEnd) { dive = true; goTo({n: legEnd, k: choose(legEnd)}); } return; } const c = sceneOf() || home; if (c === anchor && !fly) return; jump(c); }
 function jump(c) { // back to a scene's own view, through a short fade, keeping the wheel as it is
   idle = -1; cv.style.opacity = 0; setTimeout(() => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = SC[c.type].pose(tanH, tanV); p = q.p; C = q.R; skyW = 1; nightW = SC[c.type].night ? 1 : 0; nearest = c; back = null; idle = .6; shown = ''; cv.style.opacity = 1; }, 260); }
 function goHome() { // straight back to the start, with no rush of zooming
@@ -479,7 +501,7 @@ const api = {step, draw, visit, goHome, zoom(f, x, y) { take(); zoom(f, x, y); }
   setLevel(v) { if (level !== v) $('level').click(); },
   refresh() { used = null; for (const k in D) delete D[k]; },   // a dictionary arrived: the next look outward reads it
   find(word) { for (const e of drawn) { const K = e.n.kids; if (!K) continue; const i = K.w.indexOf(word); if (i >= 0 && K.s[i]) return {n: e.n, k: i}; } return null; },
-  state: () => ({tour: tour ? leg : -1, level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
+  state: () => ({lg: (() => { let l = 0; for (let n = anchor; n.parent; n = n.parent) l += Math.log10(n.s); return l + Math.log10(Math.max(focus, 1e-300)); })(), tour: tour ? leg : -1, level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
 return api;
 };
 })();
