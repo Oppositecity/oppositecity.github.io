@@ -1,0 +1,26 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "tour": -1,
+  "level": -11,
+  "word": "GALAXY",
+  "scene": "",
+  "night": 0,
+  "build": "tube",
+  "focus": 5.897695425737276,
+  "drawn": 79,
+  "builds": [
+   "tube",
+   "sand"
+  ],
+  "glyphs": 605657,
+  "made": 431,
+  "skyW": 0,
+  "out": "Out to universe",
+  "fly": null,
+  "trail": "GALAXY<UNIVERSE",
+  "cap": "GALAXY is made of star, sun, earth and dust. About 950,000,000,000 million kilometers across.",
+  "ease": 1
+ }
+}
