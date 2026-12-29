@@ -16,6 +16,7 @@
      scenes: {type: {r, hw, near(q), far(q), sky(q), bg, floor, name, build(K, n),
                      pose(tanH, tanV), thing(name, tanH), first(K)}}
      inner: {WORD: {scene: '@type', at: [x, y, z], s}}       a scene held inside a word
+     def(key).also   words a thing is also made of, in order (its definition): a quarter of its words come from here
      holder: {type: 'WORD'}                                   the word that holds a scene
      things: [...]     names a scene can step out to
      start: '@type'
@@ -45,7 +46,7 @@ const SC = world.scenes;
 
 /* ---------- what words mean ---------- */
 const D = Object.create(null);
-function def(k) { if (D[k]) return D[k]; const d = world.def(k) || world.def(world.fallback); let s = 0; for (const p of d.list) p.c = s += p.n || 1; d.sum = s; return D[k] = d; }
+function def(k) { if (D[k]) return D[k]; const f = world.def(k), d = f || world.def(world.fallback); let s = 0; for (const p of d.list) p.c = s += p.n || 1; d.sum = s; if (f) D[k] = d; return d; }   // a word not known yet is not remembered as unknown: a dictionary may still arrive
 const resolve = w => world.resolve(w) || world.fallback;
 const hueOf = n => world.hue(def(n.key).kind, n.depth);
 let level = !!world.level;
@@ -64,7 +65,7 @@ const made = new Set(); let frame = 0, time = 0;
 /* a word's parts, drawn one at a time: a definition reads in order, a thing's parts come at random
    (about one in five is the word itself, so it never runs out) */
 function parts(node, d, rnd) {
-  return () => { let n = 0, last = ''; const f = () => { let p; if (!d.parts) p = d.list[n++ % d.list.length]; else if (node.word.length > 1 && rnd() < .2) p = {w: node.word, k: node.key}; else { let g = 0; do p = drawOne(d, rnd()); while (p.w === last && ++g < 3); } last = p.w; f.cur = p; return p; }; f.undo = () => { if (!d.parts) n--; }; return f; };
+  return () => { let n = 0, m = 0, last = ''; const f = () => { let p; if (!d.parts) p = d.list[n++ % d.list.length]; else if (node.word.length > 1 && rnd() < .2) p = {w: node.word, k: node.key}; else if (d.also && d.also.length && rnd() < .25) p = d.also[m++ % d.also.length]; else { let g = 0; do p = drawOne(d, rnd()); while (p.w === last && ++g < 3); } last = p.w; f.cur = p; return p; }; f.undo = () => { if (!d.parts) n--; }; return f; };
 }
 const drawOne = (d, r) => { const x = r * d.sum; for (const p of d.list) if (x < p.c) return p; return d.list[d.list.length - 1]; };
 const strokesOf = (word, i) => L[word.charCodeAt(i) - 65];
@@ -156,10 +157,10 @@ function writeGlyphs(n) { const K = n.kids, a = n.gdata; let o = 0; for (let i =
 function fill(n) {
   const K = n.kids = n.scene ? SC[n.type].build(new Kids(), n) : wordKids(n); let c = 0; K.go = []; for (let i = 0; i < K.w.length; i++) { K.go.push(c); if (K.w[i][0] !== '@') c += K.w[i].length; }
   n.count = c; n.gdata = new Float32Array(c * 11); writeGlyphs(n); n.vao = glyphs(n.gdata, n.buf = gl.createBuffer()); n.hidden = new Set();
-  if (K.solid && K.solid.length) { n.sbuf = gl.createBuffer(); n.svao = gl.createVertexArray(); gl.bindVertexArray(n.svao); gl.bindBuffer(gl.ARRAY_BUFFER, n.sbuf); gl.bufferData(gl.ARRAY_BUFFER, pack(K.solid, K.marks, keyIx(n.scene ? world.fallback : n.key)), gl.STATIC_DRAW); [[3, gl.FLOAT, false, 0], [3, gl.BYTE, true, 12], [3, gl.UNSIGNED_BYTE, true, 16], [1, gl.UNSIGNED_BYTE, false, 19]].forEach(([q, t, nm, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, q, t, nm, 20, o); }); n.sn = K.solid.length / 9; K.solid = null; }
+  if (K.solid && K.solid.length) { n.sbuf = gl.createBuffer(); n.svao = gl.createVertexArray(); gl.bindVertexArray(n.svao); gl.bindBuffer(gl.ARRAY_BUFFER, n.sbuf); gl.bufferData(gl.ARRAY_BUFFER, pack(K.solid, K.marks, (r => r > 255 ? 0 : r)(keyIx(n.scene ? world.fallback : n.key))), gl.STATIC_DRAW); [[3, gl.FLOAT, false, 0], [3, gl.BYTE, true, 12], [3, gl.UNSIGNED_BYTE, true, 16], [1, gl.UNSIGNED_BYTE, false, 19]].forEach(([q, t, nm, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, q, t, nm, 20, o); }); n.sn = K.solid.length / 9; K.solid = null; }
   gl.bindVertexArray(null); n.seen = frame; made.add(n);
 }
-function pack(S, marks, k0) { const n = S.length / 9, b = new ArrayBuffer(n * 20), f = new Float32Array(b), s = new Int8Array(b), u = new Uint8Array(b); let mi = 0, key = k0; for (let i = 0, j = 0; i < n; i++, j += 9) { while (marks && mi < marks.length && marks[mi][0] <= i) key = keyIx(marks[mi++][1]); u[i * 20 + 19] = key; f[i * 5] = S[j]; f[i * 5 + 1] = S[j + 1]; f[i * 5 + 2] = S[j + 2]; for (let k = 0; k < 3; k++) { s[i * 20 + 12 + k] = S[j + 3 + k] * 127; u[i * 20 + 16 + k] = min(255, S[j + 6 + k] * 255); } } return b; }   // 20 bytes a corner instead of 36
+function pack(S, marks, k0) { const n = S.length / 9, b = new ArrayBuffer(n * 20), f = new Float32Array(b), s = new Int8Array(b), u = new Uint8Array(b); let mi = 0, key = k0; for (let i = 0, j = 0; i < n; i++, j += 9) { while (marks && mi < marks.length && marks[mi][0] <= i) { key = keyIx(marks[mi++][1]); if (key > 255) key = k0; } u[i * 20 + 19] = key; f[i * 5] = S[j]; f[i * 5 + 1] = S[j + 1]; f[i * 5 + 2] = S[j + 2]; for (let k = 0; k < 3; k++) { s[i * 20 + 12 + k] = S[j + 3 + k] * 127; u[i * 20 + 16 + k] = min(255, S[j + 6 + k] * 255); } } return b; }   // 20 bytes a corner instead of 36
 function free(n) { for (const b of ['buf', 'sbuf']) if (n[b]) gl.deleteBuffer(n[b]); for (const b of ['vao', 'svao']) if (n[b]) gl.deleteVertexArray(n[b]); n.buf = n.sbuf = n.vao = n.svao = null; n.sn = 0; n.kids = null; n.gdata = null; made.delete(n); }
 function glyphs(a, b) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); [[1, 3, 0], [2, 3, 12], [3, 3, 24], [4, 1, 36], [5, 1, 40]].forEach(([l, z, off]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 44, off); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); return v; }
 function hideWord(n, i, on) { // a clear word's flat letters give way to the word itself
@@ -186,16 +187,17 @@ const SKY = `uniform vec3 uBg,uUp;uniform float uSky,uNight;uniform vec3 uFog;
 ${world.skyGLSL || 'vec3 sky(float h){return vec3(.1,.15,.4);}'}
 vec3 back(vec3 d){return mix(uBg,sky(dot(normalize(d),uUp)),uSky);}
 vec3 far(vec3 c,vec3 v){float f=max(uFog.z,smoothstep(uFog.x,uFog.y,log(length(v))));return mix(c,back(v),f);}`;
-const FINE = `uniform sampler2D uA,uStr;uniform float uRow,uUnit;
+const FINE = `uniform sampler2D uA;uniform highp usampler2D uStr;uniform float uRow,uUnit;
+vec4 st(int x,float key){return vec4(texelFetch(uStr,ivec2(x,int(key)),0));}
 float hsh(float x){return fract(sin(x*12.9898)*43758.5453);}
-float szOf(float key,float dflt){float b=texelFetch(uStr,ivec2(62,int(key)),0).r*255.;return b<.5?dflt:pow(10.,b/8.-20.);}
+float szOf(float key,float dflt){float b=st(62,key).r;return b<.5?dflt:pow(10.,b/8.-20.);}
 float fine(vec3 p,vec3 n,float key,float unit){ // print at every scale on a surface: rows of what it is made of. Each word keeps its own patch, and the finer print inside it is that word's parts, whole words only; it goes down a level only once the rows are smaller than the parts really are
   vec3 an=abs(n);vec2 u=an.y>max(an.x,an.z)?p.xz*vec2(1.,-1.):an.x>an.z?vec2(p.z*sign(-n.x),p.y):vec2(p.x*sign(n.z),p.y);
   float px=max(length(fwidth(u)),1e-12),ink=0.,rowH=uRow,k0=key,S=szOf(key,unit*8.),x0=0.,x1=0.,y0=0.;bool open=true;
   for(int k=0;k<12;k++){float pr=rowH/px;if(pr<2.4)break;
-    float cw=rowH*.656,row=floor((u.y-y0)/rowH),fy=fract((u.y-y0)/rowH),L=max(floor(texelFetch(uStr,ivec2(63,int(k0)),0).r*255.+.5),1.);
-    float sh=floor(hsh(row+k0*7.31)*L);sh-=floor(texelFetch(uStr,ivec2(int(sh),int(k0)),0).a*255.+.5);
-    float xi=(u.x-x0)/cw,i=floor(xi),fx=fract(xi);vec4 t=floor(texelFetch(uStr,ivec2(int(mod(i+sh,L)),int(k0)),0)*255.+.5);
+    float cw=rowH*.656,row=floor((u.y-y0)/rowH),fy=fract((u.y-y0)/rowH),L=max(st(63,k0).r,1.);
+    float sh=floor(hsh(row+k0*7.31)*L);sh-=st(int(sh),k0).a;
+    float xi=(u.x-x0)/cw,i=floor(xi),fx=fract(xi);vec4 t=st(int(mod(i+sh,L)),k0);
     bool fits=t.r<26.&&(open||(i>=0.&&i+t.b<=floor((x1-x0)/cw+.001)));
     if(pr<64.&&fits){float vis=smoothstep(2.4,5.,pr)*(1.-smoothstep(30.,64.,pr));vec2 l=vec2((fx-.5)*.82,(fy-.5)*1.25);vec2 cuv=(vec2(mod(t.r,8.),floor(t.r/8.))+vec2(l.x,-l.y)/1.25+.5)/vec2(8.,4.);
       float lu=px*1.25/rowH,d=(textureLod(uA,cuv,max(0.,log2(80.*px/rowH))).r-.5)*.4+.012;ink=max(ink,clamp(d/(lu*.8)+.5,0.,1.)*vis);}
@@ -223,15 +225,25 @@ const skyVao = gl.createVertexArray(); gl.bindVertexArray(skyVao); gl.enableVert
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, Wd, Ht, 0, gl.RED, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAX_LEVEL, 3], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
 // what each entry is made of, spelled out, for the print at every scale: one row per entry, letters in R, the entry each letter belongs to in G, the length at the end
 const unitOf = k => { const d = def(k); return d.size > 0 ? d.size : d.kind === 'stuff' ? 1e-6 : 1; };
-const KEYS = world.words.slice(0, 255), KI = new Map(KEYS.map((k, i) => [k, i])), keyIx = k => KI.get(k) ?? KI.get(world.fallback) ?? 0;
-const sizeCode = (k, d) => { const z = d.size > 0 ? d.size : d.kind === 'stuff' ? 1e-6 : 0; return z ? Math.max(1, Math.min(255, Math.round((Math.log10(z) + 20) * 8))) : 0; };   // real size, as a byte: 0 is not known
-{ const Wd = 64, px = new Uint8Array(Wd * KEYS.length * 4);
-  KEYS.forEach((k, r) => { const d = def(k); let o = 0; const put = (c, g, rem = 0, off = 0) => { if (o < 62) { const q = (r * Wd + o) * 4; px[q] = c; px[q + 1] = g; px[q + 2] = rem; px[q + 3] = off; o++; } };   // letter, entry, letters left in its word, letters before it
-    for (const p of d.list) { const w = p.w.toUpperCase().replace(/[^A-Z]/g, ''), g = keyIx(p.k); if (!w || o + w.length + 1 > 62) continue; [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, g, w.length - j, j)); put(26, g); }
-    if (!o) { const w = k.replace(/[^A-Z]/g, '').slice(0, 20); [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, r, w.length - j, j)); put(26, r); } px[(r * Wd + 63) * 4] = o; px[(r * Wd + 62) * 4] = sizeCode(k, d); });
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wd, KEYS.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
-  for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.activeTexture(gl.TEXTURE0);
-  for (const g of [pSolid, pTube, pGlyph]) { gl.useProgram(g.p); gl.uniform1i(gl.getUniformLocation(g.p, 'uStr'), 1); gl.uniform1i(gl.getUniformLocation(g.p, 'uA'), 0); } }
+// what each entry is made of, spelled out for the print at every scale: one row per entry, handed out as entries are drawn (any word in the dictionary can get one).
+// x 0-61: letter, the row of the entry that letter belongs to, letters left in its word, letters before it; x 62: real size as a code; x 63: length
+const SW = 64, SH = 4096, ROW = new Map(), ROWD = [], strTex = gl.createTexture(); let nextRow = 0;
+gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, strTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16UI, SW, SH, 0, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT, null);
+for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.activeTexture(gl.TEXTURE0);
+function rowOf(k, depth = 3) { // the row of an entry, filled in so the print can go `depth` levels below it
+  if (!k) k = world.fallback; let r = ROW.get(k); if (r == null) { if (nextRow >= SH) return 0; r = nextRow++; ROW.set(k, r); ROWD[r] = -1; }
+  if (ROWD[r] >= depth) return r; ROWD[r] = depth;
+  const d = def(k), px = new Uint16Array(SW * 4); let o = 0;
+  const put = (c, g, rem = 0, off = 0) => { if (o < 62) { px.set([c, g, rem, off], o * 4); o++; } };
+  for (const p of d.list) { const w = p.w.toUpperCase().replace(/[^A-Z]/g, ''); if (!w || o + w.length + 1 > 62) continue; const g = depth > 0 ? rowOf(p.k, depth - 1) : ROW.get(p.k) ?? r; [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, g, w.length - j, j)); put(26, g); }
+  if (!o) { const w = k.replace(/[^A-Z]/g, '').slice(0, 20); [...w].forEach((ch, j) => put(ch.charCodeAt(0) - 65, r, w.length - j, j)); put(26, r); }
+  px[62 * 4] = sizeCode(k, d); px[63 * 4] = o;
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, strTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, r, SW, 1, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT, px); gl.activeTexture(gl.TEXTURE0); return r;
+}
+const keyIx = k => rowOf(k || world.fallback);
+const sizeCode = (k, d) => { const z = d.size > 0 ? d.size : d.kind === 'stuff' ? 1e-6 : 0; return z ? Math.max(1, Math.min(255, Math.round((Math.log10(z) + 20) * 8))) : 0; };   // real size, as a code: 0 is not known
+for (const k of world.words.slice(0, 250)) rowOf(k, 5);   // the city's own entries first, so a surface can name its entry in one byte
+for (const g of [pSolid, pTube, pGlyph]) { gl.useProgram(g.p); gl.uniform1i(gl.getUniformLocation(g.p, 'uStr'), 1); gl.uniform1i(gl.getUniformLocation(g.p, 'uA'), 0); }
 const mesh = k => L.map(strokes => { // each letter as solid tubes, k times the usual thickness
   const V = [], N = 14, r = R0 * 1.035 * k, f = (A, B, q) => { const a = q * 2 * PI / N; return add(mul(A, cos(a)), mul(B, sin(a))); }, ball = o => { const g = (i, j) => { const a = i * PI / 7, b = j * 2 * PI / N; return [sin(a) * cos(b), sin(a) * sin(b), cos(a)]; }; for (let i = 0; i < 7; i++) for (let j = 0; j < N; j++) for (const [p, q] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const e = g(i + p, j + q); V.push(...add(o, mul(e, r)), ...e); } };
   for (const s of strokes) { const tan_ = i => norm(sub(s[min(i + 1, s.length - 1)], s[max(i - 1, 0)])), B = [0, 0, 1]; for (let i = 1; i < s.length; i++) { const A0 = norm(cross(tan_(i - 1), B)), A1 = norm(cross(tan_(i), B)); for (let q = 0; q < N; q++) { const a = f(A0, B, q), b = f(A0, B, q + 1), c = f(A1, B, q + 1), d = f(A1, B, q); for (const [o, e] of [[s[i - 1], a], [s[i - 1], b], [s[i], c], [s[i - 1], a], [s[i], c], [s[i], d]]) V.push(...add(o, mul(e, r)), ...e); } } ball(s[0]); ball(s[s.length - 1]); }
@@ -465,6 +477,7 @@ requestAnimationFrame(tick);
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
 const api = {step, draw, visit, goHome, zoom(f, x, y) { take(); zoom(f, x, y); }, tap: tapAt, halt() { stop = true; }, resume() { if (stop) { stop = false; requestAnimationFrame(tick); } },
   setLevel(v) { if (level !== v) $('level').click(); },
+  refresh() { used = null; for (const k in D) delete D[k]; },   // a dictionary arrived: the next look outward reads it
   find(word) { for (const e of drawn) { const K = e.n.kids; if (!K) continue; const i = K.w.indexOf(word); if (i >= 0 && K.s[i]) return {n: e.n, k: i}; } return null; },
   state: () => ({tour: tour ? leg : -1, level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
 return api;
