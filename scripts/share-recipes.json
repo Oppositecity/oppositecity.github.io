@@ -574,6 +574,78 @@
      "wait": 2500
     }
    ]
+  },
+  "wcn8-in2": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};for(let i=0;i<40;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "wcn8-in3": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};for(let i=0;i<60;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "wcn8-deep": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};[\"WALL\", \"BRICK\", \"CLAY\"].forEach(go);})()"
+    },
+    {
+     "wait": 6000
+    }
+   ]
+  },
+  "wcn8-glass": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};[\"WINDOW\", \"GLASS\"].forEach(go);})()"
+    },
+    {
+     "wait": 6000
+    }
+   ]
   }
  }
 }
