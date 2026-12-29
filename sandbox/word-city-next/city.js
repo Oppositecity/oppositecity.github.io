@@ -5,7 +5,11 @@
      GLASS  a thin clear tube with a few thin words, the far ones read backwards through it
      WATER  words carried along the strokes, some rings faster than others
      STEEL  long lines of words, end to end, packed tight
-   Every other word is tubes wrapped in words, or, with Level on, rows of words lying flat. */
+     WOOD   long words along a wavy grain     CONCRETE  words at every angle, like stones in grit
+     SAND   loose grains of words             AIR       a few words drifting
+   The things mostly made of one (a WALL of brick, a WINDOW of glass) are built the same way.
+   Every other word is tubes wrapped in words, or, with Level on, rows of words lying flat.
+   The smallest particles hold the city again, at night, in the space inside their letters. */
 (() => {
 'use strict';
 const W0 = window.WW, {R0, halfW, letterX, add, sub, mul, norm, cross, cols, I3, turn, rng, wrap, sst, len} = W0;
@@ -13,20 +17,27 @@ const {min, abs, sqrt, PI} = Math;
 
 /* ---------- vocabulary ---------- */
 const V = {};
-for (const k in WORDS) { const [kind, r] = WORDS[k].split('|'); V[k] = {kind: kind.trim(), text: r.trim(), words: r.trim().toUpperCase().split(/\s+/)}; }
-const HOME = {CITY: 0};                        // steps from each word back to CITY
-{ const back = {}; for (const k in V) for (const w of V[k].words) (back[w] = back[w] || []).push(k);
-  const q = ['CITY']; while (q.length) { const x = q.shift(); for (const y of back[x] || []) if (!(y in HOME)) { HOME[y] = HOME[x] + 1; q.push(y); } } }
+for (const k in WORDS) { const [kind, r, size] = WORDS[k].split('|').map(x => x.trim()); V[k] = {kind, text: r, size: size === undefined ? null : +size, parts: r.toUpperCase().split(/\s+/).map(t => { const [a, n] = t.split('*'), [w, key] = a.split(':'); return {w, k: key || w, n: +n || 1}; })}; }
+const LOOP = ['UPQUARK', 'DOWNQUARK', 'QUARK', 'GLUON', 'ELECTRON', 'PHOTON'];   // the particles that hold the city at night
+const HOME = {CITY: 0}; for (const k of LOOP) HOME[k] = 1;   // steps from each word back to the city
+{ const back = {}; for (const k in V) for (const p of V[k].parts) (back[p.k] = back[p.k] || []).push(k);
+  const q = ['CITY', ...LOOP]; while (q.length) { const x = q.shift(); for (const y of back[x] || []) if (!(y in HOME)) { HOME[y] = HOME[x] + 1; q.push(y); } } }
 const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
 const HUE = {place: ['#2a4a8c', '#1c3264'], built: ['#1b4fc4', '#123485'], living: ['#12794a', '#0b5232'], stuff: ['#7f33bd', '#561f85'],
   atom: ['#bb2464', '#821543'], particle: ['#0b7285', '#07505e'], idea: ['#000000', '#2b2b2b']};
 for (const k in HUE) HUE[k] = HUE[k].map(hex);
-const BUILDS = {BRICK: 'courses', GLASS: 'glass', WATER: 'water', STEEL: 'steel'};   // a substance and how it is built
+const BUILDS = {   // a substance and how it is built, and the things mostly made of it
+  BRICK: 'courses', WALL: 'courses', GLASS: 'glass', WINDOW: 'glass', MIRROR: 'glass', LENS: 'glass', WATER: 'water',
+  STEEL: 'steel', BEAM: 'steel', NAIL: 'steel', BOLT: 'steel', WOOD: 'wood', TRUNK: 'wood', BRANCH: 'wood', SHELF: 'wood', BARK: 'wood',
+  CONCRETE: 'concrete', PAVEMENT: 'concrete', CURB: 'concrete', STONE: 'concrete', GRAVEL: 'concrete', SAND: 'sand', DUST: 'sand', AIR: 'air', CLOUD: 'air'};
+const NAMES = {UPQUARK: 'an up quark', DOWNQUARK: 'a down quark'};
+const NUM = (x, u) => (x >= 100 ? Math.round(x).toLocaleString('en-US') : x >= 10 ? Math.round(x) : +x.toPrecision(2)) + ' ' + u;
+const across = m => m >= 1e9 ? NUM(m / 1e9, 'million kilometers') : m >= 1000 ? NUM(m / 1000, 'kilometers') : m >= 1 ? NUM(m, 'meters') : m >= .01 ? NUM(m * 100, 'centimeters') : m >= .001 ? NUM(m * 1000, 'millimeters') : m >= 1e-6 ? NUM(m * 1e6, 'micrometers') : m >= 3e-11 ? NUM(m * 1e9, 'nanometers') : NUM(m * 1e15, 'femtometers');
 
 /* ---------- the block ---------- */
 const SCENE_S = .0105;
-function block(K) {
-  const Vs = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0];
+function block(K, night) {
+  const Vs = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0], lit = rng(31), glow = [1, .84, .42], pane = [.05, .13, .3];
   const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], n = v => mul(v, -1);
   const tri = (p, q, r, nn, c) => { for (const v of [p, q, r]) Vs.push(...v, ...nn, ...c); };
   const quad = (o, u, v, c) => { const nn = norm(cross(u, v)), a = o, b = add(o, u), e = add(b, v), f = add(o, v); tri(a, b, e, nn, c); tri(a, e, f, nn, c); };
@@ -42,17 +53,23 @@ function block(K) {
   const some = (pool, m) => { const a = []; while (a.length < m) { const w = pick(pool); if (w !== a[a.length - 1] || pool.length < 2) a.push(w); } return a; };
   const cb = HUE.built[1], cb2 = [.13, .12, .36], cg = HUE.living[1], cs = [.05, .14, .2], ct = [.03, .05, .1];
   const name = (w, x, y, z, h) => K.put(w, [x, y + h / 2, z], I3.slice(), h, null);
+  const slab = (o, u, a, b, y0, y1, out, c) => { const nn = cross(u, Y), p0 = add(add(o, mul(u, a)), add(mul(Y, y0), mul(nn, out))), U = mul(u, b - a), H = [0, y1 - y0, 0], D = mul(nn, -out);
+    quad(p0, U, H, c); quad(add(p0, D), mul(nn, out), H, c); quad(add(add(p0, U), D), H, mul(nn, out), c); quad(add(p0, H), U, D, c); };
+  const panes = (ids, o, u) => { for (const i of ids) if (K.w[i] === 'WINDOW') { const h = K.s[i], hw = K.hw[i] * h, nn = cross(u, Y), c0 = sub(K.t[i], mul(nn, h * R0 + .012)), a = dot(sub(c0, o), u);
+    slab(o, u, a - hw * 1.08, a + hw * 1.08, c0[1] - h * .62, c0[1] + h * .62, .022, night && lit() < .72 ? glow : pane); } };   // glass behind each WINDOW; lit at night
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
   // tower
   { const x = -6.4, z = -6, w = 5, d = 5, H = 13; box(x, 0, z, w, H, d, cb);
     const faces = [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]];
+    const bc = rng(7); faces.forEach(([o, u, W]) => { for (let k = 0, y = 0; y < H - .02; k++, y += .27) { const off = k & 1 ? .32 : 0; for (let a = -off; a < W; a += .64) { const t = .9 + .2 * bc(); slab(o, u, Math.max(a, 0) + .02, Math.min(a + .64, W) - .02, y + .02, Math.min(y + .27, H) - .02, .012, [.11 * t, .27 * t, .7 * t]); } } });   // the wall is laid in brick courses
     faces.forEach(([o, u, W], f) => { let y = .12, i = 0; const inset = .16; while (y < H - .55) { const ws = i === 0 ? ['DOOR', 'DOOR'] : i === 1 ? ['ELEVATOR', 'WALL'] : i % 3 === 0 ? ['FLOOR', 'WALL', 'FLOOR'] : ['WINDOW', 'WINDOW'];
-      const [h, ids] = line(ws, add(add(o, mul(u, inset)), [0, y, 0]), u, Y, W - 2 * inset, 'TOWER', .6); if (f === 0 && y > 2 && y < 9) K.drift.push(...ids); y += h * 1.16; i++; } });
+      const [h, ids] = line(ws, add(add(o, mul(u, inset)), [0, y, 0]), u, Y, W - 2 * inset, 'TOWER', .6); panes(ids, o, u); if (f === 0 && y > 2 && y < 9) K.drift.push(...ids); y += h * 1.16; i++; } });
     let zz = z + d - .2; while (zz > z + .5) { const [h] = line(some(['ROOF'], 3), [x + .15, H, zz], X, n(Z), w - .3, 'TOWER'); zz -= h * 1.2; }
     name('TOWER', x + w / 2, H + .06, z + d - .4, 1.15); K.at.TOWER = [[x + w / 2, 7, z + d], 15]; }
   // shop
   { const x = 1.7, z = -5.4, w = 5.6, d = 4, H = 2.9; box(x, 0, z, w, H, d, cb2);
-    [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]].forEach(([o, u, W], f) => { let y = .1; for (const ws of [['DOOR', 'SHELF', 'DOOR'], ['WINDOW', 'WINDOW'], ['SHELF', 'DOOR', 'SHELF'], ['WINDOW', 'WINDOW'], ['SIGN', 'SIGN', 'SIGN']]) { const [h, ids] = line(ws, add(add(o, mul(u, .14)), [0, y, 0]), u, Y, W - .28, 'SHOP', .56); if (!f) K.drift.push(...ids); y += h * 1.12; if (y > H - .3) break; } });
+    [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]].forEach(([o, u, W], f) => { let y = .1; for (const ws of [['DOOR', 'SHELF', 'DOOR'], ['WINDOW', 'WINDOW'], ['SHELF', 'DOOR', 'SHELF'], ['WINDOW', 'WINDOW'], ['SIGN', 'SIGN', 'SIGN']]) { const [h, ids] = line(ws, add(add(o, mul(u, .14)), [0, y, 0]), u, Y, W - .28, 'SHOP', .56); panes(ids, o, u); if (!f) K.drift.push(...ids); y += h * 1.12; if (y > H - .3) break; } });
     name('SHOP', x + w / 2, H + .05, z + d - .4, 1.1); K.at.SHOP = [[x + w / 2, 1.6, z + d], 8]; }
   // car
   { const x = 2.4, z = 5.4, w = 4.2, y0 = .42; box(x, y0, z, w, .78, 1.8, [.5, .08, .27]); box(x + .95, y0 + .78, z + .15, 2.3, .72, 1.5, [.36, .05, .2]);
@@ -90,28 +107,39 @@ function block(K) {
   // clouds
   for (const [cx, cy, sc] of [[2.6, 14.5, 1], [-6.5, 18.2, .8], [7.5, 11.2, .7], [3.5, 20, .7]]) [[2, .1], [4, 0], [5, .1], [3, -.2]].forEach(([m, o], i) => { const h = .46 * sc, ws = some(['CLOUD', 'WATER', 'AIR', 'DUST', 'CLOUD'], m), u = ws.reduce((a, w) => a + 2 * halfW(w) + .5, 0) * h; line(ws, [cx - u / 2 + o, cy - i * h * 1.15, -9], X, Y, u, 'CLOUD', h); });
   K.at.CLOUD = [[2.6, 14, -9], 9];
+  if (night) { const sr = rng(1859); for (let i = 0; i < 320; i++) { const y = .08 + .9 * sr(), q = Math.sqrt(1 - y * y), a = sr() * 2 * PI, O = [q * Math.sin(a), y, q * Math.cos(a)], d = 95 + 30 * sr(), u = norm(cross(Y, O)), h = .35 + 1.1 * sr() * sr();
+    K.put('STAR', add([1.5, 0, 0], mul(O, d)), cols(mul(u, -1), cross(mul(O, -1), mul(u, -1)), mul(O, -1)), h, null); } }   // the night sky is made of STARs
   K.solid = Vs; return K;
 }
 const scenePose = (tanH, tanV) => { const d = Math.max(9.3 / tanH, 12.5 / tanV) + 2, a = .13; return {p: [1.6, 7.4 + d * Math.sin(a), d], R: turn([1, 0, 0], -a)}; };
 
+const STREET = {   // the block at dusk, where you start
+  name: 'CITY', r: 17, floor: .25, bg: HUE.place[1],
+  near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
+  build: K => block(K), pose: scenePose,
+  thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
+  first: K => { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w.length ? w[w.length >> 1] : null; }};
+
 /* ---------- the world, handed to the engine ---------- */
 window.CITY = WordEngine({
   words: Object.keys(V), fallback: 'CITY', start: '@city', level: false,
-  def: k => { const v = V[k]; if (!v) return null; return {kind: v.kind, text: v.text, parts: v.kind !== 'idea', list: v.words.map(w => ({w, k: V[w] ? w : 'CITY', n: 1}))}; },
+  def: k => { const v = V[k]; if (!v) return null; return {kind: v.kind, text: v.text, size: v.size, parts: v.kind !== 'idea', list: v.parts.map(p => ({w: p.w, k: V[p.k] ? p.k : 'CITY', n: p.n}))}; },
   resolve: w => V[w] ? w : null,
   hue: (kind, depth) => (HUE[kind] || HUE.idea)[depth & 1],
   build: k => BUILDS[k] || null,
   home: k => HOME[k],
-  tell: (w, k, d) => { const l = d.text.split(/\s+/); return d.kind === 'idea' ? w + ': ' + d.text : w + ' is made of ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l[l.length - 1]; },
-  inner: {CITY: {scene: '@city', at: [letterX('CITY', 0) + .07, -.06, 0], s: SCENE_S}},   // the whole city stands in the mouth of its C
-  holder: {city: 'CITY'},
+  tell: (w, k, d) => { if (d.kind === 'idea') return w + ': ' + d.text; const self = d.list.every(p => p.k === k), name = k !== w ? w + ' is ' + (NAMES[k] || 'a ' + k.toLowerCase()) : w, counts = d.sum > d.list.length;
+    const l = d.list.map(p => { const nm = p.k !== p.w && NAMES[p.k] ? NAMES[p.k].replace(/^an? /, '') : p.w.toLowerCase(); return counts && p.n > 1 ? p.n + ' ' + nm + (/s$/.test(nm) ? '' : 's') : nm; }), made = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0];
+    let s = self ? name + (k !== w ? '' : ' is made of nothing smaller') + '.' : name + (k !== w ? ', made of ' : ' is made of ') + made + '.'; if (d.size) s += ' About ' + across(d.size) + ' across.'; else if (d.size === 0) s += ' No size anyone has found.'; return s; },
+  onFrame: h => window.VOICE && window.VOICE.frame(h),
+  inner: {CITY: {scene: '@city', at: [letterX('CITY', 0) + .07, -.06, 0], s: SCENE_S},   // the whole city stands in the mouth of its C
+    UPQUARK: {scene: '@night', at: [letterX('UP', 0), .1, 0], s: SCENE_S}, DOWNQUARK: {scene: '@night', at: [letterX('DOWN', 0) + .04, 0, 0], s: SCENE_S},   // and at night, inside the smallest things
+    QUARK: {scene: '@night', at: [letterX('QUARK', 0), 0, 0], s: SCENE_S}, GLUON: {scene: '@night', at: [letterX('GLUON', 3), 0, 0], s: SCENE_S},
+    ELECTRON: {scene: '@night', at: [letterX('ELECTRON', 6), 0, 0], s: SCENE_S}, PHOTON: {scene: '@night', at: [letterX('PHOTON', 2), 0, 0], s: SCENE_S}},
+  holder: {city: 'CITY', night: ['UP', 'UPQUARK']},
   things: ['TOWER', 'SHOP', 'CAR', 'PERSON', 'TREE'],
-  scenes: {city: {
-    name: 'CITY', r: 17, floor: .25, bg: HUE.place[1],
-    near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
-    build: K => block(K), pose: scenePose,
-    thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
-    first: K => { const w = K.drift.filter(i => K.w[i] === 'WINDOW' && K.of[i] === 'TOWER'); return w.length ? w[w.length >> 1] : null; }}},
-  skyGLSL: 'vec3 sky(float h){vec3 s=mix(vec3(.62,.2,.47),vec3(.36,.2,.6),smoothstep(-.02,.22,h));s=mix(s,vec3(.09,.15,.45),smoothstep(.2,.75,h));return mix(vec3(.05,.07,.16),s,smoothstep(-.06,.0,h));}'
+  scenes: {city: STREET, night: Object.assign({}, STREET, {night: 1, bg: [.02, .03, .08], build: K => block(K, true), first: null})},
+  skyGLSL: 'vec3 sky(float h){vec3 s=mix(vec3(.62,.2,.47),vec3(.36,.2,.6),smoothstep(-.02,.22,h));s=mix(s,vec3(.09,.15,.45),smoothstep(.2,.75,h));vec3 n=mix(vec3(.05,.06,.16),vec3(.01,.012,.05),smoothstep(-.02,.6,h));s=mix(s,n,uNight);return mix(vec3(.05,.07,.16)*(1.-.7*uNight),s,smoothstep(-.06,.0,h));}'
 });
+
 })();
