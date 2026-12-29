@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Built from /every-color/: same solid, colour models, map and sliders, with words where its dots were.
-     Controls have no boxes here, on purpose (owner, 2026-12-28): their ink turns black or white with the ground, the one that is on is underlined, and words keep out from under them. No black edges on words. Names load from /every-color/names.csv. -->
+     Controls have no boxes here, on purpose (owner, 2026-12-28): their ink turns black or white with the ground, the one that is on is underlined, and words keep out from under them. No edges on words at all (owner, 2026-12-28: "emergent letter not shaped word"): a letter shows only as far as its colour differs from the ground. Names load from /every-color/names.csv. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -168,7 +168,7 @@ void main(){
     vec2 s=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)*1.05;
     float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
     vec3 f=vec3(sy*cp,sp,-cy*cp),r=vec3(cy,0.,sy),u=cross(r,f),d=normalize(f+s.x*r+s.y*u);
-    c=solid(w+d*2.6*Z2);
+    c=solid(w+d*2.6*pow(Z2,.6));
     c=mix(flatc,mix(here,c,exp(-2.6*thick)),I);
   }
   gl_FragColor=vec4(c,1.);
@@ -184,7 +184,7 @@ function setup(){
   U={};for(const n of ['R','at','off','S','I','Z','K','fl','thick','yaw','pitch','w','here','Z2'])U[n]=gl.getUniformLocation(pr,n);
 }
 /* ---------- the words ----------
-   Every name stands at its own colour's place in the solid, in its own colour, with a black or white edge so it reads on any ground.
+   Every name stands at its own colour's place in the solid, in its own colour, with no edge: letters come up out of the ground and sink back into it.
    A name's size is the gap between names at its place in the list, so inside every set there is a finer one.
    Under the names are the colours nobody named, by number, down to one step of a 24-bit screen. */
 const MAXN=40000, W3=new Float32Array(3*MAXN), RGB=new Uint8Array(3*MAXN), named=new Set();
@@ -237,19 +237,19 @@ function atlas(){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,AW,AH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,out);
   for(const [q,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,q,v);
 }
-const QUADS=16000,FL=13,VB=new Float32Array(QUADS*4*FL);
+const QUADS=16000,FL=9,VB=new Float32Array(QUADS*4*FL);
 function setupWords(){
   wp=gl.createProgram();
-  for(const [t,s] of [[gl.VERTEX_SHADER,`attribute vec2 q,u;attribute vec4 c;attribute vec2 k;attribute vec3 g;uniform vec2 R;varying vec2 v;varying vec4 q4;varying vec2 e;varying vec3 h;
-    void main(){v=u;q4=c;e=k;h=g;gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0.,1.);}`],
-   [gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;varying vec2 v;varying vec4 q4;varying vec2 e;varying vec3 h;
-    void main(){float d=texture2D(T,v).r,a=smoothstep(.5-e.x,.5+e.x,d),o=max(a,smoothstep(.5-e.y-e.x,.5-e.y+e.x,d));
-      gl_FragColor=vec4(mix(h,q4.rgb,a/max(o,1e-4))*o*q4.a,o*q4.a);}`]]){
+  for(const [t,s] of [[gl.VERTEX_SHADER,`attribute vec2 q,u;attribute vec4 c;attribute float k;uniform vec2 R;varying vec2 v;varying vec4 q4;varying float e;
+    void main(){v=u;q4=c;e=k;gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0.,1.);}`],
+   [gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;varying vec2 v;varying vec4 q4;varying float e;
+    void main(){float a=smoothstep(.5-e,.5+e,texture2D(T,v).r)*q4.a;
+      gl_FragColor=vec4(q4.rgb*a,a);}`]]){
     const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(wp,o)}
   gl.linkProgram(wp);wb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferData(gl.ARRAY_BUFFER,VB.byteLength,gl.DYNAMIC_DRAW);
   const ix=new Uint16Array(QUADS*6);for(let i=0;i<QUADS;i++)ix.set([0,1,2,2,1,3].map(j=>i*4+j),i*6);
   wi=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wi);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
-  WL=[['q',2],['u',2],['c',4],['k',2],['g',3]].map(([n,s])=>[gl.getAttribLocation(wp,n),s]);WU=gl.getUniformLocation(wp,'R');tex=null;
+  WL=[['q',2],['u',2],['c',4],['k',1]].map(([n,s])=>[gl.getAttribLocation(wp,n),s]);WU=gl.getUniformLocation(wp,'R');tex=null;
 }
 
 /* choose what fits: largest first, none over another */
@@ -289,7 +289,8 @@ function choose(dt){
   for(let i=0,j=0;i<n;i++,j+=3){if(W3[j]!==W3[j])continue;const c=j;
     if(inside)images(i,names[i],c,W3[j],W3[j+1],W3[j+2],tall(i));else putFlat(i,names[i],c,[W3[j],W3[j+1],W3[j+2]],tall(i))}
   nearHex();for(const e of hexes){if(inside)images(MAXN+e.n,e.s,-1-e.n,...e.w3,e.h);else putFlat(MAXN+e.n,e.s,-1-e.n,e.w3,e.h)}
-  for(const e of cand)e.k=e.px*(shown.has(e.id)?1.5:1)*(goal&&goal.s===e.s?50:1);
+  for(const e of cand){const A=e.c<0?lab(colorOf(e.c).map(v=>v/255)):[LABS[e.c],LABS[e.c+1],LABS[e.c+2]],B=lab(groundAt(clamp(e.x,0,innerWidth),clamp(e.y,0,innerHeight)));
+    e.k=(.3+Math.min(1,4*Math.hypot(A[0]-B[0],.6*(A[1]-B[1]),.6*(A[2]-B[2]))))*e.px*   /* room goes first to words that show */(shown.has(e.id)?1.5:1)*(goal&&goal.s===e.s?50:1)}
   cand.sort((a,b)=>b.k-a.k);
   gw=Math.ceil(W/G);gh=Math.ceil(H/G);if(occ.length!==gw*gh)occ=new Uint8Array(gw*gh);occ.fill(0);
   const block=(x0,y0,x1,y1)=>{x0=clamp(x0/G|0,0,gw);x1=clamp(Math.ceil(x1/G),0,gw);for(let y=clamp(y0/G|0,0,gh);y<Math.min(gh,y1/G);y++)occ.fill(1,y*gw+x0,y*gw+x1)};
@@ -308,7 +309,7 @@ function choose(dt){
 let ground0=[0,0,0];
 function groundAt(x,y){const W=innerWidth,H=innerHeight;
   if(!inside){const u=(x/W-.5)*size+.5+off[0],v=(.5-y/H)*size+.5+off[1];return rgbOf([space?tri(u):wrap(u),tri(v),depth[space]])}
-  const X=(x-W/2)/foc,Y=(H/2-y)/foc,d=vf.map((v,i)=>v+vr[i]*X+vu[i]*Y),l=VIEW*size/Math.hypot(...d),far=rgbOf(toP(w.map((v,i)=>v+d[i]*l))),k=Math.exp(-2.6*thick);
+  const X=(x-W/2)/foc,Y=(H/2-y)/foc,d=vf.map((v,i)=>v+vr[i]*X+vu[i]*Y),l=VIEW*size**.6/Math.hypot(...d),far=rgbOf(toP(w.map((v,i)=>v+d[i]*l))),k=Math.exp(-2.6*thick);
   return ground0.map((v,i)=>v+(far[i]-v)*k)}
 let zones=[],tick=0;
 function inks(){                                               /* controls take black or white from the ground behind them */
@@ -322,13 +323,11 @@ const colorOf=c=>c<0?[(-1-c)>>16,(-1-c)>>8&255,(-1-c)&255]:[RGB[c],RGB[c+1],RGB[
 function drawWords(D,alpha){
   if(!tex||alpha<=0)return;let o=0,nq=0;
   for(let i=placed.length-1;i>=0;i--){const e=placed[i],s=e.px/EM,cw=CW*s*D,ch=CH*s*D,c=colorOf(e.c).map(v=>v/255),
-      soft=Math.min(.28,.35/(s*D)/PAD),out=Math.min(.47-soft,Math.max(1.3/s,EM*.045)/(2*PAD)),a=e.a*alpha,A=lab(c),B=lab(groundAt(clamp(e.x,0,innerWidth),clamp(e.y,0,innerHeight))),
-      far=Math.abs(A[0]-B[0])+.35*Math.hypot(A[1]-B[1],A[2]-B[2]),need=clamp((.34-far)/.12),   /* an edge only where the word would sink into the ground */
-      ed=lum(c)>.18?c.map(v=>v*.5):c.map(v=>v+(1-v)*.8);
+      soft=Math.min(.28,.35/(s*D)/PAD),a=e.a*alpha;
     let x=(e.x-e.w/2+e.px*.3)*D-cw/2;const y=(e.y+e.px*.27)*D-74*s*D;
     for(const g0 of e.s){const g=glyph.get(g0);if(g&&nq<QUADS){
       for(let k=0;k<4;k++){const r=k&1,b=k>>1;VB[o++]=x+r*cw;VB[o++]=y+b*ch;VB[o++]=g[0]+r*CW/AW;VB[o++]=g[1]+b*CH/AH;
-        VB[o++]=c[0];VB[o++]=c[1];VB[o++]=c[2];VB[o++]=a;VB[o++]=soft;VB[o++]=out*need;VB[o++]=ed[0];VB[o++]=ed[1];VB[o++]=ed[2]}nq++}
+        VB[o++]=c[0];VB[o++]=c[1];VB[o++]=c[2];VB[o++]=a;VB[o++]=soft;}nq++}
       x+=e.px*.6*D}}
   gl.useProgram(wp);gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wi);gl.bindTexture(gl.TEXTURE_2D,tex);
   let f=0;for(const [l,s] of WL){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,FL*4,f*4);f+=s}
