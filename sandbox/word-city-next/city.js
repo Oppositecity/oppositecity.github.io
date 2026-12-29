@@ -37,7 +37,8 @@ const across = m => m >= 1e9 ? NUM(m / 1e9, 'million kilometers') : m >= 1000 ? 
 /* ---------- the block ---------- */
 const SCENE_S = .0053;
 function block(K, night) {
-  const Vs = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0], lit = rng(31), glow = [1, .84, .42], pane = [.05, .13, .3];
+  const Vs = [], marks = [], rnd = rng(20261227), pick = a => a[rnd() * a.length | 0], lit = rng(31), glow = [1, .84, .42], pane = [.05, .13, .3];
+  let cur = 'CITY'; const mark = w => { if (w !== cur) { marks.push([Vs.length / 9, w]); cur = w; } };   // which entry the surfaces drawn next are written in, at every scale
   const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], n = v => mul(v, -1);
   const tri = (p, q, r, nn, c) => { for (const v of [p, q, r]) Vs.push(...v, ...nn, ...c); };
   const quad = (o, u, v, c) => { const nn = norm(cross(u, v)), a = o, b = add(o, u), e = add(b, v), f = add(o, v); tri(a, b, e, nn, c); tri(a, e, f, nn, c); };
@@ -56,10 +57,11 @@ function block(K, night) {
   const slab = (o, u, a, b, y0, y1, out, c) => { const nn = cross(u, Y), p0 = add(add(o, mul(u, a)), add(mul(Y, y0), mul(nn, out))), U = mul(u, b - a), H = [0, y1 - y0, 0], D = mul(nn, -out);
     quad(p0, U, H, c); quad(add(p0, D), mul(nn, out), H, c); quad(add(add(p0, U), D), H, mul(nn, out), c); quad(add(p0, H), U, D, c); };
   const panes = (ids, o, u) => { for (const i of ids) if (K.w[i] === 'WINDOW') { const h = K.s[i], hw = K.hw[i] * h, nn = cross(u, Y), c0 = sub(K.t[i], mul(nn, h * R0 + .012)), a = dot(sub(c0, o), u);
-    slab(o, u, a - hw * 1.08, a + hw * 1.08, c0[1] - h * .62, c0[1] + h * .62, .022, night && lit() < .72 ? glow : pane); } };   // glass behind each WINDOW; lit at night
+    const was = cur; mark('GLASS'); slab(o, u, a - hw * 1.08, a + hw * 1.08, c0[1] - h * .62, c0[1] + h * .62, .022, night && lit() < .72 ? glow : pane); mark(was); } };   // glass behind each WINDOW; lit at night
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
   // tower
+  mark('WALL');
   { const x = -6.4, z = -6, w = 5, d = 5, H = 13; box(x, 0, z, w, H, d, cb);
     const faces = [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]];
     const bc = rng(7); faces.forEach(([o, u, W]) => { for (let k = 0, y = 0; y < H - .02; k++, y += .27) { const off = k & 1 ? .32 : 0; for (let a = -off; a < W; a += .64) { const t = .9 + .2 * bc(); slab(o, u, Math.max(a, 0) + .02, Math.min(a + .64, W) - .02, y + .02, Math.min(y + .27, H) - .02, .012, [.11 * t, .27 * t, .7 * t]); } } });   // the wall is laid in brick courses
@@ -68,17 +70,19 @@ function block(K, night) {
     let zz = z + d - .2; while (zz > z + .5) { const [h] = line(some(['ROOF'], 3), [x + .15, H, zz], X, n(Z), w - .3, 'TOWER'); zz -= h * 1.2; }
     K.at.TOWER = [[x + w / 2, 7, z + d], 15]; }
   // shop
+  mark('WALL');
   { const x = 1.7, z = -5.4, w = 5.6, d = 4, H = 2.9; box(x, 0, z, w, H, d, cb2);
     [[[x, 0, z + d], X, w], [[x + w, 0, z + d], n(Z), d], [[x + w, 0, z], n(X), w], [[x, 0, z], Z, d]].forEach(([o, u, W], f) => { let y = .1; for (const ws of [['DOOR', 'SHELF', 'DOOR'], ['WINDOW', 'WINDOW'], ['SHELF', 'DOOR', 'SHELF'], ['WINDOW', 'WINDOW'], ['SIGN', 'SIGN', 'SIGN']]) { const [h, ids] = line(ws, add(add(o, mul(u, .14)), [0, y, 0]), u, Y, W - .28, 'SHOP', .56); panes(ids, o, u); if (!f) K.drift.push(...ids); y += h * 1.12; if (y > H - .3) break; } });
     K.at.SHOP = [[x + w / 2, 1.6, z + d], 8]; }
   // car: its body is the shape of a car, every face of it written in what a car is made of
+  mark('STEEL');
   { const x = 2.4, z = 5.4, L = 4.3, D = 1.8, body = [.5, .08, .27], dark = [.06, .03, .08], wr = .36;
     const PR = [[0, .4], [4.3, .4], [4.3, .82], [4.16, .98], [3.62, 1.04], [3.12, 1.56], [1.95, 1.58], [1.4, 1.06], [.22, .98], [0, .84]];   // the side profile, front at 0
     const P3 = (q, zz) => [x + q[0], q[1], zz];
     { const c = [x + 2.1, .9]; for (const zz of [z, z + D]) for (let i = 0; i < PR.length; i++) { const a = PR[i], b = PR[(i + 1) % PR.length], nn = zz > z ? Z : n(Z);
         const t = [[c[0], c[1], zz], P3(a, zz), P3(b, zz)]; if (zz > z) tri(t[0], t[1], t[2], nn, body); else tri(t[0], t[2], t[1], nn, body); }
       for (let i = 0; i < PR.length; i++) { const a = PR[i], b = PR[(i + 1) % PR.length]; quad(P3(a, z + D), sub(P3(b, z + D), P3(a, z + D)), [0, 0, -D], i >= 4 && i <= 6 ? [.09, .12, .22] : body); } }
-    for (const [zz, nn] of [[z + D + .004, Z], [z - .004, n(Z)]]) { const G = [[1.5, 1.08], [3.55, 1.07], [3.08, 1.5], [1.99, 1.52]].map(q => P3(q, zz)); if (nn === Z) { tri(G[0], G[1], G[2], nn, dark); tri(G[0], G[2], G[3], nn, dark); } else { tri(G[0], G[2], G[1], nn, dark); tri(G[0], G[3], G[2], nn, dark); } }   // side glass
+    mark('GLASS'); for (const [zz, nn] of [[z + D + .004, Z], [z - .004, n(Z)]]) { const G = [[1.5, 1.08], [3.55, 1.07], [3.08, 1.5], [1.99, 1.52]].map(q => P3(q, zz)); if (nn === Z) { tri(G[0], G[1], G[2], nn, dark); tri(G[0], G[2], G[3], nn, dark); } else { tri(G[0], G[2], G[1], nn, dark); tri(G[0], G[3], G[2], nn, dark); } }   // side glass
     const span = y => { const xs = []; for (let i = 0; i < PR.length; i++) { const a = PR[i], b = PR[(i + 1) % PR.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return xs.length < 2 ? null : [Math.min(...xs), Math.max(...xs)]; };
     // the two sides, row by row inside the outline: the body below the belt, glass above it
     for (const [zz, u] of [[z + D, X], [z, n(X)]]) { let y = .43; while (y < 1.5) { const top = y < 1.02 ? 1.0 : 1.53, s0 = span(y + .03), s1 = span(Math.min(y + .14, top)); if (!s0 || !s1) break; const a = Math.max(s0[0], s1[0]) + .04, b = Math.min(s0[1], s1[1]) - .04; if (b - a < .3) break;
@@ -90,10 +94,11 @@ function block(K, night) {
       for (let q = .05; q < D - .1;) { const [h] = line(ws, add(A, [0, 0, -q]), u, n(Z), Ls - .06, 'CAR', .2, .006); q += h * 1.2; if (++k > 12) break; } }
     for (const [xx, u, zz] of [[x, Z, z + .05], [x + L, n(Z), z + D - .05]]) { let y = .45; for (let k = 0; k < 3; k++) { const [h] = line(xx === x ? ['ENGINE', 'LAMP', 'ENGINE'] : ['STEEL', 'LAMP', 'STEEL'], [xx + (xx === x ? -.006 : .006), y, zz], u, Y, D - .1, 'CAR', .12, .004); y += h * 1.2; } }
     // the wheels: tyres in TIRE, hubs in WHEEL
-    for (const wx of [x + .85, x + L - .85]) for (const f of [1, 0]) { const zz = f ? z + D + .04 : z - .04; tube([[wx, wr, f ? zz - .3 : zz + .3], [wx, wr, zz]], wr, [.06, .03, .08]);
+    for (const wx of [x + .85, x + L - .85]) for (const f of [1, 0]) { const zz = f ? z + D + .04 : z - .04; mark('RUBBER'); tube([[wx, wr, f ? zz - .3 : zz + .3], [wx, wr, zz]], wr, [.06, .03, .08]);
       const u = f ? X : n(X), nn = f ? Z : n(Z); let y = .06; for (const [ws, W] of [[['TIRE'], .42], [['TIRE', 'WHEEL'], .66], [['WHEEL', 'TIRE'], .66], [['TIRE'], .42]]) { const [h] = line(ws, add([wx, y, zz], add(mul(u, -W / 2), mul(nn, wr))), u, Y, W, 'CAR', .16); y += h * 1.18; } }
     K.at.CAR = [[x + 2.1, 1, z + D], 6]; }
   // person
+  mark('COAT');
   { const i0 = K.w.length, v0 = Vs.length, x = .1, z = 1, c = cg, seq = ws => { let i = 0; return () => ws[i++ % ws.length]; }, W = (P, r, h, k, ws) => { tube(P, r, c); wrap(P, r, h, k, seq(ws), (w, p, R, hh) => { const id = K.put(w, p, R, hh, 'PERSON'); if (R[8] > .9 && hh > .07) K.drift.push(id); }); };
     const y = .08; W([[x, y + 1.55, z], [x, y + .95, z]], .24, .1, 12, ['COAT', 'HEART', 'BUTTON']);
     W([[x - .12, y + .9, z], [x - .16, y + .06, z]], .1, .07, 8, ['COAT', 'SHOE', 'SKIN']); W([[x + .12, y + .9, z], [x + .16, y + .06, z]], .1, .07, 8, ['COAT', 'SKIN', 'SHOE']);
@@ -102,23 +107,26 @@ function block(K, night) {
     ['HEAD', 'EYE', 'MIND', 'BRAIN', 'HEAD', 'SKIN'].forEach((w, i) => { for (const [dy, h] of [[.12, .08], [0, .1], [-.12, .08]]) { const a = i * PI / 3, O = [Math.sin(a), 0, Math.cos(a)], w2 = ['HEAD', 'EYE', 'MIND', 'BRAIN', 'SKIN', 'HEAD'][(i * 2 + (dy > 0 ? 0 : dy < 0 ? 2 : 1)) % 6], hh = min(h, .2 / halfW(w2) / 2 * 1.1); const id = K.put(w2, add([x, y + 2.04 + dy, z], mul(O, .235)), cols([Math.cos(a), 0, -Math.sin(a)], Y, O), hh, 'PERSON'); if (!i) K.drift.push(id); } });
     const g = 1.55; for (let i = i0; i < K.w.length; i++) { const t = K.t[i]; K.t[i] = [x + (t[0] - x) * g, t[1] * g, z + (t[2] - z) * g]; K.s[i] *= g; } for (let i = v0; i < Vs.length; i += 9) { Vs[i] = x + (Vs[i] - x) * g; Vs[i + 1] *= g; Vs[i + 2] = z + (Vs[i + 2] - z) * g; } K.at.PERSON = [[x, 1.9, z], 6]; }
   // tree
+  mark('WOOD');
   { const x = 8.5, z = .9, g = [.04, .3, .19], b = [.17, .1, .3]; const W = (P, r, h, k, ws) => { tube(P, r, b); let i = 0; wrap(P, r, h, k, () => ws[i++ % ws.length], (w, p, R, hh) => K.put(w, p, R, hh, 'TREE')); };
     W([[x, 3.4, z], [x + .1, 1.6, z], [x, 0, z]], .32, .17, 9, ['BARK', 'TRUNK', 'WOOD']); W([[x, 3.1, z], [x - 1.1, 4.3, z + .3]], .15, .1, 8, ['BRANCH', 'WOOD']); W([[x, 3.1, z], [x + 1, 4.4, z - .2]], .15, .1, 8, ['BRANCH', 'WOOD']);
-    for (const [cx, cy, cz, r] of [[0, 5.4, 0, 1.55], [-1.35, 4.7, .35, 1.1], [1.3, 4.75, -.2, 1.15], [.1, 6.7, -.1, 1]]) { const c = [x + cx, cy, z + cz]; ball(c, r * .93, g);
+    for (const [cx, cy, cz, r] of [[0, 5.4, 0, 1.55], [-1.35, 4.7, .35, 1.1], [1.3, 4.75, -.2, 1.15], [.1, 6.7, -.1, 1]]) { const c = [x + cx, cy, z + cz]; mark('LEAF'); ball(c, r * .93, g);
       const N = Math.round(r * r * 62); for (let i = 0; i < N; i++) { const yy = 1 - 2 * (i + .5) / N, q = sqrt(1 - yy * yy), a = i * 2.39996, O = [q * Math.sin(a), yy, q * Math.cos(a)]; if (abs(yy) > .93) continue; const u = norm(cross(Y, O)), h = .17 + .09 * rnd(); const id = K.put('LEAF', add(c, mul(O, r + .02)), cols(u, cross(O, u), O), h, 'TREE'); if (O[2] > .9) K.drift.push(id); } }
     K.at.TREE = [[x, 4.2, z + 1.4], 9]; }
   // lamp
-  { const x = -4.9, z = 2.2; let i = 0; const P = [[x, 4.6, z], [x, 0, z]]; tube(P, .1, cb); wrap(P, .1, .1, 6, () => ['LAMP', 'WIRE', 'STEEL'][i++ % 3], (w, p, R, h) => K.put(w, p, R, h, 'LAMP')); ball([x, 4.95, z], .42, [.35, .18, .55]);
+  mark('STEEL');
+  { const x = -4.9, z = 2.2; let i = 0; const P = [[x, 4.6, z], [x, 0, z]]; tube(P, .1, cb); wrap(P, .1, .1, 6, () => ['LAMP', 'WIRE', 'STEEL'][i++ % 3], (w, p, R, h) => K.put(w, p, R, h, 'LAMP')); mark('GLASS'); ball([x, 4.95, z], .42, [.35, .18, .55]);
     for (let k = 0; k < 8; k++) for (const [dy, h] of [[-.17, .11], [0, .13], [.17, .11]]) { const a = k * PI / 4, O = [Math.sin(a), 0, Math.cos(a)], r = sqrt(.44 * .44 - dy * dy); K.put(dy ? 'BULB' : 'LIGHT', add([x, 4.95 + dy, z], mul(O, r + .02)), cols([Math.cos(a), 0, -Math.sin(a)], Y, O), h * .7, 'LAMP'); }
     K.at.LAMP = [[x, 4.6, z], 5]; }
   // ground: pavement, curb, street
-  { const x0 = -27.5, W = 58; quad([x0, 0, 3.6], [W, 0, 0], [0, 0, -31], cs); quad([x0, 0, 15.4], [W, 0, 0], [0, 0, -11.8], ct); let z = 3.45, r = 0;
+  mark('CONCRETE');
+  { const x0 = -27.5, W = 58; quad([x0, 0, 3.6], [W, 0, 0], [0, 0, -31], cs); mark('TAR'); quad([x0, 0, 15.4], [W, 0, 0], [0, 0, -11.8], ct); let z = 3.45, r = 0;
     while (z > -27) { const [h] = line(r++ % 3 === 0 ? some(['PAVEMENT'], 13) : some(['PAVEMENT', 'STONE', 'CONCRETE', 'SAND'], 16), [x0 + .1, 0, z], X, n(Z), W - .2, 'PAVEMENT', 0, .004); z -= h * 1.16; }
     const gr = rng(4242); for (let i = 0; i < 160; i++) { const h = .035 + .02 * gr(), a = gr() * 2 * PI, u = [Math.cos(a), 0, -Math.sin(a)]; K.put('GUM', [x0 + .6 + gr() * (W - 1.2), h * R0 + .03, 3.2 - gr() * 29], cols(u, cross(Y, u), Y), h, 'PAVEMENT'); }   // gum, pressed into the pavement, at the size of gum
     z = 15.3; r = 0; while (z > 3.9) { const [h, ids] = line(z < 4.5 ? some(['CURB'], 20) : some(r++ % 2 ? ['STREET'] : ['STREET', 'TAR', 'STONE', 'PAINT'], 13), [x0 + .1, 0, z], X, n(Z), W - .2, 'STREET', 0, .004); if (r === 6) K.drift.push(ids[5], ids[6]); z -= h * 1.16; }
     K.at.PAVEMENT = [[-1, 0, 2], 8]; K.at.STREET = [[0, 0, 7], 8]; }
   // the rest of the city: towers and houses all round the block, every face of them in words
-  { const br = rng(1906), tw = (x, z, w, d, H, house) => { const c = house ? [.2, .1, .34].map(v => v * (.85 + .3 * br())) : [.1, .2, .5].map(v => v * (.8 + .4 * br())); box(x, 0, z, w, H, d, c);
+  { const br = rng(1906), tw = (x, z, w, d, H, house) => { const c = house ? [.2, .1, .34].map(v => v * (.85 + .3 * br())) : [.1, .2, .5].map(v => v * (.8 + .4 * br())); mark(house ? 'BRICK' : 'CONCRETE'); box(x, 0, z, w, H, d, c);
       const faces = [[[x, 0, z + d], X, w]]; if (x + w < 1.6) faces.push([[x + w, 0, z + d], n(Z), d]); if (x > 1.6) faces.push([[x, 0, z], Z, d]);
       faces.forEach(([o, u, W]) => { let y = .1, i = 0; const m = Math.max(2, Math.round(W / 1.35)); while (y < H - .4) {
         const ws = house ? (i === 0 ? ['DOOR', 'WINDOW'] : some(['WINDOW', 'WALL', 'WINDOW', 'ROOF'], Math.max(2, m - 1))) : i === 0 ? some(['DOOR', 'WALL', 'DOOR'], m) : i % 4 === 0 ? some(['FLOOR', 'WALL', 'OFFICE', 'BEAM'], m) : some(['WINDOW', 'WINDOW', 'OFFICE', 'WINDOW'], m);
@@ -138,12 +146,12 @@ function block(K, night) {
   K.at.CLOUD = [[2.6, 14, -9], 9];
   if (night) { const sr = rng(1859); for (let i = 0; i < 320; i++) { const y = .08 + .9 * sr(), q = Math.sqrt(1 - y * y), a = sr() * 2 * PI, O = [q * Math.sin(a), y, q * Math.cos(a)], d = 95 + 30 * sr(), u = norm(cross(Y, O)), h = .35 + 1.1 * sr() * sr();
     K.put('STAR', add([1.5, 0, 0], mul(O, d)), cols(mul(u, -1), cross(mul(O, -1), mul(u, -1)), mul(O, -1)), h, null); } }   // the night sky is made of STARs
-  K.solid = Vs; return K;
+  K.solid = Vs; K.marks = marks; return K;
 }
 const scenePose = (tanH, tanV) => { const d = Math.max(9.3 / tanH, 12.5 / tanV) + 2, a = .13; return {p: [1.6, 7.4 + d * Math.sin(a), d], R: turn([1, 0, 0], -a)}; };
 
 const STREET = {   // the block at dusk, where you start
-  name: 'CITY', r: 34, floor: .25, bg: HUE.place[1],
+  name: 'CITY', r: 34, row: .1, floor: .25, bg: HUE.place[1],
   near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
   build: K => block(K), pose: scenePose,
   thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
