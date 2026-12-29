@@ -547,7 +547,7 @@
     }
    ]
   },
-  "wcn3-street-laptop": {
+  "wcn4-street": {
    "path": "/sandbox/word-city-next/",
    "viewport": [
     1280,
@@ -565,7 +565,61 @@
     }
    ]
   },
-  "wcn3-street-phone": {
+  "wcn4-zoom1": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();for(let i=0;i<18;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "wcn4-zoom2": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();for(let i=0;i<34;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "wcn4-wall": {
+   "path": "/sandbox/word-city-next/",
+   "viewport": [
+    1280,
+    800
+   ],
+   "steps": [
+    {
+     "wait": 3000
+    },
+    {
+     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};[\"WALL\"].forEach(go);})()"
+    },
+    {
+     "wait": 6000
+    }
+   ]
+  },
+  "wcn4-phone": {
    "path": "/sandbox/word-city-next/",
    "viewport": [
     390,
@@ -578,78 +632,6 @@
     },
     {
      "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};})()"
-    },
-    {
-     "wait": 6000
-    }
-   ]
-  },
-  "wcn3-night": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY;for(let i=0;i<14000&&C.state().scene!=='night';i++)C.step(1/60);for(let i=0;i<300;i++)C.step(1/60);document.getElementById('drift').click();C.goHome();})()"
-    },
-    {
-     "wait": 6000
-    }
-   ]
-  },
-  "wcn3-car": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};const C=window.CITY;C.visit({thing:'CAR'});})()"
-    },
-    {
-     "wait": 1000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};go('ENGINE');})()"
-    },
-    {
-     "wait": 5000
-    }
-   ]
-  },
-  "wcn3-tour-start": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 14000
-    }
-   ]
-  },
-  "wcn3-wall": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};[\"WALL\"].forEach(go);})()"
     },
     {
      "wait": 6000
