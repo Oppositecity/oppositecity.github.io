@@ -130,8 +130,9 @@ function organizeLabel() {
 function render() {
   buildList(); page = 0; grow();
   $('empty').hidden = list.length > 0;
-  const num = n => n.toLocaleString('en-US'), prods = ds => ds.reduce((a, d) => a + d.products.length, 0);
-  $('count').textContent = list.length === D.length ? `${num(D.length)} designs, ${num(prods(D))} products` : `${num(list.length)} of ${num(D.length)} designs, ${num(prods(list.map(i => D[i])))} products`;
+  // The tally counts designs only: each design is one listing, with its objects inside it.
+  const num = n => n.toLocaleString('en-US');
+  $('count').textContent = list.length === D.length ? `${num(D.length)} designs` : `${num(list.length)} of ${num(D.length)} designs`;
   shelves(); organizeLabel();
 }
 

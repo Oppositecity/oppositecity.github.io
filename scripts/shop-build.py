@@ -302,7 +302,9 @@ def main():
         fb = f'<p>{E(it["title"])}. <a href="{E(it["link"])}">Buy it</a></p>'
         (out / 'index.html').write_text(head(f"{it['title']} | shop", desc, first_image(it), url) + '\n' + body(it['slug'], fb))
     first = first_image(live[0]) if live else ''
-    fb = ''.join(f'<p><a href="/shop/{E(v[0]["slug"])}/">{E(k[1])}</a></p>' for k, v in designs.items())
+    # A design's link opens it on the shirt when it has one (owner, 2026-12-28: shirt is the default form).
+    lead = lambda v: next((x for x in v if x['title'].endswith(' — Tee')), v[0])
+    fb = ''.join(f'<p><a href="/shop/{E(lead(v)["slug"])}/">{E(k[1])}</a></p>' for k, v in designs.items())
     (SHOP / 'index.html').write_text(head('shop | opposite.city', 'Opposite City shop.', first, 'https://opposite.city/shop/') + '\n' + body('', fb))
     write_hub(items)
     catalog(items)
