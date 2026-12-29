@@ -1,0 +1,25 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 4,
+  "word": "PROTON",
+  "scene": "",
+  "night": 0,
+  "build": "tube",
+  "focus": 3.2159921983334794,
+  "drawn": 55,
+  "builds": [
+   "glass",
+   "tube"
+  ],
+  "glyphs": 190145,
+  "made": 109,
+  "skyW": 0,
+  "out": "Out to sodium",
+  "fly": null,
+  "trail": "PROTON<SODIUM<GLASS<WINDOW<TOWER<CITY",
+  "cap": "PROTON is made of 2 up quarks, down quark and 3 gluons. About 1.7 femtometers across.",
+  "ease": 1
+ }
+}

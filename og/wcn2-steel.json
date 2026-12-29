@@ -1,0 +1,28 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 2,
+  "word": "BEAM",
+  "scene": "",
+  "night": 0,
+  "build": "steel",
+  "focus": 2.105664169510395,
+  "drawn": 81,
+  "builds": [
+   "tube",
+   "steel",
+   "concrete",
+   "glass",
+   "courses"
+  ],
+  "glyphs": 391008,
+  "made": 94,
+  "skyW": 1,
+  "out": "Out to floor",
+  "fly": null,
+  "trail": "BEAM<FLOOR<TOWER<CITY",
+  "cap": "BEAM is made of steel and bolt. About 6 meters across.",
+  "ease": 1
+ }
+}

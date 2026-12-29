@@ -1,0 +1,22 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 0,
+  "word": "@city",
+  "scene": "city",
+  "night": 0,
+  "build": null,
+  "focus": 20.291610335101602,
+  "drawn": 1,
+  "builds": [],
+  "glyphs": 5840,
+  "made": 3,
+  "skyW": 1,
+  "out": "Out to city",
+  "fly": null,
+  "trail": "CITY",
+  "cap": "CITY is made of street, tower, shop, tree, person, car and word.",
+  "ease": 1.3
+ }
+}

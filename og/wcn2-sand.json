@@ -1,0 +1,26 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 1,
+  "word": "SAND",
+  "scene": "",
+  "night": 0,
+  "build": "sand",
+  "focus": 2.07413820041031,
+  "drawn": 18,
+  "builds": [
+   "concrete",
+   "sand",
+   "tube"
+  ],
+  "glyphs": 129871,
+  "made": 63,
+  "skyW": 1,
+  "out": "Out to city",
+  "fly": null,
+  "trail": "SAND<PAVEMENT<CITY",
+  "cap": "SAND is made of silicon and 2 oxygens. About 500 micrometers across.",
+  "ease": 1
+ }
+}

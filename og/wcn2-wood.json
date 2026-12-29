@@ -1,0 +1,28 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 0,
+  "word": "@city",
+  "scene": "city",
+  "night": 0,
+  "build": null,
+  "focus": 0.293859543711452,
+  "drawn": 79,
+  "builds": [
+   "concrete",
+   "glass",
+   "wood",
+   "tube",
+   "sand"
+  ],
+  "glyphs": 413288,
+  "made": 93,
+  "skyW": 1,
+  "out": "Out to shop",
+  "fly": null,
+  "trail": "SHELF<SHOP<CITY",
+  "cap": "SHELF is made of wood and nail.",
+  "ease": 1
+ }
+}

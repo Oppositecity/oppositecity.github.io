@@ -1,0 +1,26 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 7,
+  "word": "WINDOW",
+  "scene": "",
+  "night": 1,
+  "build": "glass",
+  "focus": 5.366773943468159,
+  "drawn": 76,
+  "builds": [
+   "glass",
+   "tube",
+   "courses"
+  ],
+  "glyphs": 220999,
+  "made": 91,
+  "skyW": 1,
+  "out": "Out to tower",
+  "fly": null,
+  "trail": "WINDOW<TOWER<CITY",
+  "cap": "WINDOW is made of glass, frame and latch. About 1.5 meters across.",
+  "ease": 1
+ }
+}

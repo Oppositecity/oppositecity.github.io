@@ -1,0 +1,28 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "level": 0,
+  "word": "@city",
+  "scene": "city",
+  "night": 0,
+  "build": null,
+  "focus": 0.44596081977048796,
+  "drawn": 44,
+  "builds": [
+   "glass",
+   "tube",
+   "concrete",
+   "courses",
+   "sand"
+  ],
+  "glyphs": 263632,
+  "made": 62,
+  "skyW": 1,
+  "out": "Out to city",
+  "fly": null,
+  "trail": "CONCRETE<PAVEMENT<CITY",
+  "cap": "CONCRETE is made of 2 sands, 3 gravels, lime and water.",
+  "ease": 1
+ }
+}
