@@ -560,6 +560,20 @@
      "wait": 4000
     }
    ]
+  },
+  "every-color-name": {
+   "path": "/every-color-name/",
+   "steps": [
+    {
+     "until": "window.EVERY&&EVERY.state.names>30000"
+    },
+    {
+     "eval": "document.getElementById('hint').hidden=true"
+    },
+    {
+     "wait": 2500
+    }
+   ]
   }
  }
 }
