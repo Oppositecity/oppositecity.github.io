@@ -101,7 +101,8 @@ function block(K, night) {
     K.at.LAMP = [[x, 4.6, z], 5]; }
   // ground: pavement, curb, street
   { const x0 = -11.5, W = 26; quad([x0, 0, 3.6], [W, 0, 0], [0, 0, -13], cs); quad([x0, 0, 15.4], [W, 0, 0], [0, 0, -11.8], ct); let z = 3.45, r = 0;
-    while (z > -9) { const [h] = line(r++ % 3 === 0 ? some(['PAVEMENT'], 6) : some(['PAVEMENT', 'STONE', 'CONCRETE', 'SAND', 'GUM'], 7), [x0 + .1, 0, z], X, n(Z), W - .2, 'PAVEMENT', 0, .004); z -= h * 1.16; }
+    while (z > -9) { const [h] = line(r++ % 3 === 0 ? some(['PAVEMENT'], 6) : some(['PAVEMENT', 'STONE', 'CONCRETE', 'SAND'], 7), [x0 + .1, 0, z], X, n(Z), W - .2, 'PAVEMENT', 0, .004); z -= h * 1.16; }
+    const gr = rng(4242); for (let i = 0; i < 46; i++) { const h = .035 + .02 * gr(), a = gr() * 2 * PI, u = [Math.cos(a), 0, -Math.sin(a)]; K.put('GUM', [x0 + .6 + gr() * (W - 1.2), h * R0 + .03, 3.2 - gr() * 11.5], cols(u, cross(Y, u), Y), h, 'PAVEMENT'); }   // gum, pressed into the pavement, at the size of gum
     z = 15.3; r = 0; while (z > 3.9) { const [h, ids] = line(z < 4.5 ? some(['CURB'], 9) : some(r++ % 2 ? ['STREET'] : ['STREET', 'TAR', 'STONE', 'PAINT'], 6), [x0 + .1, 0, z], X, n(Z), W - .2, 'STREET', 0, .004); if (r === 6) K.drift.push(ids[2], ids[3]); z -= h * 1.16; }
     K.at.PAVEMENT = [[-1, 0, 2], 8]; K.at.STREET = [[0, 0, 7], 8]; }
   // clouds
@@ -138,6 +139,7 @@ window.CITY = WordEngine({
     ELECTRON: {scene: '@night', at: [letterX('ELECTRON', 6), 0, 0], s: SCENE_S}, PHOTON: {scene: '@night', at: [letterX('PHOTON', 2), 0, 0], s: SCENE_S}},
   holder: {city: 'CITY', night: ['UP', 'UPQUARK']},
   things: ['TOWER', 'SHOP', 'CAR', 'PERSON', 'TREE'],
+  tour: [['TOWER:WALL'], ['CLOUD:CLOUD', 'WATER'], ['SHOP:SHELF'], ['TOWER:FLOOR', 'BEAM'], ['TOWER:FLOOR', 'CONCRETE'], ['PAVEMENT:SAND'], ['TOWER:WINDOW', 'GLASS', 'SODIUM', 'PROTON', 'UP']],   // opening: each substance, then down into the night city
   scenes: {city: STREET, night: Object.assign({}, STREET, {night: 1, bg: [.02, .03, .08], build: K => block(K, true), first: null})},
   skyGLSL: 'vec3 sky(float h){vec3 s=mix(vec3(.62,.2,.47),vec3(.36,.2,.6),smoothstep(-.02,.22,h));s=mix(s,vec3(.09,.15,.45),smoothstep(.2,.75,h));vec3 n=mix(vec3(.05,.06,.16),vec3(.01,.012,.05),smoothstep(-.02,.6,h));s=mix(s,n,uNight);return mix(vec3(.05,.07,.16)*(1.-.7*uNight),s,smoothstep(-.06,.0,h));}'
 });
