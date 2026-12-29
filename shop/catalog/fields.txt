@@ -1,4 +1,4 @@
-# Opposite City shop: the fields family, 3 designs. Updated 2026-12-29T03:57:17.726Z.
+# Opposite City shop: the fields family, 3 designs. Updated 2026-12-29T06:19:06.978Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
