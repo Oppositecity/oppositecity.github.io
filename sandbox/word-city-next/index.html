@@ -6,14 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="A city block where everything is made of words, and every word is made of smaller ones, without end.">
+<meta name="description" content="A city block where everything is made of words, and every word is made of smaller ones, without end, until the smallest hold the city again at night.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>WORD CITY, next</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <!-- Preview of Word City on the shared engine (../word-engine/). Colour is a kind of thing
      (built, living, stuff, atom, particle). Where matter runs out and words are made of
      definitions, colour runs out too: black and white. The words and their parts are in
-     words.js; how BRICK, GLASS, WATER and STEEL are built is in city.js. -->
+     words.js; how each substance is built, and the night city inside the smallest particles,
+     is in city.js; their voices are in voice.js. -->
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -38,11 +39,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <body>
 <canvas id="c" tabindex="0" aria-label="A city block made of words. Tap a word to go inside it."></canvas>
 <div id="read"><p id="path"></p><p><span class="g" id="cap"></span></p></div>
-<div id="bar"><button id="out">Out</button><button id="home">City</button><button id="level" aria-pressed="false">Level</button><button id="drift" aria-pressed="true">Drift</button></div>
+<div id="bar"><button id="out">Out</button><button id="home">City</button><button id="level" aria-pressed="false">Level</button><button id="drift" aria-pressed="true">Drift</button><button id="sound" aria-pressed="false">Sound off</button></div>
 <div id="fail">This piece needs WebGL 2, which this browser has turned off.</div>
 <script src="words.js"></script>
 <script src="../word-engine/letters.js"></script>
 <script src="../word-engine/engine.js"></script>
+<script src="voice.js"></script>
 <script src="city.js"></script>
 </body>
 </html>

@@ -22,7 +22,12 @@
 
    Builds: tube (words wrapped round the letters), level (rows lying flat, from WORD
    PICTURE), courses (bricks of words), glass (thin, clear, read through), water (words
-   that flow along the strokes), steel (long tight lines of words). */
+   that flow along the strokes), steel (long tight lines of words), wood (long words along
+   a wavy grain), concrete (words set at all angles like stones in grit), sand (loose
+   grains of words, no tube), air (a few words drifting where the letter would be).
+   inner is keyed by a word's entry (key), so a substance can hold a scene wherever it
+   appears. holder may name a word and its entry: ['UP', 'UPQUARK']. A scene may set
+   night: 1. world.onFrame(info) is called every frame with where you are. */
 (() => {
 'use strict';
 const W0 = window.WW, {R0, L, halfW, letterX, clamp, sst, dot, sub, add, mul, len, norm, cross, mv, tv, col, cols, mm, tr, I3, turn, ortho, toward, rng, mixSeed, measure, at, wrap, segDist} = W0;
@@ -43,8 +48,8 @@ const hueOf = n => world.hue(def(n.key).kind, n.depth);
 let level = !!world.level;
 const buildOf = n => (world.build && world.build(n.key)) || (level ? 'level' : 'tube');
 const STYLE = {   // how a build is drawn: tube radius, clear tubes, words seen from behind, thinner letters, shine, flow
-  tube: {}, level: {}, steel: {shine: 1}, water: {flow: 1}, courses: {noTube: 1},
-  glass: {rad: 1, alpha: .26, back: 1, thin: .022, hide: 1}};
+  tube: {}, level: {}, steel: {shine: 1}, water: {flow: 1}, courses: {noTube: 1}, wood: {grain: 1}, concrete: {grit: 1},
+  glass: {rad: 1, alpha: .26, back: 1, thin: .022, hide: 1}, sand: {noTube: 1, back: 1, hide: 1}, air: {noTube: 1, back: 1, hide: 1}};
 
 /* ---------- nodes ---------- */
 class Kids { constructor() { this.w = []; this.as = []; this.t = []; this.R = []; this.s = []; this.hw = []; this.of = []; this.at = {}; this.drift = []; this.main = 0; }
@@ -96,6 +101,26 @@ const BUILD = {
             const bw = b - a - j; if (bw < bl * .32) continue; const p = f(), h = min((ch - j) * .66, bw * .86 / (2 * halfW(p.w)));
             K.put(p.w, [ox + xc, y, zf + .0016], I3.slice(), h, null, p.k); K.put(p.w, [ox + xc, y, -zf - .0016], back.slice(), h, null, p.k); } } } }
     K.solid = V; },
+  wood(node, K, next) { // long words running with the grain, a little wavy, packed in a few wide bands
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
+      for (const s of st) wrap(s, R0, .03, 9, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .3}); } },
+  concrete(node, K, next, rnd) { // words set at every angle on the surface, big and small, like stones in grit
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 130);
+        for (let q = 0; q < n; q++) { const u = rnd() * Len, a = at(s0, S, max(0, u - .01)), b = at(s0, S, min(Len, u + .01)), T = norm(sub(b, a)), Z = abs(T[2]) > .9 ? [0, 1, 0] : [0, 0, 1], N2 = norm(cross(T, Z)), Zp = cross(N2, T), th = rnd() * 2 * PI, O = add(mul(Zp, cos(th)), mul(N2, sin(th)));
+          if (O[2] < -.35 && rnd() < .7) continue; const p = f(), h = .012 + .03 * rnd() * rnd(), pos = add(at(s0, S, u), mul(O, R0 + h * R0 * 1.8 + .001)); if (bl(add(pos, mul(T, h)))) continue;
+          const ang = rnd() * 2 * PI, X0 = norm(sub(T, mul(O, dot(T, O)))), Y0 = cross(O, X0), X = add(mul(X0, cos(ang)), mul(Y0, sin(ang))); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
+  sand(node, K, next, rnd) { // loose grains: words at random turns, heaped inside the letter, nothing holding them
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 260);
+        for (let q = 0; q < n; q++) { const u = rnd() * Len, c = at(s0, S, u), d = norm([rnd() - .5, rnd() - .5, rnd() - .5]), rr = R0 * Math.cbrt(rnd()) * 1.05, pos = add(c, mul(d, rr)); if (pos[1] < -.5) pos[1] = -.5 + rnd() * .02;
+          const p = f(), X = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O0 = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O = norm(sub(O0, mul(X, dot(O0, X)))), h = .008 + .012 * rnd(); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
+  air(node, K, next, rnd) { // a few words drifting about where the letter would be
+    const items = K.flow = [];
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 26);
+        for (let q = 0; q < n; q++) { const c = at(s0, S, rnd() * Len), d = norm([rnd() - .5, rnd() - .5, (rnd() - .5) * .6]), pos = add(c, mul(d, R0 * (.4 + 1.6 * rnd()))), p = f(), a = rnd() * 2 * PI, X = [cos(a * .2), sin(a * .2), 0];
+          const id = K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross([0, 0, 1], X), [0, 0, 1]), .022 + .02 * rnd(), null, p.k); items.push({id, air: 1, t0: K.t[id].slice(), ph: rnd() * 9, amp: R0 * (.3 + .5 * rnd()), sp: still ? 0 : .3 + .4 * rnd()}); } } } },
   water(node, K, next, rnd) { // words carried along each stroke, faster in some rings than others
     const items = K.flow = [], h = .036, ring = 8;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
@@ -113,14 +138,14 @@ function place(K, it) { // where a flowing word stands now
 }
 function flow(n, dt) { // move the words of water on, except one being looked into
   const K = n.kids; if (!K.flow || n.flowed === frame) return; n.flowed = frame; if (still) return;
-  for (const it of K.flow) { const c = n.nodes.get(it.id); if (c && c.t > .2) continue; it.u = (it.u + it.speed * dt) % it.loop; place(K, it); }
+  const aim_ = fly && fly.g.n === n ? fly.g.k : -1; for (const it of K.flow) { const c = n.nodes.get(it.id); if (c && c.t > .2 || it.id === aim_) continue; if (it.air) { const t = K.t[it.id], w = time * it.sp + it.ph; t[0] = it.t0[0] + it.amp * sin(w); t[1] = it.t0[1] + it.amp * sin(w * .77 + 2); t[2] = it.t0[2] + it.amp * .6 * sin(w * .53 + 4); continue; } it.u = (it.u + it.speed * dt) % it.loop; place(K, it); }
   for (const [k, c] of n.nodes) c.s = K.s[k] || 1e-9; writeGlyphs(n); gl.bindBuffer(gl.ARRAY_BUFFER, n.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, n.gdata);
 }
 
 function wordKids(node) {
   const K = new Kids(), d = def(node.key), rnd = rng(node.seed); node.build = buildOf(node); node.style = STYLE[node.build] || STYLE.tube;
   BUILD[node.build](node, K, parts(node, d, rnd), rnd); K.main = K.w.length;
-  const inn = world.inner && world.inner[node.word]; if (inn) K.inner = K.put(inn.scene, inn.at.slice(), I3.slice(), inn.s);
+  const inn = world.inner && (world.inner[node.key] || world.inner[node.word]); if (inn) K.inner = K.put(inn.scene, inn.at.slice(), I3.slice(), inn.s);
   return K;
 }
 function grow(n) { if (!n.kids) fill(n); return n.kids; }
@@ -144,7 +169,7 @@ function tie(c, n, k) { const K = grow(n); c.parent = n; c.ci = k; c.R = K.R[k];
 let used = null;
 function above(n) { // outward has no end either: find a word that holds this one
   if (n.parent) return n.parent;
-  if (n.scene) { const w = world.holder[n.type]; if (!w) return null; const p = new Node(w, resolve(w), mixSeed(n.seed, 100), n.depth - 1), K = grow(p); if (K.inner == null) { free(p); return null; } tie(n, p, K.inner); p.t = 1; return p; }
+  if (n.scene) { const hd = world.holder[n.type]; if (!hd) return null; const [w, hk] = Array.isArray(hd) ? hd : [hd, resolve(hd)], p = new Node(w, hk, mixSeed(n.seed, 100), n.depth - 1), K = grow(p); if (K.inner == null) { free(p); return null; } tie(n, p, K.inner); p.t = 1; return p; }
   if (!used) { used = new Map(); for (const k of world.words) for (const q of def(k).list) { if (q.w === k) continue; const a = used.get(q.w); a ? a.includes(k) || a.push(k) : used.set(q.w, [k]); } }
   const w = n.word, rnd = rng(mixSeed(n.seed, 77)), opts = (used.get(w) || []).slice().sort(() => rnd() - .5);
   for (const o of opts) for (let a = 0; a < 6; a++) { const p = new Node(o, o, mixSeed(n.seed, 100 + a), n.depth - 1), K = grow(p); let k = -1, b = -9; K.w.forEach((x, i) => { if (x === w && K.s[i] > 0 && K.R[i][8] + K.R[i][0] * .5 > b) { b = K.R[i][8] + K.R[i][0] * .5; k = i; } }); if (k < 0) { free(p); continue; } n.key = K.as[k] || n.key; tie(n, p, k); p.t = 1; return p; }
@@ -154,7 +179,7 @@ function tidy() { const keep = new Set(); for (let n = anchor; n; n = n.parent) 
 
 /* ---------- drawing ---------- */
 const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return {p, u}; };
-const SKY = `uniform vec3 uBg,uUp;uniform float uSky;uniform vec3 uFog;
+const SKY = `uniform vec3 uBg,uUp;uniform float uSky,uNight;uniform vec3 uFog;
 ${world.skyGLSL || 'vec3 sky(float h){return vec3(.1,.15,.4);}'}
 vec3 back(vec3 d){return mix(uBg,sky(dot(normalize(d),uUp)),uSky);}
 vec3 far(vec3 c,vec3 v){float f=max(uFog.z,smoothstep(uFog.x,uFog.y,log(length(v))));return mix(c,back(v),f);}`;
@@ -165,8 +190,9 @@ uniform vec3 uCam;uniform float uBack;out vec2 q;out vec2 uv;${VIEW}void main(){
 if(dot(aU,aU)<1e-30||uBack<.5&&dot(normalize(cross(aR,aU)),normalize(uCam-aP))<.07){gl_Position=vec4(2.,2.,2.,1.);v=vec3(0.);return;}gl_Position=put(aP+aR*a.x+aU*a.y);}`,
 `in vec2 q,uv;in vec3 v;out vec4 o;uniform sampler2D uA;uniform float uThin;${SKY}void main(){float d=(texture(uA,uv).r-.5)*.4-uThin;vec2 f=fwidth(q);float w=max(length(f)*.75,1e-5);float a=clamp(d/w+.5,0.,1.);a=min(1.,a*(1.+.8*smoothstep(.05,.3,w)));if(a<.03)discard;o=vec4(far(vec3(1.),v),a);}`);
 const pTube = prog(`layout(location=0) in vec3 a;layout(location=1) in vec3 n;uniform float uX;out vec3 nn;out vec3 ap;${VIEW}void main(){nn=n;ap=a+vec3(uX,0.,0.);gl_Position=put(ap);}`,
-`in vec3 nn,v,ap;out vec4 o;uniform vec3 uC;uniform float uMix,uAlpha,uShine,uFlow;${SKY}void main(){vec3 n=normalize(nn),lt=normalize(vec3(.25,.5,.83));float l=.66+.34*max(0.,dot(n,lt));
+`in vec3 nn,v,ap;out vec4 o;uniform vec3 uC;uniform float uMix,uAlpha,uShine,uFlow,uGrain,uGrit;${SKY}void main(){vec3 n=normalize(nn),lt=normalize(vec3(.25,.5,.83));float l=.66+.34*max(0.,dot(n,lt));
 vec3 c=uC*l;if(uFlow>0.){float r=sin(ap.x*38.+ap.y*55.-uFlow*2.6)*sin(ap.y*29.-ap.x*17.+uFlow*1.9);c*=1.+.22*r;}
+if(uGrain>0.)c*=.84+.16*sin(ap.x*70.+ap.y*9.+sin(ap.y*31.+ap.x*7.)*2.6);if(uGrit>0.){vec3 g=floor(ap*900.);c*=.82+.32*fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5);}
 if(uShine>0.){vec3 h=normalize(lt+vec3(0.,0.,1.));c+=uShine*.55*pow(max(0.,dot(n,h)),28.)+uShine*.12*pow(1.-abs(n.z),3.);}
 o=vec4(far(mix(vec3(1.),c,uMix),v),mix(1.,uAlpha,uMix));}`);
 const pSolid = prog(`layout(location=0) in vec3 a;layout(location=1) in vec3 n;layout(location=2) in vec3 c;out vec3 cc;${VIEW}void main(){cc=c*(.6+.4*max(0.,dot(n,normalize(vec3(.5,.55,.67)))));gl_Position=put(a);}`, `in vec3 cc,v;out vec4 o;uniform float uMix;${SKY}void main(){o=vec4(far(mix(vec3(1.),cc,uMix),v),1.);}`);
@@ -182,7 +208,7 @@ const mesh = k => L.map(strokes => { // each letter as solid tubes, k times the 
 const MESH = [mesh(1), mesh(.42)];
 
 /* ---------- camera ---------- */
-let ease = 1, slow = 0, cap = 2, W = 1, H = 1, dpr = 1, F = 1, tanV = .55, tanH = .3, anchor = null, p = [0, 0, 0], C = I3.slice(), focus = 10, nearest = null, drawn = [], bg = [0, 0, 0], skyW = 1, up = [0, 1, 0];
+let ease = 1, slow = 0, cap = 2, W = 1, H = 1, dpr = 1, F = 1, tanV = .55, tanH = .3, anchor = null, p = [0, 0, 0], C = I3.slice(), focus = 10, nearest = null, drawn = [], bg = [0, 0, 0], skyW = 1, nightW = 0, up = [0, 1, 0];
 function size() { dpr = min(devicePixelRatio || 1, cap); W = cv.width = max(1, round(cv.clientWidth * dpr)); H = cv.height = max(1, round(cv.clientHeight * dpr)); tanV = W < H ? .6 : .5; tanH = tanV * W / H; F = H / 2 / tanV; }
 size(); addEventListener('resize', size);
 const into = (c, q) => mul(tv(c.R, sub(q, c.p)), 1 / c.s), outof = (c, q) => add(mul(mv(c.R, q), c.s), c.p), boxD = (q, hw) => hypot(max(abs(q[0]) - hw, 0), max(abs(q[1]) - .5, 0), q[2]);
@@ -229,8 +255,8 @@ function look(dt) {
   let inScene = false; for (let n = anchor, i = 0; n && i < 4; n = n.parent, i++) if (n.scene) inScene = true;
   walk(top, tp, tC, U, inScene && !top.scene); focus = near < 1e29 ? near : focus;
   // the backdrop: sky while a scene is near, otherwise the colour of what surrounds you
-  let want = 0, q = p, M = C, n = anchor; for (let i = 0; i < 3 && n; i++) { if (n.scene) { up = tv(M, [0, 1, 0]); want = i === 0 ? SC[n.type].sky(q) : 1; break; } if (!n.parent) break; q = outof(n, q); M = mm(n.R, M); n = n.parent; }
-  const k = 1 - exp(-dt * 2.2); skyW += clamp(want - skyW, -dt * 1.4, dt * 1.4);
+  let want = 0, wn = nightW, q = p, M = C, n = anchor; for (let i = 0; i < 3 && n; i++) { if (n.scene) { up = tv(M, [0, 1, 0]); want = i === 0 ? SC[n.type].sky(q) : 1; wn = SC[n.type].night ? 1 : 0; break; } if (!n.parent) break; q = outof(n, q); M = mm(n.R, M); n = n.parent; }
+  const k = 1 - exp(-dt * 2.2); skyW += clamp(want - skyW, -dt * 1.4, dt * 1.4); nightW += clamp(wn - nightW, -dt * .8, dt * .8);
   let s = anchor; for (let i = 0; i < 1 && s.parent && !s.parent.scene; i++) s = s.parent; const g = s.scene ? SC[s.type].bg : hueOf(s); for (let i = 0; i < 3; i++) bg[i] += (g[i] - bg[i]) * k;
 }
 
@@ -238,11 +264,11 @@ function draw() {
   gl.viewport(0, 0, W, H); const nr = max(focus * .12, 1e-9), fr = focus * 6e4, P = [1 / tanH, 1 / tanV, -(fr + nr) / (fr - nr), -2 * fr * nr / (fr - nr)];
   gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
   const fx = Math.log(focus * 2500), fy = Math.log(focus * 3e4);
-  const begin = g => { gl.useProgram(g.p); gl.uniform4f(g.u.uP, ...P); gl.uniform3f(g.u.uBg, ...bg); gl.uniform3f(g.u.uUp, ...up); gl.uniform1f(g.u.uSky, skyW); };
+  const begin = g => { gl.useProgram(g.p); gl.uniform4f(g.u.uP, ...P); gl.uniform3f(g.u.uBg, ...bg); gl.uniform3f(g.u.uUp, ...up); gl.uniform1f(g.u.uSky, skyW); gl.uniform1f(g.u.uNight, nightW); };
   const place = (g, e) => { const c = e.C, U = e.U, T = tv(c, e.p); gl.uniformMatrix3fv(g.u.uV, false, [c[0] * U, c[3] * U, c[6] * U, c[1] * U, c[4] * U, c[7] * U, c[2] * U, c[5] * U, c[8] * U]); gl.uniform3f(g.u.uT, -T[0] * U, -T[1] * U, -T[2] * U); gl.uniform3f(g.u.uFog, fx, fy, e.outer ? skyW : 0); };
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthMask(false); begin(pSky); gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true);
   begin(pSolid); for (const e of drawn) if (e.n.svao) { place(pSolid, e); gl.uniform1f(pSolid.u.uMix, e.n.scene ? 1 : e.n.t); gl.bindVertexArray(e.n.svao); gl.drawArrays(gl.TRIANGLES, 0, e.n.sn); }
-  const tubes = clear => { begin(pTube); for (const e of drawn) { const st = e.n.style; if (e.n.scene || st.noTube || !!st.alpha !== clear) continue; place(pTube, e); const w = e.n.word; gl.uniform3f(pTube.u.uC, ...hueOf(e.n)); gl.uniform1f(pTube.u.uMix, e.n.t); gl.uniform1f(pTube.u.uAlpha, st.alpha || 1); gl.uniform1f(pTube.u.uShine, st.shine || 0); gl.uniform1f(pTube.u.uFlow, st.flow && !still ? time : 0);
+  const tubes = clear => { begin(pTube); for (const e of drawn) { const st = e.n.style; if (e.n.scene || st.noTube || !!st.alpha !== clear) continue; place(pTube, e); const w = e.n.word; gl.uniform3f(pTube.u.uC, ...hueOf(e.n)); gl.uniform1f(pTube.u.uMix, e.n.t); gl.uniform1f(pTube.u.uAlpha, st.alpha || 1); gl.uniform1f(pTube.u.uShine, st.shine || 0); gl.uniform1f(pTube.u.uFlow, st.flow && !still ? time : 0); gl.uniform1f(pTube.u.uGrain, st.grain || 0); gl.uniform1f(pTube.u.uGrit, st.grit || 0);
     const set = MESH[st.rad || 0]; for (let i = 0; i < w.length; i++) { const m = set[w.charCodeAt(i) - 65]; gl.uniform1f(pTube.u.uX, letterX(w, i)); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); } } };
   tubes(false);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); begin(pGlyph); for (const e of drawn) { place(pGlyph, e); gl.uniform3f(pGlyph.u.uCam, ...e.p); gl.uniform1f(pGlyph.u.uBack, e.n.style.back ? 1 : 0); gl.uniform1f(pGlyph.u.uThin, e.n.style.thin || 0); gl.bindVertexArray(e.n.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, e.n.count); }
@@ -333,7 +359,7 @@ function settle(dt) { // hands off: come level with the word being read
 }
 function sceneOf() { let c = anchor; while (c && !c.scene) c = c.parent; return c; }
 function goHome() { // straight back to the start, with no rush of zooming
-  const c = sceneOf() || home, land = () => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = SC[c.type].pose(tanH, tanV); p = q.p; C = q.R; skyW = 1; nearest = c; back = null; idle = 0; shown = ''; cv.style.opacity = 1; };
+  const c = sceneOf() || home, land = () => { for (let n = c; n.parent; n = n.parent) n.parent.nodes.set(n.ci, n); fly = null; rest = 0; anchor = c; c.t = 1; grow(c); const q = SC[c.type].pose(tanH, tanV); p = q.p; C = q.R; skyW = 1; nightW = SC[c.type].night ? 1 : 0; nearest = c; back = null; idle = 0; shown = ''; cv.style.opacity = 1; };
   hands(); cv.style.opacity = 0; setTimeout(land, 260);
 }
 function remake() { // the same place, its words laid the other way: everything is made again, from the scene down
@@ -381,7 +407,8 @@ function read() {
 }
 
 /* ---------- time ---------- */
-function step(dt) { frame++; time += dt; move(dt); rebase(); look(dt); if (frame % 10 === 1) read(); if (frame % 40 === 0) tidy(); }
+function step(dt) { frame++; time += dt; move(dt); rebase(); look(dt); if (frame % 10 === 1) read(); if (frame % 40 === 0) tidy(); if (world.onFrame) world.onFrame(here); }
+const here = {}; Object.defineProperties(here, {depth: {get: () => anchor.depth - 1000}, build: {get: () => anchor.scene ? 'scene' : anchor.build}, kind: {get: () => anchor.scene ? 'place' : def(anchor.key).kind}, night: {get: () => nightW}, moving: {get: () => !!fly}, word: {get: () => anchor.word}});
 home = anchor = new Node(world.start, null, 1227, 1000); grow(anchor); anchor.t = 1; nearest = anchor; { const s = SC[anchor.type].pose(tanH, tanV); p = s.p; C = s.R; }
 let last = 0, stop = false;
 function tick(t) { if (stop) return; const gap = t - last, dt = min(.05, gap / 1000 || .016); last = t; step(dt); draw();
@@ -392,7 +419,7 @@ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(()
 const api = {step, draw, visit, goHome, zoom(f, x, y) { take(); zoom(f, x, y); }, tap: tapAt, halt() { stop = true; }, resume() { if (stop) { stop = false; requestAnimationFrame(tick); } },
   setLevel(v) { if (level !== v) $('level').click(); },
   find(word) { for (const e of drawn) { const K = e.n.kids; if (!K) continue; const i = K.w.indexOf(word); if (i >= 0 && K.s[i]) return {n: e.n, k: i}; } return null; },
-  state: () => ({level: anchor.depth - 1000, word: anchor.word, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
+  state: () => ({level: anchor.depth - 1000, word: anchor.word, scene: anchor.type, night: nightW, build: anchor.build, focus, drawn: drawn.length, builds: [...new Set(drawn.map(e => e.n.build).filter(Boolean))], glyphs: drawn.reduce((a, e) => a + e.n.count, 0), made: made.size, skyW, out: $('out').textContent, fly: fly && fly.g.n.kids && fly.g.k != null ? fly.g.n.kids.w[fly.g.k] : null, trail: trail.map(t => t.w).join('<'), cap: $('cap').textContent, ease})};
 return api;
 };
 })();
