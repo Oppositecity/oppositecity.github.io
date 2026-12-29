@@ -151,7 +151,7 @@ function block(K, night) {
 const scenePose = (tanH, tanV) => { const d = Math.max(9.3 / tanH, 12.5 / tanV) + 2, a = .13; return {p: [1.6, 7.4 + d * Math.sin(a), d], R: turn([1, 0, 0], -a)}; };
 
 const STREET = {   // the block at dusk, where you start
-  name: 'CITY', r: 34, row: .1, floor: .25, bg: HUE.place[1],
+  name: 'CITY', r: 34, row: .26, floor: .25, bg: HUE.place[1],
   near: q => len(q) < 70, far: q => len(q) > 110, sky: q => 1 - sst(48, 75, len(q)),
   build: K => block(K), pose: scenePose,
   thing: (name, tanH, K) => { const a = K.at[name]; if (!a) return null; const [o, d] = a, flat = name === 'PAVEMENT' || name === 'STREET', M = turn([1, 0, 0], flat ? -.7 : -.08); return {p: add(o, mul([M[6], M[7], M[8]], d * Math.max(1, .5 / tanH))), R: M, fit: d}; },
