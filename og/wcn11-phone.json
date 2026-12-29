@@ -1,0 +1,26 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "lg": -9.602412577735125,
+  "tour": -1,
+  "level": 5,
+  "word": "SOMETHING",
+  "scene": "",
+  "night": 0,
+  "build": "tile",
+  "focus": 5.243157829265893,
+  "drawn": 39,
+  "builds": [
+   "tile"
+  ],
+  "glyphs": 239310,
+  "made": 96,
+  "skyW": 0,
+  "out": "Out to extended",
+  "fly": null,
+  "trail": "EXTENDED<REGION<INSIDE<FLOOR<OFFICE<CITY",
+  "cap": "EXTENDED: relatively long in duration",
+  "ease": 1
+ }
+}
