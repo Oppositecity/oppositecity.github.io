@@ -75,16 +75,16 @@ function spansAt(near, y, r) { const o = []; let a = null; const step = .006; fo
 const BUILD = {
   tube(node, K, next) { // words wrapped round each stroke, in rings
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, s.length > 2 ? .037 : .04, 10, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl); } },
+      for (const s of st) wrap(s, R0, s.length > 2 ? .029 : .031, 13, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .55}); } },
   steel(node, K, next) { // long lines of words, end to end, packed tight round the stroke
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, .023, 17, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .14}); } },
+      for (const s of st) wrap(s, R0, .019, 21, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .14}); } },
   glass(node, K, next) { // a thin clear tube, a few thin words round it, the far ones read backwards through it
     const r = R0 * .42; node.thinR = r;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, r);
       for (const s of st) wrap(s, r, .026, 6, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: 1.7}); } },
   level(node, K, next) { // from WORD PICTURE: each letter filled with level lines of words
-    const h0 = .0365, N = 22, r = R0 * .97, f = next();
+    const h0 = .029, N = 28, r = R0 * .97, f = next();
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
       for (let k = 0; k < N; k++) { const y = .5 - (k + .5) / N;
         for (const [x0, x1] of spansAt(near, y, r)) { const w = x1 - x0; if (w < .035) continue; let u = x0, g = 0;
@@ -92,7 +92,7 @@ const BUILD = {
             const c = u + l1 * h / 2; let z = R0; for (let e = -2; e < 3; e++) for (const o of [-.45, 0, .45]) z = min(z, near(c + l1 * h * .24 * e, y + o * h));
             K.put(p.w, [ox + c, y, sqrt(max(0, R0 * R0 - z * z)) + .0045], I3.slice(), h, null, p.k); u += l1 * h + h * .55; if (u > x1) break; } } } } },
   courses(node, K, next, rnd) { // bricks laid in courses, each brick a word; mortar in the joints
-    const N = 20, ch = 1 / N, bl = ch * 2.25, j = ch * .17, V = [], f = next(), hb = world.hue(def(node.key).kind, node.depth), hm = world.hue('stuff', node.depth + 1), back = [-1, 0, 0, 0, 1, 0, 0, 0, -1];
+    const N = 26, ch = 1 / N, bl = ch * 2.25, j = ch * .17, V = [], f = next(), hb = world.hue(def(node.key).kind, node.depth), hm = world.hue('stuff', node.depth + 1), back = [-1, 0, 0, 0, 1, 0, 0, 0, -1];
     const box = (x0, y0, x1, y1, z, c) => { const P = [[x0, y0, -z], [x1, y0, -z], [x1, y1, -z], [x0, y1, -z], [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], F = [[4, 5, 6, 7, [0, 0, 1]], [1, 0, 3, 2, [0, 0, -1]], [0, 4, 7, 3, [-1, 0, 0]], [5, 1, 2, 6, [1, 0, 0]], [7, 6, 2, 3, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]];
       for (const [a, b, e, g, nn] of F) for (const q of [a, b, e, a, e, g]) V.push(...P[q], ...nn, ...c); };
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
@@ -106,26 +106,26 @@ const BUILD = {
     K.solid = V; },
   wood(node, K, next) { // long words running with the grain, a little wavy, packed in a few wide bands
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s of st) wrap(s, R0, .03, 9, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .3}); } },
+      for (const s of st) wrap(s, R0, .024, 11, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: .3}); } },
   concrete(node, K, next, rnd) { // words set at every angle on the surface, big and small, like stones in grit
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 130);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 210);
         for (let q = 0; q < n; q++) { const u = rnd() * Len, a = at(s0, S, max(0, u - .01)), b = at(s0, S, min(Len, u + .01)), T = norm(sub(b, a)), Z = abs(T[2]) > .9 ? [0, 1, 0] : [0, 0, 1], N2 = norm(cross(T, Z)), Zp = cross(N2, T), th = rnd() * 2 * PI, O = add(mul(Zp, cos(th)), mul(N2, sin(th)));
           if (O[2] < -.35 && rnd() < .7) continue; const p = f(), h = .012 + .03 * rnd() * rnd(), pos = add(at(s0, S, u), mul(O, R0 + h * R0 * 1.8 + .001)); if (bl(add(pos, mul(T, h)))) continue;
           const ang = rnd() * 2 * PI, X0 = norm(sub(T, mul(O, dot(T, O)))), Y0 = cross(O, X0), X = add(mul(X0, cos(ang)), mul(Y0, sin(ang))); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
   sand(node, K, next, rnd) { // loose grains: words at random turns, heaped inside the letter, nothing holding them
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 260);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 400);
         for (let q = 0; q < n; q++) { const u = rnd() * Len, c = at(s0, S, u), d = norm([rnd() - .5, rnd() - .5, rnd() - .5]), rr = R0 * Math.cbrt(rnd()) * 1.05, pos = add(c, mul(d, rr)); if (pos[1] < -.5) pos[1] = -.5 + rnd() * .02;
           const p = f(), X = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O0 = norm([rnd() - .5, rnd() - .5, rnd() - .5]), O = norm(sub(O0, mul(X, dot(O0, X)))), h = .008 + .012 * rnd(); K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross(O, X), O), h, null, p.k); } } } },
   air(node, K, next, rnd) { // a few words drifting about where the letter would be
     const items = K.flow = [];
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next();
-      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 26);
+      for (const s0 of st) { const S = measure(s0), Len = S[S.length - 1], n = Math.round(Len * 38);
         for (let q = 0; q < n; q++) { const c = at(s0, S, rnd() * Len), d = norm([rnd() - .5, rnd() - .5, (rnd() - .5) * .6]), pos = add(c, mul(d, R0 * (.4 + 1.6 * rnd()))), p = f(), a = rnd() * 2 * PI, X = [cos(a * .2), sin(a * .2), 0];
           const id = K.put(p.w, [pos[0] + ox, pos[1], pos[2]], cols(X, cross([0, 0, 1], X), [0, 0, 1]), .022 + .02 * rnd(), null, p.k); items.push({id, air: 1, t0: K.t[id].slice(), ph: rnd() * 9, amp: R0 * (.3 + .5 * rnd()), sp: still ? 0 : .3 + .4 * rnd()}); } } } },
   water(node, K, next, rnd) { // words carried along each stroke, faster in some rings than others
-    const items = K.flow = [], h = .036, ring = 8;
+    const items = K.flow = [], h = .029, ring = 10;
     for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), st = strokesOf(node.word, i), f = next(), bl = blocker(st, R0);
       for (const s0 of st) { const P = s0.map(v => [v[0] + ox, v[1], v[2]]), S = measure(P), Len = S[S.length - 1], T0 = norm(sub(P[P.length - 1], P[0])), Z = abs(T0[2]) > .9 ? [0, 1, 0] : [0, 0, 1], T1 = norm(sub(at(P, S, Len * .6), at(P, S, Len * .4)));
         for (let k = 0; k < ring; k++) { const th = k * 2 * PI / ring, ct = cos(th), stt = sin(th), dir = abs(T1[0]) > .3 ? (T1[0] * (ct > -.3 ? 1 : -1) > 0 ? 1 : -1) : (T1[1] < 0 ? 1 : -1), speed = still ? 0 : .028 + .03 * rnd(), row = [];
