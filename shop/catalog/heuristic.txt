@@ -1,4 +1,4 @@
-# Opposite City shop: the heuristic family, 3 designs. Updated 2026-12-29T03:14:44.386Z.
+# Opposite City shop: the heuristic family, 3 designs. Updated 2026-12-29T03:57:17.726Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
