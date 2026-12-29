@@ -547,7 +547,7 @@
     }
    ]
   },
-  "wcn4-street": {
+  "wcn5-street": {
    "path": "/sandbox/word-city-next/",
    "viewport": [
     1280,
@@ -565,61 +565,7 @@
     }
    ]
   },
-  "wcn4-zoom1": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();for(let i=0;i<18;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
-    },
-    {
-     "wait": 5000
-    }
-   ]
-  },
-  "wcn4-zoom2": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();for(let i=0;i<34;i++){C.zoom(.93,640,420);C.step(1/30);}for(let i=0;i<60;i++)C.step(1/30);})()"
-    },
-    {
-     "wait": 5000
-    }
-   ]
-  },
-  "wcn4-wall": {
-   "path": "/sandbox/word-city-next/",
-   "viewport": [
-    1280,
-    800
-   ],
-   "steps": [
-    {
-     "wait": 3000
-    },
-    {
-     "eval": "(()=>{const C=window.CITY,d=document.getElementById('drift');if(d.getAttribute('aria-pressed')==='true')d.click();const go=w=>{let g=null;for(let i=0;i<300&&!(g=C.find(w));i++)C.step(1/30);if(!g)return;C.visit(g);for(let i=0;i<2500;i++){C.step(1/30);if(!C.state().fly)break;}for(let i=0;i<90;i++)C.step(1/30);};[\"WALL\"].forEach(go);})()"
-    },
-    {
-     "wait": 6000
-    }
-   ]
-  },
-  "wcn4-phone": {
+  "wcn5-phone": {
    "path": "/sandbox/word-city-next/",
    "viewport": [
     390,
