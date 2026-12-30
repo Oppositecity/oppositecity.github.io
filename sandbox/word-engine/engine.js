@@ -6,7 +6,7 @@
    the same way, without end. Only what is on screen exists. Everything is measured from
    the node nearest the camera (the anchor), so numbers stay small enough to be exact.
 
-   A piece hands the engine a world (see sandbox/word-city-next/city.js):
+   A piece hands the engine a world (see sandbox/word-city-infinite/city.js):
      def(key)        -> {kind, list: [{w, k, n}], parts}   what a word is made of
      resolve(word)   -> key, or null                       which entry a word is
      hue(kind, depth)-> [r, g, b]                          colour is a kind of thing
