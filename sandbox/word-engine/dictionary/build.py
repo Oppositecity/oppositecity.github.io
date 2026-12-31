@@ -2,7 +2,7 @@
 
 A noun WordNet knows the parts or substance of is made of those (BRICK of CLAY, BRIDGE of PILOTHOUSE).
 Every other word is made of the words of its definition, in order. Words outside WordNet that the
-definitions need (OF, THE, TO...) are made of themselves. words.js still wins wherever it has an entry.
+definitions need (OF, THE, TO...) are made of themselves. sandbox/word-world/matter.js still wins wherever it has an entry.
 
   python3 build.py /path/to/wordnet31     (the folder with data.noun, index.noun, noun.exc ...)
 
