@@ -1,4 +1,4 @@
-# Opposite City shop: the memes family, 1435 designs. Updated 2027-01-01T20:17:49.176Z.
+# Opposite City shop: the memes family, 1435 designs. Updated 2027-01-01T21:12:52.116Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
