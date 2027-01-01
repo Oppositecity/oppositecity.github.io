@@ -144,6 +144,11 @@ function block(K, night, seed = 0) {   // seed: each night city inside a particl
       while (a < A) { const w = pool[sk() * pool.length | 0], step = (2 * halfW(w) * h) / (Rs * ce), am = a + step / 2, O = [ce * Math.sin(am), se, -ce * Math.cos(am)], u = norm([Math.cos(am), 0, Math.sin(am)]), nn = mul(O, -1), v = cross(nn, u);
         K.put(w, add(c, mul(O, Rs)), cols(u, v, nn), h, 'SKY'); a += step + .55 * h / (Rs * ce); } }
     K.at.SKY = [[1.5, 16, -18], 22]; }
+  // the air: words hanging all round, at every height, so the street is full of language wherever you look
+  { const ar = rng(5151 + seed), pool = night ? ['STAR', 'AIR', 'LIGHT', 'DUST', 'WIND', 'AIR'] : ['AIR', 'DUST', 'WIND', 'LIGHT', 'BIRD', 'FEATHER', 'AIR', 'LEAF', 'CLOUD'];
+    for (let i = 0; i < 420; i++) { const r = 4 + 52 * Math.sqrt(ar()), a = ar() * 2 * PI, x = 1.5 + r * Math.sin(a), z = -6 + r * Math.cos(a), y = 1.2 + ar() * ar() * 22, h = .12 + .45 * ar() * ar() * (1 + r / 30), w = pool[ar() * pool.length | 0];
+      const to = norm([1.6 - x, (7 - y) * .3, 34 - z]), yw = Math.atan2(to[0], to[2]) + (ar() - .5) * .9, u = [Math.cos(yw), 0, -Math.sin(yw)], nn = [Math.sin(yw), 0, Math.cos(yw)], tl = (ar() - .5) * .5, U = add(mul(u, Math.cos(tl)), mul(Y, Math.sin(tl))), V2 = cross(nn, U);
+      K.put(V[w] ? w : 'AIR', [x, y, z], cols(U, V2, nn), h, 'SKY'); } }
   // clouds
   for (const [cx, cy, sc] of [[2.6, 14.5, 1], [-6.5, 18.2, .8], [7.5, 11.2, .7], [3.5, 20, .7]]) [[2, .1], [4, 0], [5, .1], [3, -.2]].forEach(([m, o], i) => { const h = .46 * sc, ws = some(['CLOUD', 'WATER', 'AIR', 'DUST', 'CLOUD'], m), u = ws.reduce((a, w) => a + 2 * halfW(w) + .5, 0) * h; line(ws, [cx - u / 2 + o, cy - i * h * 1.15, -9], X, Y, u, 'CLOUD', h); });
   K.at.CLOUD = [[2.6, 14, -9], 9];
@@ -169,7 +174,7 @@ const known = w => !!(V[w] || BIG.has(w));
 
 /* ---------- the world, handed to the engine ---------- */
 window.CITY = WordEngine({
-  words: WORDLIST, fallback: 'CITY', start: '@city', level: false,
+  words: WORDLIST, fallback: 'CITY', start: '@city', level: false, drift: false,   // opens standing in the city; Drift starts the tour
   def: k => { const v = V[k]; if (!v) return big(k); return {kind: v.kind, text: v.text, size: v.size, parts: v.kind !== 'idea', list: v.parts.map(p => ({w: p.w, k: known(p.k) ? p.k : 'CITY', n: p.n})), also: v.kind === 'idea' ? null : alsoOf(k)}; },
   resolve: w => known(w) ? w : null,
   hue: (kind, depth) => (HUE[kind] || HUE.idea)[depth & 1],

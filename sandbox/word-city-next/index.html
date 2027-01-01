@@ -22,7 +22,7 @@ body{font:16px/1.5 "Courier Prime","Courier New",Courier,monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;transition:opacity .25s linear}
 #read{position:fixed;left:0;top:0;max-width:min(100%,46rem);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0 calc(14px + env(safe-area-inset-left,0px));pointer-events:none}
 #read p{margin:0 0 4px}
-#read span.g{background:#000;padding:3px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#read span.g{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:3px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #path button{all:unset;font:inherit;font-weight:700;color:#fff;cursor:pointer;pointer-events:auto;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
 #path button:last-child{text-decoration:none}
 #path button:focus-visible{background:#fff;color:#000}
@@ -30,8 +30,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#000}
 </style>
 <style id="controls-box">
-/* controls are thin boxes in their text colour; filled when on */
-#bar button{pointer-events:auto;font:inherit;font-weight:700;min-height:44px;padding:8px 12px;background:#000;color:#fff;border:1px solid #fff;border-radius:0;cursor:pointer;touch-action:manipulation}
+/* controls are thin boxes in their text colour, see-through so the city shows behind them; filled when on */
+#bar button{pointer-events:auto;font:inherit;font-weight:700;min-height:44px;padding:8px 12px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;border:1px solid #fff;border-radius:0;cursor:pointer;touch-action:manipulation}
 #bar button[aria-pressed=true],#bar button:active{background:#fff;color:#000}
 #bar button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
@@ -39,7 +39,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <body>
 <canvas id="c" tabindex="0" aria-label="A city block made of words. Tap a word to go inside it."></canvas>
 <div id="read"><p id="path"></p><p><span class="g" id="cap"></span></p></div>
-<div id="bar"><button id="out">Out</button><button id="home">City</button><button id="level" aria-pressed="false">Level</button><button id="drift" aria-pressed="true">Drift</button><button id="sound" aria-pressed="false">Sound off</button></div>
+<div id="bar"><button id="out">Out</button><button id="home">City</button><button id="level" aria-pressed="false">Level</button><button id="drift" aria-pressed="false">Drift</button><button id="tilt" aria-pressed="false">Tilt off</button><button id="sound" aria-pressed="false">Sound off</button></div>
 <div id="fail">This piece needs WebGL 2, which this browser has turned off.</div>
 <script src="words.js"></script>
 <script src="../word-engine/letters.js"></script>
