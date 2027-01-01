@@ -1,4 +1,4 @@
-# Opposite City shop: the longshot family, 166 designs. Updated 2027-01-01T21:12:52.116Z.
+# Opposite City shop: the longshot family, 166 designs. Updated 2027-01-01T22:28:34.017Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
