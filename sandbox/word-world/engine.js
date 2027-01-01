@@ -92,7 +92,9 @@ function parts(node, d, rnd) {
 const drawOne = (d, r) => { const x = r * d.sum; for (const p of d.list) if (x < p.c) return p; return d.list[d.list.length - 1]; };
 const strokesOf = (word, i) => L[word.charCodeAt(i) - 65];
 const FIELD = new Map(), FN = 112, FW = 1.4;
-function field(st) { let f = FIELD.get(st); if (f) return f; f = new Float32Array(FN * FN); for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const p = [(i / (FN - 1) - .5) * FW, (j / (FN - 1) - .5) * FW, 0]; let b = 9; for (const s of st) for (let k = 1; k < s.length; k++) b = min(b, segDist(p, s[k - 1], s[k])); f[j * FN + i] = b; } FIELD.set(st, f); return f; }   // how far each point of a letter's square is from its strokes, once per letter
+function field(st) { let f = FIELD.get(st); if (f) return f; f = new Float32Array(FN * FN); const sg = []; for (const s of st) for (let k = 1; k < s.length; k++) { const A = s[k - 1], B = s[k], dx = B[0] - A[0], dy = B[1] - A[1], dz = (B[2] || 0) - (A[2] || 0); sg.push([A[0], A[1], A[2] || 0, dx, dy, dz, 1 / max(dx * dx + dy * dy + dz * dz, 1e-12)]); }
+  for (let j = 0; j < FN; j++) { const y = (j / (FN - 1) - .5) * FW; for (let i = 0; i < FN; i++) { const x = (i / (FN - 1) - .5) * FW; let b = 81; for (const [ax, ay, az, dx, dy, dz, il] of sg) { const px = x - ax, py = y - ay, pz = -az, t = clamp((px * dx + py * dy + pz * dz) * il, 0, 1), ex = px - t * dx, ey = py - t * dy, ez = pz - t * dz, d = ex * ex + ey * ey + ez * ez; if (d < b) b = d; } f[j * FN + i] = sqrt(b); } }
+  FIELD.set(st, f); return f; }   /* how far each point of a letter's square is from its strokes, once per letter; plain numbers, no arrays, so the first second does not stall */   // how far each point of a letter's square is from its strokes, once per letter
 const nearStroke = st => { const f = field(st), k = (FN - 1) / FW; return (x, y) => { const u = clamp((x + FW / 2) * k, 0, FN - 1.001), v = clamp((y + FW / 2) * k, 0, FN - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, o = j * FN + i; return (f[o] * (1 - a) + f[o + 1] * a) * (1 - b) + (f[o + FN] * (1 - a) + f[o + FN + 1] * a) * b; }; };
 const blocker = (st, r) => { const near = nearStroke(st), R2 = r * .985 * r * .985; return p => { const d = near(p[0], p[1]); return d * d + p[2] * p[2] < R2; }; };
 const SPANS = new Map();
@@ -112,9 +114,10 @@ const BUILD = {
       for (const s of st) wrap(s, r, .026, 6, () => f().w, (w, p, R, h) => K.put(w, [p[0] + ox, p[1], p[2]], R, h, null, f.cur.k), bl, {gap: 1.7}); } },
   level(node, K, next, rnd, N = 28, h0 = .029) { // from WORD PICTURE: each letter filled with level lines of words
     const r = R0 * .97, f = next();
-    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i));
+    for (let i = 0; i < node.word.length; i++) { const ox = letterX(node.word, i), near = nearStroke(strokesOf(node.word, i)), wl = node.word.length;
+      const lo = i ? (letterX(node.word, i - 1) - ox) / 2 + .006 : -1, hi = i < wl - 1 ? (letterX(node.word, i + 1) - ox) / 2 - .006 : 1;   /* each letter keeps to its own side of the gap, so rows in two letters never run into one another */
       for (let k = 0; k < N; k++) { const y = .5 - (k + .5) / N;
-        for (const [x0, x1] of spans(node.word, i, near, y, r)) { const w = x1 - x0; if (w < .035) continue; let u = x0, g = 0;
+        for (const [s0, s1] of spans(node.word, i, near, y, r)) { const x0 = max(s0, lo), x1 = min(s1, hi), w = x1 - x0; if (w < .035) continue; let u = x0, g = 0;
           while (g++ < 30) { const p = f(), l1 = 2 * halfW(p.w); let h = h0; if (u === x0 && l1 * h > w) h = w / l1; else if (u + l1 * h > x1 + .004) { f.undo(); break; }
             const c = u + l1 * h / 2; let z = R0; for (let e = -2; e < 3; e++) for (const o of [-.45, 0, .45]) z = min(z, near(c + l1 * h * .24 * e, y + o * h));
             K.put(p.w, [ox + c, y, sqrt(max(0, R0 * R0 - z * z)) + .0045], I3.slice(), h, null, p.k); u += l1 * h + h * .55; if (u > x1) break; } } } } },
@@ -234,13 +237,13 @@ vec3 back(vec3 d){d=normalize(d);float h=dot(d,uUp),t=smoothstep(-.02,.55,h),hi=
 vec3 day=mix(vec3(.17,.40,.66),vec3(.05,.20,.50),t),night=mix(vec3(.10,.10,.30),vec3(.015,.02,.10),t);vec3 dusk=mix(mix(vec3(.36,.16,.46),vec3(.66,.22,.36),near),vec3(.09,.13,.42),smoothstep(-.02,.5,h));
 vec3 s=mix(night,dusk,smoothstep(-.32,-.06,hi));s=mix(s,day,smoothstep(.02,.3,hi));s=mix(s*.35,s,smoothstep(-.08,.0,h));return mix(uBg,s,uSky);}
 vec3 far(vec3 c,vec3 v){float f=max(uFog.z,smoothstep(uFog.x,uFog.y,log(length(v))));return mix(c,back(v),f);}`;
-const FINE = `uniform sampler2D uA;uniform highp usampler2D uStr;uniform float uRow,uUnit,uDpr;
+const FINE = `uniform sampler2D uA;uniform highp usampler2D uStr;uniform float uRow,uUnit,uDpr,uLv;
 vec4 st(int x,float key){int k=int(key);return vec4(texelFetch(uStr,ivec2(x+64*(k/4096),k%4096),0));}
 float hsh(float x){return fract(sin(x*12.9898)*43758.5453);}
 float szOf(float key,float dflt){float b=st(62,key).r;return b<.5?dflt:pow(10.,b/8.-20.);}
 float fineAt(vec2 u,float px,float key,float unit){ // print at every scale on a surface: rows of what it is made of. Each word keeps its own patch, and the finer print inside it is that word's parts, whole words only; it goes down a level only once the rows are smaller than the parts really are
   px=max(px,1e-12);float ink=0.,rowH=uRow,k0=key,S=szOf(key,unit*8.),x0=0.,x1=0.,y0=0.;bool open=true;
-  for(int k=0;k<12;k++){float pr=rowH/px/uDpr;if(pr<1.7)break;
+  for(int k=0;k<12;k++){float pr=rowH/px/uDpr;if(pr<1.7||float(k)>=uLv)break;
     float cw=rowH*.656,row=floor((u.y-y0)/rowH),fy=fract((u.y-y0)/rowH),L=max(st(63,k0).r,1.);
     float sh=floor(hsh(row+k0*7.31)*L);sh-=st(int(sh),k0).a;
     float xi=(u.x-x0)/cw,i=floor(xi),fx=fract(xi);vec4 t=st(int(mod(i+sh,L)),k0);
@@ -376,7 +379,7 @@ function look(dt) {
       const R = K.R[i], lq = [-(R[0] * x + R[1] * y + R[2] * z) / s, -(R[3] * x + R[4] * y + R[5] * z) / s, -(R[6] * x + R[7] * y + R[8] * z) / s], d = sc ? max(far / s, .5) : max(boxD(lq, hw), 1e-3); if (!sc && max(d, .02) * s * U < near) { near = max(d, .02) * s * U; nearest = n; } list.push([i, F / d, lq, sc]); }
     const isAim = i => aimAt && aimAt.n === n && aimAt.k === i, pri = i => { const c = n.nodes.get(i); return c && (chain.has(c) || aimPath.has(c)) || isAim(i) ? 1 : 0; }; list.sort((a, b) => pri(b[0]) - pri(a[0]) || b[1] - a[1]);   // the way in, and the word being zoomed into, before anything else
     for (const [i, px, lq, sc] of list) { const goal = sc ? 1 : sst(e0, e1, px); let c = n.nodes.get(i); if (goal <= 0) { if (c) { fadeOut(c); if (c.style.hide) hideWord(n, i, false); } continue; } const must = isAim(i) || c && aimPath.has(c); const fk = sc && K.w[i][1] === 'k'; if (fk && off > 170 / ease) continue; if (!fk && !must && (drawn.length - off > lim || sc && scenes > 44 / ease)) { if (pri(i) || sc) continue; break; }
-      if (!c || !c.kids) { if ((births <= 0 || !allow()) && !(c && chain.has(c)) && !(must && spent < 12)) continue; births -= sc ? 1.5 : 1; if (sc && K.w[i][1] !== 'b' && !fk && roots.has(K.w[i]) && roots.get(n.word) === n) { c = roots.get(K.w[i]); tie(c, n, i); } else c = child(n, i); if (sc && !fk && roots.get(n.word) === n) roots.set(c.word, c); timed(() => grow(c)); c.born = frame; }
+      if (!c || !c.kids) { if ((births <= 0 || !allow()) && !(c && chain.has(c)) && !(must && spent < 12)) continue; births -= sc ? 3 : 1; /* one scene a frame: a block or a room is a big build */ if (sc && K.w[i][1] !== 'b' && !fk && roots.has(K.w[i]) && roots.get(n.word) === n) { c = roots.get(K.w[i]); tie(c, n, i); } else c = child(n, i); if (sc && !fk && roots.get(n.word) === n) roots.set(c.word, c); timed(() => grow(c)); c.born = frame; }
       c.t += clamp(goal - c.t, -3 * dt, (sc ? 1.4 : 3) * dt); if (chain.has(c) && c !== anchor && goal > .9) c.t = max(c.t, goal); if (c.style.hide) hideWord(n, i, c.t > .35); if (c.t <= .002) continue; if (K.cells && i < 64 && c.t > .3 && c.kids && !c.kids.waiting) (e.hide = e.hide || new Set()).add(i);
       walk(c, lq, mm(tr(c.R), M), U * c.s, outer && c.type !== 'city'); if (c.type === 'b') drawn[drawn.length - 1].n === c && 0; }
     if (n.hidden && n.hidden.size) for (const i of n.hidden) { const c = n.nodes.get(i); if (!c || !c.kids || c.t <= .35) hideWord(n, i, false); }
@@ -398,7 +401,7 @@ function draw() {
   sendRows();
   gl.viewport(0, 0, W, H); const nr = max(focus * .12, 1e-9), fr = focus * 6e4, P = [1 / tanH, 1 / tanV, -(fr + nr) / (fr - nr), -2 * fr * nr / (fr - nr)]; gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   const fx = log(focus * 2500), fy = log(focus * 3e4); let hz = null; if (G && S[G.n.type].ground) { const city = G.n.type !== 't', a = max(G.p[1], .5); hz = city ? [log((210 / ease + a * 2) * G.U), log((440 / ease + a * 6) * G.U)] : [log(max(a * 9, 260 / max(1, metersOf(G.n))* 7.6) * G.U), log(max(a * 60, 1500 / max(1, metersOf(G.n)) * 7.6) * G.U)]; }
-  const begin = g => { gl.useProgram(g.p); gl.uniform4f(g.u.uP, ...P); gl.uniform3f(g.u.uBg, ...bg); gl.uniform3f(g.u.uUp, ...up); gl.uniform3f(g.u.uSun, ...sunV); gl.uniform1f(g.u.uSky, skyW); gl.uniform1f(g.u.uHigh, high); gl.uniform1f(g.u.uDpr, dpr); if (g === pGlyph) { gl.uniform1f(g.u.uBack, 0); gl.uniform1f(g.u.uThin, 0); gl.uniform1f(g.u.uRow, .052); } };
+  const begin = g => { gl.useProgram(g.p); gl.uniform4f(g.u.uP, ...P); gl.uniform3f(g.u.uBg, ...bg); gl.uniform3f(g.u.uUp, ...up); gl.uniform3f(g.u.uSun, ...sunV); gl.uniform1f(g.u.uSky, skyW); gl.uniform1f(g.u.uHigh, high); gl.uniform1f(g.u.uDpr, dpr); if (g.u.uLv) gl.uniform1f(g.u.uLv, ease > 1.55 ? 4 : ease > 1.25 ? 6 : 12);   /* a phone that is falling behind prints fewer levels of fine print */ if (g === pGlyph) { gl.uniform1f(g.u.uBack, 0); gl.uniform1f(g.u.uThin, 0); gl.uniform1f(g.u.uRow, .052); } };
   const view = (g, c, q, U) => { const T = tv(c, q); gl.uniformMatrix3fv(g.u.uV, false, [c[0] * U, c[3] * U, c[6] * U, c[1] * U, c[4] * U, c[7] * U, c[2] * U, c[5] * U, c[8] * U]); gl.uniform3f(g.u.uT, -T[0] * U, -T[1] * U, -T[2] * U); }, place = (g, e) => { view(g, e.C, e.p, e.U); const h = hz && e.n.scene ? hz : null; gl.uniform3f(g.u.uFog, h ? min(h[0], fx) : fx, h ? min(h[1], fy) : fy, e.outer ? skyW : 0); };
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthMask(false); begin(pSky); gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (stars) { const nightly = max(1 - skyW, 1 - sst(-.2, -.02, high)); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.DEPTH_TEST); begin(pGlyph); gl.uniform1f(pGlyph.u.uBig, 1e9); const c = tr(stars), U = focus * 100; gl.uniform3f(pGlyph.u.uCam, 0, 0, 0); const daily = S[G.n.type].ground ? skyW * sst(-.1, .12, high) : 0; if (daily > .01) { view(pGlyph, G.C, [0, 0, 0], U); gl.uniform3f(pGlyph.u.uFog, 90, 91, 1 - daily * .8); gl.bindVertexArray(DAYSKY.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, DAYSKY.n); } view(pGlyph, c, [0, 0, 0], U); for (const e of NIGHT) e.seen = null; for (const e of LAMPS) e.seen = null; const T = G.n.type, home_ = S[T].ground || T === 'earth';   // from the galaxy outward our own sky means nothing
@@ -456,7 +459,7 @@ function poseOf(g) {
 }
 
 /* ---------- moving ---------- */
-let aimAt = null, drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
+let aimAt = null, drift = false /* opens standing in the city; Drift starts the dive */, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
 const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
 let tour = ['WINDOW', 'GLASS', 'SODA', 'SODIUM', 'PROTON', 'UP'];   // drift opens with one whole dive: a window, down through glass to a quark, and the universe inside it
 function next(n, K) { const w = tour.shift(), f = frameOf(n), q = f ? mul(tv(f.R, sub(p, f.t)), 1 / f.s) : [0, 0, 1], N = n.scene ? K.w.length : K.main, fw = f ? tv(f.R, mul(col(C, 2), -1)) : [0, 0, -1]; let best = -1, bs = -1e9; for (let i = 0; i < N; i++) { if (K.w[i] !== w || !K.s[i] || K.R[i][8] < .35 || n.scene && (K.t[i][1] < 4 || !/TOWER|OFFICE/.test(K.of[i]))) continue; const d = sub(K.t[i], q), s = n.scene ? dot(norm(d), fw) * 9 - len(d) * .12 : K.R[i][8] * 2 + K.s[i] * 3 - hypot(d[0], d[1]); if (s > bs) { bs = s; best = i; } } if (best < 0) tour = []; return best; }
