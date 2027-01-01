@@ -26,12 +26,12 @@ h1{font-size:15px;font-weight:700;letter-spacing:.44em;margin-bottom:10px}
 .blk{margin-bottom:34px}
 button{font-family:inherit;font-size:15px;color:var(--ink);background:none;border:none;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--live);outline-offset:3px}
-.big{display:block;width:100%;text-align:left;font-size:19px;font-weight:700;letter-spacing:.2em;padding:16px 0}
+.big{display:block;width:100%;text-align:left;font-size:19px;font-weight:700;letter-spacing:.2em;padding:16px 0;margin-bottom:10px}
 .big[disabled]{opacity:.4;cursor:default}
 .big.hot{color:var(--live)}
 .state{font-size:13px;min-height:1.45em}
 .floor{font-size:13px;margin-top:6px}
-.meter{height:3px;width:100%;margin-top:14px;background:#1c1c1c}
+.meter{height:3px;width:100%;margin-top:14px;background:transparent}
 .meter i{display:block;height:100%;width:0%;background:var(--ink)}
 .meter.armed i{background:var(--live)}
 .cap{font-size:12px;margin-bottom:8px}
@@ -46,9 +46,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--live);outline-o
 .mode.f .hz,.mode.f .df,.mode.f .q{color:var(--live)}
 .hdr{display:grid;grid-template-columns:6.4em 3.4em 1fr;gap:10px;font-size:12px;padding-bottom:6px}
 .hdr span:first-child{text-align:right}
-input{font-family:inherit;font-size:15px;color:var(--ink);background:#0c0c0c;
-border:1px solid #4a4a4a;border-radius:2px;padding:11px 12px;width:100%}
-input::placeholder{color:#8f8f8f}
+input{font-family:inherit;font-size:15px;color:var(--ink);background:#000;
+border:1px solid #fff;border-radius:0;padding:11px 12px;width:100%}
+input::placeholder{color:#d8d8d8}
 label{display:block;font-size:13px;margin-bottom:7px}
 .field{margin-bottom:14px}
 .pads{display:flex;flex-wrap:wrap-reverse;gap:6px;touch-action:none;
@@ -67,9 +67,6 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 .row{display:flex;gap:6px 26px;flex-wrap:wrap;align-items:baseline;margin-top:12px}
 .tog{font-size:14px;padding:8px 0}
 .tog.on{color:var(--hot);font-weight:700}
-#playrow .tog{border:0;padding:8px 0;background:none;color:var(--ink)}
-#playrow .tog.on{color:var(--hot)}
-#playrow .oc-say{flex-basis:100%;font-size:13px;min-height:1.45em}
 .arc{display:block;width:100%;text-align:left;padding:9px 0;font-size:14px}
 .note{font-size:13px;max-width:46ch}
 .verdict{font-size:15px;font-weight:700;margin-bottom:6px}
@@ -87,7 +84,6 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 :is(.big,.arc){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
 :is(.big,.arc):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
 </style>
-<script src="/shared/sound.js"></script>
 </head>
 <body>
 
@@ -96,6 +92,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 
 <div class="blk">
   <button id="arm" class="big">ARM</button>
+  <button id="armRoom" class="big">ARM FOR A ROOM</button>
   <div class="state" id="state" aria-live="polite">Microphone is off.</div>
   <div class="floor" id="floor"></div>
   <div class="meter" id="meter"><i></i></div>
@@ -104,14 +101,19 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 <div class="blk hide" id="playblk">
   <div class="pads" id="pads" role="group" aria-label="the object, a semitone per key"></div>
   <p class="cap" style="margin:10px 0 0">tap to strike. hold to bow. slide to run along it. 0 is the object as it was measured.</p>
-  <div class="row" id="playrow">
+  <div class="row">
     <button class="tog hide" id="tRaw">hear the recording</button>
+    <button class="tog" id="tRec">record what you play</button>
+    <button class="tog hide" id="tHear">play it back</button>
+    <button class="tog hide" id="tXmx">take it to XIMEREMIX</button>
+    <button class="tog hide" id="tWav">save as wav</button>
   </div>
+  <div class="state" id="pstate" aria-live="polite"></div>
 </div>
 
 <div class="blk hide" id="saveblk">
   <div class="field">
-    <label for="mat">What did you strike?</label>
+    <label for="mat" id="matl">What did you strike?</label>
     <input id="mat" placeholder="cast iron sink" autocomplete="off" maxlength="120">
   </div>
   <button class="big" id="keep">KEEP</button>
@@ -125,10 +127,10 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
 <div class="blk hide" id="result">
   <div id="heard">
   <canvas id="sgram"></canvas>
-  <p class="cap">the strike falling: time downward, frequency across. high modes die first, so it narrows as it goes.</p>
+  <p class="cap" id="capfall">the strike falling: time downward, frequency across. high modes die first, so it narrows as it goes.</p>
   </div>
 
-  <div class="hdr"><span>Hz / &Delta;f</span><span>Q</span><span>decay against the room</span></div>
+  <div class="hdr"><span id="h1">Hz / &Delta;f</span><span id="h2">Q</span><span>decay against the room</span></div>
   <div id="modes"></div>
   <p class="note" id="rej"></p>
 
@@ -195,6 +197,15 @@ function fft(re,im){
 const PRE_SEC=0.45, MAX_SEC=2.2, HOP=128;
 const RISE_LAG=5, RISE_RATIO=6, ARM_TIMEOUT=14000, QUIET_MS=150, MIN_SEC=0.25;
 const F_LO=40, F_HI=8000;
+/* A room is an idiophone too: clap once and what rings is the air between its walls. It rings
+   lower and longer than a struck thing and the clap itself is not the room, so a room is listened
+   to for longer, from a little after the clap, and lower down. */
+const KIND={
+  object:{max:MAX_SEC, skip:0.015, lo:55, hi:6500, quiet:QUIET_MS, gap:c=>Math.max(22,c*0.035)},
+  room:  {max:5,       skip:0.06,  lo:40, hi:2500, quiet:320,      gap:c=>Math.max(12,c*0.03)}
+};
+let kind='object', capBlock=false, capPeak=0;
+const SOUND=343;   // metres a second, in air at room temperature
 const LIVE='#7fe3ff';
 
 /* Vibrating shapes have their own arithmetic. These are the textbook ratios. */
@@ -235,7 +246,7 @@ function audio(){
     comp=ctx.createDynamicsCompressor();
     comp.threshold.value=-14; comp.knee.value=10; comp.ratio.value=8;
     comp.attack.value=0.003; comp.release.value=0.2;
-    master.connect(comp); comp.connect(OCSound.out(ctx));
+    master.connect(comp); comp.connect(ctx.destination);
   }
   if(ctx.state!=='running'){ try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
   return ctx;
@@ -277,30 +288,36 @@ function closeMic(msg){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   session('playback');
   $('arm').textContent='ARM'; $('arm').classList.remove('hot');
+  $('armRoom').textContent='ARM FOR A ROOM'; $('armRoom').classList.remove('hot');
   $('meter').classList.remove('armed'); $('meter').firstElementChild.style.width='0%';
   $('floor').textContent='';
   if(msg!==null) setState(msg||'Microphone is off.');
 }
 
-$('arm').onclick=async()=>{
+const arm=k=>async()=>{
   if(armed){ closeMic('Disarmed. Microphone is off.'); return; }
   if(opening) return;
   opening=true; const ok=await openMic(); opening=false;
   if(!ok) return;
-  armed=true; capturing=false;
-  $('arm').textContent='LISTENING'; $('arm').classList.add('hot');
+  armed=true; capturing=false; kind=k;
+  const b=$(k==='room'?'armRoom':'arm');
+  b.textContent='LISTENING'; b.classList.add('hot');
   $('meter').classList.add('armed');
   setState('Opening the microphone…');
   if(armTimer) clearTimeout(armTimer);
-  armTimer=setTimeout(()=>{ if(armed&&!capturing) closeMic('Nothing struck. Arm again when ready.'); },ARM_TIMEOUT);
+  armTimer=setTimeout(()=>{ if(armed&&!capturing) closeMic(kind==='room'?'No clap heard. Arm again when ready.':'Nothing struck. Arm again when ready.'); },ARM_TIMEOUT);
 };
+$('arm').onclick=arm('object');
+$('armRoom').onclick=arm('room');
 
 /* ---------------- detection ---------------- */
 function onBlock(e){
   const x=e.inputBuffer.getChannelData(0), sr=ctx.sampleRate;
+  capBlock=false;
   for(let off=0;off+HOP<=x.length;off+=HOP){
     let s=0; for(let i=0;i<HOP;i++){const v=x[off+i]; s+=v*v;}
     const e1=Math.sqrt(s/HOP);
+    if(capturing&&e1>capPeak) capPeak=e1;
     detEnv.push(e1); if(detEnv.length>200) detEnv.shift();
     if(!capturing) floorEnv = e1<floorEnv ? floorEnv*0.90+e1*0.10 : floorEnv*0.9990+e1*0.0010;
     const n=detEnv.length;
@@ -308,7 +325,11 @@ function onBlock(e){
       const prev=detEnv[n-1-RISE_LAG]+1e-9;
       if(e1/prev>RISE_RATIO && e1>Math.max(floorEnv*7,0.006)){
         if(armed&&ready&&!capturing) beginCapture(x,off,sr);
-        else if(capturing&&capCut<0&&capLen>Math.floor(sr*0.05)) capCut=capLen+off;
+        // a second strike cuts the first short. The strike's own rise is not a second strike:
+        // it has to come in a later block, and well after the rise has passed.
+        // In a room the low ring itself swings this short measure up and down, so there a second
+        // sound has to be about as loud as the clap was.
+        else if(capturing&&!capBlock&&capCut<0&&capLen+off-capOnset>sr*0.06&&(kind!=='room'||e1>capPeak*0.5)) capCut=capLen+off;
       }
     }
   }
@@ -319,7 +340,7 @@ function onBlock(e){
     for(let i=0;i<x.length;i++){ ring[ringW]=x[i]; ringW=(ringW+1)%ringN; }
     ringFill+=x.length;
     // the room has to be heard first: the fit is bounded by the floor before the strike
-    if(armed&&!ready&&ringFill>=ringN+x.length){ ready=true; setState('Waiting for one strike. Get both hands on the object.'); }
+    if(armed&&!ready&&ringFill>=ringN+x.length){ ready=true; setState(kind==='room'?'Waiting for one clap. Hold still after it and let the room finish.':'Waiting for one strike. Get both hands on the object.'); }
     return;
   }
   const n=Math.min(x.length,cap.length-capLen);
@@ -327,13 +348,13 @@ function onBlock(e){
   if(capLen-capOnset>sr*MIN_SEC){
     const last=detEnv[detEnv.length-1]||0;
     if(last<floorEnv*2.5) quietRun+=x.length; else quietRun=0;
-    if(quietRun>sr*QUIET_MS/1000){ endCapture(sr); return; }
+    if(quietRun>sr*KIND[kind].quiet/1000){ endCapture(sr); return; }
   }
   if(capLen>=cap.length) endCapture(sr);
 }
 function beginCapture(x,off,sr){
-  capturing=true; quietRun=0; capCut=-1;
-  cap=new Float32Array(ringN+Math.ceil(MAX_SEC*sr));
+  capturing=true; capBlock=true; capPeak=0; quietRun=0; capCut=-1;
+  cap=new Float32Array(ringN+Math.ceil(KIND[kind].max*sr));
   for(let i=0;i<ringN;i++) cap[i]=ring[(ringW+i)%ringN];
   capLen=ringN;
   capOnset=capLen+off-Math.min(off,Math.floor(sr*0.005));
@@ -351,10 +372,11 @@ function endCapture(sr){
 function analyze(buf,sr,onset,cut){
   const preEnd=Math.max(0,onset-Math.floor(sr*0.01));
   const hardEnd=cut>0?Math.min(cut-Math.floor(sr*0.01),buf.length):buf.length;
-  if(hardEnd-onset<sr*0.08){ setState('That strike was cut short by a second one. Try again.'); return; }
+  const K=KIND[kind], room=kind==='room';
+  if(hardEnd-onset<sr*(room?0.2:0.08)){ setState(room?'That clap was cut short by another sound. Try again.':'That strike was cut short by a second one. Try again.'); return; }
 
   const N=16384;
-  const start=Math.min(onset+Math.floor(sr*0.015),Math.max(0,hardEnd-N));
+  const start=Math.min(onset+Math.floor(sr*K.skip),Math.max(0,hardEnd-N));
   const re=new Float32Array(N), im=new Float32Array(N);
   for(let i=0;i<N;i++){
     const k=start+i, v=(k<hardEnd)?buf[k]:0;
@@ -363,9 +385,10 @@ function analyze(buf,sr,onset,cut){
   fft(re,im);
   const half=N>>1, mag=new Float32Array(half); let mx=0;
   for(let i=0;i<half;i++){ mag[i]=Math.hypot(re[i],im[i]); if(mag[i]>mx)mx=mag[i]; }
-  if(mx<=0){ setState('Too quiet. Strike harder, or move closer.'); return; }
+  if(mx<=0){ setState(room?'Too quiet. Clap harder.':'Too quiet. Strike harder, or move closer.'); return; }
 
-  const lo=Math.floor(55*N/sr), hi=Math.min(half-2,Math.floor(6500*N/sr));
+  const lo=Math.floor(K.lo*N/sr), hi=Math.min(half-2,Math.floor(K.hi*N/sr));
+  if(room){ mx=0; for(let i=Math.max(2,lo);i<hi;i++) if(mag[i]>mx) mx=mag[i]; if(mx<=0){ setState('Too quiet. Clap harder.'); return; } }   // loudest within the room's band
   const cands=[];
   for(let i=Math.max(2,lo);i<hi;i++){
     if(mag[i]>mag[i-1]&&mag[i]>=mag[i+1]&&mag[i]>mx*0.05){
@@ -377,47 +400,50 @@ function analyze(buf,sr,onset,cut){
   const picked=[];
   for(const c of cands){
     if(picked.length>=8) break;
-    if(picked.every(p=>Math.abs(p.hz-c.hz)>Math.max(22,c.hz*0.035))) picked.push(c);
+    if(picked.every(p=>Math.abs(p.hz-c.hz)>K.gap(c.hz))) picked.push(c);
   }
-  if(!picked.length){ setState('No clear tone in that. Try a harder object, or a sharper tap.'); return; }
+  if(!picked.length){ setState(room?'No clear tone in that. A small hard room rings best: a stairwell, a bathroom.':'No clear tone in that. Try a harder object, or a sharper tap.'); return; }
 
   const modes=[]; let rejected=0;
   for(const p of picked){
     if(modes.length>=6) break;
-    const d=decay(buf,sr,preEnd,onset,hardEnd,p.hz);
+    const d=decay(buf,sr,preEnd,onset,hardEnd,p.hz,room?K.skip:0);
     if(!d){ rejected++; continue; }
     modes.push(Object.assign({hz:+p.hz.toFixed(2),amp:+(p.m/mx).toFixed(3),
       q:+d.q.toFixed(1), df:+(p.hz/d.q).toFixed(2)},d));
   }
   if(!modes.length){
-    setState('Nothing rose clearly enough above the room to measure. Strike harder, get closer, or try a harder object.');
+    setState(room?'Nothing rang clearly enough above the room\u2019s own noise to measure. Clap harder, or try a smaller, harder room.':'Nothing rose clearly enough above the room to measure. Strike harder, get closer, or try a harder object.');
     return;
   }
   modes.sort((a,b)=>a.hz-b.hz);
-  current={modes,raw:buf.slice(0),sr,onset,end:hardEnd,material:'',rejected,
+  current={kind,modes,raw:buf.slice(0),sr,onset,end:hardEnd,material:'',rejected,
            shape:classify(modes),struck:new Date().toISOString(),rec:null};
   render(); renderArchive();
-  setState('Measured '+modes.length+' mode'+(modes.length>1?'s':'')+'. Play it below, or arm again.');
+  setState('Measured '+modes.length+' mode'+(modes.length>1?'s':'')+(room?' of the room':'')+'. Play it below, or arm again.');
 }
 
-function decay(buf,sr,preEnd,onset,end,hz){
-  const w=2*Math.PI*hz/sr, a=Math.exp(-2*Math.PI*30/sr);
-  let I=0,Q=0,cr=1,ci=0;
+function decay(buf,sr,preEnd,onset,end,hz,skip){
+  // A room's modes sit close together, so there each is lifted out through a narrower, steeper
+  // filter (two stages at 10 Hz) than a struck thing's (one at 30 Hz).
+  const w=2*Math.PI*hz/sr, a=Math.exp(-2*Math.PI*(skip?10:30)/sr);
+  let I=0,Q=0,I2=0,Q2=0,cr=1,ci=0;
   const rr=Math.cos(w), ri=Math.sin(w), env=[];
   for(let n=0;n<end;n++){
     const x=buf[n];
     I=a*I+(1-a)*x*cr; Q=a*Q+(1-a)*x*ci;
     const ncr=cr*rr-ci*ri; ci=cr*ri+ci*rr; cr=ncr;
     if((n&1023)===0){const g=1/Math.hypot(cr,ci); cr*=g; ci*=g;}
-    if(n%HOP===0) env.push(2*Math.hypot(I,Q));
+    if(skip){ I2=a*I2+(1-a)*I; Q2=a*Q2+(1-a)*Q; }
+    if(n%HOP===0) env.push(skip?2*Math.hypot(I2,Q2):2*Math.hypot(I,Q));
   }
   const dt=HOP/sr;
-  const settle=Math.ceil(0.04/dt), preHi=Math.floor(preEnd/HOP);
+  const settle=Math.ceil((skip?0.12:0.04)/dt), preHi=Math.floor(preEnd/HOP);
   if(preHi-settle<6) return null;
   const pre=env.slice(settle,preHi).sort((x,y)=>x-y);
   const noise=Math.max(pre[Math.floor(pre.length/2)],1e-8);
 
-  const onHi=Math.floor(onset/HOP);
+  const onHi=Math.floor((onset+(skip||0)*sr)/HOP);   // in a room, look past the clap itself to what the room does with it
   let pk=onHi; for(let i=onHi;i<env.length;i++) if(env[i]>env[pk]) pk=i;
   const top=env[pk];
   if(top<noise*8) return null;
@@ -425,7 +451,12 @@ function decay(buf,sr,preEnd,onset,end,hz){
   let s=pk; while(s<env.length&&env[s]>top*0.75) s++;
   const stop=Math.max(noise*3,top*0.05);
   let e=s; while(e<env.length&&env[e]>stop) e++;
-  if(e-s<8) return null;
+  if(e-s<8){
+    // it was still ringing near its loudest when the listening stopped: fit what was heard of it,
+    // from just after the strike, if that is at least a quarter of a second
+    s=Math.min(env.length,pk+Math.ceil(0.05/dt)); e=env.length; while(e>s&&env[e-1]<=stop) e--;
+    if(e-s<Math.ceil(0.25/dt)) return null;
+  }
 
   let sx=0,sy=0,sxy=0,sxx=0,n=0;
   for(let i=s;i<e;i++){
@@ -666,12 +697,21 @@ function draw(){
   $('tRaw').classList.toggle('hide',!current.raw);
   $('heard').classList.toggle('hide',!current.raw);
   if(current.raw) drawSgram();
+  const room=current.kind==='room';
+  // a room's numbers: how long each mode takes to fall 60 dB, and the half wave that fits it
+  const rt=m=>6.908*m.q/(Math.PI*m.hz);
+  $('h1').innerHTML=room?'Hz / half wave':'Hz / &Delta;f'; $('h2').textContent=room?'RT60':'Q';
+  $('capfall').textContent=(room?'the clap falling':'the strike falling')+': time downward, frequency across. high modes die first, so it narrows as it goes.';
+  $('matl').textContent=room?'Which room?':'What did you strike?'; $('mat').placeholder=room?'the back stairwell':'cast iron sink';
+  $('pads').setAttribute('aria-label',room?'the room, a semitone per key':'the object, a semitone per key');
   const box=$('modes'); box.innerHTML='';
   const span=Math.max(...current.modes.map(m=>m.env?(m.fitE-m.pk)*m.dt:m.tau*3))*1.25;
   current.modes.forEach((m,i)=>{
     const row=document.createElement('div');
     row.className='mode'+(i===0?' f':'');
-    row.innerHTML='<div><div class="hz">'+m.hz.toFixed(1)+'</div><div class="df">&Delta;f '+
+    row.innerHTML=room
+      ? '<div><div class="hz">'+m.hz.toFixed(1)+'</div><div class="df">'+(SOUND/(2*m.hz)).toFixed(2)+' m</div></div><div class="q">'+rt(m).toFixed(2)+' s</div>'
+      : '<div><div class="hz">'+m.hz.toFixed(1)+'</div><div class="df">&Delta;f '+
       (m.df<10?m.df.toFixed(2):m.df.toFixed(1))+'</div></div><div class="q">'+m.q.toFixed(0)+'</div>';
     const cv=document.createElement('canvas'); row.appendChild(cv); box.appendChild(row);
     drawFit(cv,m,span);
@@ -683,7 +723,13 @@ function draw(){
   drawRuler();
 
   const s=current.shape, b=s[0];
-  if(!b||current.modes.length<3){
+  if(room){
+    const ts=current.modes.map(rt).sort((x,y)=>x-y), mid=ts[ts.length>>1], low=current.modes[0];
+    $('verdict').textContent='a room that takes '+mid.toFixed(2)+' s to fall silent';
+    $('vnote').textContent='That is the middle of its '+current.modes.length+' measured mode'+(current.modes.length>1?'s':'')+', each timed to 60 dB down. The lowest, '+low.hz.toFixed(0)
+      +' Hz, is a wave whose half is '+(SOUND/(2*low.hz)).toFixed(2)+' m long: if it runs straight between two walls, that is how far apart they are.';
+    $('scores').innerHTML='';
+  }else if(!b||current.modes.length<3){
     $('verdict').textContent='too few modes to classify';
     $('vnote').textContent='Three or more are needed before a set of ratios means anything. Strike it somewhere less damped.';
     $('scores').innerHTML='';
@@ -841,15 +887,86 @@ $('tRaw').onclick=()=>{
 };
 
 /* ---------------- recording what is played ----------------
-   The shared recorder (/shared/sound.js) listens after the limiter, so it is
-   what was heard. It stays on this device unless it is saved or handed to
-   XIMEREMIX, which reads it from this device's storage the same way it takes
-   a clip from the clipper. */
-const save=OCSound.save;
-OCSound.recorder({into:'#playrow', cls:'tog', start:audio,
-  name:()=>(current&&current.material)||'idiophone',
-  words:{record:'record what you play', stop:'stop recording', again:'record again',
-         hear:'play it back', xmx:'take it to XIMEREMIX', wav:'save as wav'}});
+   Taken after the limiter, so it is what was heard. It stays on this device
+   unless it is saved or handed to XIMEREMIX, which reads it from this
+   device's storage the same way it takes a clip from the clipper. */
+let rec=null, take=null, takeSrc=null;
+const psay=t=>$('pstate').textContent=t;
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function showTake(){
+  ['tHear','tXmx','tWav'].forEach(id=>$(id).classList.toggle('hide',!take||!!rec));
+}
+function recStart(){
+  audio();
+  const p=ctx.createScriptProcessor(4096,1,1), z=ctx.createGain(); z.gain.value=0;
+  comp.connect(p); p.connect(z); z.connect(ctx.destination);
+  const r=rec={p,z,chunks:[],n:0,tick:0};
+  p.onaudioprocess=e=>{
+    if(rec!==r) return;
+    const d=e.inputBuffer.getChannelData(0);
+    r.chunks.push(new Float32Array(d)); r.n+=d.length;
+    if(r.n>=ctx.sampleRate*REC_MAX) recStop();
+  };
+  r.tick=setInterval(()=>psay('recording '+clock(r.n/ctx.sampleRate)),250);
+  $('tRec').textContent='stop recording'; $('tRec').classList.add('on');
+  psay('recording 0:00'); showTake();
+}
+function recStop(){
+  const r=rec; if(!r) return; rec=null;
+  clearInterval(r.tick); r.p.onaudioprocess=null;
+  try{comp.disconnect(r.p);}catch(e){} r.p.disconnect(); r.z.disconnect();
+  $('tRec').textContent='record what you play'; $('tRec').classList.remove('on');
+  const all=new Float32Array(r.n); let o=0;
+  for(const c of r.chunks){ all.set(c,o); o+=c.length; }
+  let a=0, b=all.length; const sr=ctx.sampleRate, TH=2e-4;
+  while(a<b&&Math.abs(all[a])<TH) a++;
+  while(b>a&&Math.abs(all[b-1])<TH) b--;
+  if(b-a<sr*0.05){ psay(take?'Nothing was played. The last recording is still here.':'Nothing was played.'); showTake(); return; }
+  a=Math.max(0,a-Math.floor(sr*0.02)); b=Math.min(all.length,b+Math.floor(sr*0.05));
+  take={data:all.slice(a,b),sr,name:(current&&current.material||'idiophone').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'idiophone'};
+  psay(clock(take.data.length/sr)+' recorded.'); showTake();
+}
+$('tRec').onclick=()=>{ rec?recStop():recStart(); };
+$('tHear').onclick=()=>{
+  if(!take) return; audio();
+  if(takeSrc){ try{takeSrc.stop();}catch(e){} takeSrc=null; return; }
+  const b=ctx.createBuffer(1,take.data.length,take.sr); b.getChannelData(0).set(take.data);
+  const s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination);
+  s.onended=()=>{ if(takeSrc===s) takeSrc=null; };
+  takeSrc=s; s.start();
+};
+function wav(x,sr){
+  const n=x.length, v=new DataView(new ArrayBuffer(44+n*2));
+  const w=(at,str)=>{for(let k=0;k<str.length;k++) v.setUint8(at+k,str.charCodeAt(k));};
+  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,'data'); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const s=Math.max(-1,Math.min(1,x[i])); v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true); }
+  return new Blob([v],{type:'audio/wav'});
+}
+function save(blob,name){
+  const u=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+$('tWav').onclick=()=>{ if(take) save(wav(take.data,take.sr),take.name+'.wav'); };
+function clipDB(){return new Promise((ok,no)=>{const r=indexedDB.open('ximeremix',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+$('tXmx').onclick=async()=>{
+  if(!take) return;
+  const win=window.open('about:blank','_blank');
+  try{
+    const db=await clipDB(), key=Date.now().toString(36);
+    await new Promise((ok,no)=>{
+      const st=db.transaction('clips','readwrite').objectStore('clips');
+      st.put({wav:wav(take.data,take.sr),name:take.name},key);
+      const k=st.getAllKeys(); k.onsuccess=()=>{k.result.sort().slice(0,-12).forEach(x=>st.delete(x));};
+      st.transaction.oncomplete=ok; st.transaction.onerror=()=>no(st.transaction.error);
+    });
+    const url='/ximeremix/?clip='+key;
+    if(win) win.location=url; else location.href=url;
+  }catch(e){ if(win) win.close(); psay('Could not hand it over: '+(e.message||e)); }
+};
 
 /* ---------------- archive ----------------
    What is kept is the numbers, and they stay on this device between visits.
@@ -874,17 +991,19 @@ function clean(o){
   if(!modes.length) return null;
   modes.sort((a,b)=>a.hz-b.hz);
   const d=typeof o.struck==='string'&&!isNaN(Date.parse(o.struck))?new Date(o.struck).toISOString():new Date().toISOString();
-  return {material:String(o.material==null?'':o.material).slice(0,120),struck:d,modes,shape:shapeOf(modes),
+  const r={material:String(o.material==null?'':o.material).slice(0,120),struck:d,modes,shape:shapeOf(modes),
           published:!!o.published,imported:!!o.imported};
+  if(o.kind==='room') r.kind='room';
+  return r;
 }
 function persist(){
-  try{ localStorage.setItem(STORE,JSON.stringify(archive.map(a=>({material:a.material,struck:a.struck,
-    modes:a.modes,published:!!a.published,imported:!!a.imported})))); }catch(e){}
+  try{ localStorage.setItem(STORE,JSON.stringify(archive.map(a=>Object.assign({material:a.material,struck:a.struck,
+    modes:a.modes,published:!!a.published,imported:!!a.imported},a.kind==='room'?{kind:'room'}:{})))); }catch(e){}
 }
 function openRec(a){
   if(a._full) current=a._full;
   else current={modes:a.modes.map(m=>({hz:m.hz,q:m.q,df:m.df,amp:m.amp,r2:m.fit,tau:m.q/(Math.PI*m.hz)})),
-    raw:null,material:a.material,rejected:0,shape:classify(a.modes),struck:a.struck};
+    raw:null,material:a.material,rejected:0,shape:classify(a.modes),struck:a.struck,kind:a.kind==='room'?'room':'object'};
   current.rec=a; liftAll(); render(); renderArchive();
 }
 $('keep').onclick=()=>{
@@ -893,6 +1012,7 @@ $('keep').onclick=()=>{
   const modes=current.modes.map(m=>{const r={hz:m.hz,q:m.q,df:m.df,amp:m.amp}; if(m.r2!=null) r.fit=m.r2; return r;});
   const a={material:current.material,struck:current.struck||new Date().toISOString(),modes,shape:shapeOf(current.modes),
     published:!!current.pub,imported:!!current.imp};
+  if(current.kind==='room') a.kind='room';
   if(current.raw) a._full=current;
   current.rec=a; archive.push(a); persist();
   draw(); renderArchive();
@@ -910,7 +1030,7 @@ function renderArchive(){
     const on=!!current&&current.rec===a;
     b.className='arc'+(on?' cur':'');
     if(on) b.setAttribute('aria-current','true');
-    b.textContent=(a.material||'unnamed')+' — '+a.modes[0].hz.toFixed(0)+' Hz, Q '+a.modes[0].q.toFixed(0);
+    b.textContent=(a.kind==='room'?'room: ':'')+(a.material||'unnamed')+' — '+a.modes[0].hz.toFixed(0)+' Hz, Q '+a.modes[0].q.toFixed(0);
     b.onclick=()=>{openRec(a); setState('Loaded '+(a.material||'unnamed')+'.');};
     row.appendChild(b);
     if(on){
@@ -930,7 +1050,7 @@ function renderArchive(){
 }
 $('dl').onclick=()=>{
   const data=archive.map(a=>({$type:'city.opposite.idiophone.capture',
-    material:a.material,struck:a.struck,modes:a.modes,shape:a.shape}));
+    material:a.material,struck:a.struck,modes:a.modes,shape:a.shape,kind:a.kind}));
   save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'idiophone.json');
 };
 /* Take in captures from anywhere: a file, or someone's repository. Nothing is
@@ -995,6 +1115,7 @@ $('pub').onclick=async()=>{
           struck:a.struck,
           modes:a.modes,
           shape:a.shape||undefined,
+          kind:a.kind||undefined,
           createdAt:new Date().toISOString()});
         n++; a.published=true; persist();
       }catch(e){ if(!why) why=e.message; }
@@ -1019,10 +1140,14 @@ window.addEventListener('resize',()=>{
 (function restore(){
   let j=null;
   try{ j=JSON.parse(localStorage.getItem(STORE)||'null'); }catch(e){}
-  if(!Array.isArray(j)) return;
-  for(const o of j){ const a=clean(o); if(a) archive.push(a); }
-  if(!archive.length) return;
-  openRec(archive[archive.length-1]);
+  if(Array.isArray(j)) for(const o of j){ const a=clean(o); if(a) archive.push(a); }
+  if(archive.length){ openRec(archive[archive.length-1]); return; }
+  /* nothing kept yet: open on an example so the keys play at once */
+  const ex=clean({material:'a steel bar, as an example',struck:'2026-12-01T00:00:00Z',
+    modes:[{hz:523.25,q:900,amp:1},{hz:1442.1,q:700,amp:.6},{hz:2827.6,q:520,amp:.35},{hz:4674.2,q:360,amp:.2}]});
+  if(!ex) return;
+  openRec(ex);
+  setState('Under the keys: an example steel bar. Arm to measure your own.');
 })();
 </script>
 </body>

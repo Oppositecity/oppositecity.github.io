@@ -89,7 +89,7 @@ def quick(b, kw, name, slug):
 def word_pieces(b):
     for name, kw in SIZES:
         # QUICK and its preview
-        for slug in ('quick', 'quick-next'):
+        for slug in ('quick',):
             quick(b, kw, name, slug)
         # KITH
         lab = 'kith ' + name
