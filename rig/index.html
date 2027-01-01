@@ -14,34 +14,39 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
 body{font:15px/1.4 "Courier Prime","Courier New",Courier,monospace;display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top,0px)}
-nav{display:flex;align-items:stretch;flex-wrap:wrap;gap:0 2px;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
-nav button{font:inherit;font-weight:700;color:var(--fg);background:none;border:0;padding:12px clamp(7px,2vw,14px);cursor:pointer;touch-action:manipulation;letter-spacing:.03em}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px calc(8px + env(safe-area-inset-left,0px))}
+nav button{font:inherit;font-weight:700;color:var(--fg);background:none;border:1px solid var(--fg);padding:8px clamp(7px,2vw,12px);cursor:pointer;touch-action:manipulation;letter-spacing:.03em}
 nav button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 nav button:focus-visible{outline:2px solid var(--fg);outline-offset:-4px}
 nav .gap{flex:1}
-#rec.on{background:var(--rec);color:var(--fg)}
+#rec.on{background:var(--rec);border-color:var(--rec);color:var(--fg)}
 #stage{position:relative;flex:1;min-height:0}
 #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 #stage iframe.off{visibility:hidden;pointer-events:none}
 #shelf{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--shelf);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:none}
 #shelf.open{display:block}
 #shelf h2{font-size:15px;margin:0 0 10px}
-.it{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;padding:6px 0}
+.it{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline;padding:8px 0}
 .it .nm{flex:1 1 20ch;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.it button,#shelf .ctl button{font:inherit;color:var(--fg);background:none;border:0;padding:4px 0;cursor:pointer}
-.it button::before,#shelf .ctl button::before{content:"[ "}.it button::after,#shelf .ctl button::after{content:" ]"}
-.it button:hover,.it button:focus-visible,#shelf .ctl button:hover{background:var(--fg);color:var(--bg);outline:none}
-#shelf .ctl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px}
+.it button,#shelf .ctl button{font:inherit;color:var(--fg);background:none;border:1px solid var(--fg);padding:4px 10px;cursor:pointer;touch-action:manipulation}
+.it button:hover,.it button:focus-visible,#shelf .ctl button:hover,#shelf .ctl button:focus-visible{background:var(--fg);color:var(--bg);outline:none}
+#shelf .ctl{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 10px}
 #note{padding:0 16px 6px;min-height:0}
 #note:empty{display:none}
+</style>
+<style id="controls-box">
+/* controls are thin boxes in their text colour; the one that is on is filled */
+button{border-radius:0}
 </style>
 </head>
 <body>
 <nav role="tablist">
-  <button role="tab" data-tab="find" aria-selected="false">find</button>
-  <button role="tab" data-tab="cut" aria-selected="false">cut</button>
-  <button role="tab" data-tab="mangle" aria-selected="false">mangle</button>
-  <button role="tab" data-tab="chip" aria-selected="false">chip</button>
+  <button role="tab" data-tab="find" aria-selected="false" title="SHELLAC">find</button>
+  <button role="tab" data-tab="cut" aria-selected="false" title="CLIPPER">cut</button>
+  <button role="tab" data-tab="grid" aria-selected="false" title="GRID">grid</button>
+  <button role="tab" data-tab="mangle" aria-selected="false" title="XIMEREMIX">mangle</button>
+  <button role="tab" data-tab="play" aria-selected="false" title="CHIP">play</button>
+  <button role="tab" data-tab="picture" aria-selected="false" title="WAKE">picture</button>
   <span class="gap"></span>
   <button id="rec" aria-pressed="false">rec</button>
   <button id="shelfbtn" aria-expanded="false">shelf 0</button>
@@ -59,10 +64,13 @@ nav .gap{flex:1}
 /* The rig loads the existing pages side by side. Each one stays its own page at its own address;
    the rig only catches the hand-offs between them so they land in the next tab instead of a new window,
    and keeps every clip that passes through on one shelf. */
-/* /rig/?next loads the preview copies of shellac and ximeremix, to try them together before they go live */
-const NX=new URLSearchParams(location.search).has('next');
-const TABS={find:NX?'/shellac-next/':'/shellac/',cut:'/clipper/',mangle:NX?'/ximeremix-next/':'/ximeremix/',chip:'/chip/'};
-const PATHS=[['/shellac-next/','find'],['/shellac/','find'],['/clipper/','cut'],['/ximeremix-next/','mangle'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','chip']];
+/* The band's order: find (shellac) -> cut (clipper) -> grid -> mangle (ximeremix) -> play (chip) -> picture (wake).
+   Since 2027-01-01 the rig loads the microtonal pieces. */
+const TABS={find:'/shellac/',cut:'/clipper/',grid:'/grid/',mangle:'/ximeremix/',play:'/chip/',picture:'/wake/'};
+const PATHS=[['/shellac/','find'],['/clipper/','cut'],['/grid/','grid'],['/ximeremix/','mangle'],['/chip/','play'],['/wake/','picture'],
+  ['/shellac/','find'],['/clipper/','cut'],['/grid/','grid'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','play'],['/wake/','picture']];
+const TO_SANDBOX=[];
+const STORE={cut:'clipper',grid:'grid',mangle:'ximeremix'};
 const $=id=>document.getElementById(id);
 const note=t=>{$('note').textContent=t||'';clearTimeout(note.t);if(t)note.t=setTimeout(()=>{$('note').textContent=''},6000)};
 const frames={};let cur=null;
@@ -73,7 +81,7 @@ function frame(tab,src){
   let f=frames[tab];
   if(!f){
     f=document.createElement('iframe');f.title=tab;
-    f.allow='display-capture; autoplay; screen-wake-lock; fullscreen; clipboard-write';
+    f.allow='microphone; display-capture; autoplay; screen-wake-lock; fullscreen; clipboard-write';
     f.addEventListener('load',()=>catchHandoffs(f));
     $('stage').insertBefore(f,$('shelf'));frames[tab]=f;
     f.src=src||TABS[tab];
@@ -93,6 +101,8 @@ document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>show(b.data
 function tabFor(u){if(u.origin!==location.origin)return null;for(const [p,t] of PATHS)if(u.pathname.startsWith(p))return t;return null}
 function catchHandoffs(f){
   let w;try{w=f.contentWindow;if(!w||w.__rig)return}catch(e){return}
+  // a page may name one of its own functions open (grid's open hi-hat does); only the browser's own window.open is caught
+  if(!/\[native code\]/.test(Function.prototype.toString.call(w.open)))return;
   w.__rig=true;const real=w.open.bind(w);
   w.open=(url,target,feat)=>{
     // the pages open a blank window first and set its address once the clip is stored
@@ -110,10 +120,11 @@ function catchHandoffs(f){
 async function route(u){
   const tab=tabFor(u),key=u.searchParams.get('clip');
   if(key){
-    const from=tab==='cut'?'clipper':tab==='mangle'?'ximeremix':null;
-    if(from)try{const r=await dbGet(from,'clips',key);if(r)await shelfPut({name:r.name||'clip',wav:r.wav})}catch(e){}
+    const from=STORE[tab]||null;
+    if(from)try{const r=await dbGet(from,'clips',key);if(r&&r.wav)await shelfPut({name:r.name||'clip',wav:r.wav})}catch(e){}
   }
-  show(tab,u.pathname+u.search+u.hash);
+  let path=u.pathname;for(const p of TO_SANDBOX)if(path.startsWith(p)){path='/sandbox'+path;break}
+  show(tab,path+u.search+u.hash);
   note('Handed to '+tab+(key?', and kept on the shelf':'')+'.');
 }
 
@@ -148,6 +159,7 @@ async function drawShelf(){
     const del=b('remove',async()=>{if(!sure){sure=true;del.textContent='remove for good';return}await dbDel('rig','shelf',key);drawShelf();if(bc)bc.postMessage({t:'shelf'})});
     row.append(nm,
       b('cut',async()=>{const k=newKey();await dbPut('clipper','clips',k,{wav:v.wav,name:v.name,a:0,b:v.dur||0});openShelf(false);show('cut','/clipper/?clip='+k)}),
+      b('grid',async()=>{const k=newKey();await dbPut('grid','clips',k,{wav:v.wav,name:v.name});openShelf(false);show('grid','/grid/?clip='+k)}),
       b('mangle',async()=>{const k=newKey();await dbPut('ximeremix','clips',k,{wav:v.wav,name:v.name});openShelf(false);show('mangle','/ximeremix/?clip='+k)}),
       b('save',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(v.wav);a.download=(v.name||'clip')+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}),
       del);
@@ -227,8 +239,8 @@ addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(lock===null)wake()});
 
 /* ---------- start ---------- */
-let first='chip';try{first=localStorage.getItem('rig-tab')||'chip'}catch(e){}
-if(!TABS[first])first='chip';
+let first='play';try{first=localStorage.getItem('rig-tab')||'play'}catch(e){}
+if(!TABS[first])first='play';
 show(first);drawShelf();wake();
 </script>
 </body>
