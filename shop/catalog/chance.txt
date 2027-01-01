@@ -1,4 +1,4 @@
-# Opposite City shop: the chance family, 7 designs. Updated 2027-01-01T12:03:54.259Z.
+# Opposite City shop: the chance family, 7 designs. Updated 2027-01-01T12:55:41.672Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
