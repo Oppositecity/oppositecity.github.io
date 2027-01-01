@@ -1,11 +1,8 @@
-// The "on a shirt" panel. A page calls OCShirt.open({recipe, art, label}):
-// it shows the print on a black tee and close up, then offers to buy it from
-// the Opposite City store or, if nobody has made it yet, to make it. The shirt
-// maker (maker/ in the private shop repo, on Netlify) rebuilds the print from
-// the recipe before it makes anything, and Printify takes the payment.
-// Pages that use it allow connect-src https://opposite-city-shirts.netlify.app.
+// The "on a shirt" panel. A page calls OCShirt.open({art, label, title}):
+// it shows the print on a black tee and close up, and a buy button only when
+// that design's tee is live in the store (shop/tees.json). Shirts are made by
+// the shoppositecity drop pipeline; nothing here makes one.
 const OCShirt = (() => {
-  const MAKER = "https://opposite-city-shirts.netlify.app/api/shirt";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = c => "$" + (c / 100).toFixed(2);
   const isStoreLink = u => /^https:\/\/[a-z0-9-]+\.printify\.me\/product\/\d+$/.test(u || "");
@@ -43,53 +40,25 @@ const OCShirt = (() => {
       <g transform="translate(${500 - ww / 2} 190) scale(${k})">${art.body}</g></svg>
       <svg class="print" viewBox="0 0 ${art.w} ${art.h}" role="img" aria-label="The print, close up"${ground ? ` style="background:${ground}"` : ""}>${art.body}</svg>`;
   }
-  async function ask(opts, q) {
-    const r = await fetch(MAKER + (q || ""), Object.assign({ cache: "no-store" }, opts || {}));
-    const d = await r.json();
-    if (!d || typeof d.status !== "string") throw new Error("no answer");
-    return d;
+  // Only shirts that are really for sale get a buy button. shop/tees.json lists every live tee
+  // by its design title (built by scripts/shop-build.py on each shop refresh).
+  let list = null;
+  const norm = t => String(t).split(" \u2014 ")[0].split(/\s+/).join(" ").trim().toLowerCase();
+  function tees() {
+    return list || (list = fetch("/shop/tees.json", { cache: "no-store" }).then(r => r.json()).then(d => d.tees || {}).catch(() => ({})));
   }
-  function buy(box, d) {
-    box.innerHTML = `<p>${d.cents ? "From " + money(d.cents) + ". " : ""}${d.sizes ? "Black, " + esc(d.sizes) + ". " : ""}${TERMS}</p>` +
-      `<div class="row"><a class="b main" href="${esc(d.link)}" target="_blank" rel="noopener">buy this shirt</a></div>`;
+  function buy(box, link, cents) {
+    box.innerHTML = `<p>${cents ? "From " + money(cents) + ". " : ""}${TERMS}</p>` +
+      `<div class="row"><a class="b main" href="${esc(link)}" target="_blank" rel="noopener">buy this shirt</a></div>`;
   }
-  function notYet(box, why) {
-    box.innerHTML = `<p>${esc(why || "This one isn't in the store yet, and the shirt maker isn't taking new shirts right now.")}</p>` +
+  function notYet(box) {
+    box.innerHTML = `<p>This one isn't in the store yet.</p>` +
       `<div class="row"><a class="b" href="/shop/">see what's in the store</a></div>`;
   }
-  async function offer(box, recipe, key) {
-    let d;
-    try { d = await ask(null, "?key=" + encodeURIComponent(key)); } catch (e) { return notYet(box); }
-    if (d.status === "ready" && isStoreLink(d.link)) return buy(box, d);
-    if (d.status === "making") return wait(box, key, 0);
-    if (d.status === "full") return notYet(box, "Today's new shirts have all been made. Come back tomorrow for this one.");
-    if (d.status !== "none") return notYet(box);
-    box.innerHTML = `<p>${d.cents ? "About " + money(d.cents) + ". " : ""}Nobody has made this one yet. Making it puts it in the store, and then you can buy it.</p>` +
-      `<div class="row"><button class="main make">make this shirt</button></div>`;
-    box.querySelector(".make").addEventListener("click", async () => {
-      box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
-      try {
-        const r = await ask({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recipe) });
-        if (r.status === "full") return notYet(box, "Today's new shirts have all been made. Come back tomorrow for this one.");
-        if (r.status === "ready" && isStoreLink(r.link)) return buy(box, r);
-        if (r.status !== "making") throw new Error(r.status);
-        wait(box, key, 0);
-      } catch (e) {
-        box.innerHTML = `<p>That didn't go through. Nothing was charged.</p><div class="row"><button class="again">try again</button></div>`;
-        box.querySelector(".again").addEventListener("click", () => offer(box, recipe, key));
-      }
-    });
-  }
-  async function wait(box, key, n) {
-    if (!box.isConnected) return;
-    if (!n) box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
-    if (n > 30) { box.innerHTML = `<p>It's made, but the store is slow to list it. Open this again in a few minutes.</p>`; return; }
-    await new Promise(r => setTimeout(r, 4000));
-    let d = null;
-    try { d = await ask(null, "?key=" + encodeURIComponent(key)); } catch (e) { }
-    if (d && d.status === "ready" && isStoreLink(d.link)) return buy(box, d);
-    if (d && d.status === "none") { box.innerHTML = `<p>That didn't go through. Nothing was charged. Close this and try again.</p>`; return; }
-    wait(box, key, n + 1);
+  async function offer(box, title) {
+    const t = (await tees())[norm(title)];
+    if (t && isStoreLink(t[0])) return buy(box, t[0], t[1]);
+    notYet(box);
   }
   function close() {
     if (!open) return;
@@ -98,7 +67,7 @@ const OCShirt = (() => {
     if (o.back && o.back.focus) o.back.focus();
     if (o.onClose) o.onClose();
   }
-  // opts: {recipe, key, art, label, ground, onClose}
+  // opts: {art, label, title, ground, onClose}; title (or label) is the design title in the store
   function show(opts) {
     style(); close();
     const el = document.createElement("div");
@@ -111,7 +80,7 @@ const OCShirt = (() => {
     document.addEventListener("keydown", key);
     el.querySelector(".x").addEventListener("click", close);
     el.querySelector(".x").focus();
-    offer(el.querySelector(".line"), opts.recipe, opts.key);
+    offer(el.querySelector(".line"), opts.title || opts.label);
   }
   return { open: show, close };
 })();
