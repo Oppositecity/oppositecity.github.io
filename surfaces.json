@@ -960,6 +960,25 @@
    "also": [
     "vision"
    ]
+  },
+  {
+   "slug": "word-world",
+   "name": "WORD WORLD",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "zoom",
+    "wordnet",
+    "fractal",
+    "city",
+    "webgl"
+   ],
+   "blurb": "A city, then the whole Earth, the sun, the galaxy and the universe, all made of words, and every word made of the words that mean it. Pinch or hold to zoom: a street is written in PAVEMENT and STREET, a brick in BRICK, and close up each letter is printed with the brick's parts, down through clay and silicon to protons and quarks, every word in WordNet on the way. Tap a word to go into it, tap the ground to walk, and Out leads to whatever the thing you are in is part of. Past the universe the words get small again: the universe sits inside a letter of a quark, and zooming out runs back through glass to the city you started in, round and round. Drift takes the dive for you; Tilt turns the view with the phone.",
+   "url": "https://opposite.city/sandbox/word-world/",
+   "also": [
+    "vision"
+   ]
   }
  ]
 }
