@@ -9,7 +9,9 @@ from the newest `main`.
 
 The `word-city-next-11` branch started from before that merge and edits
 `word-engine/engine.js`, which is gone. Do not merge it: everything in it was
-brought over here on 2027-01-01.
+brought over here on 2027-01-01. `word-world-surround` is the same work moved over
+a second way; what it did better (the pinch guard, taller and more varied words in
+the air) is here too, so it need not be merged either.
 
 | From word-city-next-11 | Here |
 |---|---|
@@ -17,10 +19,10 @@ brought over here on 2027-01-01.
 | Zoom stalled on words too small to see | `aimAt` in `zoom` |
 | Zoom stalled sliding onto a letter | `onLetter` in `zoom` |
 | Wider view | `size` |
-| Opens standing in the city, Drift starts the tour | `drift` |
 | Words hanging in the air | end of `block` in `things.js` |
 | See-through controls | `index.html` |
 | Tilt to look around | `feel`, `tiltStep` |
+| Opens standing, Drift off | Left out: this opens on the dive, and a touch stops it |
 | Sound, Level | Left out: sound was dropped on purpose, and the view levels itself |
 
 ## Files

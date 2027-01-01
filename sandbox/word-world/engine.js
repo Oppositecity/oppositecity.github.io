@@ -456,7 +456,7 @@ function poseOf(g) {
 }
 
 /* ---------- moving ---------- */
-let aimAt = null, drift = false /* opens standing in the city; Drift starts the tour */, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
+let aimAt = null, drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
 const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
 let tour = ['WINDOW', 'GLASS', 'SODA', 'SODIUM', 'PROTON', 'UP'];   // drift opens with one whole dive: a window, down through glass to a quark, and the universe inside it
 function next(n, K) { const w = tour.shift(), f = frameOf(n), q = f ? mul(tv(f.R, sub(p, f.t)), 1 / f.s) : [0, 0, 1], N = n.scene ? K.w.length : K.main, fw = f ? tv(f.R, mul(col(C, 2), -1)) : [0, 0, -1]; let best = -1, bs = -1e9; for (let i = 0; i < N; i++) { if (K.w[i] !== w || !K.s[i] || K.R[i][8] < .35 || n.scene && (K.t[i][1] < 4 || !/TOWER|OFFICE/.test(K.of[i]))) continue; const d = sub(K.t[i], q), s = n.scene ? dot(norm(d), fw) * 9 - len(d) * .12 : K.R[i][8] * 2 + K.s[i] * 3 - hypot(d[0], d[1]); if (s > bs) { bs = s; best = i; } } if (best < 0) tour = []; return best; }
@@ -500,6 +500,7 @@ function settle(dt) { // hands off: come level with what is being read
 }
 const SPACE = new Set(['solar', 'galaxy', 'universe']), HOLD = {solar: 9, galaxy: 4, universe: 12}, facing = v => { const z = norm(v), x = norm(cross(abs(z[1]) > .97 ? [0, 0, -1] : Y, z)); return cols(x, cross(z, x), z); };
 function zoom(f, x, y) {
+  if (!(f > 0 && f < Infinity)) return; f = clamp(f, .2, 5);   // two fingers on one spot give no ratio: do nothing rather than break the numbers
   if (G && G.deep === 0 && HOLD[G.n.type]) { // among the stars, hold on to the place you came from, or the body nearest the finger
     const K = G.n.kids, T = G.n.type, h = K.t[K.home], v = sub(p, h), l = len(v); if (f > 1 && l < HOLD[T]) { back = null; p = add(p, mul(v, f - 1)); C = gently(C, facing(v), .18); return; }
     if (f < 1) { let best = null, bd = T === 'solar' ? 1e9 : 80; const g = F / dpr, [cx, cy] = mid(); for (const [o, r] of T === 'solar' ? Object.keys(K.at).map(a => [K.at[a][0], K.rad[a]]) : [[h, 0]]) { /* whatever the finger is on, or nearest to */ const q = tv(C, sub(o, p)); if (q[2] >= 0) continue; const d = max(0, hypot(cx - q[0] / q[2] * g - x, cy + q[1] / q[2] * g - y) - r / -q[2] * g) - r * .01; if (d < bd) { bd = d; best = [o, r]; } } if (best) { back = null; const w = sub(best[0], p), d = len(w); if (d > best[1] * (best[0] === h ? 0 : 1.7)) { p = add(p, mul(w, 1 - f)); C = gently(C, facing(mul(w, -1)), .12 * (1 - sst(4, 9, d / max(best[1], .4)))); return; } } } }
