@@ -1,0 +1,28 @@
+# Opposite City shop: the symmetry monsters family, 24 designs. Updated 2027-01-01T12:03:54.259Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+Two beasts | symmetry monsters | tee from $21.99 | https://opposite.city/shop/two-beasts-tee/
+Twelve legs | symmetry monsters | tee from $21.99 | https://opposite.city/shop/twelve-legs-tee/
+Turning hands | symmetry monsters | tee from $21.99 | https://opposite.city/shop/turning-hands-tee/
+Three jaws | symmetry monsters | tee from $21.99 | https://opposite.city/shop/three-jaws-tee/
+Ten hands | symmetry monsters | tee from $21.99 | https://opposite.city/shop/ten-hands-tee/
+Six walkers | symmetry monsters | tee from $21.99 | https://opposite.city/shop/six-walkers-tee/
+Seven owls | symmetry monsters | tee from $21.99 | https://opposite.city/shop/seven-owls-tee/
+Owls walking | symmetry monsters | tee from $21.99 | https://opposite.city/shop/owls-walking-tee/
+Owls in threes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/owls-in-threes-tee/
+One mirror | symmetry monsters | tee from $21.99 | https://opposite.city/shop/one-mirror-tee/
+Nine tendrils | symmetry monsters | tee from $21.99 | https://opposite.city/shop/nine-tendrils-tee/
+Mirrored spiders | symmetry monsters | tee from $21.99 | https://opposite.city/shop/mirrored-spiders-tee/
+LOOKING UP, looking down | symmetry monsters | tee from $21.99 | https://opposite.city/shop/looking-up-looking-down-tee/
+Kickers and eyes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/kickers-and-eyes-tee/
+Jaws in sixes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/jaws-in-sixes-tee/
+Jaw to jaw | symmetry monsters | tee from $21.99 | https://opposite.city/shop/jaw-to-jaw-tee/
+Head over heels | symmetry monsters | tee from $21.99 | https://opposite.city/shop/head-over-heels-tee/
+Four totems | symmetry monsters | tee from $21.99 | https://opposite.city/shop/four-totems-tee/
+Four striped ones | symmetry monsters | tee from $21.99 | https://opposite.city/shop/four-striped-ones-tee/
+Five claws | symmetry monsters | tee from $21.99 | https://opposite.city/shop/five-claws-tee/
+Every strip move | symmetry monsters | tee from $21.99 | https://opposite.city/shop/every-strip-move-tee/
+Eight combs | symmetry monsters | tee from $21.99 | https://opposite.city/shop/eight-combs-tee/
+Crab weave | symmetry monsters | tee from $21.99 | https://opposite.city/shop/crab-weave-tee/
+Combs and tendrils | symmetry monsters | tee from $21.99 | https://opposite.city/shop/combs-and-tendrils-tee/

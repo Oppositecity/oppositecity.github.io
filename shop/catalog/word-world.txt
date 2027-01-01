@@ -1,0 +1,14 @@
+# Opposite City shop: the word world family, 10 designs. Updated 2027-01-01T12:03:54.259Z.
+# Each line: the words printed on it | its family | objects and lowest prices | its page
+# Every family: https://opposite.city/shop/llms.txt
+
+Word World: WORLD | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-world-tee/
+Word World: WORD | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-word-tee/
+Word World: TIME | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-time-tee/
+Word World: SPACE | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-space-tee/
+Word World: ORBIT | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-orbit-tee/
+Word World: MIND | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-mind-tee/
+Word World: The Loop | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-the-loop-tee/
+Word World: FUTURE | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-future-tee/
+Word World: The Dive | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-the-dive-tee/
+Word World: 2027 | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-2027-tee/

@@ -1,10 +1,101 @@
 # Opposite City shop: every design, one per line
-# 5962 designs. Updated 2027-01-01T11:13:58.883Z.
+# 6053 designs. Updated 2027-01-01T12:03:54.259Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Search the shop in a browser: https://opposite.city/shop/?q=WORDS
 # The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json
 # Too long to read whole? One family per file, listed at https://opposite.city/shop/llms.txt
 
+Cloud: In 2027, the library will be a place where people can come and learn about the history of the world | cloud | tee from $21.99, mug from $22.99, leggings from $54.99, journal from $23.99 | https://opposite.city/shop/cloud-in-2027-the-library-will-be-a-place-where-people-can-come-and-learn-about-the-history-of-the-world-tee/
+Cloud: In 2027, the desert will be a wasteland | cloud | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, leggings from $54.99, mug from $22.99 | https://opposite.city/shop/cloud-in-2027-the-desert-will-be-a-wasteland-tee/
+Cloud: In 2027, the children will teach us how to live in the world | cloud | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, mug from $22.99, journal from $23.99 | https://opposite.city/shop/cloud-in-2027-the-children-will-teach-us-how-to-live-in-the-world-tee/
+Cloud: In 2027, the birds will be able to fly again | cloud | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, journal from $23.99, mug from $22.99 | https://opposite.city/shop/cloud-in-2027-the-birds-will-be-able-to-fly-again-tee/
+Cloud: In 2027, poems will be written by the world's greatest poets | cloud | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, journal from $23.99, leggings from $54.99 | https://opposite.city/shop/cloud-in-2027-poems-will-be-written-by-the-world-s-greatest-poets-tee/
+Cloud: In 2027, love will be the new religion | cloud | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, mug from $22.99, journal from $23.99 | https://opposite.city/shop/cloud-in-2027-love-will-be-the-new-religion-tee/
+Cloud: Everyone in 2027 wants to be a millionaire | cloud | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, mug from $22.99, journal from $23.99 | https://opposite.city/shop/cloud-everyone-in-2027-wants-to-be-a-millionaire-tee/
+Cloud: A weather balloon launched in 2027 will be the first to reach the edge of space | cloud | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, leggings from $54.99, journal from $23.99 | https://opposite.city/shop/cloud-a-weather-balloon-launched-in-2027-will-be-the-first-to-reach-the-edge-of-space-tee/
+Two beasts | symmetry monsters | tee from $21.99 | https://opposite.city/shop/two-beasts-tee/
+Twelve legs | symmetry monsters | tee from $21.99 | https://opposite.city/shop/twelve-legs-tee/
+Turning hands | symmetry monsters | tee from $21.99 | https://opposite.city/shop/turning-hands-tee/
+Three jaws | symmetry monsters | tee from $21.99 | https://opposite.city/shop/three-jaws-tee/
+Ten hands | symmetry monsters | tee from $21.99 | https://opposite.city/shop/ten-hands-tee/
+Six walkers | symmetry monsters | tee from $21.99 | https://opposite.city/shop/six-walkers-tee/
+Seven owls | symmetry monsters | tee from $21.99 | https://opposite.city/shop/seven-owls-tee/
+Owls walking | symmetry monsters | tee from $21.99 | https://opposite.city/shop/owls-walking-tee/
+Owls in threes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/owls-in-threes-tee/
+One mirror | symmetry monsters | tee from $21.99 | https://opposite.city/shop/one-mirror-tee/
+Nine tendrils | symmetry monsters | tee from $21.99 | https://opposite.city/shop/nine-tendrils-tee/
+Mirrored spiders | symmetry monsters | tee from $21.99 | https://opposite.city/shop/mirrored-spiders-tee/
+LOOKING UP, looking down | symmetry monsters | tee from $21.99 | https://opposite.city/shop/looking-up-looking-down-tee/
+Kickers and eyes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/kickers-and-eyes-tee/
+Jaws in sixes | symmetry monsters | tee from $21.99 | https://opposite.city/shop/jaws-in-sixes-tee/
+Jaw to jaw | symmetry monsters | tee from $21.99 | https://opposite.city/shop/jaw-to-jaw-tee/
+Head over heels | symmetry monsters | tee from $21.99 | https://opposite.city/shop/head-over-heels-tee/
+Four totems | symmetry monsters | tee from $21.99 | https://opposite.city/shop/four-totems-tee/
+Four striped ones | symmetry monsters | tee from $21.99 | https://opposite.city/shop/four-striped-ones-tee/
+Five claws | symmetry monsters | tee from $21.99 | https://opposite.city/shop/five-claws-tee/
+Every strip move | symmetry monsters | tee from $21.99 | https://opposite.city/shop/every-strip-move-tee/
+Eight combs | symmetry monsters | tee from $21.99 | https://opposite.city/shop/eight-combs-tee/
+Crab weave | symmetry monsters | tee from $21.99 | https://opposite.city/shop/crab-weave-tee/
+Combs and tendrils | symmetry monsters | tee from $21.99 | https://opposite.city/shop/combs-and-tendrils-tee/
+xeraudometer | coined words | tee from $21.99 | https://opposite.city/shop/xeraudometer-tee/
+xenonaut | coined words | tee from $21.99 | https://opposite.city/shop/xenonaut-tee/
+vulpography | coined words | tee from $21.99 | https://opposite.city/shop/vulpography-tee/
+verbinimic | coined words | tee from $21.99 | https://opposite.city/shop/verbinimic-tee/
+ultramemor | coined words | tee from $21.99 | https://opposite.city/shop/ultramemor-tee/
+tremoscope | coined words | tee from $21.99 | https://opposite.city/shop/tremoscope-tee/
+teniverb | coined words | tee from $21.99 | https://opposite.city/shop/teniverb-tee/
+somnaer | coined words | tee from $21.99 | https://opposite.city/shop/somnaer-tee/
+simplospele | coined words | tee from $21.99 | https://opposite.city/shop/simplospele-tee/
+semisider | coined words | tee from $21.99 | https://opposite.city/shop/semisider-tee/
+selenodespot | coined words | tee from $21.99 | https://opposite.city/shop/selenodespot-tee/
+ridonaut | coined words | tee from $21.99 | https://opposite.city/shop/ridonaut-tee/
+rhythmarium | coined words | tee from $21.99 | https://opposite.city/shop/rhythmarium-tee/
+quaerivia | coined words | tee from $21.99 | https://opposite.city/shop/quaerivia-tee/
+pluvophilia | coined words | tee from $21.99 | https://opposite.city/shop/pluvophilia-tee/
+palaeomemor | coined words | tee from $21.99 | https://opposite.city/shop/palaeomemor-tee/
+mnephone | coined words | tee from $21.99 | https://opposite.city/shop/mnephone-tee/
+macroglaci | coined words | tee from $21.99 | https://opposite.city/shop/macroglaci-tee/
+luctocheim | coined words | tee from $21.99 | https://opposite.city/shop/luctocheim-tee/
+lethophilia | coined words | tee from $21.99 | https://opposite.city/shop/lethophilia-tee/
+inibrunocet | coined words | tee from $21.99 | https://opposite.city/shop/inibrunocet-tee/
+hyphiluct | coined words | tee from $21.99 | https://opposite.city/shop/hyphiluct-tee/
+hyetigran | coined words | tee from $21.99 | https://opposite.city/shop/hyetigran-tee/
+gephyrochair | coined words | tee from $21.99 | https://opposite.city/shop/gephyrochair-tee/
+felidonarchy | coined words | tee from $21.99 | https://opposite.city/shop/felidonarchy-tee/
+fabulinasant | coined words | tee from $21.99 | https://opposite.city/shop/fabulinasant-tee/
+cryptoheort | coined words | tee from $21.99 | https://opposite.city/shop/cryptoheort-tee/
+certinihil | coined words | tee from $21.99 | https://opposite.city/shop/certinihil-tee/
+catoptrivad | coined words | tee from $21.99 | https://opposite.city/shop/catoptrivad-tee/
+bombothalam | coined words | tee from $21.99 | https://opposite.city/shop/bombothalam-tee/
+Three Weeks of Trial | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/three-weeks-of-trial-tee/
+This Shirt* | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/this-shirt-tee/
+v. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/v-tee/
+Z71.1 Formulistic Number: Three | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/z71-1-formulistic-number-three-tee/
+I Cannot Wear This Shirt | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/i-cannot-wear-this-shirt-tee/
+You're All Caught Up | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/you-re-all-caught-up-tee/
+482,460 Books | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/482-460-books-tee/
+About $3,000 Per Book | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/about-3-000-per-book-tee/
+Labeled by Three Labelers | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/labeled-by-three-labelers-tee/
+sue (verb) | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/sue-verb-tee/
+2027: I Was in a Starter Pack Once | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-i-was-in-a-starter-pack-once-tee/
+B211.3 Speaking Bird, Revised for 2027 | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/b211-3-speaking-bird-revised-for-2027-tee/
+K1591 Seventy Tales of a Parrot | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/k1591-seventy-tales-of-a-parrot-tee/
+D1311.2 + J1252: Mirror Answers Questions | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/d1311-2-j1252-mirror-answers-questions-tee/
+J123 Wisdom of Child Decides Lawsuit | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/j123-wisdom-of-child-decides-lawsuit-tee/
+Memorized | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/memorized-tee/
+In Re: Everything Ever Written | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/in-re-everything-ever-written-tee/
+For Personal Use | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/for-personal-use-tee/
+Too Late | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/too-late-tee/
+Word World: WORLD | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-world-tee/
+Word World: WORD | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-word-tee/
+Word World: TIME | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-time-tee/
+Word World: SPACE | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-space-tee/
+Word World: ORBIT | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-orbit-tee/
+Word World: MIND | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-mind-tee/
+Word World: The Loop | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-the-loop-tee/
+Word World: FUTURE | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-future-tee/
+Word World: The Dive | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, hoodie from $51.99 | https://opposite.city/shop/word-world-the-dive-tee/
+Word World: 2027 | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-2027-tee/
 ATU 785 Lamb's Heart | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-785-lamb-s-heart-tee/
 ATU 782 Midas and the Donkey's Ears | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-782-midas-and-the-donkey-s-ears-tee/
 ATU 781 The Princess who Murdered her Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-781-the-princess-who-murdered-her-child-tee/
