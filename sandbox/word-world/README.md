@@ -40,4 +40,9 @@ the air) is here too, so it need not be merged either.
   it, and that has shipped four times. Use `/* */` inside a line.
 - Ask for a map square by name every frame (`want`). Dropped requests make a new
   entry, so an old one never finishes.
-- Not yet tested on a real phone: tilt, real map squares at speed.
+- Map squares are generators (`ground`, `making`): they `yield` often and `work`
+  in `engine.js` spends at most 5 ms a frame on them. Keep a `yield` in any new
+  loop over roads or buildings.
+- `pace` cuts detail on a slow device and gives it back. Never raise `ease`
+  anywhere else.
+- Tested on an M1 with the real map. Not yet on a real phone: tilt, pinching.
