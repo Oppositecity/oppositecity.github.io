@@ -707,24 +707,33 @@ function pack(size){
     if(!byDepth.has(d)){ byDepth.set(d, []); depths.push(d); }
     byDepth.get(d).push(item);
   };
-  for(let i=0;i<words.length;i++) push(0, { t:words[i], w:words[i].pw, pref:words[i].tx });
-  for(const n of nodes){
-    let s = 0;
-    for(const i of n.from) s += words[i].tx + words[i].w/2;
-    push(n.d, { n:n, w:n.w, pref: (n.from.length ? s/n.from.length : W/2) - n.w/2 });
-  }
+  // the modern line keeps its word order; older forms sit under their words
+  for(let i=0;i<words.length;i++) push(0, { t:words[i], w:words[i].pw, pref:0, idx:i });
+  for(const n of nodes) push(n.d, { n:n, w:n.w, pref:W/2 });
   depths.sort((a,b)=>a-b);
 
   strata = [];
   let total = 0;
   for(const d of depths){
     const items = byDepth.get(d);
-    items.sort((a,b)=>a.pref-b.pref);
+    if(d === 0){
+      items.sort((a,b)=>a.idx-b.idx);
+    } else {
+      for(const it of items){
+        const f = it.n.from;
+        if(!f.length) continue;
+        let s = 0;
+        for(const i of f) s += words[i]._px + words[i].pw/2;
+        it.pref = s/f.length - it.w/2;
+      }
+      items.sort((a,b)=>a.pref-b.pref);
+    }
     let cursor = MARGIN, row = 0;
     for(const it of items){
       let ix = Math.max(cursor, Math.min(it.pref, W - MARGIN - it.w));
       if(ix + it.w > W - MARGIN && cursor > MARGIN){ row++; cursor = MARGIN; ix = MARGIN; }
       it.x = ix; it.row = row;
+      if(it.t) it.t._px = ix;
       cursor = ix + it.w + gap;
     }
     const langs = [];
@@ -788,7 +797,7 @@ function draw(){
     if(s.d > 0){
       ctx.globalAlpha = a * 0.9;
       ctx.fillStyle = ink;
-      ctx.font = Math.max(8, fsPlot*0.62) + 'px "Courier Prime","Courier New",monospace';
+      ctx.font = Math.max(10, fsPlot*0.66) + 'px "Courier Prime","Courier New",monospace';
       ctx.fillText(s.label, MARGIN, s.top + s.headH - 5);
     }
 
@@ -1035,6 +1044,26 @@ try{
 const hadText = !!srcEl.value.trim();
 resize();
 setText(hadText ? srcEl.value : SAMPLES[0]);
+
+// open already descending: sweep down once, stop at the first touch
+(function(){
+  let hashC = false;
+  try{ hashC = new URLSearchParams(location.hash.slice(1)).has("c"); }catch(err){}
+  if(hashC || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let t0 = null, stop = false;
+  const halt = () => { stop = true; };
+  ["pointerdown","keydown","wheel","touchstart"].forEach(ev => window.addEventListener(ev, halt, { once:true, passive:true }));
+  srcEl.addEventListener("input", halt, { once:true });
+  function step(ts){
+    if(stop) return;
+    if(t0 === null) t0 = ts + 900;
+    const k = Math.max(0, Math.min(1, (ts - t0) / 7000));
+    const v = Math.round(k*100);
+    collapse = v/100; dC.value = v; vC.textContent = v; invalidate();
+    if(k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
 
 </script>
 </body>

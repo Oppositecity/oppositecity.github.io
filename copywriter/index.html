@@ -156,7 +156,10 @@ const lensOn=()=>new Set(lenses.allowed({commercial:S.commercial}).map(a=>a.key)
 
 async function boot(){
   await lenses.load('/prism/lex.txt');
-  buildPresets(); buildBars(); buildKnobs(); render();
+  buildPresets(); buildBars(); buildKnobs();
+  /* open already working: the sample, steered warm, until you type your own */
+  if(!$('#draft').value.trim()){ $('#draft').value=SAMPLE; if(PRESETS.warm){ setSource('warm'); return; } }
+  render();
 }
 function buildPresets(){
   const P=$('#presets');

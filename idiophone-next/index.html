@@ -27,12 +27,12 @@ h1{font-size:15px;font-weight:700;letter-spacing:.44em;margin-bottom:10px}
 .blk{margin-bottom:34px}
 button{font-family:inherit;font-size:15px;color:var(--ink);background:none;border:none;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--live);outline-offset:3px}
-.big{display:block;width:100%;text-align:left;font-size:19px;font-weight:700;letter-spacing:.2em;padding:16px 0}
+.big{display:block;width:100%;text-align:left;font-size:19px;font-weight:700;letter-spacing:.2em;padding:16px 0;margin-bottom:10px}
 .big[disabled]{opacity:.4;cursor:default}
 .big.hot{color:var(--live)}
 .state{font-size:13px;min-height:1.45em}
 .floor{font-size:13px;margin-top:6px}
-.meter{height:3px;width:100%;margin-top:14px;background:#1c1c1c}
+.meter{height:3px;width:100%;margin-top:14px;background:transparent}
 .meter i{display:block;height:100%;width:0%;background:var(--ink)}
 .meter.armed i{background:var(--live)}
 .cap{font-size:12px;margin-bottom:8px}
@@ -47,9 +47,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--live);outline-o
 .mode.f .hz,.mode.f .df,.mode.f .q{color:var(--live)}
 .hdr{display:grid;grid-template-columns:6.4em 3.4em 1fr;gap:10px;font-size:12px;padding-bottom:6px}
 .hdr span:first-child{text-align:right}
-input{font-family:inherit;font-size:15px;color:var(--ink);background:#0c0c0c;
-border:1px solid #4a4a4a;border-radius:2px;padding:11px 12px;width:100%}
-input::placeholder{color:#8f8f8f}
+input{font-family:inherit;font-size:15px;color:var(--ink);background:#000;
+border:1px solid #fff;border-radius:0;padding:11px 12px;width:100%}
+input::placeholder{color:#d8d8d8}
 label{display:block;font-size:13px;margin-bottom:7px}
 .field{margin-bottom:14px}
 .pads{display:flex;flex-wrap:wrap-reverse;gap:6px;touch-action:none;
@@ -1141,10 +1141,14 @@ window.addEventListener('resize',()=>{
 (function restore(){
   let j=null;
   try{ j=JSON.parse(localStorage.getItem(STORE)||'null'); }catch(e){}
-  if(!Array.isArray(j)) return;
-  for(const o of j){ const a=clean(o); if(a) archive.push(a); }
-  if(!archive.length) return;
-  openRec(archive[archive.length-1]);
+  if(Array.isArray(j)) for(const o of j){ const a=clean(o); if(a) archive.push(a); }
+  if(archive.length){ openRec(archive[archive.length-1]); return; }
+  /* nothing kept yet: open on an example so the keys play at once */
+  const ex=clean({material:'a steel bar, as an example',struck:'2026-12-01T00:00:00Z',
+    modes:[{hz:523.25,q:900,amp:1},{hz:1442.1,q:700,amp:.6},{hz:2827.6,q:520,amp:.35},{hz:4674.2,q:360,amp:.2}]});
+  if(!ex) return;
+  openRec(ex);
+  setState('Under the keys: an example steel bar. Arm to measure your own.');
 })();
 </script>
 </body>
