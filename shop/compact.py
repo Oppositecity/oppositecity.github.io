@@ -70,7 +70,12 @@ for s in d['shops']:
                 k = m.group(1) if m else u
                 if k not in seen:
                     seen.add(k); imgs.append(u)
-            c['images'] = imgs[:8]
+            # GitHub refuses files over 100 MB, so keep the list slim (Dec 31 the file reached
+            # 158 MB and refreshes stopped): the first colour keeps up to 8 views, every other
+            # colour its front view, and the file name in each picture address is shortened
+            # (the picture server ignores it).
+            imgs = [re.sub(r'/[^/?]+\.jpg\?', '/m.jpg?', u) for u in imgs]
+            c['images'] = imgs[:8] if not cols else imgs[:1]
             cols.append(c)
         if p['id'] in old:
             slug = old[p['id']]['slug']
@@ -89,5 +94,7 @@ for s in d['shops']:
 live = {i['printify_id'] for i in items}
 for pid, it in old.items():
     if pid not in live:
-        it = dict(it); it['gone'] = True; items.append(it)
-print(json.dumps({'generated_at': d['generated_at'], 'items': items}, indent=1, ensure_ascii=False))
+        it = dict(it); it['gone'] = True
+        it['colors'] = [dict(c, images=[re.sub(r'/[^/?]+\.jpg\?', '/m.jpg?', u) for u in c['images'][:1]]) for c in it.get('colors', [])[:1]]
+        items.append(it)
+print(json.dumps({'generated_at': d['generated_at'], 'items': items}, ensure_ascii=False, separators=(',', ':')))
