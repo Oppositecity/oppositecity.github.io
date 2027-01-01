@@ -297,6 +297,12 @@ deciding it.
   play without the microphone, and a recording that can go to `ximeremix/`.
   Live since 2026-11-16.
 
+- [x] `remix/give/` takes an edited recording from TAPES, the band's private
+  tape room, which runs on the band's own machine and is not in this repo. It
+  opens the page at `#tapes` and hands the sound over by postMessage; only the
+  window that opened it, on localhost or a `.ts.net` name, is listened to.
+  Posting is still a press of post. (2027-01-01, from chat)
+
 ### 4. Shared code, then new work
 
 - [x] After the fixes in part 1, pull out whatever device-handling code

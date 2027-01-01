@@ -358,6 +358,7 @@ function listen(){
 function discard(){
   if(lsrc){ try{ lsrc.stop(); }catch(_){} lsrc = null; }
   take = null; $("#ready").hidden = true; $("#env").hidden = true; $("#caption").value = ""; say("");
+  held("delete");
 }
 
 /* ---------- posting ---------------------------------------------------------- */
@@ -407,13 +408,55 @@ async function post(){
     $("#openit").href = take.first.url;
     $("#thepost").href = "https://bsky.app/profile/" + S.did + "/post/" + take.first.uri.split("/").pop();
     $("#ready").hidden = true; $("#done").hidden = false;
-    take = null; $("#caption").value = "";
+    if(from) from.win.postMessage({ t:"give-posted", url:$("#thepost").href }, from.origin);
+    take = null; $("#caption").value = ""; held("delete");
     say("");
   }catch(e){
     const left = take ? take.parts.length - take.sent : 0;
     say((e.message || String(e)) + ". " + (take && take.sent ? left + " part" + (left === 1 ? "" : "s") + " still to go; post again to finish" : "the take is still here; post again when you can"));
   }
   busy = false; $("#post").textContent = "post";
+}
+
+/* ---------- a take handed over by the band's own tape room ----------------- */
+
+/* TAPES runs on the band's own machine and opens this page at #tapes. It
+   hands over one edited take; posting it is still a press of "post" here.
+   Only the window that opened this page is listened to, and only from that
+   machine: localhost, or its private tailnet name. The sound is kept in
+   this browser until it is posted or discarded, so the trip to sign in
+   does not lose it. */
+let from = null;
+const TAPES = /^(http:\/\/(localhost|127\.0\.0\.1):\d+|https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net)$/;
+function held(op, val){
+  return new Promise(ok => {
+    try{
+      const q = indexedDB.open("give", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("held");
+      q.onerror = () => ok(null);
+      q.onsuccess = () => {
+        const t = q.result.transaction("held", "readwrite"), st = t.objectStore("held");
+        const r = op === "put" ? st.put(val, "take") : op === "get" ? st.get("take") : st.delete("take");
+        t.oncomplete = () => { q.result.close(); ok(r.result); };
+        t.onerror = () => ok(null);
+      };
+    }catch(e){ ok(null); }
+  });
+}
+async function fromTapes(){
+  if(location.hash !== "#tapes") return;
+  const h = await held("get");
+  if(h && Date.now() - h.at < 3600e3 && !window.opener) { await load(h.wav.slice(0), "file"); return; }
+  if(!window.opener) return;
+  say("waiting for the take");
+  let got = false;
+  addEventListener("message", async e => {
+    if(got || e.source !== window.opener || !TAPES.test(e.origin) || !e.data || e.data.t !== "give-take" || !(e.data.wav instanceof ArrayBuffer)) return;
+    got = true; from = { win:e.source, origin:e.origin };
+    await held("put", { wav:e.data.wav, at:Date.now() });
+    await load(e.data.wav.slice(0), "file");
+  });
+  window.opener.postMessage({ t:"give-ready" }, "*");
 }
 
 /* ---------- wiring ------------------------------------------------------------- */
@@ -440,6 +483,7 @@ $("#again").onclick = () => { $("#done").hidden = true; $("#env").hidden = true;
   try{ localStorage.removeItem(KEY); }catch(e){}   // an old app-password session, if one was remembered
   S = await atpOAuth.ready;
   show();
+  fromTapes();
 })();
 </script>
 </body>
