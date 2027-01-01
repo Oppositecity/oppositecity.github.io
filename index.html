@@ -123,6 +123,8 @@
   @media (max-width:520px){ .sec h2{font-size:22px;} .sec p{font-size:13px;} }
   /* ---- shoppositecity: one link at the end of the section buttons (owner, 2026-12-26). Built by scripts/shop-build.py ---- */
   #shoplink{text-decoration:none; display:inline-flex; align-items:center; font-weight:700;}
+  /* contact: last in the row, opens an email (owner, 2027-01-01) */
+  #contactlink{text-decoration:none; display:inline-flex; align-items:center; font-weight:700;}
 </style>
 </head>
 <body>
@@ -135,6 +137,7 @@
   <input id="q" placeholder="search every surface" autocomplete="off" aria-label="Search surfaces" />
   <div id="chips"></div>
   <!-- SHOP:BEGIN --><a id="shoplink" class="chip out" href="/shop/">SHOPPOSITECITY 6150</a><!-- SHOP:END -->
+  <a id="contactlink" class="chip out" href="mailto:cityopposite@gmail.com?subject=Opposite%20City">CONTACT</a>
 </div>
 
 <div id="grid"></div>
@@ -200,6 +203,7 @@
     <li><a href="https://opposite.city/two-faced/">TWO-FACED POEM</a> — fonts, clipboard, steganography, poem, glyph substitution</li>
     <li><a href="https://opposite.city/sandbox/word-world/">WORD WORLD</a> — zoom, wordnet, fractal, city, webgl</li>
   </ul>
+  <p>Contact: <a href="mailto:cityopposite@gmail.com?subject=Opposite%20City">cityopposite@gmail.com</a></p>
 </div>
 
 <div id="taskbar" class="out">
@@ -305,7 +309,7 @@ function draw(){
 
 /* ---- district chips ---- */
 function chips(){
-  const c=$('chips'); const shop=$('shoplink'); c.innerHTML='';
+  const c=$('chips'); const shop=$('shoplink'), contact=$('contactlink'); c.innerHTML='';
   const mk=(id,label,n)=>{
     const b=document.createElement('button');
     b.className='chip out'; b.setAttribute('aria-pressed', filter===id);
@@ -320,6 +324,7 @@ function chips(){
     if(n) mk(d.id,d.name.toUpperCase(),n);
   });
   if(shop) c.appendChild(shop);
+  if(contact) c.appendChild(contact);
 }
 
 
