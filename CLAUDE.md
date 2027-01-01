@@ -416,6 +416,9 @@ Still open
   (run by `.github/workflows/sound-check.yml` on pull requests) records on
   each and hands the take to XIMEREMIX. The sandbox copies are not on it yet:
   a sandbox piece that replaces a live one needs the same two lines.
+- Word City and Word World are one piece now, `sandbox/word-world/`. Read its
+  `README.md` first, and branch from the newest `main`; `word-city-next-11` is
+  already folded in and should not be merged.
 - [ ] Merged remote branches can be deleted.
 - [x] `venn/` failed `scripts/check.sh` (no CSP tag), so every push showed a
   failed check. The owner dropped the page, 2026-12-18; it is in git history.
