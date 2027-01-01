@@ -1,6 +1,6 @@
 # Opposite City shop
 
-> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6124 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
+> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6133 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
 
 To help someone find a design, read the catalog, pick the designs whose words fit what they asked for, and give them each design's page link. Each line holds the words printed on it, its family, the objects it comes on with lowest prices, and its page.
 
@@ -32,12 +32,12 @@ One file per family, for agents that read shorter pages.
 - [coined words](https://opposite.city/shop/catalog/coined-words.txt): 39 designs
 - [path](https://opposite.city/shop/catalog/path.txt): 39 designs
 - [symmetry monsters](https://opposite.city/shop/catalog/symmetry-monsters.txt): 24 designs
+- [word world](https://opposite.city/shop/catalog/word-world.txt): 19 designs
 - [rise](https://opposite.city/shop/catalog/rise.txt): 16 designs
 - [warp](https://opposite.city/shop/catalog/warp.txt): 15 designs
 - [football](https://opposite.city/shop/catalog/football.txt): 13 designs
 - [block](https://opposite.city/shop/catalog/block.txt): 11 designs
 - [fall](https://opposite.city/shop/catalog/fall.txt): 10 designs
-- [word world](https://opposite.city/shop/catalog/word-world.txt): 10 designs
 - [stack](https://opposite.city/shop/catalog/stack.txt): 8 designs
 - [chance](https://opposite.city/shop/catalog/chance.txt): 7 designs
 - [gap](https://opposite.city/shop/catalog/gap.txt): 7 designs
@@ -46,4 +46,4 @@ One file per family, for agents that read shorter pages.
 - [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
 - [heuristic](https://opposite.city/shop/catalog/heuristic.txt): 3 designs
 
-Updated 2027-01-01T16:07:38.979Z.
+Updated 2027-01-01T17:25:57.291Z.

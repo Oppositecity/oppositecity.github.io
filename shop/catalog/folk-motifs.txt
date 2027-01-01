@@ -1,4 +1,4 @@
-# Opposite City shop: the folk motifs family, 357 designs. Updated 2027-01-01T16:07:38.979Z.
+# Opposite City shop: the folk motifs family, 357 designs. Updated 2027-01-01T17:25:57.291Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
