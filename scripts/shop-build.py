@@ -283,6 +283,24 @@ Updated {gen}.
 """)
     return len(out)
 
+# shop/tees.json: every design that has a live tee, keyed by its title in lower case, with the tee's
+# store link and lowest price in cents. Pages with an "on a shirt" button (syllababbler, symmetry-monster,
+# distance, via shared/shirt/panel.js) read this small file to show a buy button only for a shirt that
+# is really for sale. "coined" lists the Syllababbler words among them.
+def tees(items):
+    out, coined = {}, []
+    for it in items:
+        if it.get('gone') or not it['title'].endswith(' — Tee'):
+            continue
+        k = ' '.join(it['title'].rsplit(' — ', 1)[0].split()).lower()
+        cents = [z['cents'] for c in it.get('colors', []) for z in c['sizes']]
+        if k in out or not cents:
+            continue
+        out[k] = [it['link'], min(cents)]
+        if (it.get('description') or '').startswith('A word coined by'):
+            coined.append(k)
+    (SHOP / 'tees.json').write_text(json.dumps({'generated_at': DATA.get('generated_at', ''), 'tees': out, 'coined': coined}, separators=(',', ':')))
+
 def main():
     items = DATA['items']
     slugs = [i['slug'] for i in items]
@@ -308,6 +326,7 @@ def main():
     (SHOP / 'index.html').write_text(head('shop | opposite.city', 'Opposite City shop.', first, 'https://opposite.city/shop/') + '\n' + body('', fb))
     write_hub(items)
     catalog(items)
+    tees(items)
     print(f"built shop/: {len(designs)} designs, {len(items)} product pages")
 
 if __name__ == '__main__':
