@@ -302,6 +302,9 @@ deciding it.
   opens the page at `#tapes` and hands the sound over by postMessage; only the
   window that opened it, on localhost or a `.ts.net` name, is listened to.
   Posting is still a press of post. (2027-01-01, from chat)
+- [x] `tapes/` is an unlisted door to TAPES: it only forwards to the private
+  address. Keep it out of `surfaces.json`, the sitemap, `robots.txt` and
+  `/yard/`. No recordings go in this repo. (2027-01-01, from chat)
 
 ### 4. Shared code, then new work
 
