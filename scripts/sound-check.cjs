@@ -18,7 +18,7 @@ fs.mkdirSync(OUT, {recursive: true});
 const rec = '.oc-rec button[data-oc="rec"]';
 const PAGES = {
   chip: {path: '/chip/', play: async pg => {
-    const k = pg.locator('#keys > *').nth(4); const b = await k.boundingBox();
+    const k = pg.locator('#keys > *').nth(4); await k.scrollIntoViewIfNeeded(); const b = await k.boundingBox();
     await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down();
     await pg.waitForTimeout(2500); await pg.mouse.up(); }},
   kelp: {path: '/kelp/', before: async pg => { await pg.click('#wake'); },
