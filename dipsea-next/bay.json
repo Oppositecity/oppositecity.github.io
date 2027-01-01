@@ -1,0 +1,16 @@
+{
+ "w": 1019,
+ "h": 774,
+ "mpp": 86.26111612893713,
+ "lon0": -123.15,
+ "lat0": 38.15,
+ "lon1": -122.15,
+ "lat1": 37.55,
+ "z": 11,
+ "x0": 82793.81333333332,
+ "y0": 201955.40279567384,
+ "sx": 0.6996917724609399,
+ "sy": 0.6994166543276459,
+ "enc": "elevation = (R*256+G)/10 - 1500 metres",
+ "source": "Mapzen/Tilezen terrain tiles (AWS Open Data, terrarium, zoom 11): SRTM, NED and ETOPO1/GMRT bathymetry"
+}
