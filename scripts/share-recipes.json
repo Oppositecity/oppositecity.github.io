@@ -630,10 +630,10 @@
      "wait": 3000
     },
     {
-     "eval": "(()=>{const C=window.WC;for(let i=0;i<500;i++){C.zoom(.9,innerWidth/2,innerHeight/2);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
+     "eval": "(()=>{const C=window.WC;for(let i=0;i<220;i++){C.zoom(.9,innerWidth/2,innerHeight/2);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
     },
     {
-     "wait": 3000
+     "wait": 5000
     }
    ]
   }
