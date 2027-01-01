@@ -1,4 +1,4 @@
-# Opposite City shop: the odds family, 165 designs. Updated 2027-01-01T07:41:58.144Z.
+# Opposite City shop: the odds family, 164 designs. Updated 2027-01-01T09:53:28.451Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
@@ -40,7 +40,6 @@ Odds: The river remembers the past, and the past remembers the river. | odds | t
 Odds: The rice paddies flooded with water, and the river was swollen to its highest level in more… | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-rice-paddies-flooded-with-water-and-the-river-was-swollen-to-its-highest-level-in-more-tee/
 Odds: The rent is $ 1, 000 a month, and the rent is $ 1, 000 a month, and the | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-rent-is-1-000-a-month-and-the-rent-is-1-000-a-month-and-the-tee/
 Odds: The rain on the ground was so heavy that it was hard to see anything | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-rain-on-the-ground-was-so-heavy-that-it-was-hard-to-see-anything-tee/
-Odds: The prophet said, " The Lord will not fors ake you, nor fors ake you, nor fors ake you, | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-prophet-said-the-lord-will-not-fors-ake-you-nor-fors-ake-you-nor-fors-ake-you-tee/
 Odds: The price of the new car is expected to be around $ 30, 000, which is a lot of money for | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-price-of-the-new-car-is-expected-to-be-around-30-000-which-is-a-lot-of-money-for-tee/
 Odds: The price of oil has fallen to $ 50 a barrel, and the price of gold has fallen to $ 1, 200 | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-price-of-oil-has-fallen-to-50-a-barrel-and-the-price-of-gold-has-fallen-to-1-200-tee/
 Odds: The power went out and the lights went out. | odds | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/odds-the-power-went-out-and-the-lights-went-out-tee/
