@@ -28,7 +28,7 @@ p.note{font-size:12.5px;max-width:64ch;margin-bottom:10px}
 .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0}
 button{font:inherit;font-size:12.5px;background:none;border:0;color:var(--fg);cursor:pointer;padding:0}
 button:hover,button:focus-visible{text-decoration:underline;outline:none}
-#next{background:var(--fg);color:#000;font-weight:700;padding:12px 22px;letter-spacing:.14em;flex:1;max-width:340px}
+#next{font-weight:700;padding:12px 22px;letter-spacing:.14em;flex:1;max-width:340px}
 #next:hover,#next:focus-visible{text-decoration:underline}
 #run.on{font-weight:700}
 #bwrap{position:relative}
@@ -500,6 +500,12 @@ OCWords.button(document.getElementById('words'),D=>{ keepStanding(D,words.map(p=
 drawRule(); sizeBoard();
 engine(); words=[]; draw(); drawList(); stat(); outEl.textContent='';
 showTyper();
+// open already growing: a soup, running on its own; typing a word sows your own
+try{
+  reset([],true);
+  outEl.textContent='a random soup of 45 words, running. Type a word to sow your own.';
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+}catch(err){}
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sizeBoard);
 </script>
 </body>
