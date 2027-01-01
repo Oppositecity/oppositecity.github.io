@@ -1,0 +1,27 @@
+{
+ "errs": [],
+ "miss": "",
+ "state": {
+  "rows": 1527,
+  "lg": -22.88759959274482,
+  "tour": -1,
+  "level": 13,
+  "word": "CAUSED",
+  "scene": "",
+  "night": 0,
+  "build": "tile",
+  "focus": 4.510303734728555,
+  "drawn": 34,
+  "builds": [
+   "tile"
+  ],
+  "glyphs": 223676,
+  "made": 232,
+  "skyW": 0,
+  "out": "Out to caused",
+  "fly": null,
+  "trail": "CAUSED<RESULT<PROCESS<LEARNING<COGNITION<THOUGHTS",
+  "cap": "CAUSED: events that provide the generative force that is the origin of something",
+  "ease": 1
+ }
+}
