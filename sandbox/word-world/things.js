@@ -55,8 +55,14 @@ if (typeof module !== 'undefined') { const all = JSON.stringify([B, PEOPLE, CARS
 const {hex, norm, sub, add, mul, cross, len, dot, cols, mv, mm, turn, wrap, halfW, rng, I3} = window.WW;
 const hue = h => HUES[h].map(hex), dk = (c, k) => c.map(x => x * k);
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], neg = v => mul(v, -1);
+class Buf { // corners of surfaces, nine numbers each: place, facing, colour. Grows by doubling; an ordinary list this long is slow to fill
+  constructor() { this.a = new Float32Array(9 * 512); this.length = 0; }
+  nine(x, y, z, a, b, c, q) { let n = this.length, v = this.a; if (n + 9 > v.length) { v = new Float32Array(v.length * 2); v.set(this.a); this.a = v; } v[n] = x; v[n + 1] = y; v[n + 2] = z; v[n + 3] = a; v[n + 4] = b; v[n + 5] = c; v[n + 6] = q[0]; v[n + 7] = q[1]; v[n + 8] = q[2]; this.length = n + 9; }
+  push(x, y, z, a, b, c, e, f, g) { this.nine(x, y, z, a, b, c, [e, f, g]); }
+  done() { return this.a.slice(0, this.length); }
+}
 class Pen {
-  constructor(K, rnd) { this.K = K; this.V = []; this.rnd = rnd; this.o = [0, 0, 0]; this.k = 1; this.M = I3; this.of = null; this.ink = null; this.fl = 0; this.cur = null; this.marks = K.marks = []; }
+  constructor(K, rnd) { this.K = K; this.V = new Buf(); this.rnd = rnd; this.o = [0, 0, 0]; this.k = 1; this.M = I3; this.of = null; this.ink = null; this.fl = 0; this.cur = null; this.marks = K.marks = []; }
   mark() { const w = this.ink || this.of || 'CITY', id = w + this.fl; if (id !== this.cur) { this.marks.push([this.V.length / 9, w, this.fl]); this.cur = id; } }   // which entry the surfaces drawn next are written in, and what kind of surface they are: 1 a wall in courses, 2 a pane lit at night, 3 a dark one
   as(ink, fl, f) { const s = [this.ink, this.fl]; this.ink = ink; this.fl = fl; f(); [this.ink, this.fl] = s; }
   pick(a) { return a[this.rnd() * a.length | 0]; }
@@ -64,8 +70,8 @@ class Pen {
   in(o, k, yaw, f) { const s = [this.o, this.k, this.M]; this.o = this.pt(o); this.k *= k; this.M = mm(this.M, turn(Y, yaw)); f(); [this.o, this.k, this.M] = s; }
   pt(v) { return add(this.o, mul(mv(this.M, v), this.k)); }
   put(w, t, R, h, as) { return this.K.put(w, this.pt(t), mm(this.M, R), h * this.k, this.of, as); }
-  tri(a, b, c, n, q) { this.mark(); const N = mv(this.M, n); for (const v of [a, b, c]) this.V.push(...this.pt(v), ...N, ...q); }
-  quad(o, u, v, c) { const n = norm(cross(u, v)), b = add(o, u), e = add(b, v), f = add(o, v); this.tri(o, b, e, n, c); this.tri(o, e, f, n, c); }
+  tri(a, b, c, n, q) { this.mark(); const N = mv(this.M, n); for (const v of [a, b, c]) { const p = this.pt(v); this.V.nine(p[0], p[1], p[2], N[0], N[1], N[2], q); } }
+  quad(o, u, v, c) { this.mark(); const N = mv(this.M, norm(cross(u, v))), p = this.pt(o), k = this.k, U = mv(this.M, u), W = mv(this.M, v), a = N[0], b = N[1], e = N[2], V = this.V, ux = U[0] * k, uy = U[1] * k, uz = U[2] * k, wx = W[0] * k, wy = W[1] * k, wz = W[2] * k, x = p[0], y = p[1], z = p[2]; V.nine(x, y, z, a, b, e, c); V.nine(x + ux, y + uy, z + uz, a, b, e, c); V.nine(x + ux + wx, y + uy + wy, z + uz + wz, a, b, e, c); V.nine(x, y, z, a, b, e, c); V.nine(x + ux + wx, y + uy + wy, z + uz + wz, a, b, e, c); V.nine(x + wx, y + wy, z + wz, a, b, e, c); }
   box(x, y, z, w, h, d, c) { this.quad([x, y, z + d], [w, 0, 0], [0, h, 0], c); this.quad([x + w, y, z], [-w, 0, 0], [0, h, 0], c); this.quad([x, y, z], [0, 0, d], [0, h, 0], c); this.quad([x + w, y, z + d], [0, 0, -d], [0, h, 0], c); this.quad([x, y + h, z + d], [w, 0, 0], [0, 0, -d], c); }
   ball(o, r, c, N = 8) { this.mark(); const g = (i, j) => { const a = i * PI / 5, b = j * 2 * PI / N; return [sin(a) * cos(b), cos(a), -sin(a) * sin(b)]; }; for (let i = 0; i < 5; i++) for (let j = 0; j < N; j++) { const q = [g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)]; for (const f of [[0, 1, 2], [0, 2, 3]]) for (const e of f) this.V.push(...this.pt(add(o, mul(q[e], r))), ...mv(this.M, q[e]), ...c); } }
   tube(P, r, c, N = 7) { this.mark(); for (let i = 1; i < P.length; i++) { const T = norm(sub(P[i], P[i - 1])), A = norm(cross(T, abs(T[1]) > .9 ? X : Y)), Q = cross(T, A), f = k => add(mul(A, cos(k * 2 * PI / N)), mul(Q, sin(k * 2 * PI / N))); for (let j = 0; j < N; j++) { const u = f(j), v = f(j + 1), p = P[i - 1], q = P[i]; for (const [o, e] of [[p, u], [p, v], [q, v], [p, u], [q, v], [q, u]]) this.V.push(...this.pt(add(o, mul(e, r))), ...mv(this.M, e), ...c); } } }
@@ -146,7 +152,7 @@ function block(K, i, j, seed, distant) {   // distant: only its buildings and gr
   if (park) { P.as('~GRASS SOIL FLOWER WORM ROOT', 0, () => P.quad([inX - 1, .01, street - 1], [W + 1, 0, 0], [0, 0, -(BD - 10)], [.03, .2, .12])); const T = P.pick(Object.keys(TREES)); for (let k = 0; k < 7; k++) { const a = square ? (k % 2 ? 9.5 + rnd() * 6 : -8.6 + rnd()) : inX + 2 + rnd() * (W - 4), b = street - 3 - rnd() * (BD - 15); later.push(() => tree(P, rnd() < .7 ? T : P.pick(Object.keys(TREES)), a, b)); } later.push(() => bit(P, 'FOUNTAIN', inX + W / 2 - (square ? 1 : 0), street - 12), () => bit(P, 'STATUE', inX + 5, street - 5), () => pet(P, 'DOG', inX + 9, street - 4), () => person(P, 'CHILD', inX + 11, street - 4)); if (!square) P.name('PARK', inX + W / 2, 8, street - 15, .9); }
   else { const kinds = DIST[zone].split(' '); let x = inX, k = 0; const list = first ? [['TOWER', 7, 22], ['CAFE', 5, 2], ['OFFICE', 6.5, 11], ['BOOKSHOP', 5, 2]] : null;
     while (x < x0 + BW - 4) { let q = list ? list[k] : null; if (list && !q) break; const kind = q ? q[0] : P.pick(kinds), wide = q ? q[1] : min(x0 + BW - x, (/STADIUM|WAREHOUSE|FACTORY|STATION|MUSEUM/.test(kind) ? 11 : /HOUSE|CAFE|BAR|SHOP|TAQUERIA/.test(kind) ? 4.6 : 6) + rnd() * 2.6); const dp = 6 + rnd() * 5; building(P, kind, x, street - 1.4 - dp, wide - .5, dp, q && q[2], distant); if (!first && rnd() < .6 && zone !== 'make') building(P, P.pick(kinds), x, street - BD + 9.5, wide - .5, 5, 0, distant); x += wide; k++; } }
-  if (distant) { P.as('PAVEMENT', 0, () => P.quad([x0 + 6, 0, z1 - 6], [BW - 6, 0, 0], [0, 0, -(park ? 4 : BD - 6)], [.045, .12, .19]))   /* pavement only where no street or park lies on it: two prints on one spot flicker into each other deep in */; P.as('STREET', 0, () => { P.quad([x0, .02, z1], [BW, 0, 0], [0, 0, -6], [.02, .035, .08]); P.quad([x0, .02, z1], [6, 0, 0], [0, 0, -BD], [.02, .035, .08]); }); K.main = K.w.length; K.solid = new Float32Array(P.V); return K; }
+  if (distant) { P.as('PAVEMENT', 0, () => P.quad([x0 + 6, 0, z1 - 6], [BW - 6, 0, 0], [0, 0, -(park ? 4 : BD - 6)], [.045, .12, .19])); /* pavement only where no street or park lies on it: two prints on one spot flicker into each other deep in */ P.as('STREET', 0, () => { P.quad([x0, .02, z1], [BW, 0, 0], [0, 0, -6], [.02, .035, .08]); P.quad([x0, .02, z1], [6, 0, 0], [0, 0, -BD], [.02, .035, .08]); }); K.main = K.w.length; K.solid = P.V.done(); return K; }
   // people, vehicles and street things
   const folk = Object.keys(PEOPLE), nP = first ? 4 : 1 + (rnd() * 3 | 0); for (let k = 0; k < nP; k++) { const a = inX + 1 + rnd() * (W - 2), kind = first ? ['POET', 'BAKER', 'CHILD', 'WIDOW'][k] : P.pick(folk); later.push(() => person(P, kind, first ? [-7.5, 3, 5.2, 12][k] : a, street + .6 + (k % 2) * .9, rnd() - .5)); }
   const nC = first ? 2 : 1 + (rnd() * 2 | 0); for (let k = 0; k < nC; k++) { const kind = first ? ['TAXI', 'BUS'][k] : P.pick('CAR CAR TAXI BUS VAN TRUCK CAR TRAM AMBULANCE POLICE'.split(' ')), a = first ? [2, -8][k] : inX - 4 + rnd() * (W - 6); later.push(() => vehicle(P, kind, a, z1 - (k % 2 ? 4.6 : 1.9))); }
@@ -159,7 +165,7 @@ function block(K, i, j, seed, distant) {   // distant: only its buildings and gr
     for (const q of [0, PI]) { const a = yaw + q, N = [sin(a), 0, cos(a)], u = [cos(a), 0, -sin(a)], U = add(mul(u, cos(roll)), mul([0, 1, 0], sin(q ? -roll : roll))); K.put(w, add([x, y, z], mul(N, .01)), cols(U, cross(N, U), N), h); } } }
   const fill = (x, w, za, zb, pool, h) => { for (let z = za; z > zb + h;) { const [q] = P.line(P.some(pool, max(2, Math.round(w / h / 5.6))), [x, .005, z], X, neg(Z), w, h, .004); z -= q * 1.2; } };
   P.of = 'STREET'; fill(x0 + .1, BW - .2, z1 - .15, z1 - 5.9, GROUND.street.split(' '), .85); fill(x0 + .1, 5.7, z1 - 6.2, -z1 + .3, GROUND.street.split(' '), .7); P.of = park ? 'PARK' : 'PAVEMENT'; fill(inX - .8, W + .7, z1 - 6.2, park ? -z1 + 1 : street - 1.3, (park ? GROUND.park : GROUND.pavement).split(' '), .5); P.of = null; K.at.STREET = [[4, 0, z1 - 3], 9]; K.at.PAVEMENT = [[4, 0, street + 1], 6];
-  K.solid = new Float32Array(P.V); return K;
+  K.solid = P.V.done(); return K;
 }
 Object.assign(window.WW, {Pen, B, HUES, building, person, vehicle, tree, bit, lamp, block, BW, BD, PEOPLE, TREES, CARS});
 })();

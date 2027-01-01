@@ -16,21 +16,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-:root{--bg:#000;--fg:#fff;--born:#5dff7d;--dead:#ff67b8}
+:root{--bg:#000;--fg:#fff;--red:#ff4a3d}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--fg)}
 body{font-family:"Courier Prime","Courier New",monospace;font-size:14px;line-height:1.55;
      padding:18px 14px 48px;max-width:760px;margin:0 auto;-webkit-font-smoothing:antialiased}
 h1{font-size:14px;font-weight:700;letter-spacing:.5em;margin-bottom:10px}
 p.note{font-size:12.5px;max-width:64ch;margin-bottom:10px}
-.b{color:var(--born)} .d{color:var(--dead)}
+.b{font-weight:700} .d{color:var(--red);text-decoration:line-through} .r{color:var(--red)}
 
 .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0}
 button{font:inherit;font-size:12.5px;background:none;border:0;color:var(--fg);cursor:pointer;padding:0}
-button:hover,button:focus-visible{color:var(--born);outline:none}
-#next{background:var(--fg);color:#000;font-weight:700;padding:12px 22px;letter-spacing:.14em;flex:1;max-width:340px}
-#next:hover,#next:focus-visible{background:var(--born);color:#000}
-#run.on{color:var(--born)}
+button:hover,button:focus-visible{text-decoration:underline;outline:none}
+#next{font-weight:700;padding:12px 22px;letter-spacing:.14em;flex:1;max-width:340px}
+#next:hover,#next:focus-visible{text-decoration:underline}
+#run.on{font-weight:700}
 #bwrap{position:relative}
 #typer{margin:10px 0 0;flex-wrap:nowrap}
 #typer button{font-size:14px;border:1px solid var(--fg);padding:7px 14px}
@@ -42,10 +42,12 @@ button:hover,button:focus-visible{color:var(--born);outline:none}
 #rule .digits button{width:1.6em;text-align:center}
 #rule .digits button.on{background:var(--fg);color:#000;font-weight:700}
 
-#board{display:grid;margin:8px 0 10px;width:100%;user-select:none}
-#board div{display:flex;align-items:center;justify-content:center;aspect-ratio:1;line-height:1;cursor:pointer}
-#board div.b{color:var(--born)}
-#board div.d{color:var(--dead)}
+/* typewriter pitch: each cell is one character wide and one line tall, as on a typed page */
+#wrap{width:100%}
+#board{display:grid;margin:8px auto 10px;user-select:none;justify-content:center}
+#board div{display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;position:relative}
+#board div.b{font-weight:700}
+#board div.d{color:var(--red);text-decoration:none}
 #board div.f{background:var(--fg);color:#000;font-weight:700}
 
 #stat{font-size:12.5px;min-height:1.6em}
@@ -54,8 +56,8 @@ button:hover,button:focus-visible{color:var(--born);outline:none}
 h2{font-size:12.5px;font-weight:400;margin:18px 0 6px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(13ch,1fr));gap:2px 8px;font-size:12.5px}
 #list button{text-align:left;display:flex;justify-content:space-between;gap:6px}
-#list button.on{color:var(--born);font-weight:700}
-#list button.b{color:var(--born)}
+#list button.on{background:var(--fg);color:#000}
+#list button.b{font-weight:700}
 </style>
 <style id="controls-box">
 /* Controls (owner, 2026-11-30): a thin box means "you press this";
@@ -101,7 +103,7 @@ h2{font-size:12.5px;font-weight:400;margin:18px 0 6px}
 <div id="list"></div>
 
 <p class="note">A cellular automaton made of words. Each word is a cell, and its neighbours are the words that cross it. Two words are kin when they share at least two fields of meaning.</p>
-<p class="note">Every generation, all at once: a word crossed by the right number of kin lives. Too few, and it has nothing to mean against. Too many, and it drowns. Crossing a stranger kills it. An empty slot fills with the word closest in meaning to the kin it would cross. Words that are <span class="b">born</span> and words that have <span class="d">died</span> are marked for one generation.</p>
+<p class="note">Every generation, all at once: a word crossed by the right number of kin lives. Too few, and it has nothing to mean against. Too many, and it drowns. Crossing a stranger kills it. An empty slot fills with the word closest in meaning to the kin it would cross. Two colours, as on a typewriter ribbon: words just <span class="b">born</span> are struck in bold, and words that have just died stay one generation in <span style="color:var(--red)">red</span>.</p>
 
 
 <script src="/shared/words/common.js"></script>
@@ -315,13 +317,18 @@ function engine(){ const top=words.reduce((m,p)=>Math.max(m,p.id),0);
 
 /* ---------- board ---------- */
 const boardEl=document.getElementById('board'), cellEls=[];
-boardEl.style.gridTemplateColumns='repeat('+COLS+',1fr)';
 for(let i=0;i<ROWS*COLS;i++){
   const d=document.createElement('div');
   d.onclick=()=>pickCell(i);
   boardEl.appendChild(d); cellEls.push(d);
 }
-function sizeBoard(){ boardEl.style.fontSize=(boardEl.clientWidth/COLS*1.05)+'px'; }
+function sizeBoard(){
+  const avail=document.body.clientWidth-28;
+  const fs=Math.max(8,Math.min(avail/(COLS*0.6),innerHeight*0.72/(ROWS*1.15),22));
+  boardEl.style.fontSize=fs+'px';
+  boardEl.style.gridTemplateColumns='repeat('+COLS+','+(fs*0.6)+'px)';
+  boardEl.style.gridAutoRows=(fs*1.15)+'px';
+}
 addEventListener('resize',sizeBoard);
 
 function draw(){
@@ -345,7 +352,7 @@ const statEl=document.getElementById('stat'), outEl=document.getElementById('out
       listEl=document.getElementById('list');
 function stat(born,died){
   let s='generation '+gen+' &nbsp; '+words.length+(words.length===1?' word':' words')+' standing';
-  if(born!==undefined) s+=' &nbsp; <span class="b">+'+born+'</span> <span class="d">−'+died+'</span>';
+  if(born!==undefined) s+=' &nbsp; <span class="b">+'+born+'</span> <span class="r">−'+died+'</span>';
   if(settled) s+=' &nbsp; settled into period '+settled.p+' at generation '+settled.at;
   statEl.innerHTML=s;
 }
@@ -375,7 +382,7 @@ function tell(){
     '<br>alive '+p.age+' generation'+(p.age===1?'':'s')+
     '<br>'+(k.length?'kin: '+k.map(q=>q.w+' ('+shared(q)+')').join(', '):'no kin crossing it')+
     (s.length?'<br>strangers: '+s.map(q=>q.w).join(', '):'')+
-    '<br>'+(lives?'it will live into the next generation.':'<span class="d">it will die in the next generation.</span>');
+    '<br>'+(lives?'it will live into the next generation.':'<span class="r">it will die in the next generation.</span>');
 }
 function pickCell(k){
   const g=E.gridOf(words), e=g.get(k);
@@ -493,6 +500,12 @@ OCWords.button(document.getElementById('words'),D=>{ keepStanding(D,words.map(p=
 drawRule(); sizeBoard();
 engine(); words=[]; draw(); drawList(); stat(); outEl.textContent='';
 showTyper();
+// open already growing: a soup, running on its own; typing a word sows your own
+try{
+  reset([],true);
+  outEl.textContent='a random soup of 45 words, running. Type a word to sow your own.';
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+}catch(err){}
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sizeBoard);
 </script>
 </body>

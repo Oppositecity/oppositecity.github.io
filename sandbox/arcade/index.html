@@ -50,10 +50,12 @@ button:hover,a.ctl:hover,button:focus-visible,a.ctl:focus-visible{background:#ff
 <h1>a realm of words</h1>
 <p id="line">Every word in the shop floats here, in a space with four directions. You see one slice of it. As the slice turns, each word folds through into another word.</p>
 
-<h2>How to play</h2>
-<p>The words of one design are written at the top. Catch them in order by tapping them where they float. A word only counts while it shows itself: the same spot reads as a different word on the other side of the fold. A wrong word turns the slice and drops the last word you caught. Drag to turn your head; you drift forward on your own.</p>
+<h2>Sport</h2>
+<div class="row" id="sports"></div>
+<p id="sportline" style="margin-top:12px"></p>
+<p>Tap a word where it floats to catch it. Drag to turn your head; you drift forward on your own.</p>
 <div class="row">
-<button id="hintbtn">show the next word: 3 left</button>
+<button id="hintbtn">show a word that fits: 3 left</button>
 <button id="skip">another design</button>
 </div>
 
@@ -101,7 +103,7 @@ function loadShop(){
         (p.colors||[]).forEach(function(c){ (c.sizes||[]).forEach(function(z){ if(z.cents<cents) cents=z.cents; }); });
         var img=((p.colors||[])[0]||{}).images; img=img&&img[0]; if(/poster/.test(kind)&&img) photo=img; if(/tee/.test(kind)){ page=p; if(!photo&&img) photo=img; } if(!page) page=p; });
       var ws=wordsOf(d.title); if(ws.length<2) return;
-      DESIGNS.push({title:d.title,words:ws,page:'/shop/'+page.slug+'/',photo:photo,what:kinds.join(', '),price:cents<1e9?'from '+money(cents):''});
+      DESIGNS.push({title:d.title,words:ws,page:'/shop/'+page.slug+'/',photo:photo,cents:cents<1e9?cents:2199,what:kinds.join(', '),price:cents<1e9?'from '+money(cents):''});
     });
   });
 }
@@ -126,12 +128,12 @@ function aspectOf(i){ atlasCtx.font='700 44px "Courier Prime","Courier New",mono
 
 /* ---------- where the words are: corners of the 120-cell and 600-cell (four.mino.mobi), plus a loose cloud;
    space repeats every P in all four directions, so the realm has no end ---------- */
-var P=30, INST=[], N=0;
+var P=46, INST=[], N=0;
 function buildPoints(){
   var r=rng('realm'), pts=[];
-  try{ var PT=polytopes(); PT.forEach(function(p){ if(p.key==='120') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*11;})); }); if(p.key==='600') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*5.5;})); }); if(p.key==='24') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*2.4;})); }); }); }catch(e){}
-  for(var i=0;i<700;i++) pts.push([0,0,0,0].map(function(){ return (r()-.5)*P; }));
-  pts.forEach(function(p){ INST.push({p:p,a:0,b:0,s:.55+r()*.5}); });
+  try{ var PT=polytopes(); PT.forEach(function(p){ if(p.key==='120') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*17;})); }); if(p.key==='600') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*8.5;})); }); if(p.key==='24') p.V.forEach(function(v){ pts.push(v.map(function(x){return x*3.6;})); }); }); }catch(e){}
+  for(var i=0;i<1000;i++) pts.push([0,0,0,0].map(function(){ return (r()-.5)*P; }));
+  pts.forEach(function(p){ INST.push({p:p,a:0,b:0,s:.7+r()*.6}); });
   N=INST.length;
 }
 
@@ -143,7 +145,7 @@ function ortho(M){ var rows=[0,1,2,3].map(function(r){ return M.slice(r*4,r*4+4)
 /* the second fold: the slice laid on a 3-sphere about your eye, turned, laid back (a Möbius transformation) */
 var FOLDS={low:.45,high:1.0,highest:1.7}, foldName=store('realm-fold')||(RM?'low':'high'); if(!FOLDS[foldName]) foldName='high';
 var SPEEDS={still:0,slow:.7,fast:1.8}, speedName=store('realm-speed')||(RM?'still':'slow'); if(SPEEDS[speedName]===undefined) speedName='slow';
-var R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft=0, OFF=[0,0,0], L=7, foldA=FOLDS[foldName], lurch=0, wTurn=0;
+var TWIST=0, WOB=0, TT=0, R4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], soft=0, OFF=[0,0,0], L=7, foldA=FOLDS[foldName], lurch=0, wTurn=0;
 function ap4(M,p){ return [0,1,2,3].map(function(r){ return M[r*4]*p[0]+M[r*4+1]*p[1]+M[r*4+2]*p[2]+M[r*4+3]*p[3]; }); }
 function stepFold(t){
   foldA+=(FOLDS[foldName]*(1+lurch)-foldA)*.04; var a=foldA, M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
@@ -154,14 +156,14 @@ function stepFold(t){
 function foldJS(p){ var x=p[0]/L,y=p[1]/L,z=p[2]/L,r=x*x+y*y+z*z,k=2/(r+1),X=ap4(R4,[x*k,y*k,z*k,(r-1)/(r+1)]),d=1-X[3]; d=Math.max(Math.sqrt(d*d+soft),1e-4); return [X[0]/d*L-OFF[0],X[1]/d*L-OFF[1],X[2]/d*L-OFF[2]]; }
 // one word's place as you see it, the same sums as the shader
 function viewOf(I){
-  var d=[0,1,2,3].map(function(k){ var v=I.p[k]-CAM[k]; return v-P*Math.floor(v/P+.5); }), q=ap4(E,d), wgt=Math.exp(-(q[3]/SLICE)*(q[3]/SLICE));
+  var d=[0,1,2,3].map(function(k){ var v=I.p[k]-CAM[k]; return v-P*Math.floor(v/P+.5); }), q=ap4(E,d), tw=TWIST*q[2], ct=Math.cos(tw), st=Math.sin(tw), qx=ct*q[0]+st*q[1], qy=-st*q[0]+ct*q[1]; q=[qx,qy,q[2],q[3]+WOB*Math.sin(qx*.31+qy*.17+TT*.6)]; var wgt=Math.exp(-(q[3]/SLICE)*(q[3]/SLICE));
   return {p:foldJS([q[0],q[1],q[2]]),w:q[3],wgt:wgt};
 }
 
 /* ---------- drawing ---------- */
 var renderer, scene, camera, mesh, mat, geo, aA, aB, NO3D=false;
 var VS=[
-'uniform mat4 uE; uniform vec4 uCam; uniform float uP; uniform float uSlice; uniform mat4 uR; uniform float uSoft; uniform float uL; uniform vec3 uOff; uniform float uFlash;',
+'uniform mat4 uE; uniform vec4 uCam; uniform float uP; uniform float uSlice; uniform mat4 uR; uniform float uSoft; uniform float uL; uniform vec3 uOff; uniform float uFlash; uniform float uTwist; uniform float uWob; uniform float uT;',
 'attribute vec4 a4; attribute vec2 aAB; attribute vec2 aAsp; attribute float aS; attribute float aHi;',
 'varying vec2 vUA; varying vec2 vUB; varying float vM; varying float vA; varying vec3 vTint;',
 'const float COLS=8.0; const float ROWS=64.0;',
@@ -169,6 +171,8 @@ var VS=[
 'void main(){',
 ' vec4 d=a4-uCam; d=d-uP*floor(d/uP+0.5);',
 ' vec4 q=uE*d;',
+' float tw=uTwist*q.z; float ct=cos(tw), st=sin(tw); q.xy=mat2(ct,-st,st,ct)*q.xy;',
+' q.w+=uWob*sin(q.x*0.31+q.y*0.17+uT*0.6);',
 ' float s=q.w/uSlice; float wgt=exp(-s*s);',
 ' vec3 p=q.xyz/uL; float r=dot(p,p), k=2.0/(r+1.0); vec4 X=uR*vec4(p*k,(r-1.0)/(r+1.0)); float dn=1.0-X.w; dn=max(sqrt(dn*dn+uSoft),1e-4); p=X.xyz/dn*uL-uOff;',
 ' vM=smoothstep(-0.18,0.18,s);',
@@ -178,7 +182,7 @@ var VS=[
 ' vec4 mv=vec4(p+corner,1.0);',
 ' gl_Position=projectionMatrix*mv;',
 ' vUA=cell(aAB.x, uv); vUB=cell(aAB.y, uv);',
-' float fog=clamp(1.0-(-mv.z)/34.0,0.0,1.0); fog*=smoothstep(0.15,0.9,-mv.z);',
+' float fog=clamp(1.0-(-mv.z)/54.0,0.0,1.0); fog*=smoothstep(0.15,0.9,-mv.z);',
 ' vA=wgt*fog*(mv.z<0.0?1.0:0.0);',
 ' vec3 kata=vec3(1.0,0.45,0.85), ana=vec3(0.45,1.0,0.65);',
 ' vTint=mix(vec3(1.0), s<0.0?kata:ana, clamp(abs(s)*1.2,0.0,1.0));',
@@ -191,7 +195,7 @@ function setup(){
   try{ renderer=new THREE.WebGLRenderer({antialias:true}); if(!renderer.getContext()) throw 0; }catch(e){ NO3D=true; return; }
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); stage.insertBefore(renderer.domElement,stage.firstChild);
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x000000);
-  camera=new THREE.PerspectiveCamera(70,1,0.05,80);
+  camera=new THREE.PerspectiveCamera(70,1,0.05,130);
   var base=new THREE.PlaneGeometry(1,1); geo=new THREE.InstancedBufferGeometry(); geo.index=base.index; geo.setAttribute('position',base.attributes.position); geo.setAttribute('uv',base.attributes.uv); geo.instanceCount=N;
   var a4=new Float32Array(N*4), sz=new Float32Array(N); INST.forEach(function(I,i){ a4.set(I.p,i*4); sz[i]=I.s; });
   geo.setAttribute('a4',new THREE.InstancedBufferAttribute(a4,4)); geo.setAttribute('aS',new THREE.InstancedBufferAttribute(sz,1));
@@ -199,7 +203,7 @@ function setup(){
   geo.setAttribute('aAsp',new THREE.InstancedBufferAttribute(new Float32Array(N*2),2));
   geo.setAttribute('aHi',new THREE.InstancedBufferAttribute(new Float32Array(N),1));
   mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
-    uniforms:{uE:{value:new THREE.Matrix4()},uCam:{value:new THREE.Vector4()},uP:{value:P},uSlice:{value:SLICE},uR:{value:new THREE.Matrix4()},uSoft:{value:0},uL:{value:L},uOff:{value:new THREE.Vector3()},uAtlas:{value:atlasTex},uFlash:{value:0}}});
+    uniforms:{uE:{value:new THREE.Matrix4()},uCam:{value:new THREE.Vector4()},uP:{value:P},uSlice:{value:SLICE},uR:{value:new THREE.Matrix4()},uSoft:{value:0},uL:{value:L},uOff:{value:new THREE.Vector3()},uAtlas:{value:atlasTex},uFlash:{value:0},uTwist:{value:0},uWob:{value:0},uT:{value:0}}});
   mesh=new THREE.Mesh(geo,mat); mesh.frustumCulled=false; scene.add(mesh);
   resize();
 }
@@ -210,40 +214,77 @@ function pushWords(){
   aA.needsUpdate=true; geo.attributes.aAsp.needsUpdate=true; geo.attributes.aHi.needsUpdate=true;
 }
 
-/* ---------- the game: a design's words, caught in order ---------- */
-var GOAL=null, GOT=0, HINTS=3, found=[]; try{ found=JSON.parse(store('realm-found')||'[]')||[]; }catch(e){ found=[]; }
+/* ---------- the shopping sports ----------
+   the catch: a design's words, in order. the sprint: as many designs as you can in 90 seconds, words in any order.
+   exact change: a design costs its price in letters; catch words whose letters add up to exactly that. */
+var SPORTS={catch:'the catch',sprint:'the sprint',change:'exact change'}, SPORT=store('realm-sport')||'catch'; if(!SPORTS[SPORT]) SPORT='catch';
+var GOAL=null, GOT=0, GOTSET={}, HAND=[], HINTS=3, found=[]; try{ found=JSON.parse(store('realm-found')||'[]')||[]; }catch(e){ found=[]; }
+var SPRINT={end:0,score:0,over:false,last:0}, best=+(store('realm-sprint-best')||0);
 function deal(){
   // every spot holds two words, one on each side of the fold; the goal's words are planted many times over
-  var r=rng('deal'+Date.now()), pool=[];
+  var r=rng('deal'+Date.now());
   INST.forEach(function(I){ I.a=Math.floor(r()*WORDS.length); I.b=Math.floor(r()*WORDS.length); I.hi=0; });
-  GOAL.words.forEach(function(w){ var ix=WIX[w]; for(var n=0;n<24;n++){ var I=INST[Math.floor(r()*N)]; if(r()<.5) I.a=ix; else I.b=ix; } });
+  GOAL.words.forEach(function(w){ var ix=WIX[w]; for(var n=0;n<30;n++){ var I=INST[Math.floor(r()*N)]; if(r()<.5) I.a=ix; else I.b=ix; } });
   pushWords();
 }
+function price(d){ return Math.max(8,Math.round((d.cents||2199)/100)); }
 function newGoal(){
-  var left=DESIGNS.filter(function(d){ return found.indexOf(d.title)<0&&d.words.length<=6; }); if(!left.length) left=DESIGNS.filter(function(d){ return d.words.length<=6; }); if(!left.length) left=DESIGNS;
-  GOAL=left[Math.floor(Math.random()*left.length)]; GOT=0; deal(); showGoal();
+  var pool=DESIGNS.filter(function(d){ return found.indexOf(d.title)<0&&d.words.length<=6; }); if(!pool.length) pool=DESIGNS.filter(function(d){ return d.words.length<=6; }); if(!pool.length) pool=DESIGNS;
+  GOAL=pool[Math.floor(Math.random()*pool.length)]; GOT=0; GOTSET={}; HAND=[]; deal(); showGoal();
 }
+function handLetters(){ return HAND.reduce(function(t,w){ return t+w.replace(/[^a-z]/g,'').length; },0); }
 function showGoal(){
   var G=$('goal'); G.textContent='';
-  GOAL.words.forEach(function(w,i){ var s=document.createElement('span'); s.className='w'+(i<GOT?' got':i===GOT?' next':''); s.textContent=w; G.appendChild(s); });
-  $('hintbtn').textContent='show the next word: '+HINTS+' left'; $('hintbtn').disabled=HINTS<=0;
+  function span(t,c){ var s=document.createElement('span'); s.className='w'+(c?' '+c:''); s.textContent=t; G.appendChild(s); }
+  if(SPORT==='catch') GOAL.words.forEach(function(w,i){ span(w,i<GOT?'got':i===GOT?'next':''); });
+  else if(SPORT==='sprint'){ var left=Math.max(0,Math.ceil((SPRINT.end-performance.now())/1000)); span(SPRINT.over?'time':Math.floor(left/60)+':'+('0'+left%60).slice(-2),'got'); span(SPRINT.score+' found'); G.appendChild(document.createElement('br'));
+    GOAL.words.forEach(function(w){ span(w,GOTSET[w]?'got':''); }); }
+  else { var T=price(GOAL), h=handLetters(); span('pay '+T+' letters','got'); span('in hand '+h); G.appendChild(document.createElement('br')); span('for '+GOAL.title); G.appendChild(document.createElement('br')); HAND.forEach(function(w){ span(w,'got'); }); }
+  $('hintbtn').textContent='show a word that fits: '+HINTS+' left'; $('hintbtn').disabled=HINTS<=0;
+}
+function wanted(){ // the words that would count right now
+  if(SPORT==='catch') return [WIX[GOAL.words[GOT]]];
+  if(SPORT==='sprint') return GOAL.words.filter(function(w){ return !GOTSET[w]; }).map(function(w){ return WIX[w]; });
+  var rem=price(GOAL)-handLetters(), out=[]; WORDS.forEach(function(w,i){ var n=w.replace(/[^a-z]/g,'').length; if(n===rem) out.push(i); });
+  if(!out.length) WORDS.forEach(function(w,i){ var n=w.replace(/[^a-z]/g,'').length; if(n<=rem-2) out.push(i); }); return out;
 }
 function caught(I){
-  var v=viewOf(I), shown=v.w<0?I.a:I.b, want=WIX[GOAL.words[GOT]];
-  if(shown===want){
-    GOT++; wTurn+=.9; lurch=.6; clearHi();
-    if(GOT>=GOAL.words.length){ win(); return; }
-    hint('"'+WORDS[shown]+'". Now find "'+GOAL.words[GOT]+'".'); showGoal();
+  var v=viewOf(I), shown=v.w<0?I.a:I.b, word=WORDS[shown];
+  if(SPORT==='catch'){
+    if(shown===WIX[GOAL.words[GOT]]){ GOT++; wTurn+=.9; lurch=.6; clearHi(); if(GOT>=GOAL.words.length){ win(); return; } hint('"'+word+'". Now find "'+GOAL.words[GOT]+'".'); }
+    else { var lost=GOT>0?GOAL.words[GOT-1]:null; if(GOT>0) GOT--; wTurn-=1.4; lurch=1.4; hint('"'+word+'" is not the word.'+(lost?' The slice turns and "'+lost+'" slips away.':' The slice turns.')); }
+  } else if(SPORT==='sprint'){
+    if(SPRINT.over) return;
+    if(GOAL.words.indexOf(word)>=0&&!GOTSET[word]){ GOTSET[word]=1; wTurn+=.6; lurch=.4; clearHi(); if(GOAL.words.every(function(w){ return GOTSET[w]; })){ SPRINT.score++; record(GOAL); hint('Found: '+GOAL.title+'. Next design, the clock keeps going.'); newGoal(); lurch=1.6; wTurn+=2; return; } hint('"'+word+'".'); }
+    else { SPRINT.end-=4000; wTurn-=1.2; lurch=1.2; hint('"'+word+'" is not in this design. The clock loses 4 seconds.'); }
   } else {
-    var lost=GOT>0?GOAL.words[GOT-1]:null; if(GOT>0) GOT--; wTurn-=1.4; lurch=1.4;
-    hint('"'+WORDS[shown]+'" is not the word.'+(lost?' The slice turns and "'+lost+'" slips away.':' The slice turns.')); showGoal();
+    var n=word.replace(/[^a-z]/g,'').length, T=price(GOAL), h=handLetters();
+    if(h+n<T){ HAND.push(word); wTurn+=.5; lurch=.4; clearHi(); hint('"'+word+'" is '+n+' letters. '+(T-h-n)+' to go.'); }
+    else if(h+n===T){ HAND.push(word); clearHi(); hint('Exactly '+T+' letters: '+HAND.join(' ')+'.'); win(); return; }
+    else { hint('"'+word+'" is '+n+' letters, '+(h+n-T)+' too many. Your hand spills and the slice turns.'); HAND=[]; wTurn-=1.6; lurch=1.6; }
   }
+  showGoal();
 }
+function record(d){ if(found.indexOf(d.title)<0){ found.unshift(d.title); store('realm-found',JSON.stringify(found.slice(0,300))); } showFound(); }
 function win(){
-  if(found.indexOf(GOAL.title)<0){ found.unshift(GOAL.title); store('realm-found',JSON.stringify(found.slice(0,200))); }
-  hint('Found: '+GOAL.title+'. Its shop page is below. A new design begins.'); HINTS=Math.min(HINTS+1,5);
-  showFound(); lurch=2.2; wTurn+=3.1; setTimeout(newGoal,RM?0:1200);
+  record(GOAL); HINTS=Math.min(HINTS+1,5);
+  hint((SPORT==='change'?'Paid in full. ':'')+'Found: '+GOAL.title+'. Its shop page is below. A new design begins.');
+  lurch=2.2; wTurn+=3.1; setTimeout(newGoal,RM?0:1200);
 }
+function startSprint(){ SPRINT={end:performance.now()+90000,score:0,over:false,last:0}; HINTS=3; newGoal(); hint('90 seconds. Catch this design\'s words in any order. A wrong word costs 4 seconds.'); }
+function tickSprint(now){
+  if(SPRINT.over||!GOAL) return; if(now-SPRINT.last>250){ SPRINT.last=now; showGoal(); }
+  if(now>=SPRINT.end){ SPRINT.over=true; if(SPRINT.score>best){ best=SPRINT.score; store('realm-sprint-best',String(best)); }
+    hint('Time. You found '+SPRINT.score+(SPRINT.score===1?' design':' designs')+'. Your best is '+best+'. A new sprint starts in 5 seconds.'); showGoal(); lurch=2.5; wTurn+=3;
+    setTimeout(function(){ if(SPORT==='sprint') startSprint(); },5000); }
+}
+function setSport(k){ SPORT=k; store('realm-sport',k); sportButtons(); HINTS=3;
+  if(k==='sprint') startSprint();
+  else { newGoal(); hint(k==='change'?'This design costs '+price(GOAL)+' letters. Catch words that add up to exactly that.':'Catch "'+GOAL.words[0]+'" first.'); } }
+function sportButtons(){ var S=$('sports'); S.textContent=''; Object.keys(SPORTS).forEach(function(k){ var b=document.createElement('button'); b.textContent='sport: '+SPORTS[k]; b.setAttribute('aria-pressed',k===SPORT?'true':'false'); b.onclick=function(){ setSport(k); }; S.appendChild(b); });
+  $('sportline').textContent=SPORT==='catch'?'Catch the words of one design in order. A word only counts while it shows itself: the same spot reads as another word on the other side of the fold. A wrong word turns the slice and drops the last word you caught.'
+    :SPORT==='sprint'?'90 seconds. Catch each design\'s words in any order; every finished design scores and the next one appears. A wrong word costs 4 seconds. Best so far: '+best+'.'
+    :'Each design costs its price in letters (a $21.99 shirt costs 22). Catch words whose letters add up to exactly that. One letter too many and your hand spills.'; }
 function showFound(){
   $('foundhead').textContent='Found, '+found.length+(found.length===1?' design':' designs');
   var U=$('found'); U.textContent='';
@@ -257,10 +298,10 @@ function showFound(){
 }
 function clearHi(){ INST.forEach(function(I){ I.hi=0; }); pushWords(); flash=0; }
 var flash=0;
-$('hintbtn').onclick=function(){ if(HINTS<=0||!GOAL) return; HINTS--; var want=WIX[GOAL.words[GOT]], best=null, bd=1e9;
-  INST.forEach(function(I){ I.hi=0; var v=viewOf(I), shown=v.w<0?I.a:I.b; if(shown!==want) return; var dd=Math.hypot(v.p[0],v.p[1],v.p[2])+Math.abs(v.w)*6; if(dd<bd){ bd=dd; best=I; } });
-  if(best){ best.hi=1; pushWords(); flash=1; hint('The next word flashes yellow for a moment.'); } showGoal(); };
-$('skip').onclick=function(){ newGoal(); hint('Another design. Catch its words in order.'); };
+$('hintbtn').onclick=function(){ if(HINTS<=0||!GOAL) return; HINTS--; var want=wanted(), top=null, bd=1e9;
+  INST.forEach(function(I){ I.hi=0; var v=viewOf(I), shown=v.w<0?I.a:I.b; if(want.indexOf(shown)<0) return; var dd=Math.hypot(v.p[0],v.p[1],v.p[2])+Math.abs(v.w)*6; if(dd<bd){ bd=dd; top=I; } });
+  if(top){ top.hi=1; pushWords(); flash=1; hint('A word that fits flashes yellow for a moment.'); } showGoal(); };
+$('skip').onclick=function(){ if(SPORT==='sprint'){ SPRINT.end-=8000; newGoal(); hint('Another design. Skipping costs 8 seconds.'); return; } newGoal(); hint(SPORT==='change'?'Another design. It costs '+price(GOAL)+' letters.':'Another design. Catch its words in order.'); };
 function controls(){
   var F=$('folds'); F.textContent=''; Object.keys(FOLDS).forEach(function(k){ var b=document.createElement('button'); b.textContent='fold: '+k; b.setAttribute('aria-pressed',k===foldName?'true':'false'); b.onclick=function(){ foldName=k; store('realm-fold',k); controls(); }; F.appendChild(b); });
   var S=$('speeds'); S.textContent=''; Object.keys(SPEEDS).forEach(function(k){ var b=document.createElement('button'); b.textContent='drift: '+k; b.setAttribute('aria-pressed',k===speedName?'true':'false'); b.onclick=function(){ speedName=k; store('realm-speed',k); controls(); }; S.appendChild(b); });
@@ -294,14 +335,14 @@ function frame(now){
   stepFold(t);
   var m=mat.uniforms; m.uE.value.set(E[0],E[1],E[2],E[3],E[4],E[5],E[6],E[7],E[8],E[9],E[10],E[11],E[12],E[13],E[14],E[15]);
   m.uCam.value.set(CAM[0],CAM[1],CAM[2],CAM[3]); m.uR.value.set(R4[0],R4[1],R4[2],R4[3],R4[4],R4[5],R4[6],R4[7],R4[8],R4[9],R4[10],R4[11],R4[12],R4[13],R4[14],R4[15]);
-  m.uSoft.value=soft; m.uOff.value.set(OFF[0],OFF[1],OFF[2]); m.uFlash.value=flash;
+  m.uSoft.value=soft; m.uOff.value.set(OFF[0],OFF[1],OFF[2]); m.uFlash.value=flash; TT=t; TWIST=foldA*.045*Math.sin(t*.061+.8); WOB=foldA*.9*(.5+.5*Math.sin(t*.043)); m.uTwist.value=TWIST; m.uWob.value=WOB; m.uT.value=TT; if(SPORT==='sprint') tickSprint(now);
   renderer.render(scene,camera);
 }
 window.addEventListener('resize',resize);
 Promise.all([loadShop(),document.fonts&&document.fonts.load?document.fonts.load('700 44px "Courier Prime"').catch(function(){}):0]).then(function(){
-  buildAtlas(); buildPoints(); controls(); setup(); showFound();
+  buildAtlas(); buildPoints(); controls(); sportButtons(); setup(); showFound();
   if(NO3D){ $('goal').textContent=''; hint('This device can\'t draw the realm in 3D. The plain shop page has every design.'); stage.style.height='auto'; $('hint').style.position='static'; $('hint').style.padding='14px'; return; }
-  newGoal(); hint('Catch "'+GOAL.words[0]+'" first. Drag to turn your head.'); requestAnimationFrame(frame);
+  sportButtons(); setSport(SPORT); requestAnimationFrame(frame);
 }).catch(function(e){ hint('The realm could not open here: '+e.message); });
 </script>
 </body>
