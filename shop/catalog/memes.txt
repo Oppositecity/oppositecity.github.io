@@ -1,7 +1,12 @@
-# Opposite City shop: the memes family, 1434 designs. Updated 2027-01-01T19:19:58.109Z.
+# Opposite City shop: the memes family, 1435 designs. Updated 2027-01-01T20:17:49.176Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+Three Weeks of Trial | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/three-weeks-of-trial-tee-2/
+v. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/v-tee-2/
+I Cannot Wear This Shirt | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/i-cannot-wear-this-shirt-tee-2/
+You're All Caught Up | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/you-re-all-caught-up-tee-2/
+482,460 Books | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/482-460-books-tee-2/
 This Shirt Has Twenty Nine Letters | memes | tee from $21.99 | https://opposite.city/shop/this-shirt-has-twenty-nine-letters-tee/
 Small, Medium, LARGE | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/small-medium-large-tee/
 Fair Use? | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/fair-use-tee/
@@ -15,11 +20,7 @@ The Only Friday the 13th of 2027 | memes | tee from $21.99, tote from $42.99, po
 August 2, 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/august-2-2027-tee/
 2027: Goat, Sheep or Ram | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-goat-sheep-or-ram-tee/
 Now It Is Just 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/now-it-is-just-2027-tee/
-Three Weeks of Trial | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/three-weeks-of-trial-tee/
 This Shirt* | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/this-shirt-tee/
-v. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/v-tee/
-I Cannot Wear This Shirt | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/i-cannot-wear-this-shirt-tee/
-482,460 Books | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/482-460-books-tee/
 About $3,000 Per Book | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/about-3-000-per-book-tee/
 Labeled by Three Labelers | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/labeled-by-three-labelers-tee/
 sue (verb) | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/sue-verb-tee/
@@ -1193,7 +1194,7 @@ Declined, all: A poem is a machine for expressing ideas. | memes | tee from $21.
 Declined, all: A city is a city, and a city is a city. | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/declined-all-a-city-is-a-city-and-a-city-is-a-city-tee/
 Decisively swiftly quickly eventually gradually | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/decisively-swiftly-quickly-eventually-gradually-tee/
 Death is the only way to save the world. | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99 | https://opposite.city/shop/death-is-the-only-way-to-save-the-world-tee/
-Dates exact precise accurate detailed | memes | tee from $21.99, tote from $42.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/dates-exact-precise-accurate-detailed-tee/
+Dates exact precise accurate detailed | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/dates-exact-precise-accurate-detailed-tee/
 Crisis troubles problems serious caused | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/crisis-troubles-problems-serious-caused-tee/
 Contest won winning best favourite | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/contest-won-winning-best-favourite-tee/
 Completely essentially basically everything keeps | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/completely-essentially-basically-everything-keeps-tee/
@@ -1213,7 +1214,7 @@ Bishops clergy priests nuns monk | memes | tee from $21.99, tote from $42.99, po
 Biologist professor university college junior | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/biologist-professor-university-college-junior-tee/
 Beneficial enhance improve better job | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/beneficial-enhance-improve-better-job-tee/
 Beating defending champion medalist freestyle | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/beating-defending-champion-medalist-freestyle-tee/
-Bans forbid prohibit restrict curtail | memes | tee from $21.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bans-forbid-prohibit-restrict-curtail-tee/
+Bans forbid prohibit restrict curtail | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/bans-forbid-prohibit-restrict-curtail-tee/
 Ballot voting vote majority overwhelming | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/ballot-voting-vote-majority-overwhelming-tee/
 Away going gone goes becomes | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/away-going-gone-goes-becomes-tee/
 Audit inquiry investigation case prosecution | memes | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99, journal from $23.99, mug from $16.99, spandex shorts from $46.99, hoodie from $51.99 | https://opposite.city/shop/audit-inquiry-investigation-case-prosecution-tee/
