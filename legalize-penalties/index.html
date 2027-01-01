@@ -4,7 +4,7 @@
      - Type: the brand's slab face (Alfa Slab One, self-hosted) sets the brand words, flags and the board;
        everything else is Courier Prime.
      - Palette: turf green and flag gold are the brand's colours, so the page is green and gold, not white on black.
-     Buying happens in the brand's Printify Pop-Up Store; products come from /shop/items.json. -->
+     Buying happens in the brand's Printify Pop-Up Store; products come from /shop/legalize-penalties.json (that store's items from the shop listing). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -189,7 +189,7 @@ const now=()=>performance.now()/1000;
    the original is legalize-penalties-tee. Penalties without a product show their print and point to the original. */
 let PROD={},ORIG=null,MINE=[];
 const slugFor=id=>id==='penalties'?'legalize-penalties-tee':'legalize-penalties-'+id+'-tee';
-fetch('/shop/items.json').then(r=>r.json()).then(d=>{
+fetch('/shop/legalize-penalties.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch('/shop/items.json').then(r=>r.json())).then(d=>{
   const mine=(d.items||[]).filter(i=>i.store==='LEGALIZE PENALTIES'&&i.link);MINE=mine;
   for(const p of P){const tag='penalty:'+p.id;const it=mine.find(i=>(i.tags||[]).includes(tag)&&!i.tags.some(t=>t.startsWith('art:')))||mine.find(i=>i.slug===slugFor(p.id));if(it)PROD[p.id]=it}
   ORIG=PROD.penalties||mine[0]||null;
