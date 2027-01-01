@@ -104,6 +104,9 @@ async function boot(){
   buildControls(); buildBoard(); connect(); setInterval(tick,1000); tick();
   loadPast().then(tick);
 }
+// how far the stored record really reaches: the end of its last row, not the time the files were written
+function heardTo(m,h){ const a=m&&m.rows.length?m.rows[m.rows.length-1][0]+60:0, r=h&&h.rows.length?h.rows[h.rows.length-1]:null;
+  return Math.max(a,r?r[0]+r[2]*60:0); }
 async function loadPast(){
   const get=f=>fetch(DATA+f).then(r=>r.ok?r.json():null).catch(()=>null);
   const [m,h]=await Promise.all([get('minutes.json'),get('hours.json')]);
@@ -113,7 +116,7 @@ async function loadPast(){
   const firstMin=mins.length?mins[0][0]:Infinity;
   const hrs=h?h.rows.filter(r=>r[0]+3600<=firstMin):[];
   past=[...hrs.map(r=>({t:r[0]+1800,v:toV(h.keys,r,3),st:3600})),...mins.map(r=>({t:r[0]+60,v:toV(m.keys,r,2),st:60}))];
-  pastInfo={since:Math.min(m?m.since:Infinity,h?h.since:Infinity),updated:Math.max(m?m.updated:0,h?h.updated:0)};
+  pastInfo={since:Math.min(m?m.since:Infinity,h?h.since:Infinity),updated:heardTo(m,h)};
 }
 const look=lenses.look, score=lenses.score;
 function ingest(text){
@@ -170,7 +173,7 @@ function pastNote(){
   if(!pastInfo)return ''; if(pastInfo.none)return ' · no stored history';
   const d=t=>new Date(t*1000), day=t=>d(t).toLocaleDateString([], {month:'short',day:'numeric'}), hm=t=>d(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   const age=Date.now()/1000-pastInfo.updated;
-  return ` · stored since ${day(pastInfo.since)}`+(age>1200?` · the always-on reader last wrote ${age>86400?day(pastInfo.updated)+' ':''}${hm(pastInfo.updated)}`:'');
+  return ` · stored since ${day(pastInfo.since)}`+(age>1200?` · the always-on reader last heard a post ${age>86400?day(pastInfo.updated)+' ':''}${hm(pastInfo.updated)}`:'');
 }
 function drawLead(){
   const r=AX.map((a,i)=>({i,g:gapOf(L.v[i],i)})).filter(x=>x.g===x.g&&visible(x.i)).sort((p,q)=>Math.abs(q.g)-Math.abs(p.g)).slice(0,6);

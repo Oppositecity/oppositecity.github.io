@@ -225,7 +225,7 @@ async function main() {
     return;
   }
 
-  let ws = null, hostI = 0, lastMsg = Date.now(), backoff = 2000, connStart = 0;
+  let ws = null, hostI = 0, lastMsg = Date.now(), lastPost = Date.now(), backoff = 2000, connStart = 0;
   function connect() {
     const host = CFG.hosts[hostI % CFG.hosts.length];
     // resume a few seconds before the last closed minute ended; posts already counted are skipped
@@ -234,17 +234,24 @@ async function main() {
     log('connecting to', host, cursor ? 'from ' + new Date(cursor / 1000).toISOString() : '');
     connStart = Date.now();
     try { ws = new WebSocket(url); } catch (e) { return retry(); }
-    ws.onopen = () => { backoff = 2000; };
-    ws.onmessage = ev => { lastMsg = Date.now(); let m; try { m = JSON.parse(ev.data); } catch { return; } ingest(m); };
     const me = ws;
+    ws.onopen = () => { backoff = 2000; lastMsg = Date.now(); };
+    ws.onmessage = ev => { if (ws !== me) return; lastMsg = Date.now(); let m; try { m = JSON.parse(ev.data); } catch { return; } if (m.commit) lastPost = Date.now(); ingest(m); };
     ws.onclose = () => { if (ws === me) retry(); };
     ws.onerror = () => { if (ws !== me) return; ws = null; try { me.close(); } catch {} retry(); };
   }
   let rt = null;
   function retry() { if (rt) return; ws = null; hostI++; rt = setTimeout(() => { rt = null; connect(); }, backoff); backoff = Math.min(backoff * 2, 60000); }
+  // Leave a socket for good without waiting for its close event: on a connection that died
+  // silently (sleep, a network change) that event may never come. Waiting for it froze the
+  // reader from 2026-12-26 to 2027-01-01 while it went on publishing empty files.
+  function drop(why) { log(why); const w = ws; ws = null; try { w.close(); } catch {} retry(); }
   setInterval(() => {
-    if (ws && ws.readyState === 1 && Date.now() - lastMsg > 30000) { log('no events for 30 s, reconnecting'); try { ws.close(); } catch {} }
-    if (ws && ws.readyState === 0 && Date.now() - connStart > 20000) { log('could not connect in 20 s, trying the next host'); const w = ws; ws = null; try { w.close(); } catch {} retry(); }
+    const quiet = Date.now() - lastMsg;
+    if (ws && ws.readyState === 0 && Date.now() - connStart > 20000) drop('could not connect in 20 s, trying the next host');
+    else if (ws && ws.readyState !== 0 && quiet > 30000) drop('no events for 30 s, reconnecting');
+    // last resort: ten minutes without a post, whatever the reason. launchd starts a fresh reader.
+    if (Date.now() - lastPost > 600000) { log('no posts for 10 minutes, restarting'); process.exit(1); }
   }, 5000);
   setInterval(() => closeMinutes(false), 5000);
   let lastReport = 0, lastPublish = 0;
