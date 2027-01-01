@@ -615,7 +615,7 @@
      "wait": 2500
     },
     {
-     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ')+' | shirts '+MINE.length;document.body.appendChild(d)"
+     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ');document.body.appendChild(d)"
     }
    ]
   },
@@ -645,7 +645,7 @@
      "wait": 2500
     },
     {
-     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ')+' | shirts '+MINE.length;document.body.appendChild(d)"
+     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ');document.body.appendChild(d)"
     }
    ]
   },
@@ -675,7 +675,7 @@
      "wait": 2500
     },
     {
-     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ')+' | shirts '+MINE.length;document.body.appendChild(d)"
+     "eval": "const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;font:12px monospace;padding:4px;max-width:100%';d.textContent=performance.getEntriesByType('resource').filter(e=>/shop\\//.test(e.name)).map(e=>e.name.split('/').pop()+' '+Math.round(e.encodedBodySize/1024)+'KB@'+Math.round(e.responseEnd)+'ms').join(' | ');document.body.appendChild(d)"
     }
    ]
   }
