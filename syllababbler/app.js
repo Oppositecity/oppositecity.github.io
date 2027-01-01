@@ -555,31 +555,22 @@ $("kept").addEventListener("click", e => {
 });
 
 // ---------- shirts ----------
-// Any word built here can go on a shirt. The preview is drawn on the page;
-// the shirt itself is made by the shirt maker (maker/ in the shop repo), which
-// rebuilds the word from the same morphemes before it makes anything. A word
-// already in the store links straight there.
-const MAKER = "https://opposite-city-shirts.netlify.app/api/shirt";
+// Any word built here can be seen on a shirt. The preview is drawn on the page.
+// A buy button shows only when the word's tee is live in the store, linked to it
+// (shop/tees.json, rebuilt with every shop refresh). Shirts are made by the
+// shoppositecity drop pipeline; nothing on this page makes one.
 const slim = entries => entries.map(e => ({ s: e.matched || e.surface, c: e.cls, m: e.meaning }));
 const shirtBtn = (word, parts) =>
   `<button class="toshirt" data-word="${esc(word)}" data-parts="${esc(JSON.stringify(parts))}" aria-expanded="false" aria-label="${esc(word)} on a shirt">on a shirt</button>`;
 
-const bare = t => t.split(" \u2014 ")[0].trim().toLowerCase();
 const isStoreLink = u => /^https:\/\/[a-z0-9-]+\.printify\.me\/product\/\d+$/.test(u || "");
-let shelf = null;   // coined words already in the store, from the shop's own list
+let shelf = null;   // coined words with a live tee, from the shop's own list
 function loadShelf() {
-  return shelf || (shelf = fetch("/shop/items.json").then(r => r.json()).then(d => d.items
-    .filter(i => !i.gone && isStoreLink(i.link) && /^A word coined by/.test(i.description || "") &&
-      !/ \u2014 (?!Tee$)/.test(i.title))
-    .map(i => ({ word: bare(i.title), title: i.title.split(" \u2014 ")[0], link: i.link,
-      cents: Math.min(...i.colors.flatMap(c => c.sizes.map(z => z.cents))) })))
-    .catch(() => []));
-}
-async function askMaker(opts, query = "") {
-  const r = await fetch(MAKER + query, opts);
-  const d = await r.json();
-  if (!d || typeof d.status !== "string") throw new Error("no answer");
-  return d;
+  return shelf || (shelf = fetch("/shop/tees.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+    const t = d.tees || {};
+    return (d.coined || []).filter(w => t[w] && isStoreLink(t[w][0]))
+      .map(w => ({ word: w, title: w.charAt(0).toUpperCase() + w.slice(1), link: t[w][0], cents: t[w][1] }));
+  }).catch(() => []));
 }
 const money = c => "$" + (c / 100).toFixed(2);
 
@@ -613,7 +604,7 @@ document.addEventListener("click", e => {
   b.setAttribute("aria-expanded", "true");
   openPanel = { btn: b, el };
   el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
-  offer(el.querySelector(".buyline"), word, parts);
+  offer(el.querySelector(".buyline"), word);
 });
 
 const TERMS = "Printed to order. Printify prints it, ships it and takes the payment.";
@@ -621,46 +612,14 @@ function showBuy(box, link, cents, sizes) {
   box.innerHTML = `<p>${cents ? "From " + money(cents) + ". " : ""}${sizes ? "Black, " + esc(sizes) + ". " : ""}${TERMS}</p>` +
     `<a class="buy" href="${esc(link)}" target="_blank" rel="noopener">buy this shirt</a>`;
 }
-async function offer(box, word, parts) {
+async function offer(box, word) {
   const items = await loadShelf();
   const have = items.find(i => i.word === word.toLowerCase());
   if (have) return showBuy(box, have.link, have.cents);
-  let d;
-  try { d = await askMaker({}, "?word=" + encodeURIComponent(word.toLowerCase())); }
-  catch (e) { return notYet(box, items); }
-  if (d.status === "ready" && isStoreLink(d.link)) return showBuy(box, d.link, d.cents, d.sizes);
-  if (d.status === "making") return waitFor(box, word, 0);
-  if (d.status === "full") return notYet(box, items, "Today's new shirts have all been made. Come back tomorrow for this one.");
-  if (d.status !== "none") return notYet(box, items);
-  box.innerHTML = `<p>${d.cents ? "About " + money(d.cents) + ". " : ""}Nobody has made this one yet. Making it puts it in the store, and then you can buy it.</p>` +
-    `<button class="buy make">make this shirt</button>`;
-  box.querySelector(".make").addEventListener("click", async () => {
-    box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
-    try {
-      const r = await askMaker({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, parts }) });
-      if (r.status === "full") return notYet(box, items, "Today's new shirts have all been made. Come back tomorrow for this one.");
-      if (r.status === "ready" && isStoreLink(r.link)) return showBuy(box, r.link, r.cents, r.sizes);
-      if (r.status !== "making") throw new Error(r.status);
-      waitFor(box, word, 0);
-    } catch (e) {
-      box.innerHTML = `<p>That didn't go through. Nothing was charged.</p><button class="buy again">try again</button>`;
-      box.querySelector(".again").addEventListener("click", () => offer(box, word, parts));
-    }
-  });
+  notYet(box, items);
 }
-async function waitFor(box, word, n) {
-  if (!box.isConnected) return;
-  if (!n) box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
-  if (n > 30) { box.innerHTML = `<p>It is made, but the store is slow to list it. Open this again in a few minutes.</p>`; return; }
-  await new Promise(r => setTimeout(r, 4000));
-  let d = null;
-  try { d = await askMaker({}, "?word=" + encodeURIComponent(word.toLowerCase())); } catch (e) { }
-  if (d && d.status === "ready" && isStoreLink(d.link)) return showBuy(box, d.link, d.cents, d.sizes);
-  if (d && d.status === "none") { box.innerHTML = `<p>That didn't go through. Nothing was charged. Close this and try again.</p>`; return; }
-  waitFor(box, word, n + 1);
-}
-function notYet(box, items, why) {
-  box.innerHTML = `<p>${esc(why || "This word isn't in the store yet.")}${items.length ? " In the store now:" : ""}</p>` +
+function notYet(box, items) {
+  box.innerHTML = `<p>This word isn't in the store yet.${items.length ? " In the store now:" : ""}</p>` +
     items.map(i => `<a class="buy" href="${esc(i.link)}" target="_blank" rel="noopener">buy ${esc(i.title)}, from ${money(i.cents)}</a>`).join("");
 }
 
