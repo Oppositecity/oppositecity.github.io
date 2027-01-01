@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' wss://jetstream1.us-east.bsky.network wss://jetstream2.us-east.bsky.network wss://jetstream1.us-west.bsky.network wss://jetstream2.us-west.bsky.network">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' https://raw.githubusercontent.com wss://jetstream1.us-east.bsky.network wss://jetstream2.us-east.bsky.network wss://jetstream1.us-west.bsky.network wss://jetstream2.us-west.bsky.network">
 <title>FEELHOSE</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -63,7 +63,7 @@ a{color:#fff}
 <div class="row"><span class="k">show</span><span id="fams"></span></div>
 <div class="row"><span class="k">measure</span><button data-m="gap" class="on">gap from everyday</button><button data-m="move">move since open</button></div>
 <div class="fig"><canvas id="chart" aria-label="All lenses over time"></canvas></div>
-<div class="row"><span class="k">span</span><button data-f="300">5m</button><button data-f="1800" class="on">30m</button><button data-f="7200">2h</button></div>
+<div class="row"><span class="k">span</span><button data-f="300">5m</button><button data-f="1800" class="on">30m</button><button data-f="7200">2h</button><button data-f="86400">24h</button><button data-f="604800">7d</button></div>
 
 <div id="focus"></div>
 <div id="drivers"></div>
@@ -93,11 +93,27 @@ const $=s=>document.querySelector(s);
 let AX=[],NA=0;
 const S={focus:null,measure:'gap',frame:1800,sort:'family',show:new Set(FAMS),order:null,sortedAt:null};
 const sec=new Map(), hist=[];
+// Stored history from the always-on reader: one point per minute for the last day, one per hour before that.
+// Each point is {t, v, st}; st is the span one point stands for, so a missing stretch is drawn as a break.
+const DATA='https://raw.githubusercontent.com/Oppositecity/feelhose-data/main/';
+let past=[], pastInfo=null;
 let open=null,words=0,postTimes=[],t0=Date.now(),lastMsg=0,ws=null,hostI=0,cursor=null,L=null,labelBoxes=[];
 
 async function boot(){
   AX=await lenses.load('/prism/lex.txt'); NA=AX.length;
   buildControls(); buildBoard(); connect(); setInterval(tick,1000); tick();
+  loadPast().then(tick);
+}
+async function loadPast(){
+  const get=f=>fetch(DATA+f).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [m,h]=await Promise.all([get('minutes.json'),get('hours.json')]);
+  if(!m&&!h){pastInfo={none:true}; return;}
+  const toV=(keys,row,off)=>{const v=new Float32Array(NA).fill(NaN); keys.forEach((k,j)=>{const i=AX.findIndex(a=>a.key===k), x=row[off+j]; if(i>=0&&x!=null)v[i]=x;}); return v;};
+  const open0=Math.floor(t0/1000), mins=m?m.rows.filter(r=>r[0]+60<=open0):[];
+  const firstMin=mins.length?mins[0][0]:Infinity;
+  const hrs=h?h.rows.filter(r=>r[0]+3600<=firstMin):[];
+  past=[...hrs.map(r=>({t:r[0]+1800,v:toV(h.keys,r,3),st:3600})),...mins.map(r=>({t:r[0]+60,v:toV(m.keys,r,2),st:60}))];
+  pastInfo={since:Math.min(m?m.since:Infinity,h?h.since:Infinity),updated:Math.max(m?m.updated:0,h?h.updated:0)};
 }
 const look=lenses.look, score=lenses.score;
 function ingest(text){
@@ -143,12 +159,18 @@ function tick(){
   for(const k of sec.keys())if(k<nowS-WIN-2)sec.delete(k);
   while(postTimes.length&&postTimes[0]<Date.now()-10000)postTimes.shift();
   L=level(nowS);
-  if(nowS-lastStep>=STEP){ lastStep=nowS; hist.push({t:nowS,v:L.v}); while(hist.length&&hist[0].t<nowS-KEEP)hist.shift();
+  if(nowS-lastStep>=STEP){ lastStep=nowS; hist.push({t:nowS,v:L.v,st:STEP}); while(hist.length&&hist[0].t<nowS-KEEP)hist.shift();
     if(!open&&nowS-Math.floor(t0/1000)>=WIN&&L.v.some(x=>x===x))open=L.v.slice(); }
   const live=ws&&ws.readyState===1&&Date.now()-lastMsg<20000;
   const warm=Math.max(0,WIN-Math.floor((Date.now()-t0)/1000));
-  $('#status').textContent=(live?'live':'reconnecting')+` · ${(postTimes.length/10).toFixed(1)} English posts/s · ${words.toLocaleString()} words scored since ${new Date(t0).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`+(warm&&live?` · opening level in ${warm}s`:'');
+  $('#status').textContent=(live?'live':'reconnecting')+` · ${(postTimes.length/10).toFixed(1)} English posts/s · ${words.toLocaleString()} words scored since ${new Date(t0).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`+(warm&&live?` · opening level in ${warm}s`:'')+pastNote();
   drawLead(); drawFocus(nowS); drawBoard(); drawChart();
+}
+function pastNote(){
+  if(!pastInfo)return ''; if(pastInfo.none)return ' · no stored history';
+  const d=t=>new Date(t*1000), day=t=>d(t).toLocaleDateString([], {month:'short',day:'numeric'}), hm=t=>d(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  const age=Date.now()/1000-pastInfo.updated;
+  return ` · stored since ${day(pastInfo.since)}`+(age>1200?` · the always-on reader last wrote ${age>86400?day(pastInfo.updated)+' ':''}${hm(pastInfo.updated)}`:'');
 }
 function drawLead(){
   const r=AX.map((a,i)=>({i,g:gapOf(L.v[i],i)})).filter(x=>x.g===x.g&&visible(x.i)).sort((p,q)=>Math.abs(q.g)-Math.abs(p.g)).slice(0,6);
@@ -159,7 +181,7 @@ function lensForDrivers(){ if(S.focus!=null)return S.focus;
 function drawFocus(nowS){
   const i=S.focus;
   if(i==null){$('#focus').innerHTML='Tap a line, a label or a tile to bring one lens forward.';}
-  else{ const a=AX[i],v=L.v[i]; const back=hist.find(h=>h.t>=nowS-300); const d5=back?v-back.v[i]:NaN;
+  else{ const a=AX[i],v=L.v[i]; const back=hist.find(h=>h.t>=nowS-300)||past.find(h=>h.t>=nowS-300); const d5=back?v-back.v[i]:NaN;
     $('#focus').innerHTML=`<b class="${a.family}">${SYM[a.key]}</b> ${a.label} · ${a.family} · level ${fmt(v)} · everyday ${a.run.toFixed(1)} · gap ${sgn(gapOf(v,i))} · since open ${sgn(moveOf(v,i))} · 5 min ${sgn(d5)} · ${L.n[i].toLocaleString()} rated words this minute <button id="unfocus">let go</button>`;
     $('#unfocus').onclick=()=>{S.focus=null; tick();}; }
   const k=lensForDrivers(); if(k==null){$('#drivers').textContent=''; return;}
@@ -207,14 +229,24 @@ function drawBoard(){
   document.querySelectorAll('.gh').forEach(el=>el.classList.toggle('off',!FAMS.some(f=>el.classList.contains(f)&&S.show.has(f))));
 }
 function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1; const W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d)); if(c.width!==W||c.height!==H){c.width=W;c.height=H;} return {W,H,d};}
-function series(i,span){const nowS=Math.floor(Date.now()/1000); const out=[]; for(const h of hist){if(h.t<nowS-span)continue; const m=measureOf(h.v[i],i); if(m===m)out.push({t:h.t,m});} return out;}
+function series(i,span,maxPts){
+  const nowS=Math.floor(Date.now()/1000), from=nowS-span, firstLive=hist.length?hist[0].t:Infinity, raw=[];
+  for(const h of past){if(h.t<from||h.t>=firstLive)continue; const m=measureOf(h.v[i],i); if(m===m)raw.push({t:h.t,m,st:h.st});}
+  for(const h of hist){if(h.t<from)continue; const m=measureOf(h.v[i],i); if(m===m)raw.push({t:h.t,m,st:h.st});}
+  if(!maxPts||raw.length<=maxPts)return raw;
+  const w=span/maxPts, out=[]; let b=null;
+  for(const p of raw){const k=Math.floor((p.t-from)/w); if(!b||b.k!==k){if(b)out.push({t:b.ts/b.c,m:b.ms/b.c,st:Math.max(w,b.st)}); b={k,ts:0,ms:0,c:0,st:p.st};} b.ts+=p.t; b.ms+=p.m; b.c++; b.st=Math.max(b.st,p.st);}
+  if(b)out.push({t:b.ts/b.c,m:b.ms/b.c,st:Math.max(w,b.st)}); return out;
+}
+// a stretch with no points (the reader was off, or the page was closed) is left as a break, not bridged
+const joins=(p,q)=>q&&p.t-q.t<=2.5*Math.max(p.st,q.st);
 function spark(c,i){
   const {W,H,d}=fit(c); const g=c.getContext('2d'); g.clearRect(0,0,W,H); const s=series(i,600); if(s.length<2)return;
   let lo=Math.min(0,...s.map(p=>p.m)),hi=Math.max(0,...s.map(p=>p.m)); if(hi-lo<1){hi+=.5;lo-=.5;}
   const nowS=Math.floor(Date.now()/1000), Y=m=>H-((m-lo)/(hi-lo))*(H-4*d)-2*d;
   g.strokeStyle='#fff'; g.lineWidth=1*d; g.setLineDash([2*d,3*d]); g.beginPath(); g.moveTo(0,Y(0)); g.lineTo(W,Y(0)); g.stroke(); g.setLineDash([]);
   g.strokeStyle=COL[AX[i].family]; g.lineWidth=1.6*d; g.beginPath();
-  s.forEach((p,k)=>{const x=(1-(nowS-p.t)/600)*W; k?g.lineTo(x,Y(p.m)):g.moveTo(x,Y(p.m));}); g.stroke();
+  s.forEach((p,k)=>{const x=(1-(nowS-p.t)/600)*W; joins(p,s[k-1])?g.lineTo(x,Y(p.m)):g.moveTo(x,Y(p.m));}); g.stroke();
 }
 let CH=null;
 function drawChart(){
@@ -223,9 +255,9 @@ function drawChart(){
   const narrow=W/d<600, fs=(narrow?11:13)*d;
   g.font=`${fs}px "Courier Prime","Courier New",monospace`; g.textBaseline='middle';
   const nowS=Math.floor(Date.now()/1000);
-  const first=hist.length?hist[0].t:nowS; const span=Math.max(60,Math.min(S.frame,nowS-first));
+  const first=Math.min(hist.length?hist[0].t:nowS,past.length?past[0].t:nowS); const span=Math.max(60,Math.min(S.frame,nowS-first));
   const idx=AX.map((a,i)=>i).filter(visible);
-  const S2=idx.map(i=>({i,s:series(i,span)})).filter(x=>x.s.length>=2);
+  const S2=idx.map(i=>({i,s:series(i,span,Math.round(W/d/2))})).filter(x=>x.s.length>=2);
   g.font=`bold ${fs}px "Courier Prime","Courier New",monospace`; const lw=g.measureText('[MOUT −00.0]').width; g.font=`${fs}px "Courier Prime","Courier New",monospace`;
   const padL=6*d,padR=lw+12*d,padT=10*d,padB=22*d;
   CH=null; labelBoxes=[];
@@ -244,7 +276,7 @@ function drawChart(){
   const order=[...S2].sort((p,q)=>(p.i===S.focus)-(q.i===S.focus));
   order.forEach(x=>{ const f=S.focus!=null&&x.i!==S.focus;
     g.globalAlpha=f?0.3:1; g.strokeStyle=COL[AX[x.i].family]; g.lineWidth=(x.i===S.focus?3:1.4)*d; g.beginPath();
-    x.s.forEach((p,k)=>{k?g.lineTo(X(p.t),Y(p.m)):g.moveTo(X(p.t),Y(p.m));}); g.stroke(); });
+    x.s.forEach((p,k)=>{joins(p,x.s[k-1])?g.lineTo(X(p.t),Y(p.m)):g.moveTo(X(p.t),Y(p.m));}); g.stroke(); });
   g.globalAlpha=1;
   // right-edge labels: as many as fit, furthest from zero first, the focused lens always
   const lh=fs*1.2, maxN=Math.max(3,Math.floor((H-padT-padB)/lh));
@@ -257,7 +289,7 @@ function drawChart(){
     const t=(p.i===S.focus?'[':'')+`${SYM[a.key]} ${sgn(p.m)}`+(p.i===S.focus?']':''); g.font=`${p.i===S.focus?'bold ':''}${fs}px "Courier Prime","Courier New",monospace`; g.fillText(t,W-padR+8*d,p.y);
     labelBoxes.push({i:p.i,x:W-padR,y:p.y,h:lh}); });
   g.globalAlpha=1; g.font=`${fs}px "Courier Prime","Courier New",monospace`; g.fillStyle='#fff';
-  g.textBaseline='alphabetic'; const lab=t=>new Date(t*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  g.textBaseline='alphabetic'; const lab=t=>new Date(t*1000).toLocaleString([], span>2*86400?{weekday:'short',month:'short',day:'numeric'}:span>=86400?{weekday:'short',hour:'numeric',minute:'2-digit'}:{hour:'numeric',minute:'2-digit'});
   g.fillText(lab(nowS-span),padL,H-4*d); const tw=g.measureText(lab(nowS)).width; g.fillText(lab(nowS),W-padR-tw,H-4*d);
 }
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(Math.max(x,1e-6)))),r=x/p; return (r<1.5?1:r<3?2:r<7?5:10)*p;}

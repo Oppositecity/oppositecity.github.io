@@ -784,6 +784,182 @@
    ],
    "blurb": "The band's own way in. Record on the phone or choose a file, listen back, add words if there are any, and post it to Bluesky as a take. Before it leaves, the sound is turned into the recorder's own small format, one channel at a low rate, so every take sounds like the others and plays in any browser through the remix page's own decoder; what you hear when you listen back is exactly what goes up. Sign in with an app password, never the account password. Takes posted from the band's account join the list in XIMEREMIX; from any other account, they go to that account.",
    "url": "https://opposite.city/remix/give/"
+  },
+  {
+   "slug": "ash",
+   "name": "ASH",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "game of life",
+    "conway",
+    "unifont",
+    "ash",
+    "shapes"
+   ],
+   "blurb": "Type a word, watch its letters play Conway's Life, and read what it leaves behind.",
+   "url": "https://opposite.city/ash/"
+  },
+  {
+   "slug": "symmetry-monster",
+   "name": "SYMMETRY MONSTERS",
+   "district": "vision",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "symmetry",
+    "monster group",
+    "marker drawings",
+    "wallpaper groups",
+    "shirts"
+   ],
+   "blurb": "Creatures cut from seven marker drawings, each moved by one exact symmetry.",
+   "url": "https://opposite.city/symmetry-monster/"
+  },
+  {
+   "slug": "underword",
+   "name": "UNDERWORD",
+   "district": "words",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "etymology",
+    "mining game",
+    "wiktionary",
+    "strata",
+    "side view"
+   ],
+   "blurb": "Dig down through a text, and every block you strike falls back through its etymology.",
+   "url": "https://opposite.city/underword/",
+   "also": [
+    "vision"
+   ]
+  },
+  {
+   "slug": "shed",
+   "name": "SHED",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "gpt-2",
+    "possibility field",
+    "rank",
+    "in-browser inference",
+    "weave"
+   ],
+   "blurb": "Every word of a poem with the likelier words it passed over and the words it beat.",
+   "url": "https://opposite.city/shed/"
+  },
+  {
+   "slug": "exit-ramp",
+   "name": "EXIT RAMP",
+   "district": "vision",
+   "status": "live",
+   "finish": 70,
+   "tags": [
+    "first person",
+    "raycaster",
+    "meta",
+    "atproto",
+    "data export"
+   ],
+   "blurb": "Five floors of Meta between you and the sky. Throw phones, free friends, carry out your data.",
+   "url": "https://opposite.city/exit-ramp/",
+   "also": [
+    "atlas"
+   ]
+  },
+  {
+   "slug": "listening-machines",
+   "name": "LISTENING MACHINES",
+   "district": "atlas",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "network map",
+    "recording",
+    "information theory",
+    "musique concrète",
+    "language models"
+   ],
+   "blurb": "How recording became signal, statistics and then generation, with the artists who bent each machine.",
+   "url": "https://opposite.city/listening-machines/",
+   "also": [
+    "words",
+    "sound"
+   ]
+  },
+  {
+   "slug": "alluvium",
+   "name": "ALLUVIUM",
+   "district": "sound",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "freesound",
+    "agents",
+    "ambient",
+    "microtonal",
+    "field recording"
+   ],
+   "blurb": "Four listening agents drift through an open sound archive forever, choosing by paperwork alone.",
+   "url": "https://opposite.city/alluvium/"
+  },
+  {
+   "slug": "feelhose",
+   "name": "FEELHOSE",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "bluesky",
+    "jetstream",
+    "word norms",
+    "ousiometrics",
+    "live"
+   ],
+   "blurb": "Every English Bluesky post, scored live on thirty-one measured lenses of meaning.",
+   "url": "https://opposite.city/feelhose/",
+   "also": [
+    "atlas"
+   ]
+  },
+  {
+   "slug": "crypsis",
+   "name": "CRYPSIS",
+   "district": "words",
+   "status": "live",
+   "finish": 75,
+   "tags": [
+    "steganography",
+    "language model",
+    "cover text",
+    "in-browser inference",
+    "key"
+   ],
+   "blurb": "Hide any text or file inside an ordinary-looking one. Only the key brings it back.",
+   "url": "https://opposite.city/crypsis/"
+  },
+  {
+   "slug": "two-faced",
+   "name": "TWO-FACED POEM",
+   "district": "words",
+   "status": "live",
+   "finish": 80,
+   "tags": [
+    "fonts",
+    "clipboard",
+    "steganography",
+    "poem",
+    "glyph substitution"
+   ],
+   "blurb": "You read one poem, and your clipboard reads another.",
+   "url": "https://opposite.city/two-faced/",
+   "also": [
+    "vision"
+   ]
   }
  ]
 }
