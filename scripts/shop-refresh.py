@@ -7,6 +7,7 @@ repo that holds the Printify key). It runs that repo's catalog workflow on the
 items/list branch with deep = items, which lists every published product in
 every store into its run log; reads the list from the log; turns it into
 shop/items.json with shop/compact.py (every product keeps its slug and address);
+writes shop/legalize-penalties.json (that store's items, for its game);
 then builds the pages with scripts/shop-build.py and updates sitemap.xml.
 Commit and open a pull request afterwards as usual.
 
@@ -52,6 +53,9 @@ def build(text):
     listing.unlink()
     json.loads(out)
     (ROOT / 'shop' / 'items.json').write_text(out)
+    # the LEGALIZE PENALTIES game reads only its own store's shirts: a small file, not the whole shop
+    lp = [i for i in json.loads(out)['items'] if i.get('store') == 'LEGALIZE PENALTIES']
+    (ROOT / 'shop' / 'legalize-penalties.json').write_text(json.dumps({'items': lp}, separators=(',', ':')))
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'shop-build.py')], check=True)
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'simcluster-build.py')], check=True)
     items = json.loads(out)['items']
