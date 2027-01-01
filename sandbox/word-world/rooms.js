@@ -92,7 +92,7 @@ function room(K, building, kind, seed) {
   for (let z = D / 2 - .1, i = r() * 9 | 0; z > -D / 2 + .5;) { const ws = []; for (let L = 0; L * .7 < W - 1;) { const t = Fl[i++ % Fl.length]; ws.push(t); L += 2 * halfW(t) + .6; } P.of = 'FLOOR'; const [h] = P.line(ws, [-W / 2 + .1, .005, z], X, neg(Z), W - .2, .75, .004); z -= h * 1.22; }
   for (let z = -D / 2 + .1; z < D / 2 - .6;) { P.of = 'CEILING'; const [h] = P.line(['CEILING', 'PLASTER', 'CRACK', 'CEILING', 'SPIDER'], [-W / 2 + .1, H - .005, z], X, Z, W - .2, .9, .004); z += h * 2.4; }
   K.edge = new Set(); K.w.forEach((w, i) => { if (K.of[i] === w && K.R[i][8] > .8 && K.s[i] > .2 && K.t[i][1] > 1 && w !== 'DOOR') K.edge.add(i); });   // names are outlined, so they read against the walls
-  P.of = null; K.solid = new Float32Array(P.V); K.at.WALL = [[0, 2.6, -D / 2], 7]; return K;
+  P.of = null; K.solid = P.V.done(); K.at.WALL = [[0, 2.6, -D / 2], 7]; return K;
 }
 function chair(P, c) { P.of = 'CHAIR'; P.box(-.45, .85, -.45, .9, .12, .9, c); P.box(-.45, .97, -.45, .9, 1.05, .12, c); for (const a of [-.42, .3]) for (const b of [-.42, .3]) P.box(a, 0, b, .12, .85, .12, dk(c, .7)); P.line(['CHAIR'], [-.4, 1.2, -.33], X, Y, .8, .4, .008); P.line(['CHAIR'], [.4, 1.2, -.45], neg(X), Y, .8, .4, .008); }
 
