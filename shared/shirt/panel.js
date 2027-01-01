@@ -1,8 +1,11 @@
-// The "on a shirt" panel. A page calls OCShirt.open({art, label, title}):
-// it shows the print on a black tee and close up, and a buy button only when
-// that design's tee is live in the store (shop/tees.json). Shirts are made by
-// the shoppositecity drop pipeline; nothing here makes one.
+// The "on a shirt" panel. A page calls OCShirt.open({recipe, key, art, label, title}):
+// it shows the print on a black tee and close up. A design whose tee is live in
+// the store (shop/tees.json) gets a buy button at once. Any other design is
+// offered to the shirt maker (maker/ in the shop repo, on Netlify), which
+// rebuilds the print from the recipe before it makes anything; Printify takes
+// the payment. Pages that use it allow connect-src https://opposite-city-shirts.netlify.app.
 const OCShirt = (() => {
+  const MAKER = "https://opposite-city-shirts.netlify.app/api/shirt";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = c => "$" + (c / 100).toFixed(2);
   const isStoreLink = u => /^https:\/\/[a-z0-9-]+\.printify\.me\/product\/\d+$/.test(u || "");
@@ -51,14 +54,53 @@ const OCShirt = (() => {
     box.innerHTML = `<p>${cents ? "From " + money(cents) + ". " : ""}${TERMS}</p>` +
       `<div class="row"><a class="b main" href="${esc(link)}" target="_blank" rel="noopener">buy this shirt</a></div>`;
   }
-  function notYet(box) {
-    box.innerHTML = `<p>This one isn't in the store yet.</p>` +
+  function notYet(box, why) {
+    box.innerHTML = `<p>${esc(why || "This one isn't in the store yet, and the shirt maker isn't taking new shirts right now.")}</p>` +
       `<div class="row"><a class="b" href="/shop/">see what's in the store</a></div>`;
   }
-  async function offer(box, title) {
+  async function ask(opts, q) {
+    const r = await fetch(MAKER + (q || ""), Object.assign({ cache: "no-store" }, opts || {}));
+    const d = await r.json();
+    if (!d || typeof d.status !== "string") throw new Error("no answer");
+    return d;
+  }
+  const FULL = "Today's new shirts have all been made. Come back tomorrow for this one.";
+  async function offer(box, title, recipe, key) {
     const t = (await tees())[norm(title)];
     if (t && isStoreLink(t[0])) return buy(box, t[0], t[1]);
-    notYet(box);
+    if (!recipe || !key) return notYet(box, "This one isn't in the store yet.");
+    let d;
+    try { d = await ask(null, "?key=" + encodeURIComponent(key)); } catch (e) { return notYet(box); }
+    if (d.status === "ready" && isStoreLink(d.link)) return buy(box, d.link, d.cents);
+    if (d.status === "making") return wait(box, key, 0);
+    if (d.status === "full") return notYet(box, FULL);
+    if (d.status !== "none") return notYet(box);
+    box.innerHTML = `<p>${d.cents ? "About " + money(d.cents) + ". " : ""}Nobody has made this one yet. Making it puts it in the store, and then you can buy it.</p>` +
+      `<div class="row"><button class="main make">make this shirt</button></div>`;
+    box.querySelector(".make").addEventListener("click", async () => {
+      box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
+      try {
+        const r = await ask({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recipe) });
+        if (r.status === "full") return notYet(box, FULL);
+        if (r.status === "ready" && isStoreLink(r.link)) return buy(box, r.link, r.cents);
+        if (r.status !== "making") throw new Error(r.status);
+        wait(box, key, 0);
+      } catch (e) {
+        box.innerHTML = `<p>That didn't go through. Nothing was charged.</p><div class="row"><button class="again">try again</button></div>`;
+        box.querySelector(".again").addEventListener("click", () => offer(box, title, recipe, key));
+      }
+    });
+  }
+  async function wait(box, key, n) {
+    if (!box.isConnected) return;
+    if (!n) box.innerHTML = `<p>Making it. This takes up to a minute.</p>`;
+    if (n > 30) { box.innerHTML = `<p>It's made, but the store is slow to list it. Open this again in a few minutes.</p>`; return; }
+    await new Promise(r => setTimeout(r, 4000));
+    let d = null;
+    try { d = await ask(null, "?key=" + encodeURIComponent(key)); } catch (e) { }
+    if (d && d.status === "ready" && isStoreLink(d.link)) return buy(box, d.link, d.cents);
+    if (d && d.status === "none") { box.innerHTML = `<p>That didn't go through. Nothing was charged. Close this and try again.</p>`; return; }
+    wait(box, key, n + 1);
   }
   function close() {
     if (!open) return;
@@ -67,7 +109,7 @@ const OCShirt = (() => {
     if (o.back && o.back.focus) o.back.focus();
     if (o.onClose) o.onClose();
   }
-  // opts: {art, label, title, ground, onClose}; title (or label) is the design title in the store
+  // opts: {recipe, key, art, label, title, ground, onClose}; title (or label) is the design title in the store
   function show(opts) {
     style(); close();
     const el = document.createElement("div");
@@ -80,7 +122,7 @@ const OCShirt = (() => {
     document.addEventListener("keydown", key);
     el.querySelector(".x").addEventListener("click", close);
     el.querySelector(".x").focus();
-    offer(el.querySelector(".line"), opts.title || opts.label);
+    offer(el.querySelector(".line"), opts.title || opts.label, opts.recipe, opts.key);
   }
   return { open: show, close };
 })();
