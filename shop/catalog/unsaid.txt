@@ -1,4 +1,4 @@
-# Opposite City shop: the unsaid family, 230 designs. Updated 2027-01-01T12:55:41.672Z.
+# Opposite City shop: the unsaid family, 230 designs. Updated 2027-01-01T13:46:36.591Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 

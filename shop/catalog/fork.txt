@@ -1,8 +1,16 @@
-# Opposite City shop: the fork family, 420 designs. Updated 2027-01-01T12:55:41.672Z.
+# Opposite City shop: the fork family, 428 designs. Updated 2027-01-01T13:46:36.591Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
-Fork: In 2027, the library will be a → place | fork | leggings from $54.99, mug from $22.99 | https://opposite.city/shop/fork-in-2027-the-library-will-be-a-place-leggings/
+Fork: The time capsule from 2027 contains a → message | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $22.99, leggings from $54.99 | https://opposite.city/shop/fork-the-time-capsule-from-2027-contains-a-message-tee/
+Fork: The first rule of 2027 is that the world is a → better | fork | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, mug from $22.99, journal from $23.99 | https://opposite.city/shop/fork-the-first-rule-of-2027-is-that-the-world-is-a-better-tee/
+Fork: The first child born in 2027 will be a → girl | fork | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, journal from $23.99, mug from $22.99 | https://opposite.city/shop/fork-the-first-child-born-in-2027-will-be-a-girl-tee/
+Fork: In 2027, the word of the year will be The → End | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, leggings from $54.99, mug from $22.99 | https://opposite.city/shop/fork-in-2027-the-word-of-the-year-will-be-the-end-tee/
+Fork: In 2027, the robots finally → arrive | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, leggings from $54.99, mug from $22.99 | https://opposite.city/shop/fork-in-2027-the-robots-finally-arrive-tee/
+Fork: In 2027, the rivers will be → flowing | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $22.99, leggings from $54.99 | https://opposite.city/shop/fork-in-2027-the-rivers-will-be-flowing-tee/
+Fork: In 2027, the parking lot will become a public → park | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $22.99, leggings from $54.99 | https://opposite.city/shop/fork-in-2027-the-parking-lot-will-become-a-public-park-tee/
+Fork: In 2027, the mail will bring a new → type | fork | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99, leggings from $54.99, journal from $23.99 | https://opposite.city/shop/fork-in-2027-the-mail-will-bring-a-new-type-tee/
+Fork: In 2027, the library will be a → place | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, leggings from $54.99, mug from $22.99 | https://opposite.city/shop/fork-in-2027-the-library-will-be-a-place-tee/
 Fork: In 2027, the city council voted to → build | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, leggings from $54.99, mug from $22.99 | https://opposite.city/shop/fork-in-2027-the-city-council-voted-to-build-tee/
 Fork: In 2027, the children will teach us how to → live | fork | tee from $21.99, tote from $42.99, poster from $15.99, journal from $23.99, mug from $22.99, leggings from $54.99 | https://opposite.city/shop/fork-in-2027-the-children-will-teach-us-how-to-live-tee/
 Fork: In 2027, the birds will be able to fly → again | fork | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $54.99, mug from $22.99, journal from $23.99 | https://opposite.city/shop/fork-in-2027-the-birds-will-be-able-to-fly-again-tee/
