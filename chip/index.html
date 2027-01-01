@@ -637,7 +637,7 @@ function drawKeys(){
   $('latch').textContent=S.latch?'hold on':'hold off';$('latch').setAttribute('aria-pressed',S.latch);
 }
 function lit(el,yes){el.classList.toggle('on',yes);el.style.background=yes?getComputedStyle(el).getPropertyValue('--c'):''}
-function keyAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('k')?el:null}
+function keyAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);const k=el&&el.closest?el.closest('.k'):null;return k&&$('keys').contains(k)?k:null}
 function keyPatch(i){
   const s=SOUNDS[S.sound],p=patch(s);
   if(p.arp)p.af=p.arp.length?landed(i,p.arp).map(k=>keyInfo(k).f):[];
