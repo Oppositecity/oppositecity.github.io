@@ -575,7 +575,7 @@
     }
    ]
   },
-  "ww6-deep": {
+  "ww7-a": {
    "path": "/sandbox/word-world/",
    "viewport": [
     390,
@@ -587,14 +587,14 @@
      "wait": 5000
     },
     {
-     "eval": "(()=>{const C=window.WC;for(let i=0;i<300;i++){C.zoom(.9,innerWidth/2,innerHeight/2);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
+     "eval": "(()=>{const C=window.WC;for(let i=0;i<300;i++){C.zoom(.9,innerWidth*0.5,innerHeight*0.5);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
     },
     {
      "wait": 5000
     }
    ]
   },
-  "ww6-open": {
+  "ww7-b": {
    "path": "/sandbox/word-world/",
    "viewport": [
     390,
@@ -603,7 +603,51 @@
    "touch": true,
    "steps": [
     {
-     "wait": 8000
+     "wait": 5000
+    },
+    {
+     "eval": "(()=>{const C=window.WC;for(let i=0;i<500;i++){C.zoom(.9,innerWidth*0.5,innerHeight*0.5);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "ww7-c": {
+   "path": "/sandbox/word-world/",
+   "viewport": [
+    390,
+    844
+   ],
+   "touch": true,
+   "steps": [
+    {
+     "wait": 5000
+    },
+    {
+     "eval": "(()=>{const C=window.WC;for(let i=0;i<400;i++){C.zoom(.9,innerWidth*0.3,innerHeight*0.4);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
+    }
+   ]
+  },
+  "ww7-d": {
+   "path": "/sandbox/word-world/",
+   "viewport": [
+    390,
+    844
+   ],
+   "touch": true,
+   "steps": [
+    {
+     "wait": 5000
+    },
+    {
+     "eval": "(()=>{const C=window.WC;for(let i=0;i<400;i++){C.zoom(.9,innerWidth*0.7,innerHeight*0.6);C.step(1/30);}for(let i=0;i<40;i++)C.step(1/30);})()"
+    },
+    {
+     "wait": 5000
     }
    ]
   }
