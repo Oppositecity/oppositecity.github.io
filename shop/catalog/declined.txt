@@ -1,4 +1,4 @@
-# Opposite City shop: the declined family, 230 designs. Updated 2027-01-01T18:21:59.824Z.
+# Opposite City shop: the declined family, 230 designs. Updated 2027-01-01T19:19:58.109Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 

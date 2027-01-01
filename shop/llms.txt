@@ -1,6 +1,6 @@
 # Opposite City shop
 
-> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6141 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
+> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6150 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
 
 To help someone find a design, read the catalog, pick the designs whose words fit what they asked for, and give them each design's page link. Each line holds the words printed on it, its family, the objects it comes on with lowest prices, and its page.
 
@@ -15,10 +15,10 @@ To help someone find a design, read the catalog, pick the designs whose words fi
 One file per family, for agents that read shorter pages.
 
 - [tale types](https://opposite.city/shop/catalog/tale-types.txt): 1517 designs
-- [memes](https://opposite.city/shop/catalog/memes.txt): 1427 designs
+- [memes](https://opposite.city/shop/catalog/memes.txt): 1434 designs
 - [litany](https://opposite.city/shop/catalog/litany.txt): 440 designs
 - [fork](https://opposite.city/shop/catalog/fork.txt): 428 designs
-- [folk motifs](https://opposite.city/shop/catalog/folk-motifs.txt): 359 designs
+- [folk motifs](https://opposite.city/shop/catalog/folk-motifs.txt): 361 designs
 - [cloud](https://opposite.city/shop/catalog/cloud.txt): 342 designs
 - [declined](https://opposite.city/shop/catalog/declined.txt): 230 designs
 - [unsaid](https://opposite.city/shop/catalog/unsaid.txt): 230 designs
@@ -46,4 +46,4 @@ One file per family, for agents that read shorter pages.
 - [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
 - [heuristic](https://opposite.city/shop/catalog/heuristic.txt): 3 designs
 
-Updated 2027-01-01T18:21:59.824Z.
+Updated 2027-01-01T19:19:58.109Z.
