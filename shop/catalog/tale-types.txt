@@ -1,7 +1,143 @@
-# Opposite City shop: the tale types family, 1517 designs. Updated 2027-01-01T09:53:28.451Z.
+# Opposite City shop: the tale types family, 1517 designs. Updated 2027-01-01T11:13:58.883Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+ATU 785 Lamb's Heart | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-785-lamb-s-heart-tee/
+ATU 782 Midas and the Donkey's Ears | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-782-midas-and-the-donkey-s-ears-tee/
+ATU 781 The Princess who Murdered her Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-781-the-princess-who-murdered-her-child-tee/
+ATU 780C The Tell-tale Calf's Head | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-780c-the-tell-tale-calf-s-head-tee/
+ATU 780B The Speaking Hair | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-780b-the-speaking-hair-tee/
+ATU 780 The Singing Bone | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-780-the-singing-bone-tee/
+ATU 779J* Breaking the Sabbath | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779j-breaking-the-sabbath-tee/
+ATU 779H* Star Money | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779h-star-money-tee/
+ATU 779G* Crime against Grain | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779g-crime-against-grain-tee/
+ATU 779F* Mass of the Dead | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779f-mass-of-the-dead-tee/
+ATU 779E* The Dancers of Kolbeck | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779e-the-dancers-of-kolbeck-tee/
+ATU 779 Miscellaneous Divine Rewards and Punishments | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-779-miscellaneous-divine-rewards-and-punishments-tee/
+ATU 778* Two Candles | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-778-two-candles-tee/
+ATU 778 To Sacrifice a Giant Candle | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-778-to-sacrifice-a-giant-candle-tee/
+ATU 777 The Wandering Jew | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-777-the-wandering-jew-tee/
+ATU 777* The Flying Dutchman | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-777-the-flying-dutchman-tee/
+ATU 775 Midas' Short-sighted Wish | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-775-midas-short-sighted-wish-tee/
+ATU 774P St. Peter and the Nuts | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774p-st-peter-and-the-nuts-tee/
+ATU 774N St. Peter's Gluttony | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774n-st-peter-s-gluttony-tee/
+ATU 774L Mushrooms from St. Peter's Spittle | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774l-mushrooms-from-st-peter-s-spittle-tee/
+ATU 774K St. Peter Stung by Bees | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774k-st-peter-stung-by-bees-tee/
+ATU 774J Why St. Peter Became Bald | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774j-why-st-peter-became-bald-tee/
+ATU 774H Christ Puts Knots in Wood | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774h-christ-puts-knots-in-wood-tee/
+ATU 774F St. Peter with the Fiddle | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774f-st-peter-with-the-fiddle-tee/
+ATU 774E St. Peter Gets Permission to Gather Grapes | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774e-st-peter-gets-permission-to-gather-grapes-tee/
+ATU 774D St. Peter Acts as God for a Day | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774d-st-peter-acts-as-god-for-a-day-tee/
+ATU 774C The Legend of the Horseshoe | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774c-the-legend-of-the-horseshoe-tee/
+ATU 774B St. Peter Cannot Sell His Donkey | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774b-st-peter-cannot-sell-his-donkey-tee/
+ATU 774A St. Peter Wants to Create a Man | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774a-st-peter-wants-to-create-a-man-tee/
+ATU 774 Christ and St. Peter | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-774-christ-and-st-peter-tee/
+ATU 773** God and Devil Dispute over Miser's Soul | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-773-god-and-devil-dispute-over-miser-s-soul-tee/
+ATU 773 Contest of Creation between God and the Devil | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-773-contest-of-creation-between-god-and-the-devil-tee/
+ATU 772 Wood for the Holy Cross | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-772-wood-for-the-holy-cross-tee/
+ATU 770A* Guardian Angel | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-770a-guardian-angel-tee/
+ATU 770 The Nun who Saw the World | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-770-the-nun-who-saw-the-world-tee/
+ATU 769 The Child's Grave | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-769-the-child-s-grave-tee/
+ATU 768 St. Christopher and the Christ Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-768-st-christopher-and-the-christ-child-tee/
+ATU 767 Food for the Crucifix | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-767-food-for-the-crucifix-tee/
+ATU 766 The Seven Sleepers | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-766-the-seven-sleepers-tee/
+ATU 765 The Mother who Wants to Kill her Children | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-765-the-mother-who-wants-to-kill-her-children-tee/
+ATU 763 The Treasure Finders who Murder One Another | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-763-the-treasure-finders-who-murder-one-another-tee/
+ATU 762 Woman with 365 children | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-762-woman-with-365-children-tee/
+ATU 761 The Cruel Rich Man as the Devil's Horse | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-761-the-cruel-rich-man-as-the-devil-s-horse-tee/
+ATU 760A The Forgiven Skeleton | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-760a-the-forgiven-skeleton-tee/
+ATU 760A* The Death of a Miser | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-760a-the-death-of-a-miser-tee/
+ATU 760 The Unquiet Grave | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-760-the-unquiet-grave-tee/
+ATU 760** The Obstinate Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-760-the-obstinate-child-tee/
+ATU 760*** Salvation in the Cradle | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-760-salvation-in-the-cradle-tee/
+ATU 759E The Miller of Sans Souci | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759e-the-miller-of-sans-souci-tee/
+ATU 759D The Punishment of the Angel | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759d-the-punishment-of-the-angel-tee/
+ATU 759C The Widow's Flour | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759c-the-widow-s-flour-tee/
+ATU 759B Holy Man Has his own Mass | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759b-holy-man-has-his-own-mass-tee/
+ATU 759A The Sinful Priest | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759a-the-sinful-priest-tee/
+ATU 759* The Hospitable Widow's Cow Killed | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759-the-hospitable-widow-s-cow-killed-tee/
+ATU 759 Angel and Hermit | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-759-angel-and-hermit-tee/
+ATU 758 The Various Children of Eve | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-758-the-various-children-of-eve-tee/
+ATU 757 The Emperor's Haughtiness Punished | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-757-the-emperor-s-haughtiness-punished-tee/
+ATU 756G* Faith Moves Mountains | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756g-faith-moves-mountains-tee/
+ATU 756E* Charity Rewarded | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756e-charity-rewarded-tee/
+ATU 756D* Who Is the More Devout | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756d-who-is-the-more-devout-tee/
+ATU 756C The Two Sinners | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756c-the-two-sinners-tee/
+ATU 756C* Receipt from Hell | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756c-receipt-from-hell-tee/
+ATU 756B Robber Madej | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756b-robber-madej-tee/
+ATU 756A The Self-Righteous Hermit | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756a-the-self-righteous-hermit-tee/
+ATU 756 The Three Green Twigs | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-756-the-three-green-twigs-tee/
+ATU 755 Sin and Grace | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-755-sin-and-grace-tee/
+ATU 754** St. Peter and his Wife | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-754-st-peter-and-his-wife-tee/
+ATU 754 Lucky Poverty | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-754-lucky-poverty-tee/
+ATU 753A Unsuccessful Resuscitation | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-753a-unsuccessful-resuscitation-tee/
+ATU 753* Christ (God) Turns a Thief into an Ass | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-753-christ-god-turns-a-thief-into-an-ass-tee/
+ATU 753 Christ and the Smith | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-753-christ-and-the-smith-tee/
+ATU 752C The Prodigious Mower | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-752c-the-prodigious-mower-tee/
+ATU 752B The Forgotten Wind | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-752b-the-forgotten-wind-tee/
+ATU 752A Christ and St. Peter in the Barn | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-752a-christ-and-st-peter-in-the-barn-tee/
+ATU 751G* Bread Turned to Stone | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751g-bread-turned-to-stone-tee/
+ATU 751F* The Mouse Tower of Bingen | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751f-the-mouse-tower-of-bingen-tee/
+ATU 751E* Man in the Moon | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751e-man-in-the-moon-tee/
+ATU 751D* St. Peter Blesses Hospitable Thieves | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751d-st-peter-blesses-hospitable-thieves-tee/
+ATU 751C* Wealth Leads to Pride | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751c-wealth-leads-to-pride-tee/
+ATU 751B* The Old Man with the Live Coals | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751b-the-old-man-with-the-live-coals-tee/
+ATU 751B The Farmwife Must Take Two Snakes as Foster-Children | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751b-the-farmwife-must-take-two-snakes-as-foster-children-tee/
+ATU 751A The Farmwife is Changed into a Woodpecker | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751a-the-farmwife-is-changed-into-a-woodpecker-tee/
+ATU 751A* A Man Invites God to his House | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-751a-a-man-invites-god-to-his-house-tee/
+ATU 750K** Wishing the Cat to Be a Prince | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750k-wishing-the-cat-to-be-a-prince-tee/
+ATU 750K* The Lost Genitalia | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750k-the-lost-genitalia-tee/
+ATU 750H* The Notary Enters Heaven | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750h-the-notary-enters-heaven-tee/
+ATU 750F The Widow's Donation | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750f-the-widow-s-donation-tee/
+ATU 750E* Hospitality and Sin | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750e-hospitality-and-sin-tee/
+ATU 750E Flight to Egypt | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750e-flight-to-egypt-tee/
+ATU 750D God (St. Peter) and the Three Brothers | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750d-god-st-peter-and-the-three-brothers-tee/
+ATU 750C God Punishes a Bad Woman | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750c-god-punishes-a-bad-woman-tee/
+ATU 750B Hospitality Rewarded | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750b-hospitality-rewarded-tee/
+ATU 750A The Three Wishes | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750a-the-three-wishes-tee/
+ATU 750* Hospitality Blessed | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750-hospitality-blessed-tee/
+ATU 750** Girls Plucking Berries | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-750-girls-plucking-berries-tee/
+ATU 745A The Predestined Treasure | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-745a-the-predestined-treasure-tee/
+ATU 745 Hatch-penny | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-745-hatch-penny-tee/
+ATU 740** The Brother (the Poor Man) about to Hang Himself Finds a Treasure | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-740-the-brother-the-poor-man-about-to-hang-himself-finds-a-treasure-tee/
+ATU 739* The Luck-bringing Animal | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-739-the-luck-bringing-animal-tee/
+ATU 737B* The Lucky Wife | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-737b-the-lucky-wife-tee/
+ATU 737 Who Will be her Future Husband | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-737-who-will-be-her-future-husband-tee/
+ATU 736A The Ring of Polycrates | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-736a-the-ring-of-polycrates-tee/
+ATU 736 Luck and Wealth | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-736-luck-and-wealth-tee/
+ATU 735A Bad Luck Imprisoned | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-735a-bad-luck-imprisoned-tee/
+ATU 735 The Rich Man's and the Poor Man's Fortune | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-735-the-rich-man-s-and-the-poor-man-s-fortune-tee/
+ATU 729 The Merman's Golden Axe | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-729-the-merman-s-golden-axe-tee/
+ATU 726 The Three Old Men | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-726-the-three-old-men-tee/
+ATU 725 Prophecy of Future Sovereignty | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-725-prophecy-of-future-sovereignty-tee/
+ATU 720 The Juniper Tree | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-720-the-juniper-tree-tee/
+ATU 716* The Unbearable Satiety | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-716-the-unbearable-satiety-tee/
+ATU 715A The Wonderful Rooster | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-715a-the-wonderful-rooster-tee/
+ATU 715 Demi-cock | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-715-demi-cock-tee/
+ATU 713 The Mother who Did not Bear Me but Nourished Me | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-713-the-mother-who-did-not-bear-me-but-nourished-me-tee/
+ATU 711 The Beautiful and the Ugly Twinsisters | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-711-the-beautiful-and-the-ugly-twinsisters-tee/
+ATU 710 Our Lady's Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-710-our-lady-s-child-tee/
+ATU 709A The Sister of Nine Brothers | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-709a-the-sister-of-nine-brothers-tee/
+ATU 709 Snow White | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-709-snow-white-tee/
+ATU 708 The Wonder Child | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-708-the-wonder-child-tee/
+ATU 707 The Three Golden Children | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-707-the-three-golden-children-tee/
+ATU 706D St. Wilgefortis and Her Beard | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-706d-st-wilgefortis-and-her-beard-tee/
+ATU 706C The Father who Wanted to Marry his Daughter | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-706c-the-father-who-wanted-to-marry-his-daughter-tee/
+ATU 706B The Chaste Nun | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-706b-the-chaste-nun-tee/
+ATU 706 The Maiden without Hands | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-706-the-maiden-without-hands-tee/
+ATU 705B Born from Knee | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-705b-born-from-knee-tee/
+ATU 705A* The Banished Wife | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-705a-the-banished-wife-tee/
+ATU 705A Born from Fruit (Fish) | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-705a-born-from-fruit-fish-tee/
+ATU 704 Princess on the Pea | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-704-princess-on-the-pea-tee/
+ATU 701 The Giant's Toy | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-701-the-giant-s-toy-tee/
+ATU 700 Thumbling | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-700-thumbling-tee/
+ATU 682 Meditation on the Trinity | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-682-meditation-on-the-trinity-tee/
+ATU 681 Relativity of Time | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-681-relativity-of-time-tee/
+ATU 678 The King Transfers his Soul to a Parrot | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-678-the-king-transfers-his-soul-to-a-parrot-tee/
+ATU 677 Iron Is More Precious than Gold | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-677-iron-is-more-precious-than-gold-tee/
+ATU 677* Below the Sea | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-677-below-the-sea-tee/
+ATU 675 The Lazy Boy | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-675-the-lazy-boy-tee/
+ATU 674 Incest Averted by Talking Animals | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-674-incest-averted-by-talking-animals-tee/
 ATU 673 The White Serpent's Flesh | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-673-the-white-serpent-s-flesh-tee/
 ATU 672D The Stone of the Snake | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-672d-the-stone-of-the-snake-tee/
 ATU 672C* Testimony of the Serpent | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-672c-testimony-of-the-serpent-tee/
@@ -539,163 +675,27 @@ ATU 790* St. George Teaches the Poor Man | tale types | tee from $21.99, tote fr
 ATU 78A Animal Tied Up because of a Storm | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-78a-animal-tied-up-because-of-a-storm-tee/
 ATU 788 The Man who Was Burned Up and Lived Again | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-788-the-man-who-was-burned-up-and-lived-again-tee/
 ATU 785A The Goose with One Leg | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-785a-the-goose-with-one-leg-tee/
-ATU 785 Lamb's Heart | tale types | leggings from $44.99 | https://opposite.city/shop/atu-785-lamb-s-heart-leggings/
-ATU 782 Midas and the Donkey's Ears | tale types | leggings from $44.99 | https://opposite.city/shop/atu-782-midas-and-the-donkey-s-ears-leggings/
-ATU 781 The Princess who Murdered her Child | tale types | leggings from $44.99 | https://opposite.city/shop/atu-781-the-princess-who-murdered-her-child-leggings/
-ATU 780C The Tell-tale Calf's Head | tale types | leggings from $44.99 | https://opposite.city/shop/atu-780c-the-tell-tale-calf-s-head-leggings/
-ATU 780B The Speaking Hair | tale types | leggings from $44.99 | https://opposite.city/shop/atu-780b-the-speaking-hair-leggings/
-ATU 780 The Singing Bone | tale types | leggings from $44.99 | https://opposite.city/shop/atu-780-the-singing-bone-leggings/
 ATU 78 Animal Tied to Another for Safety | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-78-animal-tied-to-another-for-safety-tee/
-ATU 779J* Breaking the Sabbath | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779j-breaking-the-sabbath-leggings/
-ATU 779H* Star Money | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779h-star-money-leggings/
-ATU 779G* Crime against Grain | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779g-crime-against-grain-leggings/
-ATU 779F* Mass of the Dead | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779f-mass-of-the-dead-leggings/
-ATU 779E* The Dancers of Kolbeck | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779e-the-dancers-of-kolbeck-leggings/
-ATU 779 Miscellaneous Divine Rewards and Punishments | tale types | leggings from $44.99 | https://opposite.city/shop/atu-779-miscellaneous-divine-rewards-and-punishments-leggings/
-ATU 778* Two Candles | tale types | leggings from $44.99 | https://opposite.city/shop/atu-778-two-candles-leggings/
-ATU 778 To Sacrifice a Giant Candle | tale types | leggings from $44.99 | https://opposite.city/shop/atu-778-to-sacrifice-a-giant-candle-leggings/
-ATU 777 The Wandering Jew | tale types | leggings from $44.99 | https://opposite.city/shop/atu-777-the-wandering-jew-leggings/
-ATU 777* The Flying Dutchman | tale types | leggings from $44.99 | https://opposite.city/shop/atu-777-the-flying-dutchman-leggings/
-ATU 775 Midas' Short-sighted Wish | tale types | leggings from $44.99 | https://opposite.city/shop/atu-775-midas-short-sighted-wish-leggings/
-ATU 774P St. Peter and the Nuts | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774p-st-peter-and-the-nuts-leggings/
-ATU 774N St. Peter's Gluttony | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774n-st-peter-s-gluttony-leggings/
-ATU 774L Mushrooms from St. Peter's Spittle | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774l-mushrooms-from-st-peter-s-spittle-leggings/
-ATU 774K St. Peter Stung by Bees | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774k-st-peter-stung-by-bees-leggings/
-ATU 774J Why St. Peter Became Bald | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774j-why-st-peter-became-bald-leggings/
-ATU 774H Christ Puts Knots in Wood | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774h-christ-puts-knots-in-wood-leggings/
-ATU 774F St. Peter with the Fiddle | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774f-st-peter-with-the-fiddle-leggings/
-ATU 774E St. Peter Gets Permission to Gather Grapes | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774e-st-peter-gets-permission-to-gather-grapes-leggings/
-ATU 774D St. Peter Acts as God for a Day | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774d-st-peter-acts-as-god-for-a-day-leggings/
-ATU 774C The Legend of the Horseshoe | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774c-the-legend-of-the-horseshoe-leggings/
-ATU 774B St. Peter Cannot Sell His Donkey | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774b-st-peter-cannot-sell-his-donkey-leggings/
-ATU 774A St. Peter Wants to Create a Man | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774a-st-peter-wants-to-create-a-man-leggings/
-ATU 774 Christ and St. Peter | tale types | leggings from $44.99 | https://opposite.city/shop/atu-774-christ-and-st-peter-leggings/
-ATU 773** God and Devil Dispute over Miser's Soul | tale types | leggings from $44.99 | https://opposite.city/shop/atu-773-god-and-devil-dispute-over-miser-s-soul-leggings/
-ATU 773 Contest of Creation between God and the Devil | tale types | leggings from $44.99 | https://opposite.city/shop/atu-773-contest-of-creation-between-god-and-the-devil-leggings/
-ATU 772 Wood for the Holy Cross | tale types | leggings from $44.99 | https://opposite.city/shop/atu-772-wood-for-the-holy-cross-leggings/
-ATU 770A* Guardian Angel | tale types | leggings from $44.99 | https://opposite.city/shop/atu-770a-guardian-angel-leggings/
-ATU 770 The Nun who Saw the World | tale types | leggings from $44.99 | https://opposite.city/shop/atu-770-the-nun-who-saw-the-world-leggings/
 ATU 77** Wolf at School | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-77-wolf-at-school-tee/
 ATU 77* The Wolf Confesses his Sins to God | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-77-the-wolf-confesses-his-sins-to-god-tee/
 ATU 77 The Stag Admires Himself in a Spring | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-77-the-stag-admires-himself-in-a-spring-tee/
-ATU 769 The Child's Grave | tale types | leggings from $44.99 | https://opposite.city/shop/atu-769-the-child-s-grave-leggings/
-ATU 768 St. Christopher and the Christ Child | tale types | leggings from $44.99 | https://opposite.city/shop/atu-768-st-christopher-and-the-christ-child-leggings/
-ATU 767 Food for the Crucifix | tale types | leggings from $44.99 | https://opposite.city/shop/atu-767-food-for-the-crucifix-leggings/
-ATU 766 The Seven Sleepers | tale types | leggings from $44.99 | https://opposite.city/shop/atu-766-the-seven-sleepers-leggings/
-ATU 765 The Mother who Wants to Kill her Children | tale types | leggings from $44.99 | https://opposite.city/shop/atu-765-the-mother-who-wants-to-kill-her-children-leggings/
-ATU 763 The Treasure Finders who Murder One Another | tale types | leggings from $44.99 | https://opposite.city/shop/atu-763-the-treasure-finders-who-murder-one-another-leggings/
-ATU 762 Woman with 365 children | tale types | leggings from $44.99 | https://opposite.city/shop/atu-762-woman-with-365-children-leggings/
-ATU 761 The Cruel Rich Man as the Devil's Horse | tale types | leggings from $44.99 | https://opposite.city/shop/atu-761-the-cruel-rich-man-as-the-devil-s-horse-leggings/
-ATU 760A The Forgiven Skeleton | tale types | leggings from $44.99 | https://opposite.city/shop/atu-760a-the-forgiven-skeleton-leggings/
-ATU 760A* The Death of a Miser | tale types | leggings from $44.99 | https://opposite.city/shop/atu-760a-the-death-of-a-miser-leggings/
-ATU 760 The Unquiet Grave | tale types | leggings from $44.99 | https://opposite.city/shop/atu-760-the-unquiet-grave-leggings/
-ATU 760** The Obstinate Child | tale types | leggings from $44.99 | https://opposite.city/shop/atu-760-the-obstinate-child-leggings/
-ATU 760*** Salvation in the Cradle | tale types | leggings from $44.99 | https://opposite.city/shop/atu-760-salvation-in-the-cradle-leggings/
 ATU 76 The Wolf and the Crane | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-76-the-wolf-and-the-crane-tee/
 ATU 75A The Lion and the Worm | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-75a-the-lion-and-the-worm-tee/
-ATU 759E The Miller of Sans Souci | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759e-the-miller-of-sans-souci-leggings/
-ATU 759D The Punishment of the Angel | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759d-the-punishment-of-the-angel-leggings/
-ATU 759C The Widow's Flour | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759c-the-widow-s-flour-leggings/
-ATU 759B Holy Man Has his own Mass | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759b-holy-man-has-his-own-mass-leggings/
-ATU 759A The Sinful Priest | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759a-the-sinful-priest-leggings/
-ATU 759* The Hospitable Widow's Cow Killed | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759-the-hospitable-widow-s-cow-killed-leggings/
-ATU 759 Angel and Hermit | tale types | leggings from $44.99 | https://opposite.city/shop/atu-759-angel-and-hermit-leggings/
-ATU 758 The Various Children of Eve | tale types | leggings from $44.99 | https://opposite.city/shop/atu-758-the-various-children-of-eve-leggings/
-ATU 757 The Emperor's Haughtiness Punished | tale types | leggings from $44.99 | https://opposite.city/shop/atu-757-the-emperor-s-haughtiness-punished-leggings/
-ATU 756G* Faith Moves Mountains | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756g-faith-moves-mountains-leggings/
-ATU 756E* Charity Rewarded | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756e-charity-rewarded-leggings/
-ATU 756D* Who Is the More Devout | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756d-who-is-the-more-devout-leggings/
-ATU 756C The Two Sinners | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756c-the-two-sinners-leggings/
-ATU 756C* Receipt from Hell | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756c-receipt-from-hell-leggings/
-ATU 756B Robber Madej | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756b-robber-madej-leggings/
-ATU 756A The Self-Righteous Hermit | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756a-the-self-righteous-hermit-leggings/
-ATU 756 The Three Green Twigs | tale types | leggings from $44.99 | https://opposite.city/shop/atu-756-the-three-green-twigs-leggings/
-ATU 755 Sin and Grace | tale types | leggings from $44.99 | https://opposite.city/shop/atu-755-sin-and-grace-leggings/
-ATU 754** St. Peter and his Wife | tale types | leggings from $44.99 | https://opposite.city/shop/atu-754-st-peter-and-his-wife-leggings/
-ATU 754 Lucky Poverty | tale types | leggings from $44.99 | https://opposite.city/shop/atu-754-lucky-poverty-leggings/
-ATU 753A Unsuccessful Resuscitation | tale types | leggings from $44.99 | https://opposite.city/shop/atu-753a-unsuccessful-resuscitation-leggings/
-ATU 753* Christ (God) Turns a Thief into an Ass | tale types | leggings from $44.99 | https://opposite.city/shop/atu-753-christ-god-turns-a-thief-into-an-ass-leggings/
-ATU 753 Christ and the Smith | tale types | leggings from $44.99 | https://opposite.city/shop/atu-753-christ-and-the-smith-leggings/
-ATU 752C The Prodigious Mower | tale types | leggings from $44.99 | https://opposite.city/shop/atu-752c-the-prodigious-mower-leggings/
-ATU 752B The Forgotten Wind | tale types | leggings from $44.99 | https://opposite.city/shop/atu-752b-the-forgotten-wind-leggings/
-ATU 752A Christ and St. Peter in the Barn | tale types | leggings from $44.99 | https://opposite.city/shop/atu-752a-christ-and-st-peter-in-the-barn-leggings/
-ATU 751G* Bread Turned to Stone | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751g-bread-turned-to-stone-leggings/
-ATU 751F* The Mouse Tower of Bingen | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751f-the-mouse-tower-of-bingen-leggings/
-ATU 751E* Man in the Moon | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751e-man-in-the-moon-leggings/
-ATU 751D* St. Peter Blesses Hospitable Thieves | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751d-st-peter-blesses-hospitable-thieves-leggings/
-ATU 751C* Wealth Leads to Pride | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751c-wealth-leads-to-pride-leggings/
-ATU 751B* The Old Man with the Live Coals | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751b-the-old-man-with-the-live-coals-leggings/
-ATU 751B The Farmwife Must Take Two Snakes as Foster-Children | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751b-the-farmwife-must-take-two-snakes-as-foster-children-leggings/
-ATU 751A The Farmwife is Changed into a Woodpecker | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751a-the-farmwife-is-changed-into-a-woodpecker-leggings/
-ATU 751A* A Man Invites God to his House | tale types | leggings from $44.99 | https://opposite.city/shop/atu-751a-a-man-invites-god-to-his-house-leggings/
-ATU 750K** Wishing the Cat to Be a Prince | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750k-wishing-the-cat-to-be-a-prince-leggings/
-ATU 750K* The Lost Genitalia | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750k-the-lost-genitalia-leggings/
-ATU 750H* The Notary Enters Heaven | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750h-the-notary-enters-heaven-leggings/
-ATU 750F The Widow's Donation | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750f-the-widow-s-donation-leggings/
-ATU 750E* Hospitality and Sin | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750e-hospitality-and-sin-leggings/
-ATU 750E Flight to Egypt | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750e-flight-to-egypt-leggings/
-ATU 750D God (St. Peter) and the Three Brothers | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750d-god-st-peter-and-the-three-brothers-leggings/
-ATU 750C God Punishes a Bad Woman | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750c-god-punishes-a-bad-woman-leggings/
-ATU 750B Hospitality Rewarded | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750b-hospitality-rewarded-leggings/
-ATU 750A The Three Wishes | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750a-the-three-wishes-leggings/
-ATU 750* Hospitality Blessed | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750-hospitality-blessed-leggings/
-ATU 750** Girls Plucking Berries | tale types | leggings from $44.99 | https://opposite.city/shop/atu-750-girls-plucking-berries-leggings/
 ATU 75* The Wolf and the Nurse | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-75-the-wolf-and-the-nurse-tee/
 ATU 75 The Help of the Weak | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-75-the-help-of-the-weak-tee/
 ATU 74C* Rabbit Throws a Coconut | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-74c-rabbit-throws-a-coconut-tee/
-ATU 745A The Predestined Treasure | tale types | leggings from $44.99 | https://opposite.city/shop/atu-745a-the-predestined-treasure-leggings/
-ATU 745 Hatch-penny | tale types | leggings from $44.99 | https://opposite.city/shop/atu-745-hatch-penny-leggings/
-ATU 740** The Brother (the Poor Man) about to Hang Himself Finds a Treasure | tale types | leggings from $44.99 | https://opposite.city/shop/atu-740-the-brother-the-poor-man-about-to-hang-himself-finds-a-treasure-leggings/
-ATU 739* The Luck-bringing Animal | tale types | leggings from $44.99 | https://opposite.city/shop/atu-739-the-luck-bringing-animal-leggings/
-ATU 737B* The Lucky Wife | tale types | leggings from $44.99 | https://opposite.city/shop/atu-737b-the-lucky-wife-leggings/
-ATU 737 Who Will be her Future Husband | tale types | leggings from $44.99 | https://opposite.city/shop/atu-737-who-will-be-her-future-husband-leggings/
-ATU 736A The Ring of Polycrates | tale types | leggings from $44.99 | https://opposite.city/shop/atu-736a-the-ring-of-polycrates-leggings/
-ATU 736 Luck and Wealth | tale types | leggings from $44.99 | https://opposite.city/shop/atu-736-luck-and-wealth-leggings/
-ATU 735A Bad Luck Imprisoned | tale types | leggings from $44.99 | https://opposite.city/shop/atu-735a-bad-luck-imprisoned-leggings/
-ATU 735 The Rich Man's and the Poor Man's Fortune | tale types | leggings from $44.99 | https://opposite.city/shop/atu-735-the-rich-man-s-and-the-poor-man-s-fortune-leggings/
 ATU 73 Blinding the Guard | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-73-blinding-the-guard-tee/
 ATU 72D* Tales about Hares (Rabbits) | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-72d-tales-about-hares-rabbits-tee/
 ATU 72B* Why the Hare Jumps over the Path | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-72b-why-the-hare-jumps-over-the-path-tee/
-ATU 729 The Merman's Golden Axe | tale types | leggings from $44.99 | https://opposite.city/shop/atu-729-the-merman-s-golden-axe-leggings/
-ATU 726 The Three Old Men | tale types | leggings from $44.99 | https://opposite.city/shop/atu-726-the-three-old-men-leggings/
-ATU 725 Prophecy of Future Sovereignty | tale types | leggings from $44.99 | https://opposite.city/shop/atu-725-prophecy-of-future-sovereignty-leggings/
-ATU 720 The Juniper Tree | tale types | leggings from $44.99 | https://opposite.city/shop/atu-720-the-juniper-tree-leggings/
 ATU 72* The Hare Emancipates her Children | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-72-the-hare-emancipates-her-children-tee/
 ATU 72 Rabbit Rides Fox A-courting | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-72-rabbit-rides-fox-a-courting-tee/
-ATU 716* The Unbearable Satiety | tale types | leggings from $44.99 | https://opposite.city/shop/atu-716-the-unbearable-satiety-leggings/
-ATU 715A The Wonderful Rooster | tale types | leggings from $44.99 | https://opposite.city/shop/atu-715a-the-wonderful-rooster-leggings/
-ATU 715 Demi-cock | tale types | leggings from $44.99 | https://opposite.city/shop/atu-715-demi-cock-leggings/
-ATU 713 The Mother who Did not Bear Me but Nourished Me | tale types | leggings from $44.99 | https://opposite.city/shop/atu-713-the-mother-who-did-not-bear-me-but-nourished-me-leggings/
-ATU 711 The Beautiful and the Ugly Twinsisters | tale types | leggings from $44.99 | https://opposite.city/shop/atu-711-the-beautiful-and-the-ugly-twinsisters-leggings/
-ATU 710 Our Lady's Child | tale types | leggings from $44.99 | https://opposite.city/shop/atu-710-our-lady-s-child-leggings/
 ATU 71 Contest of Frost and the Hare | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-71-contest-of-frost-and-the-hare-tee/
-ATU 709A The Sister of Nine Brothers | tale types | leggings from $44.99 | https://opposite.city/shop/atu-709a-the-sister-of-nine-brothers-leggings/
-ATU 709 Snow White | tale types | leggings from $44.99 | https://opposite.city/shop/atu-709-snow-white-leggings/
-ATU 708 The Wonder Child | tale types | leggings from $44.99 | https://opposite.city/shop/atu-708-the-wonder-child-leggings/
-ATU 707 The Three Golden Children | tale types | leggings from $44.99 | https://opposite.city/shop/atu-707-the-three-golden-children-leggings/
-ATU 706D St. Wilgefortis and Her Beard | tale types | leggings from $44.99 | https://opposite.city/shop/atu-706d-st-wilgefortis-and-her-beard-leggings/
-ATU 706C The Father who Wanted to Marry his Daughter | tale types | leggings from $44.99 | https://opposite.city/shop/atu-706c-the-father-who-wanted-to-marry-his-daughter-leggings/
-ATU 706B The Chaste Nun | tale types | leggings from $44.99 | https://opposite.city/shop/atu-706b-the-chaste-nun-leggings/
-ATU 706 The Maiden without Hands | tale types | leggings from $44.99 | https://opposite.city/shop/atu-706-the-maiden-without-hands-leggings/
-ATU 705B Born from Knee | tale types | leggings from $44.99 | https://opposite.city/shop/atu-705b-born-from-knee-leggings/
-ATU 705A* The Banished Wife | tale types | leggings from $44.99 | https://opposite.city/shop/atu-705a-the-banished-wife-leggings/
-ATU 705A Born from Fruit (Fish) | tale types | leggings from $44.99 | https://opposite.city/shop/atu-705a-born-from-fruit-fish-leggings/
-ATU 704 Princess on the Pea | tale types | leggings from $44.99 | https://opposite.city/shop/atu-704-princess-on-the-pea-leggings/
-ATU 701 The Giant's Toy | tale types | leggings from $44.99 | https://opposite.city/shop/atu-701-the-giant-s-toy-leggings/
-ATU 700 Thumbling | tale types | leggings from $44.99 | https://opposite.city/shop/atu-700-thumbling-leggings/
 ATU 70 More Cowardly than the Hare | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-70-more-cowardly-than-the-hare-tee/
 ATU 7 The Three Tree Names | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-7-the-three-tree-names-tee/
 ATU 68A The Jug as Trap | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-68a-the-jug-as-trap-tee/
-ATU 682 Meditation on the Trinity | tale types | leggings from $44.99 | https://opposite.city/shop/atu-682-meditation-on-the-trinity-leggings/
-ATU 681 Relativity of Time | tale types | leggings from $44.99 | https://opposite.city/shop/atu-681-relativity-of-time-leggings/
 ATU 68 The Jackal Trapped in the Animal Hide | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-68-the-jackal-trapped-in-the-animal-hide-tee/
 ATU 68* The Fox Jeers at the Fox Trap | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-68-the-fox-jeers-at-the-fox-trap-tee/
 ATU 67A* Trash Substituted for Booty Taken from Fox's Bag | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-67a-trash-substituted-for-booty-taken-from-fox-s-bag-tee/
-ATU 678 The King Transfers his Soul to a Parrot | tale types | leggings from $44.99 | https://opposite.city/shop/atu-678-the-king-transfers-his-soul-to-a-parrot-leggings/
-ATU 677 Iron Is More Precious than Gold | tale types | leggings from $44.99 | https://opposite.city/shop/atu-677-iron-is-more-precious-than-gold-leggings/
-ATU 677* Below the Sea | tale types | leggings from $44.99 | https://opposite.city/shop/atu-677-below-the-sea-leggings/
-ATU 675 The Lazy Boy | tale types | leggings from $44.99 | https://opposite.city/shop/atu-675-the-lazy-boy-leggings/
-ATU 674 Incest Averted by Talking Animals | tale types | leggings from $44.99 | https://opposite.city/shop/atu-674-incest-averted-by-talking-animals-leggings/
 ATU 67 The Fox in a Swollen River | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-67-the-fox-in-a-swollen-river-tee/
 ATU 67** The Fox Caught by Butcher | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-67-the-fox-caught-by-butcher-tee/
 ATU 66B Sham-Dead (Hidden) Animal Betrays Self | tale types | tee from $21.99, tote from $42.99, poster from $15.99, leggings from $44.99 | https://opposite.city/shop/atu-66b-sham-dead-hidden-animal-betrays-self-tee/

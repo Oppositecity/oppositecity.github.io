@@ -1,4 +1,4 @@
-# Opposite City shop: the warp family, 15 designs. Updated 2027-01-01T09:53:28.451Z.
+# Opposite City shop: the warp family, 15 designs. Updated 2027-01-01T11:13:58.883Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
