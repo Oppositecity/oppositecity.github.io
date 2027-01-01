@@ -597,8 +597,7 @@
    "touch": true,
    "steps": [
     {
-     "until": "typeof MINE!=='undefined'&&MINE.length>100",
-     "timeout": 60000
+     "wait": 25000
     },
     {
      "wait": 1500
@@ -628,8 +627,7 @@
    ],
    "steps": [
     {
-     "until": "typeof MINE!=='undefined'&&MINE.length>100",
-     "timeout": 60000
+     "wait": 25000
     },
     {
      "wait": 1500
@@ -659,8 +657,7 @@
    ],
    "steps": [
     {
-     "until": "typeof MINE!=='undefined'&&MINE.length>100",
-     "timeout": 60000
+     "wait": 25000
     },
     {
      "wait": 1500
