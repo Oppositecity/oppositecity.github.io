@@ -177,6 +177,7 @@ function draw() {
   $('buy').innerHTML = open(p.store)
     ? `<a class="buy" href="${esc(p.link)}" rel="noopener">Buy the ${esc(p.kind.toLowerCase())}</a>`
     : `<p class="val">Not for sale yet.</p>`;
+  $('buy').innerHTML += `<p class="note"><a class="ask" href="${esc(mail('Shop: ' + p.title, '\n\nAbout: https://opposite.city/shop/' + p.slug + '/'))}">Ask about this one</a></p>`;
   const path = '/shop/' + p.slug + '/';
   if (location.pathname !== path) history.replaceState({open: p.slug}, '', path);
   document.title = p.title + ' | shop';
@@ -234,8 +235,18 @@ function copier() {
   };
 }
 
+// Contact (owner, 2027-01-01): made here, not in the page template, so every product page already built has it.
+function mail(subject, body) {
+  return 'mailto:cityopposite@gmail.com?subject=' + encodeURIComponent(subject) + (body ? '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n')) : '');
+}
+function contact() {
+  const a = document.createElement('a');
+  a.id = 'contact'; a.className = 'ask'; a.href = mail('Opposite City shop'); a.textContent = 'Contact';
+  $('top').append(a);
+}
+
 async function start() {
-  controls(); wire(); if ($('copy')) copier();
+  contact(); controls(); wire(); if ($('copy')) copier();
   try {
     const [items, stores] = await Promise.all([fetch('/shop/items.json').then(r => r.json()), fetch('/shop/stores.json').then(r => r.json())]);
     STORES = stores; D = group(items.items);
