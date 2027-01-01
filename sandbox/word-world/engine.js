@@ -315,7 +315,7 @@ function wander(d) { if (d - wandAt < .002) return; wandAt = d; LAMPS.length = 0
 
 /* ---------- camera ---------- */
 let ease = 1, slow = 0, cap = 2, W = 1, H = 1, dpr = 1, F = 1, tanV = .55, tanH = .3, anchor, p = [0, 0, 0], C = I3.slice(), focus = 10, nearest = null, drawn = [], bg = [0, 0, 0], skyW = 1, up = Y, sunV = Y, high = 0, stars = null, alt = 10, G = null, clockAdd = 0;
-function size() { dpr = min(devicePixelRatio || 1, cap); W = cv.width = max(1, round(cv.clientWidth * dpr)); H = cv.height = max(1, round(cv.clientHeight * dpr)); tanV = W < H ? .6 : .5; tanH = tanV * W / H; F = H / 2 / tanV; }
+function size() { dpr = min(devicePixelRatio || 1, cap); W = cv.width = max(1, round(cv.clientWidth * dpr)); H = cv.height = max(1, round(cv.clientHeight * dpr)); tanV = W < H ? .74 : .6;   /* a wide view, so the words are all round you */ tanH = tanV * W / H; F = H / 2 / tanV; }
 size(); addEventListener('resize', size);
 const pitchFor = m => { const x = Math.log10(max(m, .5)); const P = [[0, .06], [.8, .1], [1.4, .24], [1.95, .52], [2.5, .98], [3.1, 1.28], [4.2, 1.42], [6.2, 1.46], [9, 1.5]]; for (let i = 1; i < P.length; i++) if (x < P[i][0]) { const t = clamp((x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]), 0, 1); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t; } return 1.5; };   // eye level in the street, straight down from space
 const down = a => turn([1, 0, 0], -a);
@@ -438,7 +438,7 @@ function poseOf(g) {
 }
 
 /* ---------- moving ---------- */
-let aimAt = null, drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
+let tiltStep = () => {}, aimAt = null, drift = !still, fly = null, idle = 0, rest = 0, recent = [], held = false, back = null, dest = null; const cities = window.WORLD.cities.split(';').map(s => s.split(','));
 const goTo = g => { back = null; const from = fly && poseOf(fly.g); fly = {g, w: 0, from: from ? from.p : null}; };
 let tour = ['WINDOW', 'GLASS', 'SODA', 'SODIUM', 'PROTON', 'UP'];   // drift opens with one whole dive: a window, down through glass to a quark, and the universe inside it
 function next(n, K) { const w = tour.shift(), f = frameOf(n), q = f ? mul(tv(f.R, sub(p, f.t)), 1 / f.s) : [0, 0, 1], N = n.scene ? K.w.length : K.main, fw = f ? tv(f.R, mul(col(C, 2), -1)) : [0, 0, -1]; let best = -1, bs = -1e9; for (let i = 0; i < N; i++) { if (K.w[i] !== w || !K.s[i] || K.R[i][8] < .35 || n.scene && (K.t[i][1] < 4 || !/TOWER|OFFICE/.test(K.of[i]))) continue; const d = sub(K.t[i], q), s = n.scene ? dot(norm(d), fw) * 9 - len(d) * .12 : K.R[i][8] * 2 + K.s[i] * 3 - hypot(d[0], d[1]); if (s > bs) { bs = s; best = i; } } if (best < 0) tour = []; return best; }
@@ -482,6 +482,7 @@ function settle(dt) { // hands off: come level with what is being read
 }
 const SPACE = new Set(['solar', 'galaxy', 'universe']), HOLD = {solar: 9, galaxy: 4, universe: 12}, facing = v => { const z = norm(v), x = norm(cross(abs(z[1]) > .97 ? [0, 0, -1] : Y, z)); return cols(x, cross(z, x), z); };
 function zoom(f, x, y) {
+  if (!(f > 0 && f < Infinity)) return; f = clamp(f, .2, 5);   // two fingers on one spot give no ratio: do nothing rather than break the numbers
   if (G && G.deep === 0 && HOLD[G.n.type]) { // among the stars, hold on to the place you came from, or the body nearest the finger
     const K = G.n.kids, T = G.n.type, h = K.t[K.home], v = sub(p, h), l = len(v); if (f > 1 && l < HOLD[T]) { back = null; p = add(p, mul(v, f - 1)); C = gently(C, facing(v), .18); return; }
     if (f < 1) { let best = null, bd = T === 'solar' ? 1e9 : 80; const g = F / dpr, [cx, cy] = mid(); for (const [o, r] of T === 'solar' ? Object.keys(K.at).map(a => [K.at[a][0], K.rad[a]]) : [[h, 0]]) { /* whatever the finger is on, or nearest to */ const q = tv(C, sub(o, p)); if (q[2] >= 0) continue; const d = max(0, hypot(cx - q[0] / q[2] * g - x, cy + q[1] / q[2] * g - y) - r / -q[2] * g) - r * .01; if (d < bd) { bd = d; best = [o, r]; } } if (best) { back = null; const w = sub(best[0], p), d = len(w); if (d > best[1] * (best[0] === h ? 0 : 1.7)) { p = add(p, mul(w, 1 - f)); C = gently(C, facing(mul(w, -1)), .12 * (1 - sst(4, 9, d / max(best[1], .4)))); return; } } } }
@@ -494,7 +495,7 @@ function zoom(f, x, y) {
   if (s && (!h || s.d < h.d * 1.02 || h.px < 60 && alt > 400) && overGround() || s && s.e.n.type === 'earth') { const d = h ? min(h.d, s.d) : s.d; p = add(p, mul(mv(C, ray(x, y)), d * (1 - f))); tilt(clamp((1 - f) * .8, 0, .25) * nigh(), max(focus, d * f * .6)); return; }
   h = h || closest(x, y, anchor.depth, 1e9);   // nothing under the finger: the nearest word on screen, here or further in, never back out
   if (h && (h.px > 150 || h.gap)) { const g = deeper(h, x, y); if (g) h = g; else if ((h.gap || h.dp < R0 * 1.5) && h.e) { const v = onLetter(h); if (v) h = Object.assign({}, h, {to: v, slide: true}); } }   // surfaces are the way in: a word that fills the view leads to the nearest word written on it, and a finger between its letters is steered onto a letter, never past it to what is behind
-  aimAt = h && h.px > 60 ? {n: h.n, k: h.k} : null;
+  aimAt = h && (h.px > 60 || !(h.n.nodes && h.n.nodes.get(h.k))) ? {n: h.n, k: h.k} : null;   // also build a word too small to see yet, so the way in is there when you reach it
   if (h) { const v = h.to || mul(mv(C, ray(x, y)), h.d), l = len(v), st = min(l * (1 - f), h.slide ? 1e30 : max(l * (1 - f) * .22, l - l * h.px / 320), anchor.scene ? 1e30 : 4 * (1 - f)); if (l > focus * .05) p = add(p, mul(v, max(st, min(l, focus) * (1 - f) * .2) / l)); else p = add(p, mul(mv(C, ray(x, y)), focus * .4 * (1 - f))); }   // never closer than a word can be read whole (320 pixels tall) until the words inside it are there, and inside a word never a lurch through a gap to something far behind
   else p = add(p, mul(mv(C, ray(x, y)), max(focus, 1e-9) * .5 * (1 - f)));
   if (h && (h.px || 0) > 110) { const fr = frameOf(h.n); if (fr) { const N = mv(fr.R, col(h.n.kids.R[h.k], 2)), X = sub(col(C, 0), mul(N, dot(N, col(C, 0)))); if (len(X) > .3) { const x1 = norm(X); C = gently(C, cols(x1, cross(N, x1), N), clamp((1 - f) * .5, 0, .2) * sst(110, 280, h.px)); } } }
@@ -537,6 +538,13 @@ const lift = e => { if (!pts.delete(e.pointerId) || pts.size) return; held = fal
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); awake(); take(); zoom(exp(clamp(e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? 4 : 1), -160, 160) * .0022), e.clientX, e.clientY); }, {passive: false}); for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault());
 cv.addEventListener('keydown', e => { const k = e.key, s = 40, [cx, cy] = mid(); if (k === '+' || k === '=') { take(); zoom(.8, cx, cy); } else if (k === '-') { take(); zoom(1.25, cx, cy); } else if (k === 'Enter') tapAt(cx, cy); else if (k === ' ') $('drift').click(); else if (k === 'Escape' || k === 'Backspace') $('out').click(); else if (k === '/') $('go').click(); else if (/^Arrow/.test(k)) { take(); pan(k === 'ArrowLeft' ? s : k === 'ArrowRight' ? -s : 0, k === 'ArrowUp' ? s : k === 'ArrowDown' ? -s : 0); } else return; e.preventDefault(); });
+{ // tilt the phone to look around: the view turns with the phone, about where you stand
+  const tb = $('tilt'); let on = false, last = null, yaw = 0, pitch = 0;
+  const show = () => { if (tb) { tb.setAttribute('aria-pressed', on); tb.textContent = on ? 'Tilt on' : 'Tilt off'; } };
+  const feel = e => { if (e.alpha == null && e.beta == null) return; const a = e.alpha || 0, b = e.beta || 0; if (last && !held) { let da = a - last[0]; da -= Math.round(da / 360) * 360; yaw += clamp(da, -20, 20) * PI / 180; pitch += clamp(b - last[1], -20, 20) * PI / 180; } last = [a, b]; };
+  tiltStep = () => { if (!on || (!yaw && !pitch)) return; fly = null; C = ortho(mm(turn(col(C, 1), yaw), mm(turn(col(C, 0), pitch), C))); yaw = pitch = 0; awake(); };
+  if (tb) { if (!('DeviceOrientationEvent' in window)) tb.hidden = true; tb.onclick = async () => { if (!on && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') return; } catch (_) { return; } } on = !on; last = null; on ? addEventListener('deviceorientation', feel) : removeEventListener('deviceorientation', feel); if (on) hands(); show(); }; show(); }
+}
 const showDrift = () => $('drift').setAttribute('aria-pressed', drift); showDrift(); $('drift').onclick = () => { drift = !drift; rest = 0; if (drift) idle = 9; else fly = null; showDrift(); };
 const visit = g => { hands(); goTo(g); fly.user = fly.stay = true; fly.from = null; };
 $('out').onclick = () => { let g = outward(); if (fly && fly.stay && g && nameOf(g) === nameOf(fly.g)) g = wider(fly.g) || g; if (g) visit(g); }; $('city').onclick = () => arrive('@city'); $('earth').onclick = () => arrive('@earth');
@@ -563,7 +571,7 @@ function read() {
 }
 
 /* ---------- time ---------- */
-function step(dt) { frame++; time += dt; if (frame < 27) field(L[frame - 1]); move(dt); floorIt(); rebase(); look(dt); if (frame % 10 === 1) read(); if (frame % 6 === 0) chrome_(); if (frame % 40 === 0) tidy(); }
+function step(dt) { frame++; time += dt; if (frame < 27) field(L[frame - 1]); tiltStep(); move(dt); floorIt(); rebase(); look(dt); if (frame % 10 === 1) read(); if (frame % 6 === 0) chrome_(); if (frame % 40 === 0) tidy(); }
 anchor = real('@city'); grow(anchor); anchor.t = 1; nearest = anchor; { const q = scenePose(anchor); p = q.p; C = q.R; } let last = 0, stop = false;
 function tick(t) { if (stop) return; const gap = t - last, dt = min(.05, gap / 1000 || .016); last = t; step(dt); draw(); slow += ((gap > 24 && gap < 400 ? 1 : 0) - slow) * .03; if (slow > .6 && frame > 90) { slow = .2; if (ease < 1.9) ease += .3; else if (cap > 1.25) { cap = 1.25; size(); } } requestAnimationFrame(tick); }   // a slower phone gets fewer words at once
 requestAnimationFrame(tick); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
