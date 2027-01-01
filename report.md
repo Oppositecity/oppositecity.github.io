@@ -1,0 +1,50 @@
+- phone open: 142 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 142 words holding 82%; the other 50,107 tokens hold 18%
+- phone picked: “one” rank 2 · 9.8% · 3.4 bits | SEME-PRISM contrast with “ourselves”: 14.2 over 17 lenses, most on concrete (+39); family most apart: substance | SEME-PRISM drift from the last 12 words: 9.1, most on
+- phone token: 118 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 118 tokens holding 80%; the other 50,139 tokens hold 20%
+- phone meaning: 129 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 129 words holding 80%; the other 50,120 tokens hold 20%
+- phone motif: 1 words drawn; 4 motifs matched in the text so far · 1 motif share a tale type with them (no entry lists one after them) (1.0 in play) · counts from the index, not the model
+- phone tale: 6 words drawn; 6 tale types the matcher ranks for the text so far · scores from the matcher, not the model
+- phone arc: drawn
+- phone word: 142 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 142 words holding 82%; the other 50,107 tokens hold 18%
+- phone meaning by contrast: 95 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 95 words holding 75%; the other 50,155 tokens hold 25% · angle: SEME-PRISM contrast with the word that stood here; colour: the lens family most apart
+- phone meaning by contrast: 73 rated, 22 unrated
+- phone meaning by drift: 86 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 86 words holding 74%; the other 50,163 tokens hold 26% · angle: SEME-PRISM drift from the last 12 words; colour: the lens family most apart
+- phone meaning by drift: 64 rated, 22 unrated
+- phone motif by drift: 1 drawn, colours ['#8cff6a']
+- phone tale by drift: 6 drawn, colours ['#8cff6a', '#ff8a65']
+- phone arc: Shape of the happiness line (labMT), set against Reagan et al.’s six arcs over 27 slots: nearest man in a hole, a fall then a rise (r 0.64), then rags to riches (r 0.40)
+- phone contrast trail: 16 words carry a number
+- phone drift trail: 18 words carry a number
+- laptop open: 219 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 219 words holding 85%; the other 50,030 tokens hold 15%
+- laptop picked: “one” rank 2 · 9.8% · 3.4 bits | SEME-PRISM contrast with “ourselves”: 14.2 over 17 lenses, most on concrete (+39); family most apart: substance | SEME-PRISM drift from the last 12 words: 9.1, most on
+- laptop token: 187 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 187 tokens holding 83%; the other 50,070 tokens hold 17%
+- laptop meaning: 190 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 190 words holding 83%; the other 50,059 tokens hold 17%
+- laptop motif: 1 words drawn; 4 motifs matched in the text so far · 1 motif share a tale type with them (no entry lists one after them) (1.0 in play) · counts from the index, not the model
+- laptop tale: 6 words drawn; 6 tale types the matcher ranks for the text so far · scores from the matcher, not the model
+- laptop arc: drawn
+- laptop word: 219 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 219 words holding 85%; the other 50,030 tokens hold 15%
+- laptop meaning by contrast: 133 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 133 words holding 79%; the other 50,116 tokens hold 21% · angle: SEME-PRISM contrast with the word that stood here; colour: the lens family most apart
+- laptop meaning by contrast: 111 rated, 22 unrated
+- laptop meaning by drift: 117 words drawn; “ourselves” stood here: rank 3,063 of 50,257 tokens, under 0.1%, 16.7 bits · 114 in play · drawn: 117 words holding 78%; the other 50,132 tokens hold 22% · angle: SEME-PRISM drift from the last 12 words; colour: the lens family most apart
+- laptop meaning by drift: 95 rated, 22 unrated
+- laptop motif by drift: 1 drawn, colours ['#8cff6a']
+- laptop tale by drift: 6 drawn, colours ['#8cff6a', '#ff8a65']
+- laptop arc: Shape of the happiness line (labMT), set against Reagan et al.’s six arcs over 27 slots: nearest man in a hole, a fall then a rise (r 0.64), then rags to riches (r 0.40)
+- laptop contrast trail: 16 words carry a number
+- laptop drift trail: 18 words carry a number
+- begin button: begin
+- browser fields against numpy: 10 slots, chances agree to 1.2e-06
+- own text: 232 words drawn; “old” stood here: rank 250 of 50,257 tokens, under 0.1%, 11.0 bits · 5.5k in play · drawn: 232 words holding 31%; the other 49,978 tokens hold 69%
+- model meaning by contrast: 172 words drawn; “old” stood here: rank 250 of 50,257 tokens, under 0.1%, 11.0 bits · 5.5k in play · drawn: 172 words holding 24%; the other 50,055 tokens hold 76% · angle: SEME-PRISM contrast with the word that stood here; colour: the lens family most apart
+- model meaning by contrast: 139 rated, 33 unrated
+- model meaning by drift: 198 words drawn; “old” stood here: rank 250 of 50,257 tokens, under 0.1%, 11.0 bits · 5.5k in play · drawn: 198 words holding 26%; the other 50,018 tokens hold 74% · angle: SEME-PRISM drift from the last 12 words; colour: the lens family most apart
+- model meaning by drift: 167 rated, 31 unrated
+- model motif by drift: 0 drawn, colours []
+- model tale by drift: 0 drawn, colours []
+- model arc: Shape: too few rated slots (9) to set the happiness line against the six arc shapes
+- model contrast trail: 6 words carry a number
+- model drift trail: 7 words carry a number
+- saved tree: 9 nodes carry their rank and chance
+- branch: branch from “The”: first
+- branch: 235 words drawn; what could come next on this branch · 1.3k in play · drawn: 235 words holding 56%; the other 50,015 tokens hold 44%
+- loom page check: passed
