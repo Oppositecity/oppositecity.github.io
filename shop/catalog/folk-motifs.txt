@@ -1,7 +1,9 @@
-# Opposite City shop: the folk motifs family, 357 designs. Updated 2027-01-01T17:25:57.291Z.
+# Opposite City shop: the folk motifs family, 359 designs. Updated 2027-01-01T18:21:59.824Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+You Thought 2026 Was a Week | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/you-thought-2026-was-a-week-tee/
+J711.3 King for a Year Provides for Future | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/j711-3-king-for-a-year-provides-for-future-tee/
 Z71.1 Formulistic Number: Three | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/z71-1-formulistic-number-three-tee/
 You're All Caught Up | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/you-re-all-caught-up-tee/
 B211.3 Speaking Bird, Revised for 2027 | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/b211-3-speaking-bird-revised-for-2027-tee/

@@ -1,7 +1,13 @@
-# Opposite City shop: the memes family, 1421 designs. Updated 2027-01-01T17:25:57.291Z.
+# Opposite City shop: the memes family, 1427 designs. Updated 2027-01-01T18:21:59.824Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
+U+2027 Hyphenation Point | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/u-2027-hyphenation-point-tee/
+2027 and 2029: Twin Primes | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-and-2029-twin-primes-tee/
+The Only Friday the 13th of 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/the-only-friday-the-13th-of-2027-tee/
+August 2, 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/august-2-2027-tee/
+2027: Goat, Sheep or Ram | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-goat-sheep-or-ram-tee/
+Now It Is Just 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/now-it-is-just-2027-tee/
 Three Weeks of Trial | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/three-weeks-of-trial-tee/
 This Shirt* | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/this-shirt-tee/
 v. | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/v-tee/

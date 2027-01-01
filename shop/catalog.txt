@@ -1,10 +1,18 @@
 # Opposite City shop: every design, one per line
-# 6133 designs. Updated 2027-01-01T17:25:57.291Z.
+# 6141 designs. Updated 2027-01-01T18:21:59.824Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Search the shop in a browser: https://opposite.city/shop/?q=WORDS
 # The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json
 # Too long to read whole? One family per file, listed at https://opposite.city/shop/llms.txt
 
+You Thought 2026 Was a Week | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/you-thought-2026-was-a-week-tee/
+U+2027 Hyphenation Point | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/u-2027-hyphenation-point-tee/
+2027 and 2029: Twin Primes | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-and-2029-twin-primes-tee/
+The Only Friday the 13th of 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/the-only-friday-the-13th-of-2027-tee/
+August 2, 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/august-2-2027-tee/
+J711.3 King for a Year Provides for Future | folk motifs | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/j711-3-king-for-a-year-provides-for-future-tee/
+2027: Goat, Sheep or Ram | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/2027-goat-sheep-or-ram-tee/
+Now It Is Just 2027 | memes | tee from $21.99, tote from $42.99, poster from $15.99 | https://opposite.city/shop/now-it-is-just-2027-tee/
 Word World: THING | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-thing-tee/
 Word World: SAME | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-same-tee/
 Word World: PART | word world | tee from $21.99, tote from $42.99, poster from $15.99, mug from $22.99 | https://opposite.city/shop/word-world-part-tee/
