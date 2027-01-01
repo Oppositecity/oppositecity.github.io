@@ -68,6 +68,11 @@ wrong words and slow frames.
 - **Small reversals.** A held zoom sometimes backs out a few levels before
   going on, when the nearest word under the finger changes. It never gets
   stuck, but it can feel like a hiccup.
+- **Run-together words deep in.** In deep views, rows of fine print that
+  lie on top of each other can read as one made-up word, like
+  SOMCOMPLETION (SOMETHING under COMPLETION). Each word is spelled right,
+  but where two overlap the eye joins them. Seen in the real-Chromium
+  picture of a deep zoom.
 - **WordNet says what it says.** Parts come from WordNet's meronyms and
   definitions, unfiltered, so some senses are odd or blunt. This is on
   purpose: no topic is censored.
