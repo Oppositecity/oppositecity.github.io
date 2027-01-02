@@ -1920,11 +1920,11 @@ const BAND = "OPPOSITE CITY";
 const PAGE = "https://opposite.city/ximeremix/";
 /* THE BAND'S ACCOUNTS. takes are read by account id, which never changes when a
    handle does. the first account, now the brand's, keeps every take made before
-   the move; the music account holds the ones after it. when the music account
-   exists, put its id in MUSIC_DID: both are then read into one list. a take left
+   the move; the music account holds the ones after it. both are
+   read into one list. a take left
    on the first account by a recorder nobody switched still shows up. */
 const OLD_DID = "did:plc:srqsjbfm2sfyhqvzfyl3as2t";
-const MUSIC_DID = "";
+const MUSIC_DID = "did:plc:otaacuj2ilwjmwyikhtm5vz3";
 const DIDS = [OLD_DID, MUSIC_DID].filter(Boolean);
 /* the takes posted before 2027, oldest first, with the post each came from: take 1
    is the first. kept here so their numbers, and the post a remix replies under, hold

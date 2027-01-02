@@ -363,8 +363,9 @@ XIMEREMIX (owner: "merge the two into one"): `ximeremix-next/` only forwards.
   the brand's account and music moves to its own. Old takes stay where they
   are for good: never delete them, their posts, `/take/` or `/remix/`.
   XIMEREMIX reads a fixed list of the 28 posted takes, then new
-  `city.opposite.take` records from both accounts. When the owner has made the
-  music account, put its id in `MUSIC_DID` in `ximeremix/index.html`, then
+  `city.opposite.take` records from both accounts. The
+  music account is `slopflag.bsky.social` (owner's choice, 2027-01-01; its id is
+  in `MUSIC_DID` in `ximeremix/index.html`, so a new handle breaks nothing). Next,
   change the handle filled in at `remix/give/`, the wording on `/band/`, and
   `scripts/plumbing.py`.
 - [ ] Phase 3: publish a remix to plyr, by a deliberate button.
