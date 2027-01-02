@@ -1,10 +1,14 @@
 # Opposite City shop: every design, one per line
-# 6174 designs. Updated 2027-01-02T02:56:15.291Z.
+# 6178 designs. Updated 2027-01-02T03:56:03.194Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Search the shop in a browser: https://opposite.city/shop/?q=WORDS
 # The same list with sizes, colours and checkout links: https://opposite.city/shop/catalog.json
 # Too long to read whole? One family per file, listed at https://opposite.city/shop/llms.txt
 
+Split: Opposite city | split | tee from $21.99, tote from $42.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-opposite-city-tee/
+Split: Opposite city, every letter its own | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-opposite-city-every-letter-its-own-tee/
+Split: Nothing is lost, every letter its own | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-nothing-is-lost-every-letter-its-own-tee/
+Split: Nothing is lost | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-nothing-is-lost-tee/
 Split: Look away to read, every letter its own | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-look-away-to-read-every-letter-its-own-tee/
 Split: Look away to read | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-look-away-to-read-tee/
 Split: I am the other half | split | tee from $21.99, tote from $42.99, poster from $15.99, sticker from $4.99, spandex shorts from $46.99, mug from $22.99, leggings from $54.99, journal from $23.99, hoodie from $51.99, crewneck from $34.99, jersey tee from $24.99, tank from $65.99 | https://opposite.city/shop/split-i-am-the-other-half-tee/

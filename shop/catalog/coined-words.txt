@@ -1,4 +1,4 @@
-# Opposite City shop: the coined words family, 39 designs. Updated 2027-01-02T02:56:15.291Z.
+# Opposite City shop: the coined words family, 39 designs. Updated 2027-01-02T03:56:03.194Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
