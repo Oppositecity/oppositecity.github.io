@@ -185,6 +185,11 @@ overwriting the other's work.
   price (owner: no explanation, no fulfilment line). Tees are $20.26.
   Since 2026-12-26 (owner, buyers asked) the riffled hoodie, eight tank designs in two cuts and the booty shorts
   follow the tees (`KINDS` in the script); the shorts are shown from the back.
+- `signgularity/` (2027-01-01, from chat): its letters are `signgularity/letters.js`,
+  written by `scripts/signgularity-letters.py`; change a letter there, never by
+  hand. The page is also the drawing engine for the shop's SIGNGULARITY prints and
+  films (`window.SIGNGULARITY`, used by the shop repo's `signgularity/print.py` and
+  `videos/signgularity.py`), so keep that interface when changing the page.
 - `poemstream/`: deliberately hidden from the hub, sitemap and search. Keep
   it hidden.
 
