@@ -51,7 +51,11 @@ def build(text):
     out = subprocess.run([sys.executable, '-I', str(ROOT / 'shop' / 'compact.py'), str(listing), str(ROOT / 'shop' / 'items.json')],
                          check=True, capture_output=True, text=True).stdout
     listing.unlink()
-    json.loads(out)
+    new = json.loads(out)
+    old = json.loads((ROOT / 'shop' / 'items.json').read_text())
+    if new['items'] == old['items']:     # nothing new: keep the old date, so an hourly refresh does not commit 80 MB for it
+        new['generated_at'] = old['generated_at']
+        out = (ROOT / 'shop' / 'items.json').read_text()
     (ROOT / 'shop' / 'items.json').write_text(out)
     # the LEGALIZE PENALTIES game reads only its own store's shirts: a small file, not the whole shop
     lp = [i for i in json.loads(out)['items'] if i.get('store') == 'LEGALIZE PENALTIES']
@@ -61,7 +65,7 @@ def build(text):
     items = json.loads(out)['items']
     sm = ROOT / 'sitemap.xml'
     s = re.sub(r'  <url><loc>https://opposite\.city/shop/[^<]*</loc></url>\n', '', sm.read_text())
-    add = '  <url><loc>https://opposite.city/shop/</loc></url>\n' + ''.join(
+    add = '  <url><loc>https://opposite.city/shop/</loc></url>\n  <url><loc>https://opposite.city/shop/tales/</loc></url>\n' + ''.join(
         f'  <url><loc>https://opposite.city/shop/{i["slug"]}/</loc></url>\n' for i in items if not i.get('gone'))
     sm.write_text(s.replace('</urlset>', add + '</urlset>'))
     print(f'{len(items)} products in shop/items.json')

@@ -47,13 +47,15 @@ button:is(.on,[aria-pressed="true"]){{background:#fff;color:#000}}
 </style>
 </head>"""
 
+TALES = '  <p id="tales"><a class="ask" href="/shop/tales/">Every folk tale and motif</a></p>\n'   # only on the shop's front, so the product pages stay as they are
+
 def body(open_slug='', fallback=''):
     return f"""<body data-open="{E(open_slug)}">
 <section id="browse">
   <p id="top"><a href="/">opposite.city</a></p>
   <h1>shop</h1>
   <p id="lede">Loading…</p>
-  <div id="agent">
+{'' if open_slug else TALES}  <div id="agent">
     <p>Too many shirts? Ask your agent to find yours.</p>
     <p id="prompt">Find me a shirt about the sea in the Opposite City shop. Every design is listed at <a href="/shop/catalog.txt">https://opposite.city/shop/catalog.txt</a></p>
     <button type="button" id="copy" hidden>Copy the request</button>
