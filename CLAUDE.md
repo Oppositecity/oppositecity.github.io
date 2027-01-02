@@ -341,22 +341,32 @@ deciding it.
 ### 5. XIMEREMIX opens up
 
 The brief is `ximeremix/BRIEF.md`. Read it before starting. One phase at a
-time, in `ximeremix-next/`, stopping for the owner after each.
+time, stopping for the owner after each. Since 2027-01-01 there is one
+XIMEREMIX (owner: "merge the two into one"): `ximeremix-next/` only forwards.
 
 - [x] Phase 0: find out what plyr.fm allows from another site. No code shipped.
   Answered 2026-11-16 in `ximeremix/PHASE0.md`: everything needed works from
   another site. Three decisions there wait on the owner before phase 1.
-- [~] Phase 1: plyr tracks as a source, opt-in only. Built in
-  `ximeremix-next/` 2026-12-24 (from chat): a `plyr` word in the front door
+- [x] Phase 1: plyr tracks as a source, opt-in only. Built 2026-12-24 (from
+  chat), live 2027-01-01: a `plyr` word in the front door
   lists tracks from plyr's `fm.plyr.unspecced.listTracks?tag=remixable`
   (plyr's api moved to XRPC since phase 0), keeping only downloads `open`,
   public, ungated, unlabelled, ten minutes or less; the box takes a handle
   (that artist's tracks) or words (narrows the list). Audio opens from the
   artist's own server by blob, like a take; a credit line links the track
   on plyr; the link carries `pl=<rkey>` so the credit survives sharing.
-  Posting a remix of a plyr track is held for phase 2. Waiting on the
-  owner's look on a phone and a laptop.
-- [ ] Phase 2: remixes of sources with no original post, and a lineage record.
+- [~] Phase 2: remixes of sources with no original post, and a lineage record.
+  Posting is live 2027-01-01: a remix of a plyr track, or of a take that was
+  never posted, goes up as its own post, with a plyr artist credited in its
+  words. The lineage record is not built.
+- [~] The music account (2027-01-01): `oppositecity.bsky.social` is becoming
+  the brand's account and music moves to its own. Old takes stay where they
+  are for good: never delete them, their posts, `/take/` or `/remix/`.
+  XIMEREMIX reads a fixed list of the 28 posted takes, then new
+  `city.opposite.take` records from both accounts. When the owner has made the
+  music account, put its id in `MUSIC_DID` in `ximeremix/index.html`, then
+  change the handle filled in at `remix/give/`, the wording on `/band/`, and
+  `scripts/plumbing.py`.
 - [ ] Phase 3: publish a remix to plyr, by a deliberate button.
 - [ ] Phase 4: show where a sound came from and what was made from it.
 
@@ -553,9 +563,9 @@ Each is a preview in a `-next` folder, listed on `/yard/`, one at a time.
   a fixed place. Published under Words at the owner's word, 2026-12-18 (from
   chat), with the yard's blurb; off `/yard/`. Its share image is
   `og/palimpsest.png` (2026-12-19).
-- [~] XIMEREMIX phase 1 (built in the preview 2026-12-24, see part 5). The owner said yes to the recommendations in
+- [x] XIMEREMIX phase 1 (live 2027-01-01, see part 5). The owner said yes to the recommendations in
   `ximeremix/PHASE0.md` on 2026-11-16: a track must have downloads open and
-  carry the tag `remixable`; ten minutes at most; use plyr's search. Next up.
+  carry the tag `remixable`; ten minutes at most; use plyr's search.
 - [~] `feelhose-next/` and `scripts/feelhose-reader/` (2026-12-18, from chat):
   an always-on reader on the Mac mini keeps FEELHOSE's history and publishes
   per-minute and per-hour lens levels to the public repo

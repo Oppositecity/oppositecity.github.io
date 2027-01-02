@@ -66,6 +66,14 @@ TUNING (2026-12-25)
   .item{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#fff;background:#000;border:0;
     padding:10px 10px;cursor:pointer;line-height:1.45}
   .item .d{letter-spacing:.14em}
+  #catfind{display:none;padding:4px 10px 6px}
+  #catfind.open{display:block}
+  #catfind input{font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #fff;border-radius:0;
+    padding:8px 10px;width:100%;-webkit-user-select:text;user-select:text;caret-color:#fff}
+  #catfind input::placeholder{color:#fff;opacity:1}
+  #credit{font-size:13px;letter-spacing:.14em;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #credit[hidden]{display:none}
+  #credit a,.item a{color:#fff;text-decoration:underline}
   .item.cur{background:#fff;color:#000}
   #sheet{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;overflow-y:auto;
     padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
@@ -98,10 +106,12 @@ TUNING (2026-12-25)
     <div id="cat">
       <div id="cathead"></div>
       <div class="wr" id="catwords"></div>
+      <div id="catfind"><input id="catq" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="find on plyr: a handle, or words" placeholder="a handle, or words"></div>
       <div id="catlist"></div>
     </div>
   </div>
   <div id="info">
+    <div id="credit" hidden></div>
     <div id="hud"></div>
     <div id="note"></div>
   </div>
@@ -652,12 +662,48 @@ function syncAge(t){
   }
 }
 
+/* a loop is one continuous tape: the stretch a..b laid end to end several times,
+   so a grain that runs off the end of the loop carries on at its start instead of
+   thinning out and leaving a hole. the cycle is exactly b - a long, so a loop cut
+   to bars keeps its tempo. a loop inside the take eases its first few ms in from
+   the sound that followed b, so the join is the take carrying on, not a splice. */
+let LT = null;
+function loopTape(need){
+  const S = sbuf || buf, k = sbuf ? sk : 1, sr = S.sampleRate;
+  const A = Math.max(0, Math.round(reg.a*k*sr)), B = Math.min(S.length, Math.round(reg.b*k*sr)), L = B - A;
+  if(L < sr*0.02) return null;
+  if(LT && LT.src === S && LT.A === A && LT.B === B && (LT.n - 2)*L >= need) return LT;
+  const n = Math.max(3, Math.ceil(need/L) + 2);
+  if(n*L > sr*90) return null;
+  const nc = S.numberOfChannels, X = Math.min(Math.round(sr*0.012), L >> 2);
+  const fwd = new AudioBuffer({ length:n*L, numberOfChannels:nc, sampleRate:sr });
+  const rv  = new AudioBuffer({ length:n*L, numberOfChannels:nc, sampleRate:sr });
+  for(let c=0;c<nc;c++){
+    const s = S.getChannelData(c), cyc = s.slice(A, B);
+    if(B + X <= s.length) for(let i=0;i<X;i++){ const u = (i + 0.5)/X*Math.PI/2; cyc[i] = s[A+i]*Math.sin(u) + s[B+i]*Math.cos(u); }
+    const d = fwd.getChannelData(c), r = rv.getChannelData(c);
+    for(let m=0;m<n;m++) d.set(cyc, m*L);
+    for(let i=0, N=n*L; i<N; i++) r[i] = d[N-1-i];
+  }
+  LT = { src:S, A, B, L, n, sr, fwd, rv };
+  return LT;
+}
+
 /* one grain: play `dur` seconds of output, reading the take at rate `rate`
    from p (forwards) or back from p (rev). */
 function fire(t, p, dur, rate, rev, kind){
   const D = buf.duration, k = sbuf ? sk : 1;       // p is a place in the take; the stretched take is k times as long
-  let off, avail, p0;
-  if(rev){ const end = Math.min(D, Math.max(0, p)); off = (D - end)*k; avail = end*k; p0 = end; }
+  let off, avail, p0, tape = null;
+  if(loopOn && kind === "grain") tape = loopTape(Math.ceil(dur*rate*(sbuf || buf).sampleRate));
+  if(tape){
+    const { L, n, sr } = tape, La = reg.b - reg.a;
+    const ph = ((Math.round((p - reg.a)*k*sr) % L) + L) % L;
+    p0 = reg.a + ph/(k*sr);
+    if(p0 > reg.a + La) p0 = reg.a + La;
+    if(rev){ const e = ph + L*(n-1); off = (n*L - e)/sr; avail = e/sr; }
+    else   { const st = ph + L;      off = st/sr;         avail = (n*L - st)/sr; }
+  }
+  else if(rev){ const end = Math.min(D, Math.max(0, p)); off = (D - end)*k; avail = end*k; p0 = end; }
   else   { const st  = Math.min(D, Math.max(0, p)); off = st*k;       avail = (D - st)*k; p0 = st; }
   const dd = Math.min(dur, avail/rate);
   if(!(dd >= 0.012)) return;
@@ -670,7 +716,7 @@ function fire(t, p, dur, rate, rev, kind){
     curve = c;
   }
   t = Math.max(t, ac.currentTime + 0.005);
-  const s = ac.createBufferSource(); s.buffer = rev ? (sbuf ? srev : revBuf) : (sbuf || buf); s.playbackRate.value = rate;
+  const s = ac.createBufferSource(); s.buffer = tape ? (rev ? tape.rv : tape.fwd) : rev ? (sbuf ? srev : revBuf) : (sbuf || buf); s.playbackRate.value = rate;
   const e = ac.createGain(); e.gain.value = 0;
   s.connect(e);
   let out = e;
@@ -1182,9 +1228,10 @@ const fmtT = s => Math.floor(s/60) + ":" + (s%60 < 10 ? "0" : "") + (s%60).toFix
 let hudLast = "";
 function hud(){
   let s;
-  if(!buf) s = takeLabel || "";
-  else if(clean) s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   as played";
-  else s = (takeLabel ? takeLabel + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   ×" +
+  const label = plyrSrc ? "" : takeLabel;
+  if(!buf) s = label || "";
+  else if(clean) s = (label ? label + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   as played";
+  else s = (label ? label + "\n" : "") + fmtT(shownPos) + " / " + fmtT(buf.duration) + "   ×" +
            P.sp.toFixed(2).replace("-","−") + "   " + (P.md ? "slices" : "grains") +
            (playing ? "" : "   stopped") + (loopOn ? "   loop" : "") +
            (sbuf ? "   stretched ×" + sk.toFixed(sk < 10 ? 1 : 0) : "") + (P.ag >= 0.5 ? "   pass " + Math.round(P.ag) : "");
@@ -1480,6 +1527,7 @@ function paramString(){
   }
   if(loopOn) q.set("lo", "1");
   if(fzp.length) q.set("fp", fzp.join("_"));
+  if(plyrSrc) q.set("pl", plyrSrc.rkey);
   return q.toString();
 }
 function writeHash(){
@@ -1493,7 +1541,7 @@ function changed(){
 /* every setting back to the take as it was. undo brings the remix back */
 function original(){
   if(!buf) return;
-  if(!paramString()){ say("this is the original"); return; }
+  if(!remixParams()){ say("this is the original"); return; }
   remember();
   Object.assign(P, DEF);
   loopOn = false; reg = { a:0, b:buf.duration }; regionMode = false; fzp = [];
@@ -1502,6 +1550,9 @@ function original(){
   say("the original. undo for the remix");
 }
 
+/* the settings alone, without the source's credit: what makes it a remix */
+function remixParams(){ const q = new URLSearchParams(paramString()); q.delete("pl"); return q.toString(); }
+const hasSettings = q => [...q.keys()].some(k => k !== "pl");
 let pending = null;      // region from the address, applied once the take is loaded
 function parseHash(){
   const h = (location.hash || "").replace(/^#/, "").trim();
@@ -1571,6 +1622,10 @@ async function signOutS(){
 /* the take's own post: the oldest post on the take's account that carries its id */
 async function findAnchor(t){
   if(t.anchor !== undefined) return t.anchor;
+  const kept = t.did === OLD_DID && ARCHIVE.find(a => a[0] === t.cid);
+  if(kept) return t.anchor = archiveAnchor(kept);
+  const listed = (catItems || []).find(i => i.cid === t.cid && i.did === t.did);
+  if(listed && listed.anchor) return t.anchor = listed.anchor;
   const pds = await pdsFor(t.did);
   let cursor = "", hit = null;
   for(let page=0; page<6; page++){
@@ -1608,13 +1663,15 @@ function openSheet(){
     if(buf.duration > TAKE_MAX){ say("longer than ten minutes. give a take posts long sounds in parts"); return; }
     sheetMode = "take";
   } else {
-    if(!paramString()){ say("nothing changed yet. this is still the take as it was"); return; }
+    if(!remixParams()){ say("nothing changed yet. this is still the take as it was"); return; }
     sheetMode = "remix";
   }
   if(!SH.post) sheetChrome();
-  $("#shhead").textContent = sheetMode === "take"
+  $("#shhead").textContent = (sheetMode === "take"
     ? "post " + (takeLabel || "this sound") + " as a new take, the way the recorders do. it goes up as the account you sign in with; from the band's account it joins " + BAND + "'s takes."
-    : "post this remix as a reply under " + (takeLabel || "the take") + ", from your own bluesky account.";
+    : plyrSrc ? "post this remix of " + plyrSrc.title + " from your own bluesky account, with the artist credited."
+    : "post this remix as a reply under " + (takeLabel || "the take") + ", from your own bluesky account.")
+    + (takeSource === "clip" ? " it came from the clipper: post it only if the recording is yours to post." : "");
   sheetSay(""); sheetShow();
   $("#sheet").classList.add("open");
 }
@@ -1659,24 +1716,34 @@ async function postTake(){
 async function postRemix(){
   if(sheetMode === "take") return postTake();
   if(sheetBusy || !S || !take) return;
-  sheetBusy = true; sheetShow(); sheetSay("finding the take's post");
+  sheetBusy = true; sheetShow(); sheetSay(plyrSrc ? "" : "finding the take's post");
   try{
     clearTimeout(hashTimer); writeHash();
-    const url = location.href;
-    const a = await findAnchor(take);
-    if(!a) throw new Error("couldn't find the post this take came from");
-    const parent = { uri:a.uri, cid:a.cid }, root = a.reply && a.reply.root ? a.reply.root : parent;
+    const url = PAGE + location.hash, src = plyrSrc;
+    /* a plyr track, or a take that was never posted, has nothing to reply under:
+       the remix is then a post of its own, and a plyr artist is credited in its words */
+    const a = src ? null : await findAnchor(take);
     const words = $("#shwords").value.trim(), label = "ximeremix";
-    const lead = words ? words + "\n\n" : "", te = new TextEncoder();
-    const byteStart = te.encode(lead).length, byteEnd = byteStart + te.encode(label).length;
+    const lead = words ? words + "\n\n" : "", te = new TextEncoder(), bytes = s => te.encode(s).length;
+    const link = (at, s, uri) => ({ index:{ byteStart:bytes(at), byteEnd:bytes(at + s) }, features:[{ $type:"app.bsky.richtext.facet#link", uri }] });
+    let text = lead + label;
+    const facets = [link(lead, label, url)];
+    if(src){
+      const by = " by " + (src.handle ? "@" + src.handle : src.artist), of = " of ";
+      const room = 300 - [...(text + of + by)].length, name = [...src.title];
+      if(room < Math.min(12, name.length)) throw new Error("no room left to credit the artist. use fewer words");
+      const title = name.length > room ? name.slice(0, room - 1).join("") + "…" : src.title;
+      facets.push(link(text + of, title, PLYR_WEB + "/track/" + encodeURIComponent(src.id)));
+      text += of + title + by;
+    }
+    const post = { $type:"app.bsky.feed.post", text, createdAt:new Date().toISOString(), facets,
+      embed:{ $type:"app.bsky.embed.external", external:{ uri:url, title:"ximeremix of " + (src ? src.title : takeLabel || "a take"),
+        description:src ? "by " + (src.handle ? "@" + src.handle : src.artist) + ", on plyr" : BAND } } };
+    if(a){ const parent = { uri:a.uri, cid:a.cid }; post.reply = { root:a.reply && a.reply.root ? a.reply.root : parent, parent }; }
     sheetSay("posting");
-    const p = await callS("com.atproto.repo.createRecord", { repo:S.did, collection:"app.bsky.feed.post", record:{
-      $type:"app.bsky.feed.post", text:lead + label, createdAt:new Date().toISOString(),
-      reply:{ root, parent },
-      facets:[{ index:{ byteStart, byteEnd }, features:[{ $type:"app.bsky.richtext.facet#link", uri:url }] }],
-      embed:{ $type:"app.bsky.embed.external", external:{ uri:url, title:"ximeremix of " + (takeLabel || "a take"), description:BAND } } } });
+    const p = await callS("com.atproto.repo.createRecord", { repo:S.did, collection:"app.bsky.feed.post", record:post });
     $("#shwords").value = "";
-    sheetSay('posted. <a href="' + postLink(p.uri) + '" target="_blank" rel="noopener">see it under the take</a>', true);
+    sheetSay('posted. <a href="' + postLink(p.uri) + '" target="_blank" rel="noopener">' + (a ? "see it under the take" : "see the post") + '</a>', true);
   }catch(e){ sheetSay((e.message || String(e)) + ". the remix is still here; post again when you can"); }
   sheetBusy = false; sheetShow();
 }
@@ -1718,13 +1785,24 @@ async function decodeBytes(bytes){
   }
   return await ac.decodeAudioData(bytes);
 }
+const didDocs = new Map();
+function didDoc(did){
+  if(!didDocs.has(did)) didDocs.set(did, (async () => {
+    const url = /^did:web:/.test(did) ? "https://" + decodeURIComponent(did.slice(8)) + "/.well-known/did.json" : "https://plc.directory/" + did;
+    const r = await fetch(url);
+    if(!r.ok) throw new Error("could not resolve " + did);
+    return r.json();
+  })().catch(e => { didDocs.delete(did); throw e; }));
+  return didDocs.get(did);
+}
 async function pdsFor(did){
-  const r = await fetch("https://plc.directory/" + did);
-  if(!r.ok) throw new Error("could not resolve " + did);
-  const doc = await r.json();
+  const doc = await didDoc(did);
   const svc = (doc.service || []).find(s => String(s.id).endsWith("atproto_pds"));
   if(!svc) throw new Error("no pds in that did document");
   return svc.serviceEndpoint.replace(/\/$/, "");
+}
+async function handleFor(did){
+  try{ const a = ((await didDoc(did)).alsoKnownAs || []).find(x => /^at:\/\//.test(x)); return a ? a.slice(5) : ""; }catch(e){ return ""; }
 }
 
 function makeSlices(){
@@ -1767,7 +1845,8 @@ async function loadBuffer(abuf, label, t, from){
   takeSource = t ? "" : (from || "file");
   stopListen(); clean = false; listenEnded = false;
   playing = false; holding = false; grains.length = 0;
-  buf = null; TL = null; base = null; take = t || null; takeLabel = label || "";
+  buf = null; TL = null; base = null; take = t ? { did:t.did, cid:t.cid } : null; takeLabel = label || "";
+  plyrSrc = (t && t.plyr) || null; showCredit();
   flake = null; syncFreeze();
   words();
   say("listening");
@@ -1824,7 +1903,8 @@ async function playTake(t, label){
     bytes = all.buffer;
   } else bytes = await r.arrayBuffer();
   const ab = await decodeBytes(bytes);
-  await loadBuffer(ab, label || "", { did:t.did, cid:t.cid });
+  if(t.plyr && ab.duration > PLYR_MAX + 1) throw new Error("that track runs longer than ten minutes, so it isn't offered here");
+  await loadBuffer(ab, label || (t.plyr ? t.plyr.title + ", by " + (t.plyr.handle || t.plyr.artist) : ""), { did:t.did, cid:t.cid, plyr:t.plyr || null });
 }
 async function playFile(f){
   resetSettings(); pending = null;
@@ -1837,52 +1917,239 @@ async function playFile(f){
 /* ---------- the band's takes ------------------------------------------------------------------ */
 
 const BAND = "OPPOSITE CITY";
-/* takes are read by account id, which never changes when a handle does.
-   the first account's id is fixed; handles the project has gone by are
-   looked up too, so a take is found whichever of them it was posted under. */
-const DIDS = ["did:plc:srqsjbfm2sfyhqvzfyl3as2t"];
-const HANDLES = ["oppositecity.bsky.social", "opposite.city"];
+const PAGE = "https://opposite.city/ximeremix/";
+/* THE BAND'S ACCOUNTS. takes are read by account id, which never changes when a
+   handle does. the first account, now the brand's, keeps every take made before
+   the move; the music account holds the ones after it. when the music account
+   exists, put its id in MUSIC_DID: both are then read into one list. a take left
+   on the first account by a recorder nobody switched still shows up. */
+const OLD_DID = "did:plc:srqsjbfm2sfyhqvzfyl3as2t";
+const MUSIC_DID = "";
+const DIDS = [OLD_DID, MUSIC_DID].filter(Boolean);
+/* the takes posted before 2027, oldest first, with the post each came from: take 1
+   is the first. kept here so their numbers, and the post a remix replies under, hold
+   however much else the first account posts. nothing here is a copy of the sound.
+   [audio id, post key, post cid, when, words, and for a later part: first post's key and cid] */
+const ARCHIVE = [
+  ["bafkreie7ie5zzik5uczu5btpupscqwhbnnj25o7uxjbw5kmmxgn2ce2ony","3mwupdq42ca27","bafyreiawtq6xjk6yfntfxw4r2d2p54to3yymgw3b64lb6rn63icb3pojba","2026-10-02T06:05:54.000Z","0:41  listen"],
+  ["bafkreiaamfjfvujad43s3yngbvlsz7emaztp4dtdbdpejvn4hkbhr24tay","3mwupnrlits2c","bafyreidcqmx6ejj6qwla52onlhxvhv24uqb2dk3teijf7m2yvbolsaw2py","2026-10-02T06:11:31.000Z","1:05  listen"],
+  ["bafkreiejywot7sxagf7hfvn7edaeeipfu4v6him4zm4dih4lg3udjo7pge","3mwurfu4qfk2m","bafyreibspwawkwl3zkeczin23n64gfhdozhwu6qjrcrn7dvuhl22fdq4wu","2026-10-02T06:42:53.000Z","0:43  listen"],
+  ["bafkreic5jrklu2jql22ba4zq4pnbrxkunpwgvrhd3vajnocantzyli2cny","3mwx5bt7z4b2o","bafyreifgdl7fl52zaxpdvcfu454ncxc6hknvpajmynfabpaxklpz5piiia","2026-10-03T05:20:42.000Z","3:00  listen"],
+  ["bafkreidq32gnqltibjxdzjnb4aghtrvdecxvceew6lyqapw2budrjojxzm","3mwx5e5aizt2x","bafyreidsjubft667zsj6aqdh4r6t4ruwf7bjayngyf5phzunwwdfddfvra","2026-10-03T05:21:59.000Z","1:14  / 2  listen",["3mwx5bt7z4b2o","bafyreifgdl7fl52zaxpdvcfu454ncxc6hknvpajmynfabpaxklpz5piiia"]],
+  ["bafkreihdtykjbg2skcc5tzuqs2ulme7bvzbbqmykxspm4qwtzjcdh3qq3e","3mwx5rs5ucn2z","bafyreidmfoqjadpy2vd45anr6grtmenigspjmt4nnhdaq6fs7anh3e7u7a","2026-10-03T05:29:37.000Z","0:56  listen"],
+  ["bafkreie3q5kl2fzjdasw5jl2jn3htirexfnccvapaydued47gc3g37yik4","3mxub5wwqzg2h","bafyreic2y7ijttyhedvixq6amnnigg4khduhkfsjgcvnh3kvtqplt5ehji","2026-10-14T19:17:19.000Z","take it apart"],
+  ["bafkreic6ib62jhsvqg3oavslpei2b466zpti7hmhxckl3hiilhbclazyyu","3my4nlj3gbk22","bafyreighfrbi6sy2nmsknchjqhoglsehjlydizqndjdt6ryttqwmrvxbt4","2026-10-18T03:20:56.000Z","take it apart"],
+  ["bafkreicfhtfttpwcdmyhnkbafjmqij6qjnidwlhagpxfdil2ghusn45cxu","3my4nntqhdo2r","bafyreidnf7pxxi7fshj3d7fru5pm5eb5r2j2fey7g4ob54tfkb34canmce","2026-10-18T03:22:15.000Z","1 / 4  take it apart"],
+  ["bafkreicm5ttcbijy6pvka3kkby6nhlge2xli6efwek3q3otjp42xa3ntcq","3mylxvqfjxr2b","bafyreiekjugvav3chnv4d6wctifi7zcvfw5js7pqbqx5n2p3v5kz2ozjsy","2026-10-24T05:35:34.000Z","take it apart"],
+  ["bafkreif7ua34rpdpkpytvttq4fpv3on5bjg6memj3rzs7l6ymtytm4fhwe","3mylyfofwto2f","bafyreiffx4du5rrwjzjhtb5mvtx5urkp5btchbgckr6of26iahunuvhw5a","2026-10-24T05:44:28.000Z","take it apart"],
+  ["bafkreidkqikln43d55ikzjjaeg2mxjrv4vaiqtjbd4lu6sspksiwvgegxu","3mylyklxos624","bafyreic6bnoj43x6pl4ozff3q3l722uadp43wdlc5s7maq6mq4gopd4bxe","2026-10-24T05:47:14.000Z","take it apart"],
+  ["bafkreid3kfom52u5stbuoor7kyyfuounaidjbuvvad6sc3tuhcamur7ble","3mzjahzs5m32p","bafyreia2g2ynzzgwodpoda5pd3f55obyus2ron465p7zxmixietsdksraa","2026-11-04T20:56:10.000Z","take it apart"],
+  ["bafkreihw4svuzysyf6j77cvsbbq6apwbmxb3hvlpbke2x2z2vjy3vgbaim","3mzjarxlf3n2b","bafyreicr55gdzkov4bpvv424fhymn4frrgwfnlbv57tq553e6nllxbyluq","2026-11-04T21:01:43.000Z","take it apart"],
+  ["bafkreiex4oud3u4hh4j52ficciqliooioi7glioh5eznulh443p67ofhle","3mzjawnnuoh2f","bafyreiahxjhhf3suoffn4eswd6p65kmc5koeyhxwkujir6zmwctzqkqdr4","2026-11-04T21:04:21.000Z","take it apart"],
+  ["bafkreigkfyidzchz2mpaiw4v4uumhvbdsyahdmav5enfgzwoktkgw66eba","3n2dda3c7w22f","bafyreiays7s5w5puwkfnflqxbkcxpnuiqi7rwbqvekiu3o6jirxl77ye4e","2026-11-15T05:54:37.000Z","take it apart"],
+  ["bafkreiaw7dtqqr55f7ele3f2dunsjmexwknpxompgufb57ki2resck7w4u","3n2ddaalbzu2a","bafyreieqhpctghv3obdvv3rmvwz3tzwbjhpv65urohkfhsuqq6iy7mn62u","2026-11-15T05:54:43.000Z","take it apart"],
+  ["bafkreib43aydtlv6rush64uar6sbtikaubvczjyrz7imxn2cjlmvkfz7fm","3n2ddb3uxap2i","bafyreifzwusrgua7wmgscowadklapc5razdroaoqj6ttmtmkgm63qalsmi","2026-11-15T05:55:11.000Z","take it apart"],
+  ["bafkreihle663fyitt2tjwuc7jdpmi362zf3s5gbfbec22wldhae5u5wby4","3n2ddby4usx27","bafyreiaivrrzyrptzufdkeq4ix6ylsk6zetl5idwg4rz2zwarzcz4w7gne","2026-11-15T05:55:41.000Z","take it apart"],
+  ["bafkreigumyb2f246kilbqq4zunij5s4tp37lq5dhz4lvndctcvjdxlutpu","3n2ddignw5e2f","bafyreic3bqfcaae3ypxzlfycfn3fbanzecbfk25upsz3vfpaldk7tnlqxe","2026-11-15T05:59:17.000Z","take it apart"],
+  ["bafkreidyhoijqaktyqm6ajfd5oukzyekc35qhchl2gjlsxsyife5vokhdy","3n2de3mx4pb2x","bafyreihtfbgciexg63ufifgh5lnw6wyv6anzsgdrxmywqzu2sdhiwxzygm","2026-11-15T06:10:00.000Z","take it apart"],
+  ["bafkreiduh3zwgh25sghlg2sroydjn3oxst3sxzxngajjfwcl4qlqj3ot3q","3n2sdmpdthd22","bafyreigz5w2q3vcwaw3xh5q5pw4jkjx7kbjneaxt3zuqs3jxsqmrbfteg4","2026-11-21T05:11:37.000Z","1 / 2  take it apart"],
+  ["bafkreibxaohaehtolbkfdyjqjajvbfmtbxqmch6cgrblzuwv5rxeamnvne","3n2sdn6u4u32a","bafyreih55n5m3f5b52zokdw2ur62p5xih5hwd75tiwodeu2yo3hcaav3d4","2026-11-21T05:11:53.000Z","2 / 2  take it apart",["3n2sdmpdthd22","bafyreigz5w2q3vcwaw3xh5q5pw4jkjx7kbjneaxt3zuqs3jxsqmrbfteg4"]],
+  ["bafkreieoamhtgf2i2v5szgpzxgwecn3wj4iyc23j45ambhcmlyon5bt2wy","3n4dzq5tmlr2r","bafyreieu75w7g7elutsvtx3jx7g67myndzfmttp4hkislvz7qolnqedp2y","2026-12-10T23:27:43.000Z","take it apart"],
+  ["bafkreibflztmfdmeructbk4mr43rnfyrhcgdirc6znhwcrgvenf6cjnha4","3n4dzv65myd2q","bafyreiditg3uxvtuxooadj4lyowgfd2onij6x5viwxgovvlo7jjg7o2ldu","2026-12-10T23:30:30.000Z","take it apart"],
+  ["bafkreigvjtfj7g3j55fqwum647dalwctfqo35e7klb7t7nh47jfd3qbpny","3n4e246srho2x","bafyreihwgg34q3szun3haszcjlgt7zduadqznajrnwrl465ai4zod756aq","2026-12-10T23:34:26.000Z","take it apart"],
+  ["bafkreics272rpm25l3l7xwzfwaiobupcwhnavx442xlgs4drgsuiqp3loy","3n4e3h6ov5b2q","bafyreia7zqxyp2n5vx7gqgv6yqe46h2dhlvgeqfpepvf3qx6oy2efux6cy","2026-12-10T23:58:29.000Z","take it apart"],
+  ["bafkreigtvztdyinzh7hvcbdxzkosqzjjlgrx3e65mtpt7wxluux64r5r6e","3n4t7j445jo2r","bafyreigwnr3ceqawivggd3qqyagfxdjniderhowwxqwktdjsfmnog4jdeu","2026-12-17T00:21:06.595Z","happy hour is now enforced by law\n\ntake it apart"]
+];
+const ARCHIVE_END = "3n4t7j445jo2r";   // the last post in it; record keys sort by time, so anything later is new
+const postAt = (did, key) => "at://" + did + "/app.bsky.feed.post/" + key;
+const archiveAnchor = a => ({ uri:postAt(OLD_DID, a[1]), cid:a[2], reply:a[5] ? { root:{ uri:postAt(OLD_DID, a[5][0]), cid:a[5][1] } } : null });
 let catItems = null, catBusy = false;
 
-function findBlobs(o, out){
-  if(!o || typeof o !== "object") return;
-  if(o.$type === "blob" && o.ref && o.ref.$link) out.push({ cid:o.ref.$link, mime:o.mimeType || "" });
-  for(const k in o) findBlobs(o[k], out);
-}
-async function loadCatalogue(){
-  const dids = new Set(DIDS);
-  await Promise.all(HANDLES.map(async h => {
-    try{
-      const r = await fetch("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + h);
-      if(r.ok){ const d = (await r.json()).did; if(d) dids.add(d); }
-    }catch(e){}
-  }));
-  const seen = new Set(), items = [];
-  for(const did of dids){
-    try{ await readTakes(did, seen, items); }catch(e){}
-  }
-  items.sort((a, b) => a.when < b.when ? 1 : -1);
-  items.forEach((it, i) => { it.n = items.length - i; });   // 1 is the first take ever made
-  return items;
-}
-async function readTakes(did, seen, items){
-  const pds = await pdsFor(did);
+/* an account's records of one kind, newest first, back to a record key. says whether it got that far */
+async function recordsSince(did, kind, since, pages){
+  const pds = await pdsFor(did), out = [];
   let cursor = "";
-  for(let page=0; page<3; page++){
+  for(let page=0; page<pages; page++){
     const r = await fetch(pds + "/xrpc/com.atproto.repo.listRecords?repo=" + encodeURIComponent(did) +
-      "&collection=app.bsky.feed.post&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""));
-    if(!r.ok) break;
+      "&collection=" + kind + "&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""));
+    if(!r.ok) throw new Error("the takes didn't load (" + r.status + ")");
     const j = await r.json();
     for(const rec of (j.records || [])){
-      const v = rec.value || {}, raw = JSON.stringify(v);
-      const add = (cid) => { if(seen.has(cid)) return; seen.add(cid); items.push({ did, cid, when:v.createdAt || "", text:v.text || "" }); };
-      for(const m of raw.matchAll(/(?:take|remix)\/#(did:[a-z0-9:%._-]+)\/([a-z0-9]+)/gi)) if(m[1] === did) add(m[2]);
-      const bl = []; findBlobs(v, bl);
-      for(const b of bl) if(/^(audio|video)\//.test(b.mime) || b.mime === "application/octet-stream") add(b.cid);
+      if(rec.uri.split("/").pop() <= since) return { out, all:true };
+      out.push(rec);
     }
-    cursor = j.cursor; if(!cursor) break;
+    cursor = j.cursor; if(!cursor || !(j.records || []).length) return { out, all:true };
   }
+  return { out, all:false };
 }
+/* new takes come from the take records themselves, so a video or any other post on
+   the account is never mistaken for one. its post gives a take its words; a take
+   whose post is gone is left out, as before. */
+async function readTakes(did){
+  const since = did === OLD_DID ? ARCHIVE_END : "";
+  const [takes, posts] = await Promise.all([recordsSince(did, "city.opposite.take", since, 20), recordsSince(did, "app.bsky.feed.post", since, 10)]);
+  const post = new Map();
+  for(const rec of posts.out){
+    const v = rec.value || {};
+    for(const m of JSON.stringify(v).matchAll(/(?:take|remix)\/#(did:[a-z0-9:%._-]+)\/([a-z0-9]+)/gi)) if(m[1] === did) post.set(m[2], rec);   // the oldest wins
+  }
+  const items = [];
+  for(const rec of takes.out){
+    const v = rec.value || {}, cid = v.audio && v.audio.ref && v.audio.ref.$link, p = post.get(cid);
+    if(!cid || (!p && posts.all)) continue;
+    items.push({ did, cid, when:v.createdAt || "", text:p ? p.value.text || "" : "",
+      anchor:p ? { uri:p.uri, cid:p.cid, reply:p.value.reply || null } : null });
+  }
+  return items;
+}
+let catShort = false;   // an account didn't answer: say so, and ask again next time
+async function loadCatalogue(){
+  const old = ARCHIVE.map((a, i) => ({ did:OLD_DID, cid:a[0], when:a[3], text:a[4], anchor:archiveAnchor(a), n:i + 1 }));
+  const got = await Promise.allSettled(DIDS.map(readTakes));
+  catShort = got.some(g => g.status === "rejected");
+  const seen = new Set(old.map(i => i.cid));
+  const fresh = got.flatMap(g => g.value || []).sort((a, b) => a.when < b.when ? -1 : 1)
+    .filter(i => !seen.has(i.cid) && seen.add(i.cid));
+  fresh.forEach((it, i) => { it.n = old.length + i + 1; });
+  return old.concat(fresh).reverse();
+}
+/* ---------- plyr: other people's tracks, offered only when the artist said yes ---------------------
+   plyr.fm keeps each track as an fm.plyr.track record in the artist's own account, with the audio as a
+   blob beside it. A track is offered here only when its artist opted in twice over: downloads set to
+   open on plyr, and the tag "remixable" on the track. It must also be public, ungated, carry no
+   content labels, keep its audio as a public blob, and run ten minutes or less. The audio then opens
+   exactly as a take does, from the artist's own server, by account id and blob id. Any direct link
+   still opens whatever it points at; this rule is about what the page offers. One list read per
+   open: plyr's api asks clients to go easy on it. */
+const PLYR_API = "https://api.plyr.fm/xrpc/fm.plyr.unspecced.";
+const PLYR_WEB = "https://plyr.fm";
+const PLYR_TAG = "remixable", PLYR_MAX = 10*60;
+let plyrSrc = null, plyrItems = null, plyrBusy = false, plyrFor = "", plyrLeft = 0, plyrMsg = "";
+const plyrTrackId = (did, rkey) => /^did:plc:[a-z2-7]{24}$/.test(did) ? "trk_" + did.slice(8) + "." + rkey :
+  "trk_" + btoa(unescape(encodeURIComponent("at://" + did + "/fm.plyr.track/" + rkey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function plyrOffered(t){
+  const a = t.access || {}, m = t.metadata || {}, mod = t.moderation || {};
+  const tags = (m.tags || []).map(x => String(x).toLowerCase());
+  const labels = [].concat(mod.self_labels || [], mod.operator_labels || [], mod.account_labels || []);
+  if(!tags.includes(PLYR_TAG)) return "tag";
+  if(a.download_policy !== "open") return "downloads";
+  if((a.visibility || "public") !== "public" || a.gate || a.space_uri) return "gated";
+  if(labels.length) return "labels";
+  if(!(m.duration_seconds > 0) || m.duration_seconds > PLYR_MAX + 1) return "long";
+  return "";
+}
+async function plyrList(handle){
+  let q = "tag=" + PLYR_TAG + "&limit=100", did = "";
+  if(handle){
+    const h = handle.replace(/^@/, "").trim().toLowerCase();
+    if(/^did:/.test(h)) did = h;
+    else{
+      const r = await fetch("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + encodeURIComponent(h));
+      if(!r.ok) throw new Error("no account called @" + h);
+      did = (await r.json()).did;
+    }
+    q += "&artistDid=" + encodeURIComponent(did);
+  }
+  const r = await fetch(PLYR_API + "listTracks?" + q);
+  if(!r.ok) throw new Error("plyr didn't answer (" + r.status + ")");
+  const all = (await r.json()).data || [];
+  const items = [], why = {};
+  for(const t of all){ const w = plyrOffered(t); if(w) why[w] = (why[w] || 0) + 1; else items.push(t); }
+  plyrLeft = all.length - items.length;
+  plyrMsg = why.long ? why.long + (why.long === 1 ? " track runs" : " tracks run") + " longer than ten minutes, so " + (why.long === 1 ? "it is" : "they are") + " left out" : "";
+  return items;
+}
+/* the record itself, read from the artist's own server: the blob it holds, and a second look at the yes */
+async function plyrRecord(did, rkey){
+  const pds = await pdsFor(did);
+  const r = await fetch(pds + "/xrpc/com.atproto.repo.getRecord?repo=" + encodeURIComponent(did) + "&collection=fm.plyr.track&rkey=" + encodeURIComponent(rkey));
+  if(!r.ok) throw new Error("that track's record is gone (" + r.status + ")");
+  return (await r.json()).value || {};
+}
+async function plyrCredit(did, cid, rkey){
+  if(!rkey || !/^[A-Za-z0-9._~:-]{1,512}$/.test(rkey)) return null;
+  try{
+    const v = await plyrRecord(did, rkey);
+    if(!v.audioBlob || !v.audioBlob.ref || v.audioBlob.ref.$link !== cid) return null;
+    return { did, rkey, title:String(v.title || "untitled"), artist:String(v.artist || ""), handle:await handleFor(did), id:plyrTrackId(did, rkey) };
+  }catch(e){ return null; }
+}
+async function playPlyr(t){
+  const did = t.artist && t.artist.did, rkey = t.record && t.record.rkey;
+  if(!did || !rkey) throw new Error("that track has no record to open");
+  say("fetching");
+  const v = await plyrRecord(did, rkey);
+  if(v.downloadPolicy !== "open" || v.supportGate || v.audioSpace) throw new Error("that track isn't open to remix any more");
+  if(!v.audioBlob || !v.audioBlob.ref || !v.audioBlob.ref.$link) throw new Error("that track keeps no public audio to open");
+  const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+  const src = { did, rkey, title:String(m.title || v.title || "untitled"), artist:String(prof.display_name || m.artist_name || v.artist || ""),
+                handle:String(prof.handle || ""), id:t.id || plyrTrackId(did, rkey) };
+  await playTake({ did, cid:v.audioBlob.ref.$link, plyr:src }, "");
+}
+/* while a plyr track is loaded, one line says what it is and whose, and links to it on plyr */
+function showCredit(){
+  const c = $("#credit"); c.textContent = "";
+  c.hidden = !plyrSrc;
+  if(!plyrSrc) return;
+  const a = el("a", "", plyrSrc.title);
+  a.href = PLYR_WEB + "/track/" + encodeURIComponent(plyrSrc.id); a.target = "_blank"; a.rel = "noopener";
+  c.append(a, document.createTextNode(", by " + (plyrSrc.handle ? "@" + plyrSrc.handle : plyrSrc.artist) + ", on plyr"));
+}
+function renderPlyr(){
+  const list = $("#catlist"); list.textContent = "";
+  if(plyrBusy){ list.append(el("div","item", "asking plyr...")); return; }
+  if(plyrItems == null) return;
+  const words = ($("#catq").value || "").toLowerCase().trim();
+  const shown = plyrItems.filter(t => {
+    if(!words || plyrFor) return true;
+    const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+    const hay = [m.title, m.artist_name, prof.handle, prof.display_name, m.album, ...(m.tags || [])].join(" ").toLowerCase();
+    return words.split(/\s+/).every(w => hay.includes(w));
+  });
+  if(!shown.length){
+    const p = el("div","item");
+    const who = plyrFor ? "@" + plyrFor.replace(/^@/, "") + " has" : words ? "nothing matches that among the" : "no";
+    p.append(document.createTextNode(plyrFor ? who + " no tracks open to remix. " : words ? who + " tracks open to remix. " : "no plyr tracks are open to remix yet. "));
+    p.append(document.createTextNode("an artist opts in on plyr by setting downloads to open and tagging a track "));
+    const a = el("a", "", PLYR_TAG); a.href = PLYR_WEB + "/tag/" + PLYR_TAG; a.target = "_blank"; a.rel = "noopener";
+    p.append(a, document.createTextNode("."));
+    list.append(p);
+  }
+  for(const t of shown){
+    const m = t.metadata || {}, prof = (t.artist && t.artist.profile) || {};
+    const b = el("button","item" + (plyrSrc && t.record && plyrSrc.rkey === t.record.rkey && plyrSrc.did === t.artist.did ? " cur" : ""));
+    b.append(el("div","d", m.title || "untitled"));
+    b.append(el("div","t", "@" + (prof.handle || m.artist_name || "?") + "   " + fmtClock(m.duration_seconds || 0)));
+    b.onclick = async () => {
+      closeCat(); resetSettings(); pending = null; rigOpen = false;
+      try{ await playPlyr(t); }
+      catch(e){ say(String(e.message || e)); }
+    };
+    list.append(b);
+  }
+  if(plyrMsg) list.append(el("div","item", plyrMsg));
+}
+async function openPlyr(handle){
+  plyrFor = handle || "";
+  plyrBusy = true; plyrItems = null; plyrMsg = ""; renderPlyr();
+  try{ plyrItems = await plyrList(plyrFor); }
+  catch(e){ plyrItems = []; plyrMsg = String(e.message || e); }
+  plyrBusy = false; renderPlyr();
+}
+/* the box: a handle (one dot or more, or a leading @) lists that artist; anything else narrows the list as you type */
+const looksLikeHandle = s => /^@/.test(s) || /^did:/.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s);
+$("#catq").addEventListener("input", () => {
+  const v = $("#catq").value.trim();
+  if(plyrFor && !looksLikeHandle(v)){ openPlyr(""); return; }
+  renderPlyr();
+});
+$("#catq").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  const v = $("#catq").value.trim();
+  if(looksLikeHandle(v)) openPlyr(v); else if(plyrFor) openPlyr(""); else renderPlyr();
+});
+
 /* the rig's shelf: clips kept on this device by the rig, chip and this page */
 function shelfDB(){
   return new Promise((ok, no) => {
@@ -1924,6 +2191,7 @@ function renderShelf(){
 }
 function renderCat(){
   if(catMode === "shelf") return renderShelf();
+  if(catMode === "plyr") return renderPlyr();
   const list = $("#catlist"); list.textContent = "";
   if(!catItems || !catItems.length){
     const p = el("div","item", catBusy ? "looking for takes..." : "no takes found there. pick a file instead.");
@@ -1941,13 +2209,14 @@ function renderCat(){
     };
     list.append(b);
   }
+  if(catShort) list.append(el("div","item", "the newest takes didn't load. close this and open it again to retry."));
 }
 async function openCat(){
   $("#cat").classList.add("open");
   catWords();
   renderCat();
-  if(catItems == null && !catBusy){
-    catBusy = true; renderCat();
+  if(catMode === "takes" && (catItems == null || catShort) && !catBusy){
+    catBusy = true; catShort = false; renderCat();
     try{ catItems = await loadCatalogue(); }catch(e){ catItems = []; $("#cathead").lastChild.textContent = String(e.message || e); }
     catBusy = false; renderCat();
   }
@@ -1955,6 +2224,7 @@ async function openCat(){
 function closeCat(){ $("#cat").classList.remove("open"); }
 /* the front door: any sound in, from anywhere. the band's takes are one source of several */
 const SHELLAC = /-next\//.test(location.pathname) ? "/shellac-next/" : "/shellac/";
+const CLIPPER = /-next\//.test(location.pathname) ? "/clipper-next/" : "/clipper/";
 const CW = {};
 function catChrome(){
   const h = $("#cathead"); h.textContent = "";
@@ -1964,7 +2234,9 @@ function catChrome(){
   CW.file = word(w, "file", () => $("#file").click());
   CW.shelf = word(w, "shelf", async () => { catMode = "shelf"; catWords(); shelfItems = null; renderCat(); try{ shelfItems = await shelfList(); }catch(e){ shelfItems = []; } renderCat(); });
   CW.takes = word(w, "takes", () => { catMode = "takes"; catWords(); openCat(); });
+  CW.plyr = word(w, "plyr", () => { catMode = "plyr"; catWords(); $("#catq").value = ""; openPlyr(""); });
   CW.records = word(w, "records", () => { const x = window.open(SHELLAC, "_blank"); if(!x) location.href = SHELLAC; });
+  CW.clipper = word(w, "clipper", () => { const x = window.open(CLIPPER, "clipper"); if(!x) location.href = CLIPPER; });
   CW.close = word(w, "close", () => closeCat());
   catWords();
 }
@@ -1974,9 +2246,12 @@ function catWords(){
   CW.rec.classList.toggle("on", !!mic);
   CW.shelf.classList.toggle("on", catMode === "shelf");
   CW.takes.classList.toggle("on", catMode === "takes");
+  CW.plyr.classList.toggle("on", catMode === "plyr");
+  $("#catfind").classList.toggle("open", catMode === "plyr");
   CW.close.style.display = buf ? "" : "none";
   const h = $("#cathead").lastChild;
-  if(h) h.textContent = catMode === "shelf" ? "the shelf: clips kept on this device." : BAND + " takes, or bring any sound and take it apart.";
+  if(h) h.textContent = catMode === "shelf" ? "the shelf: clips kept on this device." :
+    catMode === "plyr" ? "tracks on plyr whose artists opened them to remix." : BAND + " takes, or bring any sound and take it apart.";
 }
 
 /* ---------- record straight in: a microphone, or a line in through a usb interface ---------- */
@@ -2059,23 +2334,46 @@ async function takeClip(key){
   if(!rec) return null;
   return { buf:await decodeBytes(await rec.wav.arrayBuffer()), name:rec.name || "" };
 }
+/* the clipper and this page talk over a channel on this device: while this page is
+   open, a clip sent from the clipper lands here at once, looping, with no new tab */
+const xch = window.BroadcastChannel ? new BroadcastChannel("ximeremix") : null;
+if(xch){
+  xch.onmessage = async e => {
+    const m = e.data || {};
+    if(m.type === "who") xch.postMessage({ type:"here" });
+    if(m.type === "clip" && m.key){
+      xch.postMessage({ type:"got", key:m.key });
+      rigOpen = true; start(); closeCat(); closeSheet();
+      try{
+        const c = await takeClip(m.key);
+        if(!c){ say("that clip isn't on this device any more"); return; }
+        resetSettings(); pending = { lo:true };
+        await loadBuffer(c.buf, c.name, null, "clip");
+        history.replaceState(null, "", location.pathname);
+        say("from the clipper: " + (c.name || "a clip"));
+      }catch(err){ say("couldn't open the clip: " + (err.message || err)); }
+    }
+  };
+  xch.postMessage({ type:"here" });
+  addEventListener("pagehide", () => xch.postMessage({ type:"bye" }));
+}
 async function begin(){
   const clip = new URLSearchParams(location.search).get("clip");
   if(clip){
     rigOpen = true; start();
     try{
       const c = await takeClip(clip);
-      if(c){ resetSettings(); pending = null; await loadBuffer(c.buf, c.name, null, "clip"); return; }
+      if(c){ resetSettings(); pending = { lo:true }; await loadBuffer(c.buf, c.name, null, "clip"); return; }
     }catch(e){}
     say("that clip isn't on this device any more. drop a file, or pick a take");
     openCat(); return;
   }
   const t = parseHash();
-  rigOpen = !!t && [...t.q.keys()].length > 0;
+  rigOpen = !!t && hasSettings(t.q);
   start();
   if(t){
     applyParams(t.q);
-    try{ await playTake({ did:t.did, cid:t.cid }, ""); }
+    try{ await playTake({ did:t.did, cid:t.cid, plyr:await plyrCredit(t.did, t.cid, t.q.get("pl")) }, ""); }
     catch(e){ say(String(e.message || e)); openCat(); }
   } else openCat();
 }
@@ -2084,9 +2382,9 @@ addEventListener("hashchange", async () => {
   if(!started) return;
   const t = parseHash();
   if(t && (!take || take.cid !== t.cid)){
-    rigOpen = [...t.q.keys()].length > 0;
+    rigOpen = hasSettings(t.q);
     applyParams(t.q);
-    try{ await playTake({ did:t.did, cid:t.cid }, ""); }catch(e){ say(String(e.message || e)); }
+    try{ await playTake({ did:t.did, cid:t.cid, plyr:await plyrCredit(t.did, t.cid, t.q.get("pl")) }, ""); }catch(e){ say(String(e.message || e)); }
   }
 });
 let rebuild = null;
