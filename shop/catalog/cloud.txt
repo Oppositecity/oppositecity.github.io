@@ -1,4 +1,4 @@
-# Opposite City shop: the cloud family, 342 designs. Updated 2027-01-01T22:28:34.017Z.
+# Opposite City shop: the cloud family, 342 designs. Updated 2027-01-02T01:08:08.638Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
