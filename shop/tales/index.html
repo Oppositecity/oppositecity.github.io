@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Every tale and motif | shop | opposite.city</title>
+<meta name="description" content="The folk tale type index and the motif index, for sale. Search for what happens in a story and wear it.">
+<link rel="canonical" href="https://opposite.city/shop/tales/">
+<meta property="og:title" content="Every tale and motif">
+<meta property="og:description" content="The folk tale type index and the motif index, for sale. Search for what happens in a story and wear it.">
+<meta property="og:url" content="https://opposite.city/shop/tales/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images-api.printify.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/shop/shop.css">
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this"; filled means it is on. */
+button,.buy{color:#fff;border:1px solid #fff;border-radius:0}
+button:is(.on,[aria-pressed="true"]){background:#fff;color:#000}
+</style>
+<style>
+main{padding:22px 14px 80px;max-width:1240px;margin:0 auto}
+#pic{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+#code{margin:14px 0 2px}
+#words{font-size:28px;line-height:1.12;font-weight:700;margin:0 0 10px;overflow-wrap:anywhere}
+#plot{margin:0 0 14px;max-width:40em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.buy{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;background:#fff;color:#000;text-decoration:none;font-weight:700}
+#find{margin:34px 0 0}
+#find h2{margin:18px 0 8px}
+#count{margin:14px 0 10px}
+#list{list-style:none;margin:0;padding:0}
+#list a{display:flex;padding:9px 0;text-decoration:none;overflow-wrap:anywhere}
+#list a:hover span,#list a:focus-visible span,#list a[aria-current] span{text-decoration:underline}
+#list b{flex:none;min-width:7.5em;padding-right:1ch}
+@media(max-width:899px){#chapters{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding-right:14px}#chapters button{flex:none}}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;align-items:start}#top{grid-column:1/-1}#one{position:sticky;top:16px}#find{margin:0}#find h2:first-child{margin-top:0}#pic{max-height:58vh}}
+</style>
+</head>
+<body>
+<main>
+  <p id="top"><a href="/shop/">shop</a><a href="/">opposite.city</a></p>
+  <section id="one" aria-live="polite">
+    <img id="pic" alt="" hidden>
+    <p id="code"></p>
+    <h1 id="words">Loading…</h1>
+    <p id="plot"></p>
+    <div id="objs" class="row" role="group" aria-label="Print on"></div>
+    <div class="row"><a id="buy" class="buy" hidden>Buy</a><button type="button" id="another" hidden>Another</button></div>
+  </section>
+  <section id="find">
+    <h2>What happens in the story</h2>
+    <input id="search" type="search" placeholder="wolf, kiss, talking skull, K1271" aria-label="Search every tale and motif" autocomplete="off">
+    <h2>Chapter</h2>
+    <div id="chapters" class="row" role="group" aria-label="Chapter"></div>
+    <p id="count" aria-live="polite"></p>
+    <ul id="list"></ul>
+    <button type="button" id="more" hidden>Show more</button>
+  </section>
+</main>
+<script src="/shop/tales/tales.js"></script>
+</body>
+</html>

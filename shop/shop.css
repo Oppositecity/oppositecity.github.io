@@ -19,6 +19,7 @@ p{margin:0}
 #top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ask{display:inline-flex;align-items:center;min-height:40px;padding:7px 11px;border:1px solid #fff;text-decoration:none}
 #lede{margin:0 0 18px;max-width:40em}
+#tales{margin:0 0 22px}
 #agent{margin:0 0 22px;max-width:40em}
 #agent p{margin:0 0 8px}
 #prompt{overflow-wrap:anywhere}
