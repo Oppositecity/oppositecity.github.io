@@ -1,0 +1,59 @@
+{
+ "sha": "342e75f7250e24dc109f21f2e4af8eacc35e58ac",
+ "pages": {
+  "hub": {
+   "url": "https://opposite.city/?v=342e75f",
+   "phone": {
+    "status": 200,
+    "drawn": 0.92,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.879,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.716,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "shop": {
+   "url": "https://opposite.city/shop/?v=342e75f",
+   "phone": {
+    "status": 200,
+    "drawn": 0.524,
+    "hscroll": 0,
+    "title": "shop | opposite.city",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.424,
+    "hscroll": 0,
+    "title": "shop | opposite.city",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.355,
+    "hscroll": 0,
+    "title": "shop | opposite.city",
+    "errs": [],
+    "fails": []
+   }
+  }
+ }
+}
