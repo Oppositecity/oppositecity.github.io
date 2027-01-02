@@ -16,130 +16,67 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-  :root{ --ink:#ffffff; --bg:#000000; --track:rgba(255,255,255,.45); --field:rgba(0,0,0,.55); --dock: max(14px, env(safe-area-inset-bottom)); }
-  body.on-white{ --ink:#000000; --bg:#ffffff; --track:rgba(0,0,0,.45); --field:rgba(255,255,255,.6); }
+  :root{ --ink:#ffffff; --bg:#000000; --track:rgba(255,255,255,.55); --dock:max(12px,env(safe-area-inset-bottom)); }
+  body.on-white{ --ink:#000000; --bg:#ffffff; --track:rgba(0,0,0,.55); }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{
-    margin:0; padding:0; height:100%; width:100%;
-    background:var(--bg); color:var(--ink);
-    font-family:"Courier Prime","Courier New",Courier,monospace;
-    overflow:hidden; overscroll-behavior:none;
-  }
-  #stage{ position:fixed; inset:0; touch-action:none; }
+  html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Courier Prime","Courier New",Courier,monospace; overflow:hidden; overscroll-behavior:none; }
+  #stage{ position:fixed; top:0; left:0; touch-action:none; cursor:grab; }
   canvas{ display:block; }
-
-  #wordwrap{
-    position:fixed; top:max(16px,env(safe-area-inset-top)); left:0; right:0;
-    display:flex; flex-direction:column; align-items:center; gap:7px;
-    pointer-events:none; z-index:10;
-  }
-  #hint{
-    font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink);
-    opacity:.95;
-  }
-  #field{ position:relative; pointer-events:auto; }
-  #mirror{
-    position:absolute; visibility:hidden; white-space:pre; left:0; top:0;
-    font-family:inherit; font-weight:700; font-size:clamp(15px,4.4vw,22px);
-    letter-spacing:.42em; text-transform:uppercase;
-  }
-  #caret{
-    position:absolute; top:50%; transform:translateY(-50%);
-    width:.5em; height:1.05em; background:var(--ink); pointer-events:none;
-    font-size:clamp(15px,4.4vw,22px);
-    animation:blink 1.06s steps(1,end) infinite;
-  }
-  #caret[hidden]{ display:none; }
-  @keyframes blink{ 0%,50%{ opacity:1; } 50.01%,100%{ opacity:0; } }
-  @media (prefers-reduced-motion:reduce){ #caret{ animation:none; } }
-  #word{
-    display:block; width:min(88vw,540px);
-    background:var(--field); border:1px solid var(--ink); outline:0;
-    color:var(--ink); caret-color:var(--ink);
-    font-family:inherit; font-weight:700; font-size:clamp(15px,4.4vw,22px);
-    letter-spacing:.42em; text-indent:.42em; text-align:center; text-transform:uppercase;
-    padding:11px 12px;
-  }
+  #top{ position:fixed; top:max(12px,env(safe-area-inset-top)); left:0; right:0; z-index:10; display:flex; justify-content:center; align-items:flex-end; gap:8px; padding:0 14px; pointer-events:none; }
+  #top > *{ pointer-events:auto; }
+  #field{ flex:0 1 520px; min-width:0; }
+  #hint{ display:block; font-size:14px; margin-bottom:5px; text-align:center; }
+  #word{ display:block; width:100%; height:44px; background:var(--bg); border:1px solid var(--ink); border-radius:0; outline:0; color:var(--ink); caret-color:var(--ink); font-family:inherit; font-weight:700; font-size:18px; letter-spacing:.08em; text-align:center; text-transform:uppercase; padding:0 8px; }
   #word:focus{ outline:2px solid var(--ink); outline-offset:2px; }
-  #word::placeholder{ color:var(--ink); opacity:.8; }
-
-  #note{
-    position:fixed; left:0; right:0; top:50%; transform:translateY(-50%);
-    text-align:center; font-size:12px; letter-spacing:.24em; text-transform:uppercase;
-    color:var(--ink); pointer-events:none; z-index:5;
-  }
-
-  #dock{
-    position:fixed; left:0; right:0; bottom:0; z-index:10;
-    padding:38px 18px var(--dock);
-    background:linear-gradient(to top, var(--bg) 55%, transparent);
-  }
-  #readout{
-    display:flex; align-items:baseline; justify-content:space-between;
-    font-size:12px; letter-spacing:.24em; text-transform:uppercase; margin-bottom:2px;
-  }
-  #rvalue{ font-weight:700; font-size:15px; letter-spacing:.1em; }
-
-  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; margin:0; display:block; }
+  #word::placeholder{ color:var(--ink); opacity:.85; }
+  #note{ position:fixed; left:0; right:0; top:45%; text-align:center; font-size:16px; pointer-events:none; z-index:5; }
+  #dock{ position:fixed; left:0; right:0; bottom:0; z-index:10; padding:4px 14px var(--dock); background:var(--bg); }
+  #dock > *{ max-width:1120px; margin-left:auto; margin-right:auto; }
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:38px; background:transparent; display:block; }
   input[type=range]::-webkit-slider-runnable-track{ height:2px; background:var(--track); }
   input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:26px; height:26px; margin-top:-12px; border:0; border-radius:50%; background:var(--ink); }
   input[type=range]::-moz-range-track{ height:2px; background:var(--track); }
   input[type=range]::-moz-range-thumb{ width:26px; height:26px; border:0; border-radius:50%; background:var(--ink); }
-
-  .row{ display:flex; flex-wrap:wrap; gap:0 24px; }   /* wraps on a narrow screen; nothing waits off the edge */
-  .row::-webkit-scrollbar{ display:none; }
-  .row button{
-    -webkit-appearance:none; appearance:none; background:none; border:0; margin:0;
-    padding:9px 0; color:var(--ink); font-family:inherit; font-size:12px; font-weight:400;
-    letter-spacing:.24em; text-transform:uppercase; white-space:nowrap; cursor:pointer;
-  }
-  .row button[aria-pressed="true"]{ font-weight:700; }
-  #strip button[aria-pressed="true"]::before,
-  #inks button[aria-pressed="true"]::before{ content:"\2022 "; }
-  .row button:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
-  #acts{ padding-bottom:8px; }
-  #seedrow{ font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink); opacity:.9; margin-bottom:6px; }
-</style>
-<style id="controls-box">
-/* Controls (owner, 2026-11-30): a thin box means "you press this";
-   filled means it is on. Words you tap inside a reading stay unboxed. */
-:is(button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
-:is(button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+  #rows{ max-height:31vh; overflow-y:auto; display:grid; grid-template-columns:auto 1fr; gap:7px 12px; align-items:start; }
+  #rows h2{ margin:0; font-size:14px; font-weight:400; line-height:32px; }
+  .row{ display:flex; flex-wrap:wrap; gap:6px; }
+  /* Controls: a thin box means "you press this"; filled means it is on. */
+  button{ -webkit-appearance:none; appearance:none; background:var(--bg); color:var(--ink); border:1px solid var(--ink); border-radius:0; font-family:inherit; font-size:14px; height:32px; padding:0 9px; white-space:nowrap; cursor:pointer; }
+  button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); font-weight:700; }
+  button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  @media (max-width:480px){ button{ font-size:12.5px; padding:0 5px; } #rows{ column-gap:8px; } #rows h2{ font-size:13px; } }
+  #fall{ height:44px; flex:none; font-size:16px; font-weight:700; padding:0 12px; }
+  @media (max-height:500px) and (min-width:600px){ #dock{ left:54%; top:0; padding:10px 12px; overflow-y:auto; } #rows{ max-height:none; } #top{ right:46%; } }   /* a phone on its side: controls beside the form */
+  @media (min-width:900px) and (min-height:500px){ #rows{ grid-template-columns:auto 1fr auto 1fr; } }
 </style>
 </head>
 <body>
 
 <div id="stage"></div>
 
-<div id="wordwrap">
-  <label id="hint" for="word">Type a word</label>
+<div id="top">
   <div id="field">
-    <input id="word" value="SIGNGULARITY" maxlength="60" autocomplete="off" autocorrect="off"
-           autocapitalize="characters" spellcheck="false" aria-label="Word to collapse">
-    <span id="mirror" aria-hidden="true"></span>
-    <span id="caret" aria-hidden="true"></span>
+    <label id="hint" for="word">Type a word or a phrase</label>
+    <input id="word" value="SIGNGULARITY" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
   </div>
+  <button id="fall" type="button">Read it</button>
 </div>
 
 <div id="note" hidden>Type a word</div>
 
 <div id="dock">
-  <div id="seedrow"><span id="seedlabel">Seed</span></div>
-  <div id="readout"><span id="rname">Collapse</span><span id="rvalue">1.20</span></div>
   <input id="dial" type="range" min="0" max="1000" value="340" aria-label="Collapse">
-  <div class="row" id="strip"></div>
-  <div class="row" id="inks"></div>
-  <div class="row" id="acts">
-    <button id="src" type="button">Drawn</button>
-    <button id="shade" type="button">Modeled</button>
-    <button id="shuffle" type="button">Shuffle</button>
-    <button id="freeze" type="button" aria-pressed="false">Freeze</button>
-    <button id="stl" type="button">Save STL</button>
-    <button id="link" type="button">Link</button>
+  <div id="rows">
+    <h2>Shape</h2><div class="row" id="shape"></div>
+    <h2>Motion</h2><div class="row" id="motion"><button id="freeze" type="button" aria-pressed="false">Freeze</button></div>
+    <h2>Colour</h2><div class="row" id="inks"><button id="shade" type="button" aria-pressed="false">Flat</button></div>
+    <h2>Form</h2><div class="row"><button id="shuffle" type="button">Shuffle</button><button id="src" type="button">Drawn</button></div>
+    <h2>Save</h2><div class="row"><button id="png" type="button">Picture</button><button id="vid" type="button">Video</button><button id="stl" type="button">STL</button><button id="link" type="button">Copy link</button></div>
   </div>
 </div>
 
 <script src="vendor/three.r128.min.js"></script>
+<script src="letters.js"></script>
 <script>
 (function(){
 'use strict';
@@ -150,47 +87,39 @@
    point, jutting outward in all directions.
 
    Two glyph sources.
-   DRAWN  — the hand-authored A-Z topology from the original
-            Language Singularity Simulator, carried over verbatim.
-            Salvaged from a file whose switch statement had been
-            spliced twice and no longer parsed; the duplicate tail
-            was removed, nothing else changed.
-   TRACED — any glyph the browser can render, contoured live:
-            alpha field -> marching squares -> loop stitching ->
-            Douglas-Peucker -> nesting test sorts outlines from
-            counters. Greek, Cyrillic, Hebrew, kana, hanzi. No
-            script menu; your keyboard is the switcher.
+   DRAWN  - letters.js: capitals, digits and marks, built as exact
+            outlines by scripts/signgularity-letters.py.
+   TRACED - any glyph the browser can render, contoured live. Any
+            sign the drawn set lacks is traced, so nothing typed is
+            dropped. No script menu; your keyboard is the switcher.
 
-   Every sculpture is seeded. The seed rides in the URL, so a
-   form you like can be recovered, printed, and sent to someone.
+   Every sculpture is seeded, and the seed rides in the URL.
+   `order` is how far the letters have gone back into reading order:
+   1 is the phrase set in lines, 0 is the knot.
    ============================================================ */
 
 var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $ = function(id){ return document.getElementById(id); };
 
+function dialOf(label, v, a, k){ return { label:label, v:v, map:function(x){ return a + x*k; }, fmt:function(x){ return (a + x*k).toFixed(2); } }; }
 var P = {
-  collapse: { label:'Collapse', v:0.34, map:function(x){ return x*3.5; },        fmt:function(x){ return (x*3.5).toFixed(2); } },
-  depth:    { label:'Depth',    v:0.25, map:function(x){ return 0.06+x*1.15; },  fmt:function(x){ return (0.06+x*1.15).toFixed(2); } },
-  spin:     { label:'Spin',     v:reduce?0:0.33, map:function(x){ return x*3; }, fmt:function(x){ return (x*3).toFixed(2); } },
-  orbit:    { label:'Orbit',    v:reduce?0:0.25, map:function(x){ return x*2; }, fmt:function(x){ return (x*2).toFixed(2); } },
-  shift:    { label:'Shift',    v:reduce?0:0.25, map:function(x){ return x*2; }, fmt:function(x){ return (x*2).toFixed(2); } }
+  collapse: dialOf('Collapse', 0.34, 0, 3.5),
+  depth:    dialOf('Depth', 0.25, 0.06, 1.15),
+  order:    { label:'Order', v:0, map:function(x){ return x; }, fmt:function(x){ return x.toFixed(2); } },
+  spin:     dialOf('Spin',  reduce?0:0.33, 0, 3),
+  orbit:    dialOf('Orbit', reduce?0:0.25, 0, 2),
+  shift:    dialOf('Shift', reduce?0:0.25, 0, 2)
 };
-var order = ['collapse','depth','spin','orbit','shift'];
+var order = ['collapse','depth','spin','orbit','shift'];   // the order links have always used
 var active = 'collapse';
 
 var INKS = ['vowel','random','white','black'];
 var INK_LABEL = { vowel:'Vowels', random:'Random', white:'White', black:'Black' };
-var ink = 'vowel';
-var shade = 'modeled';   // 'modeled' | 'flat'
-var paused = false, time = 0;
-var source = 'drawn';
-var seed = '';
-var letterData = [];
-var geoCache = {};
+var ink = 'vowel', shade = 'modeled', source = 'drawn', seed = '';
+var paused = false, time = 0, hue = null, turned = 0;   // turned: how much Spin has been spent, so moving the dial never snaps a letter
+var letterData = [], geoCache = {};
 
-/* ============================================================
-   SEED
-   ============================================================ */
-
+/* ---------- seed ---------- */
 var rng = null;
 
 function mulberry32(a){
@@ -249,7 +178,6 @@ var CASES = [
 ];
 
 function clamp01(t){ return t<0?0:(t>1?1:t); }
-function keyOf(p){ return Math.round(p[0]*64)+':'+Math.round(p[1]*64); }
 
 function inkBounds(f, N){
   var x0=N, y0=N, x1=-1, y1=-1;
@@ -428,221 +356,46 @@ function tracedShapes(ch){
 }
 
 /* ============================================================
-   CONTOUR REPAIR
-   The hand-drawn paths carry two defects that both end in the same
-   artifact. S crosses itself at the waist and Q where the tail meets
-   the ring; M and Q also have contours that touch outright. And half
-   the alphabet has gaps between contours narrower than the bevel,
-   so the bevel folds through itself at those pinch points. Either
-   way you get overlapping coplanar faces that z-fight and shimmer
-   as the letter turns.
-
-   Repaired without touching the drawings: fill the path with the
-   nonzero rule — which unions any overlap — punch the counters back
-   out, and re-extract simple contours with the same marcher the
-   traced source uses. Runs at a finer raster than the tracer so the
-   letterform keeps its edge, and only on the letters that need it.
-   ============================================================ */
-
-var REPAIR_N = 200;
-
-/* A path that CROSSES itself (S, Q) doesn't just double-cover an area --
-   at the crossing point the nonzero winding number flips sign (+1 to -1),
-   passing through 0 in between. That 0 is a real zero-width pinch in the
-   path's own geometry, not a fill-rule artifact, so a plain retrace
-   reproduces it faithfully as a crimped waist. A small morphological
-   CLOSE (dilate then erode, ~2px at this raster) bridges pinches in that
-   size range without touching genuine counters, which run an order of
-   magnitude larger. */
-function morphAlpha(src, N, radius, dilate){
-  var out = new Uint8Array(N*N);
-  for(var y=0;y<N;y++){
-    for(var x=0;x<N;x++){
-      var v = dilate ? 0 : 255;
-      for(var dy=-radius; dy<=radius; dy++){
-        var yy = y+dy; if(yy<0||yy>=N) continue;
-        for(var dx=-radius; dx<=radius; dx++){
-          var xx = x+dx; if(xx<0||xx>=N) continue;
-          var s = src[yy*N+xx];
-          if(dilate){ if(s>v) v=s; } else { if(s<v) v=s; }
-        }
-      }
-      out[y*N+x] = v;
-    }
-  }
-  return out;
-}
-function morphClose(alphaData, N, radius){
-  var a = new Uint8Array(N*N);
-  for(var i=0;i<N*N;i++) a[i] = alphaData[i*4+3];
-  a = morphAlpha(a, N, radius, true);
-  a = morphAlpha(a, N, radius, false);
-  for(var j=0;j<N*N;j++) alphaData[j*4+3] = a[j];
-}
-
-/* The bevel is gone, and that is the real fix. Its whole job was a
-   glint on the edges, but an in-plane bevel folds through itself
-   anywhere two contours pass closer than twice its size — which is
-   half the drawn alphabet, and nearly every stroke junction in a
-   dense traced glyph like a hanzi. Hard 90-degree edges read more
-   sculptural under four coloured lights anyway, and they cost fewer
-   triangles. TOUCH_LIMIT now only catches contours that genuinely
-   touch, so fewer letters go through the rasteriser and more keep
-   their bezier edge. */
-var TOUCH_LIMIT = 0.006;
-
-function crosses(a1,a2,b1,b2){
-  function side(p,q,r){ return (r.y-p.y)*(q.x-p.x) - (q.y-p.y)*(r.x-p.x); }
-  var d1=side(b1,b2,a1), d2=side(b1,b2,a2), d3=side(a1,a2,b1), d4=side(a1,a2,b2);
-  return ((d1>0&&d2<0)||(d1<0&&d2>0)) && ((d3>0&&d4<0)||(d3<0&&d4>0));
-}
-
-function segGap(p,q,r,s){
-  function ptSeg(a,b,c){
-    var vx=c.x-b.x, vy=c.y-b.y, L=vx*vx+vy*vy;
-    if(L<1e-12) return Math.hypot(a.x-b.x, a.y-b.y);
-    var t = Math.max(0, Math.min(1, ((a.x-b.x)*vx + (a.y-b.y)*vy)/L));
-    return Math.hypot(a.x-(b.x+t*vx), a.y-(b.y+t*vy));
-  }
-  return Math.min(ptSeg(p,r,s), ptSeg(q,r,s), ptSeg(r,p,q), ptSeg(s,p,q));
-}
-
-/* Flag a letter if it crosses itself, or if any two contours pass
-   closer than the bevel can survive (twice the bevel size). */
-function needsRepair(shape){
-  var rings = [shape.getPoints(20)];
-  shape.holes.forEach(function(h){ rings.push(h.getPoints(20)); });
-  var limit = TOUCH_LIMIT;
-  for(var ri=0;ri<rings.length;ri++){
-    for(var rj=ri;rj<rings.length;rj++){
-      var A = rings[ri], B = rings[rj];
-      for(var i=0;i<A.length-1;i++){
-        for(var j=(ri===rj ? i+2 : 0); j<B.length-1; j++){
-          if(ri===rj && i===0 && j===B.length-2) continue;
-          if(ri===rj && crosses(A[i],A[i+1],B[j],B[j+1])) return true;
-          if(segGap(A[i],A[i+1],B[j],B[j+1]) < limit) return true;
-        }
-      }
-    }
-  }
-  return false;
-}
-
-function cleanShapes(shape){
-  var N = REPAIR_N, pad = 10;
-  var outer = shape.getPoints(24);
-  var holes = shape.holes.map(function(h){ return h.getPoints(24); });
-  var all = outer.slice();
-  holes.forEach(function(h){ all = all.concat(h); });
-
-  var minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity;
-  all.forEach(function(p){
-    if(p.x<minX) minX=p.x; if(p.x>maxX) maxX=p.x;
-    if(p.y<minY) minY=p.y; if(p.y>maxY) maxY=p.y;
-  });
-  var span = Math.max(maxX-minX, maxY-minY) || 1;
-  var k = (N - pad*2)/span;
-
-  var cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  var cx = cv.getContext('2d', { willReadFrequently:true });
-
-  function toC(p){ return [ pad + (p.x-minX)*k, N - pad - (p.y-minY)*k ]; }
-  function trace(ring){
-    cx.beginPath();
-    ring.forEach(function(p,i){
-      var c = toC(p);
-      if(i===0) cx.moveTo(c[0], c[1]); else cx.lineTo(c[0], c[1]);
-    });
-    cx.closePath();
-  }
-
-  cx.clearRect(0,0,N,N);
-  cx.fillStyle = '#fff';
-  trace(outer); cx.fill('nonzero');
-  cx.globalCompositeOperation = 'destination-out';
-  holes.forEach(function(h){ trace(h); cx.fill('nonzero'); });
-  cx.globalCompositeOperation = 'source-over';
-
-  var img = cx.getImageData(0,0,N,N);
-  var d = img.data;
-  morphClose(d, N, 2);
-  var f = new Float32Array(N*N);
-  for(var i=0;i<N*N;i++) f[i] = d[i*4+3]/255;
-
-  var loops = marchLoops(f, N)
-    .map(function(L){ return simplify(L, 0.5); })
-    .filter(function(L){ return L.length > 3 && Math.abs(ringArea(L)) > 4; });
-  if(!loops.length) return [shape];
-
-  function toLetter(L){
-    return L.map(function(p){
-      return new THREE.Vector2(minX + (p[0]-pad)/k, minY + (N-pad-p[1])/k);
-    });
-  }
-
-  var outers = [], punches = [];
-  for(var a=0;a<loops.length;a++){
-    var depth = 0;
-    for(var b=0;b<loops.length;b++){
-      if(a!==b && inside(loops[a][0], loops[b])) depth++;
-    }
-    (depth % 2 === 0 ? outers : punches).push({ raw:loops[a], pts:toLetter(loops[a]) });
-  }
-
-  return outers.map(function(o){
-    var sh = new THREE.Shape(o.pts);
-    punches.forEach(function(h){
-      if(inside(h.raw[0], o.raw)) sh.holes.push(new THREE.Path(h.pts));
-    });
-    return sh;
-  });
-}
-
-/* ============================================================
    SCENE
    ============================================================ */
 
 var scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
-
-var camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.5, 200);
-var camDist = 8, camYaw = Math.PI/2, camPitch = 0;
-
+var FOV = 75, TAN = Math.tan(FOV*Math.PI/360);
+var camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
+var zoom = 1, camDist = 8, camYaw = Math.PI/2, camPitch = 0;
 var renderer = new THREE.WebGLRenderer({ antialias:true });
 renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
-renderer.setSize(innerWidth, innerHeight);
-document.getElementById('stage').appendChild(renderer.domElement);
+$('stage').appendChild(renderer.domElement);
 
-/* Four coloured directionals, as chosen in the original build. */
 var ambient = new THREE.AmbientLight(0x404040, 0.4);
 scene.add(ambient);
 var beams = [];
 function beam(hex, x,y,z, i){
   var l = new THREE.DirectionalLight(hex, i);
   l.position.set(x,y,z); scene.add(l);
-  beams.push({ light:l, hue:hex });
-  return l;
+  beams.push({ light:l, hue:hex, i:i });
 }
 beam(0xff6b6b,  10, 10,   5, 0.8);
 beam(0x4ecdc4, -10,  5,  10, 0.6);
 beam(0xffe66d,   5, -5, -10, 0.7);
 beam(0xa8e6cf,   0, 15,   0, 0.5);
+beam(0xffffff,   0,  2,  12, 0.38);   // plain light from the viewer's side, so a face turned to you keeps its own colour
 
-/* Ink modes. The two monochromes drop the coloured beams for neutral
-   ones, so the form is read purely as value — the sculpture as a
-   woodcut rather than a light show. */
 function isMono(){ return ink === 'white' || ink === 'black'; }
+function bgHex(){ return ink === 'black' ? 0xffffff : 0x000000; }
 
+/* White: each face takes one clear grey from its direction and none
+   burns out, so overlapping letters stay apart from each other. */
 function applyInk(){
-  var onWhite = (ink === 'black');
+  var onWhite = (ink === 'black'), mono = [0.42, 0.78, 0.34, 0.2, 0];
   document.body.classList.toggle('on-white', onWhite);
-  scene.background = new THREE.Color(onWhite ? 0xffffff : 0x000000);
-  beams.forEach(function(b){
+  scene.background = new THREE.Color(bgHex());
+  beams.forEach(function(b, i){
     b.light.color.setHex(isMono() ? 0xffffff : b.hue);
+    b.light.intensity = isMono() ? mono[i] : b.i;
   });
-  ambient.color.setHex(isMono() ? (onWhite ? 0x9a9a9a : 0x2a2a2a) : 0x404040);
-  ambient.intensity = isMono() ? (onWhite ? 0.55 : 0.35) : 0.4;
+  ambient.color.setHex(isMono() ? 0xffffff : 0x404040);
+  ambient.intensity = isMono() ? 0.2 : 0.4;
 }
 
 var knot = new THREE.Group();
@@ -650,930 +403,497 @@ scene.add(knot);
 
 /* ---------- geometry ---------- */
 var BASE_DEPTH = 0.3;
-var LATIN = /^[A-Z]$/;
-
-/* Every drawn glyph is now provably clean, but the traced source is
-   unbounded — any codepoint, any device font, contours nobody has
-   ever inspected. So validate what comes out rather than trusting
-   what goes in: reject NaN vertices, count degenerate triangles, and
-   cap how much geometry one sign is allowed to cost. A hanzi is an
-   order of magnitude denser than an A. */
-var VERT_BUDGET = 60000;    // per sign
-var SCENE_BUDGET = 900000;  // per sculpture
+var VERT_BUDGET = 60000, SCENE_BUDGET = 900000;
 var lastAudit = [];
 
 function validate(geo){
-  var pos = geo.attributes.position;
-  var r = { verts: pos.count, nan: 0, degenerate: 0, ok: true };
+  var pos = geo.attributes.position, r = { verts:pos.count, nan:0, degenerate:0, ok:true };
   var a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  var u = new THREE.Vector3(), v = new THREE.Vector3();
   for(var i=0;i+2<pos.count;i+=3){
     a.fromBufferAttribute(pos,i); b.fromBufferAttribute(pos,i+1); c.fromBufferAttribute(pos,i+2);
-    if(!isFinite(a.x)||!isFinite(a.y)||!isFinite(a.z)||
-       !isFinite(b.x)||!isFinite(b.y)||!isFinite(b.z)||
-       !isFinite(c.x)||!isFinite(c.y)||!isFinite(c.z)){ r.nan++; continue; }
-    u.subVectors(b,a); v.subVectors(c,a);
-    if(u.cross(v).length() * 0.5 < 1e-9) r.degenerate++;
+    var ar = b.sub(a).cross(c.sub(a)).length()*0.5;
+    if(!isFinite(ar)) r.nan++; else if(ar < 1e-9) r.degenerate++;
   }
   geo.computeBoundingBox();
-  var bb = geo.boundingBox;
-  var finite = bb && isFinite(bb.min.x) && isFinite(bb.max.x) &&
-                     isFinite(bb.min.y) && isFinite(bb.max.y);
-  var sized = finite && (bb.max.x-bb.min.x) > 1e-4 && (bb.max.y-bb.min.y) > 1e-4;
-  r.ok = (r.nan === 0) && finite && sized && r.verts > 0 && r.verts <= VERT_BUDGET;
-  if(!finite) r.note = 'non-finite bounds';
-  else if(!sized) r.note = 'zero extent';
+  var s = geo.boundingBox.getSize(new THREE.Vector3());
+  if(r.nan) r.note = 'NaN vertices';
+  else if(!(s.x > 1e-4 && s.y > 1e-4)) r.note = 'zero extent';
   else if(r.verts > VERT_BUDGET) r.note = 'over vertex budget';
-  else if(r.nan) r.note = 'NaN vertices';
+  r.ok = !r.note;
   return r;
 }
 
-function extrude(shapes){
-  return new THREE.ExtrudeGeometry(shapes, { depth: BASE_DEPTH, bevelEnabled: false, steps: 1 });
+/* A slab from outlines. Flat faces, hard corners, and one smooth wall
+   round a curve: neighbouring wall pieces share a normal where the
+   outline turns by less than 35 degrees. */
+var SMOOTH = Math.cos(35*Math.PI/180);
+function slab(shapes){
+  var pos = [], nor = [], D = BASE_DEPTH;
+  function put(x,y,z, nx,ny,nz){ pos.push(x,y,z); nor.push(nx,ny,nz); }
+  shapes.forEach(function(sh){
+    var rings = [sh.outer].concat(sh.holes).map(function(r, i){
+      r = r.filter(function(p, k){ var q = r[(k+1)%r.length]; return Math.hypot(p.x-q.x, p.y-q.y) > 1e-5; });
+      if(THREE.ShapeUtils.isClockWise(r) !== (i > 0)) r.reverse();
+      return r;
+    });
+    var all = [].concat.apply([], rings);
+    THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1)).forEach(function(t){
+      var a = all[t[0]], b = all[t[1]], c = all[t[2]];
+      put(a.x,a.y,D, 0,0,1); put(b.x,b.y,D, 0,0,1); put(c.x,c.y,D, 0,0,1);
+      put(c.x,c.y,0, 0,0,-1); put(b.x,b.y,0, 0,0,-1); put(a.x,a.y,0, 0,0,-1);
+    });
+    rings.forEach(function(r){
+      var n = r.length, N = r.map(function(p,i){ var q = r[(i+1)%n], x = q.y-p.y, y = p.x-q.x, l = Math.hypot(x,y)||1; return [x/l, y/l]; });
+      function soft(i,j){
+        var a = N[i], b = N[j];
+        if(a[0]*b[0] + a[1]*b[1] < SMOOTH) return a;
+        var x = a[0]+b[0], y = a[1]+b[1], l = Math.hypot(x,y); return [x/l, y/l];
+      }
+      for(var i=0;i<n;i++){
+        var p = r[i], q = r[(i+1)%n], s = soft(i,(i+n-1)%n), e = soft(i,(i+1)%n);
+        put(p.x,p.y,0, s[0],s[1],0); put(q.x,q.y,0, e[0],e[1],0); put(q.x,q.y,D, e[0],e[1],0);
+        put(p.x,p.y,0, s[0],s[1],0); put(q.x,q.y,D, e[0],e[1],0); put(p.x,p.y,D, s[0],s[1],0);
+      }
+    });
+  });
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
 }
 
-function letterGeometry(char){
-  var useDrawn = (source === 'drawn') && LATIN.test(char);
-  var key = (useDrawn ? 'D' : 'T') + char;
+function drawnShapes(ch){
+  return SIGNS[ch].map(function(part){
+    var rings = part.map(function(r){ var o = []; for(var i=0;i<r.length;i+=2) o.push(new THREE.Vector2(r[i]/1000, r[i+1]/1000)); return o; });
+    return { outer:rings[0], holes:rings.slice(1) };
+  });
+}
+
+function letterGeometry(ch){
+  var drawn = (source === 'drawn') && SIGNS.hasOwnProperty(ch), key = (drawn ? 'D' : 'T') + ch;
   if(geoCache.hasOwnProperty(key)) return geoCache[key];
-
-  var drawn = null;
-  if(LATIN.test(char)){
-    drawn = new THREE.Shape();
-    createLetterShape(char, drawn);
-  }
-
-  var shapes;
-  if(useDrawn){
-    shapes = needsRepair(drawn) ? cleanShapes(drawn) : [drawn];
-  } else {
-    shapes = tracedShapes(char);
-    if(!shapes.length){
-      if(drawn){ shapes = needsRepair(drawn) ? cleanShapes(drawn) : [drawn]; }
-      else { geoCache[key] = null; return null; }
-    }
-  }
-
-  var geo = extrude(shapes);
-  var check = validate(geo);
-
-  /* One retry through the rasteriser, which produces contours that are
-     simple by construction. If that still fails the sign is dropped
-     rather than shipped broken. */
-  if(!check.ok && shapes.length && shapes[0].curves){
-    geo.dispose();
-    var repaired = cleanShapes(shapes[0]);
-    geo = extrude(repaired);
-    check = validate(geo);
-    check.repaired = true;
-  }
-
-  lastAudit.push({ char:char, key:key, shapes:shapes.length, check:check });
-
-  if(!check.ok){
-    geo.dispose();
-    geoCache[key] = null;
-    return null;
-  }
-
-  var c = new THREE.Vector3();
-  geo.boundingBox.getCenter(c);
+  var shapes = drawn ? drawnShapes(ch) : tracedShapes(ch).map(function(s){ return { outer:s.getPoints(), holes:s.holes.map(function(h){ return h.getPoints(); }) }; });
+  if(!shapes.length) return (geoCache[key] = null);
+  var geo = slab(shapes), check = validate(geo);
+  lastAudit.push({ char:ch, key:key, shapes:shapes.length, check:check });
+  if(!check.ok){ geo.dispose(); return (geoCache[key] = null); }
+  var c = geo.boundingBox.getCenter(new THREE.Vector3()), s = geo.boundingBox.getSize(new THREE.Vector3());
   geo.translate(-c.x, -c.y, -c.z);
-  geoCache[key] = geo;
-  return geo;
+  geo.userData = { w:s.x, h:s.y, y:drawn ? c.y - 1.5 : c.y };   // y: where its middle sits on the line
+  return (geoCache[key] = geo);
 }
 
-var VOWELS = 'AEIOU';
-
-function isWarm(char){
-  if(LATIN.test(char)) return VOWELS.indexOf(char) >= 0;
-  return (char.codePointAt(0) % 2) === 0;
+function isWarm(ch){
+  if(/^[A-Z]$/.test(ch)) return 'AEIOU'.indexOf(ch) >= 0;
+  return (ch.codePointAt(0) % 2) === 0;
 }
-
-function letterColor(char){
+function letterColor(ch){
   if(ink === 'white') return new THREE.Color(0xffffff);
-  if(ink === 'black') return new THREE.Color(0x0d0d0d);
+  if(ink === 'black') return new THREE.Color(shade === 'flat' ? 0x000000 : 0x2c2c2c);
   if(ink === 'random') return new THREE.Color().setHSL(rng(), 0.8, 0.7);
-  if(isWarm(char)) return new THREE.Color().setHSL(0.0 + rng()*0.2, 0.8 + rng()*0.2, 0.6 + rng()*0.2);
+  if(isWarm(ch)) return new THREE.Color().setHSL(0.0 + rng()*0.2, 0.8 + rng()*0.2, 0.6 + rng()*0.2);
   return new THREE.Color().setHSL(0.5 + rng()*0.4, 0.7 + rng()*0.3, 0.5 + rng()*0.3);
 }
-
 function letterMaterial(color){
-  if(shade === 'flat'){
-    return new THREE.MeshBasicMaterial({ color:color });
-  }
-  if(ink === 'white'){
-    return new THREE.MeshPhongMaterial({ color:color, emissive:0x0a0a0a, specular:0x555555, shininess:18 });
-  }
-  if(ink === 'black'){
-    return new THREE.MeshPhongMaterial({ color:color, emissive:0x000000, specular:0x9a9a9a, shininess:70 });
-  }
-  return new THREE.MeshPhongMaterial({ color:color, emissive:color.clone().multiplyScalar(0.15), shininess:30 });
+  if(shade === 'flat') return new THREE.MeshBasicMaterial({ color:color });
+  if(ink === 'white') return new THREE.MeshPhongMaterial({ color:color, specular:0x000000 });
+  if(ink === 'black') return new THREE.MeshPhongMaterial({ color:color, specular:0x2a2a2a, shininess:12 });
+  return new THREE.MeshPhongMaterial({ color:color, emissive:color.clone().multiplyScalar(0.28), shininess:30 });
 }
 
 function clearKnot(){
-  letterData.forEach(function(d){
-    knot.remove(d.mesh);
-    d.mesh.material.dispose();
-  });
+  letterData.forEach(function(d){ knot.remove(d.mesh); d.mesh.material.dispose(); });
   letterData = [];
 }
 
 function build(text){
   clearKnot();
   resetRng();
-
-  var raw = (text || '');
-  var chars = [];
-  Array.from(raw).forEach(function(ch){
-    if(/\s/.test(ch)) return;
-    var c = (source === 'drawn') ? ch.toUpperCase() : ch;
-    if(source === 'drawn' && !LATIN.test(c)) return;
-    chars.push(c);
+  var tilt = mulberry32(seedToInt(seed + 'tilt'));
+  var chars = [], word = 0;
+  Array.from((text || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-')).forEach(function(ch){
+    if(/\s/.test(ch)){ word++; return; }
+    chars.push([source === 'drawn' ? ch.toUpperCase() : ch, word]);
   });
+  $('note').hidden = chars.length > 0;
+  var n = chars.length || 1, budget = 0;
 
-  document.getElementById('note').hidden = chars.length > 0;
-  var n = chars.length || 1;
-
-  var budget = 0;
   for(var i=0;i<chars.length;i++){
-    var geo = letterGeometry(chars[i]);
+    var ch = chars[i][0], geo = letterGeometry(ch);
     if(!geo) continue;
     budget += geo.attributes.position.count;
     if(budget > SCENE_BUDGET) break;
 
-    var phi = Math.acos(-1 + (2*i)/n);
-    var theta = Math.sqrt(n * Math.PI) * phi;
-    var j = 0.3;
+    var phi = Math.acos(-1 + (2*i)/n), theta = Math.sqrt(n*Math.PI)*phi, j = 0.3;
     var dir = new THREE.Vector3(
       Math.sin(phi)*Math.cos(theta) + (rng()-0.5)*j,
       Math.cos(phi)                 + (rng()-0.5)*j,
       Math.sin(phi)*Math.sin(theta) + (rng()-0.5)*j
     ).normalize();
-
-    var color = letterColor(chars[i]);
-    var mesh = new THREE.Mesh(geo, letterMaterial(color));
-    mesh.scale.z = P.depth.map(P.depth.v) / BASE_DEPTH;
+    var color = letterColor(ch), mesh = new THREE.Mesh(geo, letterMaterial(color));
     knot.add(mesh);
-
     letterData.push({
-      mesh: mesh,
-      char: chars[i],
-      warm: isWarm(chars[i]),
-      baseDirection: dir,
-      phase: (i/n) * Math.PI * 2,
-      originalColor: color,
-      rate: new THREE.Vector3(rng()*0.02-0.01, rng()*0.02-0.01, rng()*0.02-0.01),
-      spun: new THREE.Vector3()
+      mesh:mesh, char:ch, word:chars[i][1], warm:isWarm(ch), baseDirection:dir,
+      phase:(i/n)*Math.PI*2, u:n > 1 ? i/(n-1) : 0, originalColor:color,
+      rate:new THREE.Vector3(rng()*0.02-0.01, rng()*0.02-0.01, rng()*0.02-0.01),
+      /* Every letter used to start square to the viewer, so at the
+         centre their faces lay in one plane and fought over the same
+         pixels: that was the flicker. Each now starts a few degrees off
+         in its own direction, so two faces meet in a line. */
+      tilt:new THREE.Vector3((tilt()<.5?-1:1)*(.06+tilt()*.2), (tilt()<.5?-1:1)*(.06+tilt()*.2), (tilt()-.5)*.5),
+      line:new THREE.Vector3()
     });
   }
+  layout();
+  labels();
 }
 
-/* ---------- per-frame placement ---------- */
+/* ---------- reading order: whole words set in lines to fill the frame ---------- */
+var GAP = 0.34, SPACE = 1.5, LEAD = 3.75, box = { w:1, h:1 }, lineScale = 1;
+
+function layout(aspect){
+  aspect = aspect || freeAspect();
+  var words = [];
+  letterData.forEach(function(d){
+    var w = words[words.length-1];
+    if(!w || w.id !== d.word) words.push(w = { id:d.word, L:[], w:-GAP });
+    w.L.push(d); w.w += d.mesh.geometry.userData.w + GAP;
+  });
+  if(!words.length) return;
+  var best = null, m = words.length;
+  for(var lines=1; lines<=m; lines++){
+    /* the narrowest measure that holds the words in this many lines */
+    var lo = Math.max.apply(null, words.map(function(w){ return w.w; })), hi = words.reduce(function(a,w){ return a + w.w + SPACE; }, 0);
+    for(var k=0;k<24;k++){ var mid = (lo+hi)/2; if(wrap(words, mid).length <= lines) hi = mid; else lo = mid; }
+    var set = wrap(words, hi + 1e-6), W = Math.max.apply(null, set.map(function(l){ return l.w; })), H = set.length*LEAD - (LEAD-3);
+    var fit = Math.min(aspect/W, 1/H);
+    if(!best || fit > best.fit*1.02) best = { fit:fit, set:set, W:W, H:H };
+  }
+  box.w = best.W; box.h = best.H;
+  best.set.forEach(function(l, r){
+    var x = -l.w/2, y = best.H/2 - 1.5 - r*LEAD;
+    l.words.forEach(function(w){
+      w.L.forEach(function(d){ var g = d.mesh.geometry.userData; d.line.set(x + g.w/2, y + g.y, 0); x += g.w + GAP; });
+      x += SPACE - GAP;
+    });
+  });
+}
+function wrap(words, max){
+  var out = [];
+  words.forEach(function(w){
+    var l = out[out.length-1];
+    if(l && l.w + SPACE + w.w <= max){ l.words.push(w); l.w += SPACE + w.w; } else out.push({ words:[w], w:w.w });
+  });
+  return out;
+}
+
+/* ---------- placement ---------- */
 var mY = new THREE.Matrix4(), mX = new THREE.Matrix4(), mZ = new THREE.Matrix4();
+var qA = new THREE.Quaternion(), qI = new THREE.Quaternion(), eu = new THREE.Euler(), vL = new THREE.Vector3();
+var Zaxis = new THREE.Vector3(0,0,1);
+function soft(x){ x = Math.max(0, Math.min(1, x)); return x*x*x*(x*(x*6-15)+10); }
 
 function place(){
-  var spin = P.spin.map(P.spin.v);
-  var orbit = P.orbit.map(P.orbit.v);
-  var density = P.collapse.map(P.collapse.v);
-  var shift = P.shift.map(P.shift.v);
-  var orbitOffset = time * orbit;
+  var spin = P.spin.map(P.spin.v), orbit = P.orbit.map(P.orbit.v), density = P.collapse.map(P.collapse.v);
+  var shift = P.shift.map(P.shift.v), depth = P.depth.map(P.depth.v)/BASE_DEPTH, orbitOffset = time*orbit, ord = P.order.v;
 
   for(var i=0;i<letterData.length;i++){
-    var d = letterData[i];
-    var t = time * spin + d.phase;
-
-    var dir = d.baseDirection.clone();
+    var d = letterData[i], t = time*spin + d.phase, dir = d.baseDirection.clone();
     mY.makeRotationY(orbitOffset + d.phase);           dir.applyMatrix4(mY);
     mX.makeRotationX(orbitOffset*0.7 + d.phase*0.5);   dir.applyMatrix4(mX);
     mZ.makeRotationZ(orbitOffset*0.3 + d.phase*0.8);   dir.applyMatrix4(mZ);
+    dir.x += Math.sin(t*0.7)*0.1; dir.y += Math.cos(t*0.5)*0.1; dir.z += Math.sin(t*0.9)*0.1;
+    dir.normalize().multiplyScalar(density);
 
-    dir.x += Math.sin(t*0.7)*0.1;
-    dir.y += Math.cos(t*0.5)*0.1;
-    dir.z += Math.sin(t*0.9)*0.1;
-    dir.normalize();
-
-    d.mesh.position.copy(dir.multiplyScalar(density));
-
-    /* Tumble accumulates rather than deriving from time, so that
-       moving the Spin dial doesn't snap the letters to a new angle.
-       That means Freeze has to gate it explicitly — everything else
-       in here is a function of `time`, which is already frozen. */
-    if(!paused){
-      d.spun.x += d.rate.x * spin;
-      d.spun.y += d.rate.y * spin;
-      d.spun.z += d.rate.z * spin;
-    }
-    d.mesh.rotation.set(d.spun.x, d.spun.y, d.spun.z);
+    /* Letters leave the line one after another, first letter first, and
+       wind round the centre on the way in. */
+    var e = soft(ord*1.5 - 0.5*(1 - d.u)), s = 1 + (lineScale - 1)*e;
+    qA.setFromEuler(eu.set(d.tilt.x + d.rate.x*turned, d.tilt.y + d.rate.y*turned, d.tilt.z + d.rate.z*turned));
+    d.mesh.quaternion.copy(qA).slerp(qI, e);
+    d.mesh.position.copy(dir).lerp(vL.copy(d.line).multiplyScalar(lineScale), e).applyAxisAngle(Zaxis, e*(1-e)*5);
+    d.mesh.scale.set(s, s, s*depth);
 
     if(!isMono()){
-      var c = d.originalColor.clone();
-      var s = Math.sin(t * shift) * 0.1;
+      var c = d.originalColor.clone(), t = (hue === null ? time : hue)*spin + d.phase, w = Math.sin(t*shift)*0.1;
       if(ink === 'vowel'){
-        if(d.warm) c.offsetHSL(s*0.5, 0, Math.sin(t*0.3)*0.1);
-        else       c.offsetHSL(s*-0.3, 0, Math.cos(t*0.4)*0.08);
-      } else {
-        c.offsetHSL(s, 0, 0);
-      }
+        if(d.warm) c.offsetHSL(w*0.5, 0, Math.sin(t*0.3)*0.1); else c.offsetHSL(w*-0.3, 0, Math.cos(t*0.4)*0.08);
+      } else c.offsetHSL(w, 0, 0);
       d.mesh.material.color.copy(c);
-      if(d.mesh.material.emissive) d.mesh.material.emissive.copy(c.clone().multiplyScalar(0.15));
+      if(d.mesh.material.emissive) d.mesh.material.emissive.copy(c).multiplyScalar(0.28);
     }
   }
 }
 
-function frame(){
+/* ---------- framing: the form fills the space between the field and the dock ---------- */
+var free = { top:0, h:1, w:1, H:1 };
+function measure(){
+  var top = $('top').getBoundingClientRect().bottom + 8, dock = $('dock').getBoundingClientRect(), side = dock.left > 1, bottom = side ? innerHeight : dock.top - 4;
+  /* The canvas ends where the dock begins; it never runs behind it. */
+  free = { top:top, h:Math.max(80, bottom-top), w:side ? dock.left : innerWidth, H:Math.max(top+80, Math.ceil(bottom)) };
+}
+function freeAspect(){ return free.w/free.h; }
+function knotRadius(){ return P.collapse.map(P.collapse.v) + 1.75; }
+
+/* fy, fx: half-tangents of the part of the frame the form may use */
+function frameFor(fx, fy){
+  var d = knotRadius()/Math.min(fx, fy)*0.98 + 0.6;
+  lineScale = Math.min(2*fx*d*0.88/box.w, 2*fy*d*0.86/box.h);
+  return d;
+}
+function aim(cam, dist){
+  cam.position.set(Math.cos(camYaw)*Math.cos(camPitch)*dist, Math.sin(camPitch)*dist, Math.sin(camYaw)*Math.cos(camPitch)*dist);
+  cam.lookAt(0,0,0);
+  /* Near and far hug the form at every zoom, which keeps the depth fine. */
+  var r = Math.max(knotRadius() + 2, Math.hypot(box.w, box.h)*lineScale/2 + 1);
+  cam.near = Math.max(0.1, dist - r); cam.far = dist + r;
+}
+function view(){
+  camDist = frameFor(TAN*free.w/free.H, TAN*free.h/free.H);
+  aim(camera, camDist*zoom);
+  camera.aspect = free.w/free.H;
+  camera.setViewOffset(free.w, free.H, 0, free.H/2 - (free.top + free.h/2), free.w, free.H);
+}
+function resize(){ measure(); renderer.setSize(free.w, free.H); layout(); }
+
+/* ---------- time ---------- */
+var anim = null, last = 0, busy = false;
+function step(dt){
+  time += dt;
+  turned += P.spin.map(P.spin.v)*dt*60;
+}
+function glide(to, secs){
+  if(reduce) secs = 0.01;
+  anim = { from:P.order.v, to:to, t:0, d:secs };
+  labels();
+}
+/* Falling starts slowly and ends fast; going back out does the reverse. */
+function eased(a){ var x = Math.min(1, a.t/a.d); return a.from + (a.to-a.from)*(a.to < a.from ? x*x*(1.6-0.6*x) : 1-(1-x)*(1-x)); }
+
+function frame(now){
   requestAnimationFrame(frame);
-  if(!paused) time += 0.016;
-  place();
-  camera.position.set(
-    Math.cos(camYaw)*Math.cos(camPitch)*camDist,
-    Math.sin(camPitch)*camDist,
-    Math.sin(camYaw)*Math.cos(camPitch)*camDist
-  );
-  camera.lookAt(0,0,0);
+  var dt = Math.min(0.05, (now-last)/1000 || 0.016); last = now;
+  if(busy || document.hidden) return;
+  if(!paused) step(dt);
+  if(anim){
+    anim.t += dt; P.order.v = eased(anim);
+    if(anim.t >= anim.d){ P.order.v = anim.to; anim = null; writeHash(); }
+    if(active === 'order') dial.value = Math.round(P.order.v*1000);
+    labels();
+  }
+  view(); place();
   renderer.render(scene, camera);
 }
 
-        function createLetterShape(char, shape) {
-            // Complete letter shapes with proper holes and topology
-            switch(char) {
-                case 'A':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(1, 3);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.6, 0);
-                    shape.lineTo(1.4, 1);
-                    shape.lineTo(0.6, 1);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    
-                    // Add triangular hole in A
-                    const holeA = new THREE.Path();
-                    holeA.moveTo(0.8, 1.4);
-                    holeA.lineTo(1.2, 1.4);
-                    holeA.lineTo(1, 2.2);
-                    holeA.lineTo(0.8, 1.4);
-                    shape.holes.push(holeA);
-                    break;
-                    
-                case 'B':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(1.5, 3);
-                    shape.bezierCurveTo(2, 3, 2, 2.5, 2, 2.25);
-                    shape.bezierCurveTo(2, 2, 1.8, 1.5, 1.5, 1.5);
-                    shape.bezierCurveTo(1.8, 1.5, 2.2, 1, 2.2, 0.5);
-                    shape.bezierCurveTo(2.2, 0, 1.8, 0, 1.5, 0);
-                    shape.lineTo(0, 0);
-                    
-                    // Upper hole for B
-                    const holeB1 = new THREE.Path();
-                    holeB1.moveTo(0.4, 1.8);
-                    holeB1.lineTo(1.3, 1.8);
-                    holeB1.bezierCurveTo(1.5, 1.8, 1.5, 2.1, 1.5, 2.2);
-                    holeB1.bezierCurveTo(1.5, 2.4, 1.3, 2.5, 1.3, 2.5);
-                    holeB1.lineTo(0.4, 2.5);
-                    holeB1.lineTo(0.4, 1.8);
-                    shape.holes.push(holeB1);
-                    
-                    // Lower hole for B
-                    const holeB2 = new THREE.Path();
-                    holeB2.moveTo(0.4, 0.4);
-                    holeB2.lineTo(1.3, 0.4);
-                    holeB2.bezierCurveTo(1.6, 0.4, 1.7, 0.6, 1.7, 0.8);
-                    holeB2.bezierCurveTo(1.7, 1, 1.5, 1.2, 1.3, 1.2);
-                    holeB2.lineTo(0.4, 1.2);
-                    holeB2.lineTo(0.4, 0.4);
-                    shape.holes.push(holeB2);
-                    break;
-                    
-                case 'C':
-                    shape.moveTo(2, 0.5);
-                    shape.bezierCurveTo(2, 0, 1.5, 0, 1, 0);
-                    shape.bezierCurveTo(0.5, 0, 0, 0.5, 0, 1.5);
-                    shape.bezierCurveTo(0, 2.5, 0.5, 3, 1, 3);
-                    shape.bezierCurveTo(1.5, 3, 2, 2.5, 2, 2);
-                    shape.lineTo(1.7, 2.2);
-                    shape.bezierCurveTo(1.7, 2.3, 1.4, 2.7, 1, 2.7);
-                    shape.bezierCurveTo(0.7, 2.7, 0.3, 2.3, 0.3, 1.5);
-                    shape.bezierCurveTo(0.3, 0.7, 0.7, 0.3, 1, 0.3);
-                    shape.bezierCurveTo(1.4, 0.3, 1.7, 0.7, 1.7, 0.8);
-                    shape.lineTo(2, 0.5);
-                    break;
-                    
-                case 'D':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(1, 3);
-                    shape.bezierCurveTo(2, 3, 2.5, 2.5, 2.5, 1.5);
-                    shape.bezierCurveTo(2.5, 0.5, 2, 0, 1, 0);
-                    shape.lineTo(0, 0);
-                    
-                    // Inner hole for D
-                    const holeD = new THREE.Path();
-                    holeD.moveTo(0.4, 0.4);
-                    holeD.lineTo(1, 0.4);
-                    holeD.bezierCurveTo(1.8, 0.4, 2, 1, 2, 1.5);
-                    holeD.bezierCurveTo(2, 2, 1.8, 2.6, 1, 2.6);
-                    holeD.lineTo(0.4, 2.6);
-                    holeD.lineTo(0.4, 0.4);
-                    shape.holes.push(holeD);
-                    break;
-                    
-                case 'E':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 2.5);
-                    shape.lineTo(0.4, 2.5);
-                    shape.lineTo(0.4, 1.75);
-                    shape.lineTo(1.5, 1.75);
-                    shape.lineTo(1.5, 1.25);
-                    shape.lineTo(0.4, 1.25);
-                    shape.lineTo(0.4, 0.4);
-                    shape.lineTo(2, 0.4);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'F':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 2.5);
-                    shape.lineTo(0.4, 2.5);
-                    shape.lineTo(0.4, 1.75);
-                    shape.lineTo(1.5, 1.75);
-                    shape.lineTo(1.5, 1.25);
-                    shape.lineTo(0.4, 1.25);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'G':
-                    // C's bowl, with a clean spur + crossbar at lower right.
-                    shape.moveTo(2, 1.4);
-                    shape.lineTo(2, 0.5);
-                    shape.bezierCurveTo(2, 0, 1.5, 0, 1, 0);
-                    shape.bezierCurveTo(0.5, 0, 0, 0.5, 0, 1.5);
-                    shape.bezierCurveTo(0, 2.5, 0.5, 3, 1, 3);
-                    shape.bezierCurveTo(1.5, 3, 2, 2.5, 2, 2);
-                    shape.lineTo(1.7, 2.2);
-                    shape.bezierCurveTo(1.7, 2.3, 1.4, 2.7, 1, 2.7);
-                    shape.bezierCurveTo(0.7, 2.7, 0.3, 2.3, 0.3, 1.5);
-                    shape.bezierCurveTo(0.3, 0.7, 0.7, 0.3, 1, 0.3);
-                    shape.bezierCurveTo(1.4, 0.3, 1.7, 0.7, 1.7, 0.8);
-                    shape.lineTo(1.7, 1.1);
-                    shape.lineTo(1.1, 1.1);
-                    shape.lineTo(1.1, 1.4);
-                    shape.lineTo(2, 1.4);
-                    break;
-                    
-                case 'H':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(0.4, 1.75);
-                    shape.lineTo(1.6, 1.75);
-                    shape.lineTo(1.6, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.6, 0);
-                    shape.lineTo(1.6, 1.25);
-                    shape.lineTo(0.4, 1.25);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'I':
-                    shape.moveTo(0.75, 0);
-                    shape.lineTo(0.75, 3);
-                    shape.lineTo(1.25, 3);
-                    shape.lineTo(1.25, 0);
-                    shape.lineTo(0.75, 0);
-                    break;
-                    
-                case 'J':
-                    shape.moveTo(0.5, 0.5);
-                    shape.bezierCurveTo(0.5, 0, 1, 0, 1.5, 0);
-                    shape.lineTo(1.5, 3);
-                    shape.lineTo(1.9, 3);
-                    shape.lineTo(1.9, 0);
-                    shape.bezierCurveTo(1.9, -0.5, 1.4, -0.5, 0.9, -0.5);
-                    shape.bezierCurveTo(0.4, -0.5, 0.1, 0, 0.1, 0.5);
-                    shape.lineTo(0.5, 0.5);
-                    break;
-                    
-                case 'K':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(0.4, 1.8);
-                    shape.lineTo(1.2, 2.6);
-                    shape.lineTo(1.2, 3);
-                    shape.lineTo(1.8, 3);
-                    shape.lineTo(0.8, 1.5);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.4, 0);
-                    shape.lineTo(0.4, 1.2);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'L':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(0.4, 0.4);
-                    shape.lineTo(2, 0.4);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'M':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(0.3, 3);
-                    shape.lineTo(1, 1);
-                    shape.lineTo(1.7, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.7, 0);
-                    shape.lineTo(1.7, 2);
-                    shape.lineTo(1.2, 1);
-                    shape.lineTo(0.8, 1);
-                    shape.lineTo(0.3, 2);
-                    shape.lineTo(0.3, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'N':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(0.3, 3);
-                    shape.lineTo(1.7, 1);
-                    shape.lineTo(1.7, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.7, 0);
-                    shape.lineTo(0.3, 2);
-                    shape.lineTo(0.3, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                case 'O':
-                    shape.moveTo(1, 0);
-                    shape.bezierCurveTo(0.5, 0, 0, 0.5, 0, 1.5);
-                    shape.bezierCurveTo(0, 2.5, 0.5, 3, 1, 3);
-                    shape.bezierCurveTo(1.5, 3, 2, 2.5, 2, 1.5);
-                    shape.bezierCurveTo(2, 0.5, 1.5, 0, 1, 0);
-                    
-                    const holeO = new THREE.Path();
-                    holeO.moveTo(1, 0.4);
-                    holeO.bezierCurveTo(1.3, 0.4, 1.6, 0.7, 1.6, 1.5);
-                    holeO.bezierCurveTo(1.6, 2.3, 1.3, 2.6, 1, 2.6);
-                    holeO.bezierCurveTo(0.7, 2.6, 0.4, 2.3, 0.4, 1.5);
-                    holeO.bezierCurveTo(0.4, 0.7, 0.7, 0.4, 1, 0.4);
-                    shape.holes.push(holeO);
-                    break;
-                    
-                case 'P':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(1.5, 3);
-                    shape.bezierCurveTo(2, 3, 2.5, 2.5, 2.5, 2);
-                    shape.bezierCurveTo(2.5, 1.5, 2, 1, 1.5, 1);
-                    shape.lineTo(0.4, 1);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    
-                    // Inner hole for P
-                    const holeP = new THREE.Path();
-                    holeP.moveTo(0.4, 1.4);
-                    holeP.lineTo(1.3, 1.4);
-                    holeP.bezierCurveTo(1.8, 1.4, 2, 1.7, 2, 2);
-                    holeP.bezierCurveTo(2, 2.3, 1.8, 2.6, 1.3, 2.6);
-                    holeP.lineTo(0.4, 2.6);
-                    holeP.lineTo(0.4, 1.4);
-                    shape.holes.push(holeP);
-                    break;
-                    
-                case 'Q':
-                    shape.moveTo(1, 0);
-                    shape.bezierCurveTo(0.5, 0, 0, 0.5, 0, 1.5);
-                    shape.bezierCurveTo(0, 2.5, 0.5, 3, 1, 3);
-                    shape.bezierCurveTo(1.5, 3, 2, 2.5, 2, 1.5);
-                    shape.bezierCurveTo(2, 0.5, 1.5, 0, 1, 0);
-                    shape.lineTo(1.5, -0.5);
-                    shape.lineTo(1.8, -0.2);
-                    shape.lineTo(1.3, 0.3);
-                    
-                    const holeQ = new THREE.Path();
-                    holeQ.moveTo(1, 0.4);
-                    holeQ.bezierCurveTo(1.3, 0.4, 1.6, 0.7, 1.6, 1.5);
-                    holeQ.bezierCurveTo(1.6, 2.3, 1.3, 2.6, 1, 2.6);
-                    holeQ.bezierCurveTo(0.7, 2.6, 0.4, 2.3, 0.4, 1.5);
-                    holeQ.bezierCurveTo(0.4, 0.7, 0.7, 0.4, 1, 0.4);
-                    shape.holes.push(holeQ);
-                    break;
-                    
-                case 'R':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(1.5, 3);
-                    shape.bezierCurveTo(2, 3, 2.5, 2.5, 2.5, 2);
-                    shape.bezierCurveTo(2.5, 1.5, 2, 1, 1.5, 1);
-                    shape.lineTo(2.5, 0);
-                    shape.lineTo(1.8, 0);
-                    shape.lineTo(1.2, 1);
-                    shape.lineTo(0.4, 1);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    
-                    // Inner hole for R
-                    const holeR = new THREE.Path();
-                    holeR.moveTo(0.4, 1.4);
-                    holeR.lineTo(1.3, 1.4);
-                    holeR.bezierCurveTo(1.8, 1.4, 2, 1.7, 2, 2);
-                    holeR.bezierCurveTo(2, 2.3, 1.8, 2.6, 1.3, 2.6);
-                    holeR.lineTo(0.4, 2.6);
-                    holeR.lineTo(0.4, 1.4);
-                    shape.holes.push(holeR);
-                    break;
-                    
-                case 'S': {
-                    // One stroke: a centreline spine offset to both sides,
-                    // so the outline can never cross itself at the waist.
-                    const W = 0.15, spine = [
-                        [[1.8,2.5],[1.65,2.8],[1.3,2.85],[1,2.85]],
-                        [[1,2.85],[0.55,2.85],[0.2,2.6],[0.2,2.2]],
-                        [[0.2,2.2],[0.2,1.75],[0.6,1.6],[1,1.5]],
-                        [[1,1.5],[1.4,1.4],[1.8,1.25],[1.8,0.8]],
-                        [[1.8,0.8],[1.8,0.4],[1.45,0.15],[1,0.15]],
-                        [[1,0.15],[0.7,0.15],[0.35,0.2],[0.2,0.5]]
-                    ];
-                    const c = [];
-                    spine.forEach(function(b, bi){
-                        const cv = new THREE.CubicBezierCurve(
-                            new THREE.Vector2(b[0][0],b[0][1]), new THREE.Vector2(b[1][0],b[1][1]),
-                            new THREE.Vector2(b[2][0],b[2][1]), new THREE.Vector2(b[3][0],b[3][1]));
-                        for(let k = (bi ? 1 : 0); k <= 16; k++){
-                            const t = k/16, p = cv.getPoint(t), d = cv.getTangent(t);
-                            c.push([p.x, p.y, -d.y, d.x]);
-                        }
-                    });
-                    const L = c.map(function(q){ return new THREE.Vector2(q[0]+q[2]*W, q[1]+q[3]*W); });
-                    const R = c.map(function(q){ return new THREE.Vector2(q[0]-q[2]*W, q[1]-q[3]*W); }).reverse();
-                    shape.setFromPoints(L.concat(R));
-                    break;
-                }
-                    
-                case 'T':
-                    shape.moveTo(0, 2.6);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 2.6);
-                    shape.lineTo(1.2, 2.6);
-                    shape.lineTo(1.2, 0);
-                    shape.lineTo(0.8, 0);
-                    shape.lineTo(0.8, 2.6);
-                    shape.lineTo(0, 2.6);
-                    break;
-                    
-                case 'U':
-                    shape.moveTo(0, 3);
-                    shape.lineTo(0, 1);
-                    shape.bezierCurveTo(0, 0.5, 0.5, 0, 1, 0);
-                    shape.bezierCurveTo(1.5, 0, 2, 0.5, 2, 1);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(1.6, 3);
-                    shape.lineTo(1.6, 1);
-                    shape.bezierCurveTo(1.6, 0.7, 1.3, 0.4, 1, 0.4);
-                    shape.bezierCurveTo(0.7, 0.4, 0.4, 0.7, 0.4, 1);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(0, 3);
-                    break;
-                    
-                case 'V':
-                    shape.moveTo(0, 3);
-                    shape.lineTo(0.3, 3);
-                    shape.lineTo(1, 0.5);
-                    shape.lineTo(1.7, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(1.2, 0);
-                    shape.lineTo(0.8, 0);
-                    shape.lineTo(0, 3);
-                    break;
-                    
-                case 'W':
-                    shape.moveTo(0, 3);
-                    shape.lineTo(0.25, 3);
-                    shape.lineTo(0.5, 1);
-                    shape.lineTo(0.75, 2.5);
-                    shape.lineTo(1.25, 2.5);
-                    shape.lineTo(1.5, 1);
-                    shape.lineTo(1.75, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(1.6, 0);
-                    shape.lineTo(1.3, 0);
-                    shape.lineTo(1, 1.5);
-                    shape.lineTo(0.7, 0);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 3);
-                    break;
-                    
-                case 'X':
-                    shape.moveTo(0, 3);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(1, 2);
-                    shape.lineTo(1.6, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(1.3, 1.5);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(1.6, 0);
-                    shape.lineTo(1, 1);
-                    shape.lineTo(0.4, 0);
-                    shape.lineTo(0, 0);
-                    shape.lineTo(0.7, 1.5);
-                    shape.lineTo(0, 3);
-                    break;
-                    
-                case 'Y':
-                    shape.moveTo(0, 3);
-                    shape.lineTo(0.4, 3);
-                    shape.lineTo(1, 1.5);
-                    shape.lineTo(1.6, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(1.2, 1);
-                    shape.lineTo(1.2, 0);
-                    shape.lineTo(0.8, 0);
-                    shape.lineTo(0.8, 1);
-                    shape.lineTo(0, 3);
-                    break;
-                    
-                case 'Z':
-                    shape.moveTo(0, 0);
-                    shape.lineTo(0, 0.4);
-                    shape.lineTo(1.3, 2.6);
-                    shape.lineTo(0, 2.6);
-                    shape.lineTo(0, 3);
-                    shape.lineTo(2, 3);
-                    shape.lineTo(2, 2.6);
-                    shape.lineTo(0.7, 0.4);
-                    shape.lineTo(2, 0.4);
-                    shape.lineTo(2, 0);
-                    shape.lineTo(0, 0);
-                    break;
-                    
-                default:
-                    // Default shape for numbers or special characters
-                    shape.moveTo(0.3, 0);
-                    shape.lineTo(0.3, 3);
-                    shape.lineTo(0.7, 3);
-                    shape.lineTo(0.7, 0);
-                    shape.lineTo(0.3, 0);
-                    break;
-            }
-        }
-
 /* ============================================================
-   DOCK — one dial, in the thumb zone, always in sight of the form
+   DOCK
    ============================================================ */
+var dial = $('dial'), wordEl = $('word'), dialBtn = {};
 
-var dial   = document.getElementById('dial');
-var rname  = document.getElementById('rname');
-var rvalue = document.getElementById('rvalue');
-var strip  = document.getElementById('strip');
-var wordEl = document.getElementById('word');
-var seedEl = document.getElementById('seedlabel');
-
-order.forEach(function(k){
+['collapse','depth','order','spin','orbit','shift'].forEach(function(k, i){
   var b = document.createElement('button');
   b.type = 'button';
-  b.textContent = P[k].label;
-  b.setAttribute('aria-pressed', k===active ? 'true' : 'false');
   b.addEventListener('click', function(){ select(k); });
-  strip.appendChild(b);
+  if(i < 3) $('shape').appendChild(b); else $('motion').insertBefore(b, $('freeze'));
+  dialBtn[k] = b;
 });
-
+function labels(){
+  for(var k in dialBtn){ var s = P[k].label + ' ' + P[k].fmt(P[k].v); if(dialBtn[k].textContent !== s) dialBtn[k].textContent = s; }
+  var out = (anim ? anim.to : P.order.v) < 0.5, f = out ? 'Read it' : 'Fall in';
+  if($('fall').textContent !== f) $('fall').textContent = f;
+  $('src').textContent = source === 'drawn' ? 'Letters: drawn' : 'Letters: this device\u2019s';
+  $('shuffle').textContent = 'Shuffle: ' + seed;
+  $('shade').setAttribute('aria-pressed', shade === 'flat');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ink]'), function(b){ b.setAttribute('aria-pressed', b.dataset.ink === ink); });
+}
 function select(k){
   active = k;
-  Array.prototype.forEach.call(strip.children, function(b,i){
-    b.setAttribute('aria-pressed', order[i]===k ? 'true' : 'false');
-  });
+  for(var q in dialBtn) dialBtn[q].setAttribute('aria-pressed', q === k);
   dial.value = Math.round(P[k].v*1000);
   dial.setAttribute('aria-label', P[k].label);
-  rname.textContent = P[k].label;
-  rvalue.textContent = P[k].fmt(P[k].v);
 }
-
 dial.addEventListener('input', function(){
-  var v = (+dial.value)/1000;
-  P[active].v = v;
-  rvalue.textContent = P[active].fmt(v);
-  if(active === 'depth'){
-    var z = P.depth.map(v) / BASE_DEPTH;
-    for(var i=0;i<letterData.length;i++) letterData[i].mesh.scale.z = z;
-  }
+  if(active === 'order') anim = null;
+  P[active].v = (+dial.value)/1000;
+  labels();
 });
 dial.addEventListener('change', writeHash);
 
-function showSeed(){ seedEl.textContent = 'Seed ' + seed; }
-
-/* The caret just blinks. It steps aside only while the field actually
-   has focus, where the browser draws the real one. */
-var caretEl  = document.getElementById('caret');
-var mirrorEl = document.getElementById('mirror');
-
-function placeCaret(){
-  mirrorEl.textContent = wordEl.value || ' ';
-  var w = Math.min(mirrorEl.offsetWidth, wordEl.clientWidth);
-  caretEl.style.left = (wordEl.offsetWidth/2 + w/2) + 'px';
-}
-
-wordEl.addEventListener('focus', function(){ caretEl.hidden = true; });
-wordEl.addEventListener('blur',  function(){ caretEl.hidden = false; placeCaret(); });
-window.addEventListener('resize', placeCaret);
-
-wordEl.addEventListener('input', function(e){
-  seed = seedFromWord(e.target.value);
-  showSeed();
-  build(e.target.value);
-  placeCaret();
-  writeHash();
-});
-
-document.getElementById('shuffle').addEventListener('click', function(){
-  seed = newSeed();
-  showSeed();
-  build(wordEl.value);
-  writeHash();
-});
-
-document.getElementById('freeze').addEventListener('click', function(){
-  paused = !paused;
-  this.textContent = paused ? 'Run' : 'Freeze';
-  this.setAttribute('aria-pressed', paused ? 'true' : 'false');
-});
-
-var inkStrip = document.getElementById('inks');
+wordEl.addEventListener('input', function(){ seed = seedFromWord(wordEl.value); build(wordEl.value); writeHash(); });
+wordEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ wordEl.blur(); P.order.v = 1; glide(0, 2.2); } });
+$('fall').addEventListener('click', function(){ glide((anim ? anim.to : P.order.v) < 0.5 ? 1 : 0, (anim ? anim.to : P.order.v) < 0.5 ? 1.4 : 2.2); });
+$('shuffle').addEventListener('click', function(){ seed = newSeed(); build(wordEl.value); writeHash(); });
+$('freeze').addEventListener('click', function(){ paused = !paused; this.setAttribute('aria-pressed', paused); });
 INKS.forEach(function(k){
   var b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = INK_LABEL[k];
-  b.addEventListener('click', function(){ setInk(k); });
-  inkStrip.appendChild(b);
+  b.type = 'button'; b.textContent = INK_LABEL[k]; b.dataset.ink = k;
+  b.addEventListener('click', function(){ ink = k; applyInk(); build(wordEl.value); writeHash(); });
+  $('inks').insertBefore(b, $('shade'));
 });
-
-function markInk(){
-  Array.prototype.forEach.call(inkStrip.children, function(b,i){
-    b.setAttribute('aria-pressed', INKS[i] === ink ? 'true' : 'false');
-  });
-}
-
-function setInk(k){
-  ink = k;
-  markInk();
-  applyInk();
-  build(wordEl.value);
-  writeHash();
-}
-
-document.getElementById('shade').addEventListener('click', function(){
-  shade = (shade === 'modeled') ? 'flat' : 'modeled';
-  this.textContent = (shade === 'modeled') ? 'Modeled' : 'Flat';
-  build(wordEl.value);
-  writeHash();
-});
-
-document.getElementById('src').addEventListener('click', function(){
-  source = (source === 'drawn') ? 'traced' : 'drawn';
-  this.textContent = (source === 'drawn') ? 'Drawn' : 'Traced';
-  build(wordEl.value);
-  writeHash();
-});
+$('shade').addEventListener('click', function(){ shade = shade === 'modeled' ? 'flat' : 'modeled'; build(wordEl.value); writeHash(); });
+$('src').addEventListener('click', function(){ source = source === 'drawn' ? 'traced' : 'drawn'; build(wordEl.value); writeHash(); });
 
 /* ---------- URL state ---------- */
-var hashLock = false;
-
+var hashLock = false, canHash = true;
 function stateQuery(){
-  return [
-    'w=' + encodeURIComponent(wordEl.value),
-    's=' + seed,
-    'src=' + source,
-    'i=' + ink,
-    'sh=' + shade,
-    'p=' + order.map(function(k){ return Math.round(P[k].v*1000); }).join('.')
-  ].join('&');
+  return ['w=' + encodeURIComponent(wordEl.value), 's=' + seed, 'src=' + source, 'i=' + ink, 'sh=' + shade,
+    'p=' + order.map(function(k){ return Math.round(P[k].v*1000); }).join('.'), 'o=' + Math.round((anim ? anim.to : P.order.v)*1000)].join('&');
 }
-
-/* Sandboxed previews run this file on a foreign origin, where
-   replaceState throws SecurityError. Try once, then stop trying —
-   the Link button still hands over a working URL either way. */
-var canHash = true;
-
+/* Sandboxed previews throw here. Try once, then stop; Copy link still works. */
 function writeHash(){
   if(!canHash) return;
-  try {
-    hashLock = true;
-    history.replaceState(null, '', '#' + stateQuery());
-    setTimeout(function(){ hashLock = false; }, 0);
-  } catch(e){
-    canHash = false;
-    hashLock = false;
-  }
+  try { hashLock = true; history.replaceState(null, '', '#' + stateQuery()); setTimeout(function(){ hashLock = false; }, 0); }
+  catch(e){ canHash = false; hashLock = false; }
 }
+$('link').addEventListener('click', function(){
+  var url = location.href.split('#')[0] + '#' + stateQuery(), btn = this;
+  function ok(){ say(btn, 'Copied'); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function(){ window.prompt('Copy this link', url); });
+  else window.prompt('Copy this link', url);
+});
+function say(btn, s){ var was = btn.dataset.was || (btn.dataset.was = btn.textContent); btn.textContent = s; clearTimeout(btn.tm); btn.tm = setTimeout(function(){ btn.textContent = was; }, 1800); }
 
-function shareURL(){
-  var base;
-  try { base = location.href.split('#')[0]; } catch(e){ base = ''; }
-  return base + '#' + stateQuery();
-}
-
-function copyLink(){
-  var url = shareURL();
-  var btn = document.getElementById('link');
-  function ok(){
-    btn.textContent = 'Copied';
-    setTimeout(function(){ btn.textContent = 'Link'; }, 1400);
-  }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(ok, function(){ window.prompt('Copy this link', url); });
-  } else {
-    window.prompt('Copy this link', url);
-  }
-}
-
-function readHash(){
-  var h = location.hash.replace(/^#/, '');
-  if(!h) return false;
+function readHash(h){
+  h = (h || location.hash).replace(/^#/, '');
+  if(!/(^|&)w=/.test(h)) return false;
   var q = {};
-  h.split('&').forEach(function(pair){
-    var i = pair.indexOf('=');
-    if(i > 0) q[pair.slice(0,i)] = decodeURIComponent(pair.slice(i+1));
-  });
-  if(q.w !== undefined) wordEl.value = q.w;
-  if(q.src === 'traced' || q.src === 'drawn'){
-    source = q.src;
-    document.getElementById('src').textContent = (source === 'drawn') ? 'Drawn' : 'Traced';
-  }
-  if(q.i !== undefined && INKS.indexOf(q.i) >= 0) ink = q.i;
-  if(q.sh === 'flat' || q.sh === 'modeled'){
-    shade = q.sh;
-    document.getElementById('shade').textContent = (shade === 'modeled') ? 'Modeled' : 'Flat';
-  }
-  if(q.p){
-    var parts = q.p.split('.');
-    order.forEach(function(k,i){
-      var n = parseInt(parts[i], 10);
-      if(isFinite(n)) P[k].v = Math.max(0, Math.min(1, n/1000));
-    });
-  }
+  h.split('&').forEach(function(pair){ var i = pair.indexOf('='); if(i > 0) try { q[pair.slice(0,i)] = decodeURIComponent(pair.slice(i+1)); } catch(e){} });
+  wordEl.value = (q.w || '').slice(0, 60);
+  if(q.src === 'traced' || q.src === 'drawn') source = q.src;
+  if(INKS.indexOf(q.i) >= 0) ink = q.i;
+  if(q.sh === 'flat' || q.sh === 'modeled') shade = q.sh;
+  function unit(s, k){ var n = parseInt(s, 10); if(isFinite(n)) P[k].v = Math.max(0, Math.min(1, n/1000)); }
+  if(q.p) q.p.split('.').forEach(function(s, i){ if(order[i]) unit(s, order[i]); });
+  P.order.v = 0; unit(q.o, 'order');
   seed = /^[a-z0-9]{1,8}$/.test(q.s || '') ? q.s : seedFromWord(wordEl.value);
   return true;
 }
+window.addEventListener('hashchange', function(){ if(!hashLock && readHash()){ anim = null; applyInk(); select(active); build(wordEl.value); } });
 
-window.addEventListener('hashchange', function(){
-  if(hashLock) return;
-  if(readHash()){ select(active); showSeed(); build(wordEl.value); placeCaret(); }
-});
-
-/* ---------- orbit by hand ---------- */
-var stage = document.getElementById('stage');
-var drag = false, lx = 0, ly = 0, pinch = 0;
-
-stage.addEventListener('pointerdown', function(e){ drag = true; lx = e.clientX; ly = e.clientY; });
-window.addEventListener('pointerup',   function(){ drag = false; });
-window.addEventListener('pointercancel', function(){ drag = false; });
-window.addEventListener('pointermove', function(e){
-  if(!drag) return;
-  camYaw   -= (e.clientX - lx) * 0.006;
-  camPitch += (e.clientY - ly) * 0.006;
-  camPitch = Math.max(-1.45, Math.min(1.45, camPitch));
-  lx = e.clientX; ly = e.clientY;
-});
-stage.addEventListener('wheel', function(e){
-  e.preventDefault();
-  camDist = Math.max(2.2, Math.min(30, camDist + e.deltaY*0.01));
-}, {passive:false});
-stage.addEventListener('touchmove', function(e){
-  if(e.touches.length === 2){
-    e.preventDefault();
-    var d = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    if(pinch) camDist = Math.max(2.2, Math.min(30, camDist + (pinch - d)*0.03));
+/* ---------- by hand ---------- */
+var stage = $('stage'), pts = {}, pinch = 0;
+stage.addEventListener('pointerdown', function(e){ pts[e.pointerId] = [e.clientX, e.clientY]; pinch = 0; stage.setPointerCapture(e.pointerId); wordEl.blur(); });
+['pointerup','pointercancel'].forEach(function(n){ stage.addEventListener(n, function(e){ delete pts[e.pointerId]; pinch = 0; }); });
+stage.addEventListener('pointermove', function(e){
+  var p = pts[e.pointerId]; if(!p) return;
+  var ids = Object.keys(pts);
+  if(ids.length === 1){
+    camYaw += (e.clientX - p[0])*0.006;
+    camPitch = Math.max(-1.45, Math.min(1.45, camPitch + (e.clientY - p[1])*0.006));
+  }
+  p[0] = e.clientX; p[1] = e.clientY;
+  if(ids.length === 2){
+    var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if(pinch) setZoom(zoom*pinch/d);
     pinch = d;
   }
-}, {passive:false});
-stage.addEventListener('touchend', function(){ pinch = 0; });
-
-window.addEventListener('resize', function(){
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
 });
+function setZoom(z){ zoom = Math.max(0.3, Math.min(4, z)); }
+stage.addEventListener('wheel', function(e){ e.preventDefault(); setZoom(zoom*Math.exp(e.deltaY*0.0012)); }, {passive:false});
+window.addEventListener('keydown', function(e){
+  if(/INPUT|BUTTON/.test(document.activeElement.tagName)) return;
+  var k = { ArrowLeft:[-.12,0], ArrowRight:[.12,0], ArrowUp:[0,-.12], ArrowDown:[0,.12] }[e.key];
+  if(k){ camYaw += k[0]; camPitch = Math.max(-1.45, Math.min(1.45, camPitch + k[1])); e.preventDefault(); }
+  if(e.key === '+' || e.key === '=') setZoom(zoom*0.9);
+  if(e.key === '-') setZoom(zoom*1.1);
+});
+window.addEventListener('resize', resize);
+
+/* ============================================================
+   PICTURES AND VIDEO, at their own size, not the screen's
+   ============================================================ */
+
+/* A still, cropped close to the form. Clear ground. Drawn in tiles so a
+   phone can make one big enough to print. */
+function still(W, H, o){
+  o = o || {};
+  layout(W/H);
+  var cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60), d = frameFor(TAN, TAN*Math.min(1, H/W*1.0));
+  aim(cam, d); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  place(); knot.updateMatrixWorld(true);
+  var x0=9, x1=-9, y0=9, y1=-9, v = new THREE.Vector3();
+  letterData.forEach(function(l){
+    var p = l.mesh.geometry.attributes.position;
+    for(var i=0;i<p.count;i+=2){ v.fromBufferAttribute(p,i).applyMatrix4(l.mesh.matrixWorld).project(cam); x0=Math.min(x0,v.x); x1=Math.max(x1,v.x); y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); }
+  });
+  var m = 1 + (o.margin == null ? 0.03 : o.margin), w = Math.max((x1-x0), (y1-y0)*W/H)*m/2, h = w*H/W;   // in frame units, 1 = the whole frame
+  var left = ((x0+x1)/2 + 1)/2 - w/2, top = (1 - (y0+y1)/2)/2 - h/2;
+  var T = 1024, cv = document.createElement('canvas'), cx; cv.width = W; cv.height = H; cx = cv.getContext('2d');
+  var r = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+  r.setPixelRatio(1); r.setSize(T, T, false); r.setClearColor(0x000000, 0);
+  var bg = scene.background; scene.background = o.ground ? bg : null;
+  for(var y=0;y<H;y+=T) for(var x=0;x<W;x+=T){
+    cam.setViewOffset(1, 1, left + w*x/W, top + h*y/H, w*T/W, h*T/H);
+    r.render(scene, cam); cx.drawImage(r.domElement, x, y);
+  }
+  scene.background = bg; r.dispose(); if(r.forceContextLoss) r.forceContextLoss();
+  layout();
+  return cv;
+}
+function slug(){ return 'signgularity-' + (wordEl.value.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24) || 'WORD') + '-' + seed; }
+function save(blob, name){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+}
+$('png').addEventListener('click', function(){
+  if(!letterData.length) return;
+  var btn = this; say(btn, 'Drawing');
+  setTimeout(function(){ still(3600, 4200).toBlob(function(b){ if(b){ save(b, slug() + '.png'); say(btn, 'Saved'); } else say(btn, 'Too big here'); }); }, 60);
+});
+
+/* The phrase stands, falls in, turns, and comes back out: 8 seconds that loop. */
+var LOOP = 8;
+function loopOrder(t){
+  t = t % LOOP;
+  if(t < 1.3) return 1;
+  if(t < 3.5) return eased({ from:1, to:0, t:t-1.3, d:2.2 });
+  if(t < 6.3) return 0;
+  return eased({ from:0, to:1, t:t-6.3, d:1.6 });
+}
+function poseAt(t){ P.order.v = loopOrder(t); time = t; turned = P.spin.map(P.spin.v)*t*60; }
+function reel(W, H){                                 // a second renderer that draws the loop at any size
+  var r = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true }), cam = new THREE.PerspectiveCamera(FOV, W/H, 0.5, 60);
+  r.setPixelRatio(1); r.setSize(W, H, false);
+  return { canvas:r.domElement, draw:function(t){
+    poseAt(t); hue = Math.min(t % LOOP, LOOP - t % LOOP); aim(cam, frameFor(TAN*W/H*0.94, TAN*0.94)); cam.updateProjectionMatrix(); place(); r.render(scene, cam); hue = null;
+  }, end:function(){ r.dispose(); if(r.forceContextLoss) r.forceContextLoss(); } };
+}
+$('vid').addEventListener('click', function(){
+  var btn = this, W = 1080, H = 1920;
+  if(busy || !letterData.length) return;
+  var type = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && ['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].filter(function(t){ return MediaRecorder.isTypeSupported(t); })[0];
+  if(!type){ say(btn, 'Not in this browser'); return; }
+  var was = [P.order.v, time, turned, camYaw, camPitch], chunks = [], t0;
+  busy = true; anim = null; camYaw = Math.PI/2; camPitch = 0; layout(W/H);
+  var R = reel(W, H); R.draw(0);
+  var rec = new MediaRecorder(R.canvas.captureStream(30), { mimeType:type, videoBitsPerSecond:14e6 });
+  rec.ondataavailable = function(e){ if(e.data.size) chunks.push(e.data); };
+  rec.onstop = function(){
+    R.end(); busy = false;
+    P.order.v = was[0]; time = was[1]; turned = was[2]; camYaw = was[3]; camPitch = was[4]; layout(); labels();
+    save(new Blob(chunks, { type:type.split(';')[0] }), slug() + (/mp4/.test(type) ? '.mp4' : '.webm')); say(btn, 'Saved');
+  };
+  rec.start();
+  requestAnimationFrame(function go(now){
+    t0 = t0 || now; var t = (now-t0)/1000;
+    if(t >= LOOP){ rec.stop(); return; }
+    R.draw(t); say(btn, 'Filming ' + Math.ceil(LOOP-t)); requestAnimationFrame(go);
+  });
+});
+
+/* For the shop's print maker and the film renderer: the same piece, driven from outside. */
+window.SIGNGULARITY = {
+  set:function(h){ anim = null; busy = true; if(readHash(h)){ applyInk(); build(wordEl.value); } },
+  time:function(t){ time = t; turned = P.spin.map(P.spin.v)*t*60; },
+  facing:function(){                                 // how far the letters are turned to the viewer, 0 edge-on to 1 square
+    place(); var z = new THREE.Vector3(), n = 0;
+    letterData.forEach(function(d){ n += Math.abs(z.set(0,0,1).applyQuaternion(d.mesh.quaternion).z); });
+    return n/(letterData.length||1);
+  },
+  look:function(yaw, pitch){ camYaw = Math.PI/2 + yaw; camPitch = pitch; },
+  still:still, reel:function(W,H){ layout(W/H); return reel(W,H); }, LOOP:LOOP,
+  signs:function(){ return letterData.map(function(d){ return [d.char, d.u]; }); }, orderAt:loopOrder, seedFromWord:seedFromWord
+};
 
 /* ---------- binary STL ---------- */
 function saveSTL(){
@@ -1618,29 +938,21 @@ function saveSTL(){
     off2 += 2;
   });
 
-  var slug = wordEl.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,24) || 'WORD';
-  var url = URL.createObjectURL(new Blob([buf], {type:'application/octet-stream'}));
-  var link = document.createElement('a');
-  link.href = url;
-  link.download = 'signgularity-' + slug + '-' + seed + '.stl';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  save(new Blob([buf], {type:'application/octet-stream'}), slug() + '.stl');
 }
-document.getElementById('stl').addEventListener('click', saveSTL);
-document.getElementById('link').addEventListener('click', copyLink);
+$('stl').addEventListener('click', saveSTL);
 
 /* ---------- go ---------- */
-if(!readHash()) seed = seedFromWord(wordEl.value);
-markInk();
+var linked = readHash();
+if(!linked) seed = seedFromWord(wordEl.value);
 applyInk();
-showSeed();
-select('collapse');
+measure();
 build(wordEl.value);
-writeHash();
-placeCaret();
+select('collapse');
+resize();
+if(!linked && !reduce){ P.order.v = 1; layout(); setTimeout(function(){ if(!anim && P.order.v === 1) glide(0, 2.4); }, 1100); }   // opens readable, then falls in
 requestAnimationFrame(frame);
+if(window.ResizeObserver) new ResizeObserver(resize).observe($('dock'));
 
 /* ---------- audit mode: #audit ----------
    Sweeps the drawn alphabet plus a sample of every script the traced
@@ -1648,8 +960,7 @@ requestAnimationFrame(frame);
    and reports what the validator found. Offline checks can't do that.
    Open with #audit before any deploy. */
 var AUDIT_SETS = [
-  ['drawn A-Z',   'drawn',  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
-  ['digits',      'traced', '0123456789'],
+  ['drawn',       'drawn',  Object.keys(SIGNS).join('')],
   ['punctuation', 'traced', '.,;:!?-\u2014\u2019&#@*/()[]{}'],
   ['Greek',       'traced', '\u0391\u0392\u0393\u0394\u0398\u039b\u039e\u03a0\u03a3\u03a6\u03a8\u03a9'],
   ['Cyrillic',    'traced', '\u0410\u0411\u0412\u0413\u0414\u0416\u0417\u0418\u041b\u041f\u0424\u0426\u0427\u0428\u0429\u042a\u042b\u042d\u042e\u042f'],
@@ -1672,7 +983,7 @@ function runAudit(){
 
     chars.forEach(function(ch){
       lastAudit.length = 0;
-      var key = (source === 'drawn' && /^[A-Z]$/.test(ch) ? 'D' : 'T') + ch;
+      var key = (source === 'drawn' && SIGNS[ch] ? 'D' : 'T') + ch;
       delete geoCache[key];
       var g = letterGeometry(ch);
       var rec = lastAudit[lastAudit.length-1];
@@ -1684,7 +995,6 @@ function runAudit(){
       }
       verts += rec.check.verts;
       degen += rec.check.degenerate;
-      if(rec.check.repaired){ repaired++; totals.repaired++; }
     });
 
     totals.degen += degen; totals.verts += verts;
