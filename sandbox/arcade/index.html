@@ -96,6 +96,7 @@ function wordsOf(title){
 function money(c){ return '$'+(c/100).toFixed(2); }
 function loadShop(){
   return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
+    (j.items||[]).forEach(function(p){ (p.colors||[]).forEach(function(c){ if(typeof c.sizes==='number') c.sizes=j.sizes[c.sizes]; }); });
     var by={}, order=[];
     (j.items||[]).forEach(function(s){ var base=s.title.replace(/\s+—\s+[^—]+$/,'').trim(), k=s.store+'|'+base; if(!by[k]){ by[k]={title:base,products:[]}; order.push(k); } by[k].products.push(s); });
     order.forEach(function(k){ var d=by[k], cents=1e9, photo=null, page=null, kinds=[];

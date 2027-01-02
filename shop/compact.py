@@ -4,10 +4,17 @@ Keeps each item's slug once given, so its page address never changes."""
 import json, re, sys
 src, prev = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
 d = json.load(open(src))
+def whole(d):
+    """Products share a few dozen size-and-price tables, so the file keeps each once in d['sizes'] and a colour holds its number."""
+    for i in d['items']:
+        for c in i.get('colors', []):
+            if isinstance(c['sizes'], int): c['sizes'] = d['sizes'][c['sizes']]
+    return d
+
 old = {}
 if prev:
     try:
-        for it in json.load(open(prev))['items']:
+        for it in whole(json.load(open(prev)))['items']:
             old[it['printify_id']] = it
     except FileNotFoundError:
         pass
@@ -97,4 +104,11 @@ for pid, it in old.items():
         it = dict(it); it['gone'] = True
         it['colors'] = [dict(c, images=[re.sub(r'/[^/?]+\.jpg\?', '/m.jpg?', u) for u in c['images'][:1]]) for c in it.get('colors', [])[:1]]
         items.append(it)
-print(json.dumps({'generated_at': d['generated_at'], 'items': items}, ensure_ascii=False, separators=(',', ':')))
+table, number = [], {}
+for it in items:
+    for c in it.get('colors', []):
+        k = json.dumps(c['sizes'])
+        if k not in number:
+            number[k] = len(table); table.append(c['sizes'])
+        c['sizes'] = number[k]
+print(json.dumps({'generated_at': d['generated_at'], 'sizes': table, 'items': items}, ensure_ascii=False, separators=(',', ':')))

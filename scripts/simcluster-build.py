@@ -23,9 +23,16 @@ NO_TEE = {'muscle stir'}  # shown as tanks; its tee stays on the shop shelf
 assert set(DOES) <= set(SHOW)
 esc = html.escape
 
+def whole(d):
+    """Products share a few dozen size-and-price tables, so the file keeps each once in d['sizes'] and a colour holds its number."""
+    for i in d['items']:
+        for c in i.get('colors', []):
+            if isinstance(c['sizes'], int): c['sizes'] = d['sizes'][c['sizes']]
+    return d
+
 def main():
     rows, raunchy = [], []
-    for i in json.loads((ROOT / 'shop' / 'items.json').read_text())['items']:
+    for i in whole(json.loads((ROOT / 'shop' / 'items.json').read_text()))['items']:
         key = i['title'].partition(' — ')[0].removeprefix('simcluster: ')
         if not (key in SHOW or RAUNCHY.search(key) and not key.endswith(', on white')) or not i['title'].startswith('simcluster: ') or i['blueprint_id'] not in KINDS or i['blueprint_id'] == 6 and key in NO_TEE or i.get('gone') or not i.get('link'): continue
         pics = [u for c in i['colors'] for u in c['images']]

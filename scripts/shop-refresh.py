@@ -45,20 +45,29 @@ def main():
         sys.exit('no item list in the run log')
     build(m.group(1))
 
+def whole(d):
+    """Products share a few dozen size-and-price tables, so the file keeps each once in d['sizes'] and a colour holds its number."""
+    for i in d['items']:
+        for c in i.get('colors', []):
+            if isinstance(c['sizes'], int): c['sizes'] = d['sizes'][c['sizes']]
+    return d
+
 def build(text):
     listing = ROOT / 'shop' / '.listing.json'
     listing.write_text(text)
     out = subprocess.run([sys.executable, '-I', str(ROOT / 'shop' / 'compact.py'), str(listing), str(ROOT / 'shop' / 'items.json')],
                          check=True, capture_output=True, text=True).stdout
     listing.unlink()
-    new = json.loads(out)
+    new = whole(json.loads(out))
     old = json.loads((ROOT / 'shop' / 'items.json').read_text())
-    if new['items'] == old['items']:     # nothing new: keep the old date, so an hourly refresh does not commit 80 MB for it
+    slim = 'sizes' in old
+    old = whole(old)
+    if slim and new['items'] == old['items']:     # nothing new: keep the old date, so an hourly refresh does not commit 80 MB for it
         new['generated_at'] = old['generated_at']
         out = (ROOT / 'shop' / 'items.json').read_text()
     (ROOT / 'shop' / 'items.json').write_text(out)
     # the LEGALIZE PENALTIES game reads only its own store's shirts: a small file, not the whole shop
-    lp = [i for i in json.loads(out)['items'] if i.get('store') == 'LEGALIZE PENALTIES']
+    lp = [i for i in new['items'] if i.get('store') == 'LEGALIZE PENALTIES']
     (ROOT / 'shop' / 'legalize-penalties.json').write_text(json.dumps({'items': lp}, separators=(',', ':')))
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'shop-build.py')], check=True)
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'simcluster-build.py')], check=True)
