@@ -1,4 +1,4 @@
-# Opposite City shop: the fork family, 428 designs. Updated 2027-01-02T03:56:03.194Z.
+# Opposite City shop: the fork family, 428 designs. Updated 2027-01-02T04:53:10.067Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
