@@ -1,6 +1,6 @@
 # Opposite City shop
 
-> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6150 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
+> Shirts, totes, posters, hoodies and stickers printed with words: sentences a small language model finished, the words it turned down, coined words, folk motifs, word fields and more. 6174 designs, and more arrive every day. There are too many to browse, so a visitor can ask their own agent to find the one that fits them.
 
 To help someone find a design, read the catalog, pick the designs whose words fit what they asked for, and give them each design's page link. Each line holds the words printed on it, its family, the objects it comes on with lowest prices, and its page.
 
@@ -31,6 +31,7 @@ One file per family, for agents that read shorter pages.
 - [runners](https://opposite.city/shop/catalog/runners.txt): 46 designs
 - [coined words](https://opposite.city/shop/catalog/coined-words.txt): 39 designs
 - [path](https://opposite.city/shop/catalog/path.txt): 39 designs
+- [split](https://opposite.city/shop/catalog/split.txt): 24 designs
 - [symmetry monsters](https://opposite.city/shop/catalog/symmetry-monsters.txt): 24 designs
 - [word world](https://opposite.city/shop/catalog/word-world.txt): 19 designs
 - [rise](https://opposite.city/shop/catalog/rise.txt): 16 designs
@@ -46,4 +47,4 @@ One file per family, for agents that read shorter pages.
 - [fields](https://opposite.city/shop/catalog/fields.txt): 3 designs
 - [heuristic](https://opposite.city/shop/catalog/heuristic.txt): 3 designs
 
-Updated 2027-01-02T01:08:08.638Z.
+Updated 2027-01-02T02:56:15.291Z.

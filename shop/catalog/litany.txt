@@ -1,4 +1,4 @@
-# Opposite City shop: the litany family, 440 designs. Updated 2027-01-02T01:08:08.638Z.
+# Opposite City shop: the litany family, 440 designs. Updated 2027-01-02T02:56:15.291Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
