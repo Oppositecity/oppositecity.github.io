@@ -1,4 +1,4 @@
-# Opposite City shop: the signgularity family, 12 designs. Updated 2027-01-02T04:53:10.067Z.
+# Opposite City shop: the signgularity family, 12 designs. Updated 2027-01-02T06:17:30.144Z.
 # Each line: the words printed on it | its family | objects and lowest prices | its page
 # Every family: https://opposite.city/shop/llms.txt
 
