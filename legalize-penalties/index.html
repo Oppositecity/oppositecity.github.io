@@ -190,6 +190,7 @@ const now=()=>performance.now()/1000;
 let PROD={},ORIG=null,MINE=[];
 const slugFor=id=>id==='penalties'?'legalize-penalties-tee':'legalize-penalties-'+id+'-tee';
 fetch('/shop/legalize-penalties.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch('/shop/items.json').then(r=>r.json())).then(d=>{
+  for(const i of d.items||[])for(const c of i.colors||[])if(typeof c.sizes==='number')c.sizes=d.sizes[c.sizes];
   const mine=(d.items||[]).filter(i=>i.store==='LEGALIZE PENALTIES'&&i.link);MINE=mine;
   for(const p of P){const tag='penalty:'+p.id;const it=mine.find(i=>(i.tags||[]).includes(tag)&&!i.tags.some(t=>t.startsWith('art:')))||mine.find(i=>i.slug===slugFor(p.id));if(it)PROD[p.id]=it}
   ORIG=PROD.penalties||mine[0]||null;

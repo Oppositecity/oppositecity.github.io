@@ -117,6 +117,7 @@ function familyOf(base,desc,tags){
 var WING_OF={'coined words':'coined','folk motifs':'stories',football:'field',memes:'notions',chance:'far',leap:'far',swerve:'far',gap:'far'};
 function loadShop(){
   return fetch('/shop/items.json').then(function(r){ return r.ok?r.json():{items:[]}; }).catch(function(){ return {items:[]}; }).then(function(j){
+    (j.items||[]).forEach(function(p){ (p.colors||[]).forEach(function(c){ if(typeof c.sizes==='number') c.sizes=j.sizes[c.sizes]; }); });
     // one wall piece per design; its tee, tote and poster are the ways to buy it
     var byDesign={}, order=[];
     (j.items||[]).forEach(function(s){

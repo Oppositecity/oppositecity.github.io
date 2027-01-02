@@ -12,7 +12,14 @@ import html, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOP = ROOT / 'shop'
-DATA = json.loads((SHOP / 'items.json').read_text())
+def whole(d):
+    """Products share a few dozen size-and-price tables, so the file keeps each once in d['sizes'] and a colour holds its number."""
+    for i in d['items']:
+        for c in i.get('colors', []):
+            if isinstance(c['sizes'], int): c['sizes'] = d['sizes'][c['sizes']]
+    return d
+
+DATA = whole(json.loads((SHOP / 'items.json').read_text()))
 E = lambda s: html.escape(str(s), quote=True)
 
 def design_title(t):

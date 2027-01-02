@@ -1,5 +1,6 @@
 // Every tale type and motif for sale. words.json has the words, sale.json how many objects each is on,
-// d/N.json the products of 200 entries; scripts/tales-build.py writes all three.
+// d/N.json the products of 200 entries; scripts/tales-build.py writes all three. They are read from the branch
+// tales-data, which the shop feed replaces on every refresh, or from this folder's older copy if that fails.
 (async () => {
   const $ = (id) => document.getElementById(id);
   const NAMES = { ATU: 'Tale types', A: 'Creation and gods', B: 'Animals', C: 'Taboo', D: 'Magic', E: 'The dead', F: 'Marvels', G: 'Ogres', H: 'Tests', J: 'The wise and the foolish', K: 'Deceptions', L: 'Reversal of fortune', M: 'Ordaining the future', N: 'Chance and fate', P: 'Society', Q: 'Rewards and punishments', R: 'Captives and fugitives', S: 'Unnatural cruelty', T: 'Sex', U: 'The nature of life', V: 'Religion', W: 'Traits of character', X: 'Humor', Z: 'Miscellaneous' };
@@ -7,15 +8,17 @@
   const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
   const chapter = (w) => w[0].startsWith('ATU ') ? 'ATU' : w[0][0];
   const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let W, S; const parts = new Map();
-  try { [W, S] = await Promise.all([get('/shop/tales/words.json'), get('/shop/tales/sale.json')]); } catch { $('words').textContent = 'This list did not load. Reload the page to try again.'; return; }
+  const LIVE = 'https://raw.githubusercontent.com/Oppositecity/oppositecity.github.io/tales-data/';
+  let W, S, from = LIVE; const parts = new Map();
+  const both = (u) => { from = u; return Promise.all([get(u + 'words.json'), get(u + 'sale.json')]); };
+  try { [W, S] = await both(LIVE).catch(() => both('/shop/tales/')); } catch { $('words').textContent = 'This list did not load. Reload the page to try again.'; return; }
   const live = []; for (let i = 0; i < W.length; i++) if (S[i]) live.push(i);
   const byNumber = new Intl.Collator('en', { numeric: true }).compare; live.sort((a, b) => chapter(W[b]).length - chapter(W[a]).length || byNumber(W[a][0], W[b][0]));
   const rank = new Map(live.map((i, n) => [i, n]));
   const hay = W.map((w) => plain(w.join(' ')));
   let now = -1, obj = '', ch = '', shown = 60, hits = live, turn = 0;
 
-  const products = (i) => { const n = Math.floor(i / 200); if (!parts.has(n)) parts.set(n, get(`/shop/tales/d/${n}.json`).catch((e) => { parts.delete(n); throw e; })); return parts.get(n).then((d) => d[i % 200]); };
+  const products = (i) => { const n = Math.floor(i / 200); if (!parts.has(n)) parts.set(n, get(`${from}d/${n}.json`).catch((e) => { parts.delete(n); throw e; })); return parts.get(n).then((d) => d[i % 200]); };
   async function open(i, push) {
     const t = ++turn; now = i; const w = W[i];
     $('code').textContent = w[0]; $('words').textContent = w[1]; $('plot').textContent = w[2] || '';

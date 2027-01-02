@@ -170,7 +170,12 @@ overwriting the other's work.
   object, on one searchable page (`?c=K1271` opens one). These products carry
   the tag `index line` in Printify and never enter `shop/items.json` or get a
   page each: there will be hundreds of thousands. `scripts/tales-build.py`
-  writes its data; the shop feed runs it at most every twelve hours.
+  writes its data; on every refresh the shop feed puts it on the branch
+  `tales-data`, one commit that replaces the last, and the page reads it from
+  there, so new products show without growing this repo. `shop/tales/` keeps an
+  older copy to fall back on. `shop/items.json` keeps each table of sizes and
+  prices once, in `sizes`; a colour holds its number, and every reader fills
+  it back in.
 - `simcluster/` (2026-12-26, from chat): a shop of its own for the simcluster
   shirts, public but not on the hub. `scripts/simcluster-build.py` writes the
   shirts into the page from `shop/items.json`, and `shop-refresh.py` runs it,

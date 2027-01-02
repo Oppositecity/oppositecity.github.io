@@ -249,6 +249,7 @@ async function start() {
   contact(); controls(); wire(); if ($('copy')) copier();
   try {
     const [items, stores] = await Promise.all([fetch('/shop/items.json').then(r => r.json()), fetch('/shop/stores.json').then(r => r.json())]);
+    for (const p of items.items) for (const c of p.colors || []) if (typeof c.sizes === 'number') c.sizes = items.sizes[c.sizes]; // each table of sizes and prices is kept once
     STORES = stores; D = group(items.items);
   } catch (err) {
     $('lede').textContent = "The shop couldn't load its list just now. Reload the page to try again.";
